@@ -63,6 +63,21 @@ aws,aws_key_pair,ec2:KeyPair,AWS::EC2::KeyPair; Lightsail key pairs are aws_ligh
 aws,aws_neptune_subnet_group,neptune:DBSubnetGroup,AWS::Neptune::DBSubnetGroup; not ElastiCache or MemoryDB
 aws,aws_pinpointsmsvoicev2_resource_policy,smsvoice:ResourcePolicy,AWS::SMSVOICE::ResourcePolicy (the pinpoint-sms-voice-v2 API)
 aws,aws_prometheus_resource_policy,aps:ResourcePolicy,AWS::APS::ResourcePolicy (Amazon Managed Service for Prometheus)
+aws,aws_lb,elasticloadbalancingv2:LoadBalancer,AWS::ElasticLoadBalancingV2::LoadBalancer; the name has no type part to match
+aws,aws_alb,elasticloadbalancingv2:LoadBalancer,aws_lb's other name (AWS::ElasticLoadBalancingV2::LoadBalancer)
+aws,aws_elb,elasticloadbalancing:LoadBalancer,a Classic Load Balancer (AWS::ElasticLoadBalancing::LoadBalancer)
+aws,aws_cloudtrail,cloudtrail:Trail,AWS::CloudTrail::Trail; the name has no type part to match
+aws,aws_codepipeline,codepipeline:Pipeline,AWS::CodePipeline::Pipeline; the name has no type part to match
+aws,aws_appautoscaling_target,applicationautoscaling:ScalableTarget,name differs (AWS::ApplicationAutoScaling::ScalableTarget)
+aws,aws_appautoscaling_policy,applicationautoscaling:ScalingPolicy,name differs (AWS::ApplicationAutoScaling::ScalingPolicy)
+aws,aws_rds_cluster_instance,rds:DBInstance,an AWS::RDS::DBInstance in a DB cluster; not a GlobalCluster
+aws,aws_fsx_lustre_file_system,fsx:FileSystem,AWS::FSx::FileSystem with FileSystemType LUSTRE
+aws,aws_fsx_ontap_file_system,fsx:FileSystem,AWS::FSx::FileSystem with FileSystemType ONTAP
+aws,aws_fsx_openzfs_file_system,fsx:FileSystem,AWS::FSx::FileSystem with FileSystemType OPENZFS
+aws,aws_fsx_windows_file_system,fsx:FileSystem,AWS::FSx::FileSystem with FileSystemType WINDOWS
+aws,aws_api_gateway_integration,-,a property of Method (Integration) in CloudFormation
+
+aws,aws_s3control_bucket,s3outposts:Bucket,an S3 on Outposts bucket (AWS::S3Outposts::Bucket); not an S3 bucket
 aws,aws_s3control_bucket_policy,s3outposts:BucketPolicy,S3 on Outposts bucket policy (AWS::S3Outposts::BucketPolicy)
 aws,aws_security_group,ec2:SecurityGroup,AWS::EC2::SecurityGroup; not an ElastiCache cache security group
 aws,aws_security_group_rule,ec2:SecurityGroupIngress;ec2:SecurityGroupEgress,an ingress or egress rule of an EC2 security group (type)
