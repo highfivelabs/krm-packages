@@ -186,6 +186,66 @@ def strip_service(seq, sstr, st):
     return [tk for tk in seq if tk not in st]
 
 
+# AWS: the CloudFormation service of a Terraform resource whose name doesn't
+# start with that service's name. Each row: Terraform name prefix, CloudFormation
+# service, and the prefix CloudFormation's own type name carries, if any
+# (aws_db_instance is AWS::RDS::DBInstance, aws_vpc_endpoint AWS::EC2::VPCEndpoint).
+AWS_TF_SERVICE = [
+    ("db", "rds", "db"), ("rds", "rds", "db"),
+    ("lb", "elasticloadbalancingv2", ""), ("alb", "elasticloadbalancingv2", ""),
+    ("elb", "elasticloadbalancing", ""), ("load_balancer", "elasticloadbalancing", ""),
+    ("launch_configuration", "autoscaling", "launchconfiguration"),
+    ("cloudwatch_event", "events", ""), ("cloudwatch_log", "logs", "log"),
+    ("cloudwatch_query_definition", "logs", "querydefinition"),
+    ("cloudwatchomni", "cloudwatch", "omni"),
+    ("appautoscaling", "applicationautoscaling", ""),
+    ("acm", "certificatemanager", ""), ("acmpca", "acmpca", ""),
+    ("dx", "directconnect", ""), ("s3control", "s3", ""), ("ssoadmin", "sso", ""),
+    ("sesv2", "ses", ""), ("mailmanager", "ses", "mailmanager"),
+    ("bedrockagent", "bedrock", ""), ("bedrockdataautomation", "bedrock", "dataautomation"),
+    ("macie2", "macie", ""), ("prometheus", "aps", ""), ("pinpointsmsvoicev2", "smsvoice", ""),
+    ("lexv2models", "lex", ""), ("inspector2", "inspectorv2", ""), ("sfn", "stepfunctions", ""),
+    ("mskconnect", "kafkaconnect", ""), ("timestreamwrite", "timestream", ""),
+    ("timestreaminfluxdb", "timestream", "influx"), ("timestreamquery", "timestream", ""),
+    ("ecrpublic", "ecr", "public"), ("lambdaweb", "lambda", "web"),
+    ("cloudfrontkeyvaluestore", "cloudfront", "keyvaluestore"),
+    ("route53recoverycontrolconfig", "route53recoverycontrol", ""),
+    ("schemas", "eventschemas", ""), ("keyspaces", "cassandra", ""), ("mq", "amazonmq", ""),
+] + [(p, "ec2", p.replace("_", "")) for p in (
+    "vpc", "vpn", "ebs", "default", "ami", "eip", "route", "network", "spot", "nat", "internet",
+    "egress", "main", "placement", "key", "flow", "subnet", "volume", "instance", "snapshot",
+    "customer", "launch_template", "security", "verifiedaccess", "ec2")]
+AWS_TF_SERVICE.sort(key=lambda x: -len(x[0]))
+
+
+def flat(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+# prefixes whose type name always carries them: aws_default_vpc is DefaultVPC, never VPC
+AWS_TF_CARRIED_ONLY = {"default"}
+
+
+def aws_service_names(name, services):
+    """(service, the type names it may have there, most specific first) of an AWS
+    Terraform resource, from AWS_TF_SERVICE or else the longest service name its
+    prefix spells."""
+    n = name[len("aws_"):]
+    for pre, svc, carried in AWS_TF_SERVICE:
+        if n == pre or n.startswith(pre + "_"):
+            rest = flat(n[len(pre):])
+            names = [carried + rest] if carried else []
+            if rest and pre not in AWS_TF_CARRIED_ONLY:
+                names.append(rest)
+            return svc, [x for x in names if x]
+    parts, acc, best = n.split("_"), "", None
+    for i, p in enumerate(parts):
+        acc += p
+        if acc in services:
+            best = (acc, [x for x in [flat("".join(parts[i + 1:]))] if x])
+    return best or (None, [])
+
+
 def build_mapping(cloud, res, tf, overrides):
     # attribute key sets
     for r in res.values():
@@ -203,6 +263,10 @@ def build_mapping(cloud, res, tf, overrides):
     for k, r in res.items():
         for tk in r["st"] | r["nt"]:
             idx[tk].append(k)
+    services = {k[0] for k in res}
+    by_service = defaultdict(list)
+    for k in res:
+        by_service[k[0]].append(k)
     mapping = []  # (tf, api key, name score, attr containment, method)
     unmapped = []
     for name, t in sorted(tf.items()):
@@ -220,6 +284,18 @@ def build_mapping(cloud, res, tf, overrides):
         if SKIP_TF_SUFFIX.search(name):
             unmapped.append((name, "IAM add-on (policy/binding/member), not an API resource of the denominator"))
             continue
+        if cloud == "aws":
+            # the type of the same name in the resource's own service, before any scoring
+            svc, names = aws_service_names(name, services)
+            same = []
+            for want in names:  # VerifiedAccessInstance before Instance
+                same = [k for k in by_service.get(svc, ()) if flat(k[1]) == want and res[k]["attrs"]]
+                if same:
+                    break
+            if same:
+                for k in same:
+                    mapping.append((name, k, 1.0, 1.0, "service-name"))
+                continue
         cands = set()
         for tk in t["tok"]:
             cands.update(idx.get(tk, ()))

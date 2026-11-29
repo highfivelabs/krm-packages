@@ -92,7 +92,7 @@ types to dotted paths with `[]` and `{}` as the dashboards write them).
 
 1. **Resource mapping.** A Terraform resource is mapped to the API resources
    of the dashboard's denominator by (in order): a hand list
-   (`hack/terraform/overrides.csv`, 356 rows: an API resource as the
+   (`hack/terraform/overrides.csv`, 371 rows: an API resource as the
    dashboard names it, `service:resource` where that name is in several
    services, `-` for none, several joined by `;`); for Google, Magic Modules' own
    statement of the API host and collection of each generated resource
@@ -100,7 +100,12 @@ types to dotted paths with `[]` and `{}` as the dashboards write them).
    path in the dashboard's `resources.csv` notes; for Azure, the
    `go-azure-sdk/resource-manager/<service>/<version>/<type>` package that the
    azurerm source imports (the package is the lower-case last segment of the
-   ARM type); then name tokens plus attribute overlap. IAM add-ons
+   ARM type); for AWS, the CloudFormation type of the same name in the
+   resource's own service, the service read from the name's prefix
+   (`analyze.py`'s `AWS_TF_SERVICE` for the prefixes that don't spell it:
+   `aws_db_instance` is `rds` `DBInstance`, `aws_vpc_ipam` is `ec2` `IPAM`,
+   `aws_cloudwatch_event_rule` is `events` `Rule`); then name tokens plus
+   attribute overlap. IAM add-ons
    (`*_iam_member`, `_binding`, `_policy`) map to nothing, as the dashboards
    do not count them as resources.
 2. **Attribute match.** An API attribute counts as covered when a writable
@@ -185,11 +190,11 @@ Terraform" is what we have and Terraform does not.
 | `google-beta` | security-adjacent | 83 | 69 | 76 (91.6%) | 1,406 | 67.2% | 0.7% | 79.2% | **85.6%** | 89.9% | +24.5 | 92.5% | 6.8% |
 | `google-beta` | application | 552 | 342 | 352 (63.8%) | 24,523 | 39.9% | 0.2% | 37.4% | **42.3%** | 68.0% | +15.8 | 55.9% | 13.6% |
 | `google-beta` | other | 463 | 227 | 192 (41.5%) | 14,539 | 24.6% | 0.0% | 27.8% | **29.0%** | 60.9% | +18.3 | 42.9% | 13.9% |
-| `aws` | all | 1900 | 288 | 1050 (55.3%) | 85,773 | 7.0% | 0.3% | 48.8% | **64.4%** | 77.0% | +60.2 | 67.5% | 3.1% |
-| `aws` | platform-foundation | 245 | 56 | 170 (69.4%) | 2,400 | 28.2% | 1.6% | 43.5% | **51.5%** | 71.0% | +32.9 | 62.7% | 11.2% |
-| `aws` | security-adjacent | 112 | 14 | 81 (72.3%) | 2,082 | 37.6% | 0.1% | 72.0% | **74.1%** | 82.7% | +43.6 | 81.3% | 7.2% |
-| `aws` | application | 271 | 115 | 195 (72.0%) | 4,766 | 48.2% | 4.2% | 46.4% | **50.8%** | 66.4% | +21.3 | 73.6% | 22.8% |
-| `aws` | other | 1272 | 103 | 604 (47.5%) | 76,525 | 3.0% | 0.0% | 48.5% | **65.4%** | 77.6% | +63.9 | 66.9% | 1.5% |
+| `aws` | all | 1900 | 288 | 1144 (60.2%) | 85,773 | 7.0% | 0.3% | 50.4% | **66.3%** | 76.6% | +61.5 | 68.8% | 2.5% |
+| `aws` | platform-foundation | 245 | 56 | 203 (82.9%) | 2,400 | 28.2% | 1.6% | 55.8% | **64.0%** | 71.5% | +42.0 | 71.8% | 7.8% |
+| `aws` | security-adjacent | 112 | 14 | 84 (75.0%) | 2,082 | 37.6% | 0.1% | 72.7% | **74.8%** | 82.9% | +43.9 | 81.6% | 6.7% |
+| `aws` | application | 271 | 115 | 220 (81.2%) | 4,766 | 48.2% | 4.2% | 53.6% | **58.2%** | 65.3% | +24.5 | 76.9% | 18.7% |
+| `aws` | other | 1272 | 103 | 637 (50.1%) | 76,525 | 3.0% | 0.0% | 49.4% | **66.7%** | 77.3% | +64.9 | 67.9% | 1.2% |
 | `azurerm` | all | 2427 | 299 | 562 (23.2%) | 43,408 | 16.4% | 1.2% | 7.2% | **8.2%** | 30.6% | +4.8 | 22.3% | 14.1% |
 | `azurerm` | platform-foundation | 248 | 80 | 136 (54.8%) | 4,692 | 43.0% | 2.2% | 16.5% | **18.7%** | 29.7% | +6.4 | 51.6% | 32.9% |
 | `azurerm` | security-adjacent | 93 | 4 | 20 (21.5%) | 1,049 | 8.6% | 1.7% | 9.5% | **11.1%** | 43.4% | +7.7 | 18.0% | 7.0% |
