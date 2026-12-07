@@ -5,10 +5,8 @@ kind: ComputeFirewallPolicy
 metadata:
   name: hierarchical-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "hierarchical"
     app.kubernetes.io/name: net-firewall-policy
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "policy"
 spec:
@@ -22,10 +20,8 @@ kind: ComputeFirewallPolicyAssociation
 metadata:
   name: hierarchical-association-test
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "hierarchical"
     app.kubernetes.io/name: net-firewall-policy
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "association:test"
 spec:
@@ -41,10 +37,8 @@ kind: ComputeFirewallPolicyRule
 metadata:
   name: hierarchical-rule-egress-smtp-46daae47
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "hierarchical"
     app.kubernetes.io/name: net-firewall-policy
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "rule:egress/smtp"
 spec:
@@ -68,10 +62,8 @@ kind: ComputeFirewallPolicyRule
 metadata:
   name: hierarchical-rule-ingress-icmp-f607e522
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "hierarchical"
     app.kubernetes.io/name: net-firewall-policy
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "rule:ingress/icmp"
 spec:
@@ -94,10 +86,8 @@ kind: ComputeFirewallPolicyRule
 metadata:
   name: hierarchical-rule-ingress-mgmt-72477604
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "hierarchical"
     app.kubernetes.io/name: net-firewall-policy
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "rule:ingress/mgmt"
 spec:

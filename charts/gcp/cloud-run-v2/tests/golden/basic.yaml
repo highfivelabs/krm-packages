@@ -5,10 +5,8 @@ kind: IAMPartialPolicy
 metadata:
   name: basic-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -27,10 +25,8 @@ kind: IAMPolicyMember
 metadata:
   name: basic-sa-roles-logging-logwriter-4c4c6ef8
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/logging.logWriter"
 spec:
@@ -49,10 +45,8 @@ kind: IAMPolicyMember
 metadata:
   name: basic-sa-roles-monitoring-metricwriter-cf40cd71
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/monitoring.metricWriter"
 spec:
@@ -71,10 +65,8 @@ kind: IAMServiceAccount
 metadata:
   name: basic-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -88,10 +80,8 @@ kind: RunService
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "resource"
     cnrm.cloud.google.com/project-id: "my-project"

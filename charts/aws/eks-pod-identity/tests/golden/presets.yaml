@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: presets-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "presets"
     app.kubernetes.io/name: eks-pod-identity
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role"
 spec:
@@ -28,10 +26,8 @@ kind: Policy
 metadata:
   name: presets-ebs-csi-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "presets"
     app.kubernetes.io/name: eks-pod-identity
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "ebs-csi-policy"
 spec:
@@ -46,10 +42,8 @@ kind: Policy
 metadata:
   name: presets-cluster-autoscaler-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "presets"
     app.kubernetes.io/name: eks-pod-identity
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster-autoscaler-policy"
 spec:
@@ -64,10 +58,8 @@ kind: Policy
 metadata:
   name: presets-pganalyze-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "presets"
     app.kubernetes.io/name: eks-pod-identity
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "pganalyze-policy"
 spec:

@@ -5,10 +5,8 @@ kind: ComputeNetworkPeering
 metadata:
   name: full-local
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-vpc-peering
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "local_network_peering"
     cnrm.cloud.google.com/deletion-policy: abandon
@@ -30,10 +28,8 @@ kind: ComputeNetworkPeering
 metadata:
   name: full-peer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-vpc-peering
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "peer_network_peering"
     cnrm.cloud.google.com/deletion-policy: abandon

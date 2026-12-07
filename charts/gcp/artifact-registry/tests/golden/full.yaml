@@ -5,10 +5,8 @@ kind: ArtifactRegistryRepository
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: artifact-registry
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "repository"
@@ -52,10 +50,8 @@ kind: IAMBinding
 metadata:
   name: full-iam-binding-writers
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: artifact-registry
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "iam-binding-writers"
@@ -77,10 +73,8 @@ kind: IAMPartialPolicy
 metadata:
   name: full-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: artifact-registry
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "iam"
@@ -100,10 +94,8 @@ kind: IAMPolicyMember
 metadata:
   name: full-iam-repo-admin
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: artifact-registry
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "iam-additive-repo-admin"
@@ -121,10 +113,8 @@ kind: TagsLocationTagBinding
 metadata:
   name: full-tag-env
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: artifact-registry
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "tag-env"

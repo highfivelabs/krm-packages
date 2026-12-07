@@ -5,10 +5,8 @@ kind: ContainerCluster
 metadata:
   name: autopilot
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "autopilot"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "cluster"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -79,10 +77,8 @@ kind: IAMPolicyMember
 metadata:
   name: autopilot-grant-my-project-roles-container-defaultnode-7ea4a5c6
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "autopilot"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-my-project|roles/container.defaultNodeServiceAccount"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -102,10 +98,8 @@ kind: IAMPolicyMember
 metadata:
   name: autopilot-grant-my-project-roles-monitoring-metricwrit-d6bd8288
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "autopilot"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-my-project|roles/monitoring.metricWriter"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -125,10 +119,8 @@ kind: IAMPolicyMember
 metadata:
   name: autopilot-grant-my-project-roles-stackdriver-resourcem-94da5627
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "autopilot"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-my-project|roles/stackdriver.resourceMetadata.writer"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -148,10 +140,8 @@ kind: IAMServiceAccount
 metadata:
   name: autopilot-nodes
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "autopilot"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"

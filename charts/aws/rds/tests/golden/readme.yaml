@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: readme-monitoring-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "readme"
     app.kubernetes.io/name: rds
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "enhanced-monitoring-role"
 spec:
@@ -30,10 +28,8 @@ kind: DBInstance
 metadata:
   name: readme-db-instance
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "readme"
     app.kubernetes.io/name: rds
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-instance"
     rds.services.k8s.aws/delete-automated-backups: "true"
@@ -84,10 +80,8 @@ kind: DBParameterGroup
 metadata:
   name: readme-parameter-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "readme"
     app.kubernetes.io/name: rds
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-parameter-group"
 spec:
@@ -111,10 +105,8 @@ kind: DBSubnetGroup
 metadata:
   name: readme-subnet-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "readme"
     app.kubernetes.io/name: rds
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-subnet-group"
 spec:
@@ -137,10 +129,8 @@ kind: OptionGroup
 metadata:
   name: readme-option-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "readme"
     app.kubernetes.io/name: rds
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-option-group"
 spec:

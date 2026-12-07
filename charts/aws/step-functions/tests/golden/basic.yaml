@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: basic-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: step-functions
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role"
 spec:
@@ -27,10 +25,8 @@ kind: Policy
 metadata:
   name: basic-policy-service-lambda
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: step-functions
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy-service-lambda"
 spec:
@@ -46,10 +42,8 @@ kind: StateMachine
 metadata:
   name: basic-state-machine
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: step-functions
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "state-machine"
     services.k8s.aws/region: "eu-west-1"

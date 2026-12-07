@@ -5,10 +5,8 @@ kind: Budget
 metadata:
   name: mock-budget-monthly
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "budget:monthly"
 spec:
@@ -39,10 +37,8 @@ kind: FederatedIdentityCredential
 metadata:
   name: mock-umi-deploy-fic-github-branch-main-21046b91
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "user_managed_identity:deploy/federated_credential:github_branch:main"
 spec:
@@ -60,10 +56,8 @@ kind: ManagementLock
 metadata:
   name: mock-rg-vending-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "resource_group:vending/lock"
 spec:
@@ -80,10 +74,8 @@ kind: NetworkSecurityGroup
 metadata:
   name: mock-nsg-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "network_security_group:app"
 spec:
@@ -98,10 +90,8 @@ kind: NetworkSecurityGroupsSecurityRule
 metadata:
   name: mock-nsg-app-rule-https
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "network_security_group:app/security_rule:https"
 spec:
@@ -123,10 +113,8 @@ kind: ResourceGroup
 metadata:
   name: mock-rg-vending
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "resource_group:vending"
 spec:
@@ -139,10 +127,8 @@ kind: RoleAssignment
 metadata:
   name: mock-umi-deploy-role-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "user_managed_identity:deploy/role_assignment:reader"
 spec:
@@ -163,10 +149,8 @@ kind: RoleAssignment
 metadata:
   name: mock-role-contributor
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role_assignment:contributor"
 spec:
@@ -186,10 +170,8 @@ kind: RouteTable
 metadata:
   name: mock-rt-egress
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route_table:egress"
 spec:
@@ -205,10 +187,8 @@ kind: RouteTablesRoute
 metadata:
   name: mock-rt-egress-route-internet
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route_table:egress/route:internet"
 spec:
@@ -224,10 +204,8 @@ kind: TagSet
 metadata:
   name: mock-subscription-tags
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "subscription_tags"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -244,10 +222,8 @@ kind: UserAssignedIdentity
 metadata:
   name: mock-umi-deploy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "user_managed_identity:deploy"
 spec:
@@ -267,10 +243,8 @@ kind: VirtualNetwork
 metadata:
   name: mock-vnet-one
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network:one"
 spec:
@@ -290,10 +264,8 @@ kind: VirtualNetwork
 metadata:
   name: mock-vnet-two
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network:two"
 spec:
@@ -313,10 +285,8 @@ kind: VirtualNetworksSubnet
 metadata:
   name: mock-vnet-one-subnet-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network:one/subnet:app"
 spec:
@@ -344,10 +314,8 @@ kind: VirtualNetworksVirtualNetworkPeering
 metadata:
   name: mock-vnet-one-mesh-two
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network:one/peering_mesh:two"
 spec:
@@ -373,10 +341,8 @@ kind: VirtualNetworksVirtualNetworkPeering
 metadata:
   name: mock-vnet-two-mesh-one
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network:two/peering_mesh:one"
 spec:

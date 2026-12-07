@@ -5,10 +5,8 @@ kind: ComputeForwardingRule
 metadata:
   name: address-esp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "address"
     app.kubernetes.io/name: net-vpn-static
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "esp"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -29,10 +27,8 @@ kind: ComputeForwardingRule
 metadata:
   name: address-udp-500
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "address"
     app.kubernetes.io/name: net-vpn-static
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "udp_500"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -54,10 +50,8 @@ kind: ComputeForwardingRule
 metadata:
   name: address-udp-4500
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "address"
     app.kubernetes.io/name: net-vpn-static
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "udp_4500"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -79,10 +73,8 @@ kind: ComputeTargetVPNGateway
 metadata:
   name: address
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "address"
     app.kubernetes.io/name: net-vpn-static
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "gateway"
     cnrm.cloud.google.com/project-id: "my-project"

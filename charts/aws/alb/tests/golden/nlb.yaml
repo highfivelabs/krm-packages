@@ -5,10 +5,8 @@ kind: Listener
 metadata:
   name: nlb-listener-tcp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "nlb"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "listener-tcp"
 spec:
@@ -29,10 +27,8 @@ kind: Listener
 metadata:
   name: nlb-listener-tls
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "nlb"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "listener-tls"
 spec:
@@ -58,10 +54,8 @@ kind: LoadBalancer
 metadata:
   name: nlb-lb
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "nlb"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "load-balancer"
 spec:
@@ -86,10 +80,8 @@ kind: TargetGroup
 metadata:
   name: nlb-tg-tcp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "nlb"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "target-group-tcp"
 spec:

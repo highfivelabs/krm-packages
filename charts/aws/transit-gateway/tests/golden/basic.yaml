@@ -5,10 +5,8 @@ kind: TransitGateway
 metadata:
   name: basic-transit-gateway
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: transit-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "transit-gateway"
     services.k8s.aws/region: "us-east-1"
@@ -33,10 +31,8 @@ kind: TransitGatewayVPCAttachment
 metadata:
   name: basic-attachment-vpc1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: transit-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "attachment-vpc1"
     services.k8s.aws/region: "us-east-1"
@@ -65,10 +61,8 @@ kind: TransitGatewayVPCAttachment
 metadata:
   name: basic-attachment-vpc2
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: transit-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "attachment-vpc2"
     services.k8s.aws/region: "us-east-1"

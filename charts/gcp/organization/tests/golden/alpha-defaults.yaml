@@ -5,10 +5,8 @@ kind: ComputeOrganizationSecurityPolicyAssociation
 metadata:
   name: alpha-defaults-cloud-armor
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alpha-defaults"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "cloud_armor_policy"
 spec:
@@ -22,10 +20,8 @@ kind: ModelArmorFloorSetting
 metadata:
   name: alpha-defaults-model-armor
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alpha-defaults"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "model_armor_floor_setting"
     cnrm.cloud.google.com/deletion-policy: abandon
@@ -51,10 +47,8 @@ kind: SecurityCenterManagementSecurityHealthAnalyticsCustomModule
 metadata:
   name: alpha-defaults-sha-bare
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alpha-defaults"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "scc-sha-custom-module:bare"
 spec:

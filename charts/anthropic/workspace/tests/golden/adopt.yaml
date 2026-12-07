@@ -5,10 +5,8 @@ kind: Workspace
 metadata:
   name: adopt-workspace
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "adopt"
     app.kubernetes.io/name: workspace
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "workspace"
     krm.hfl.dev/deletion-policy: abandon
@@ -23,10 +21,8 @@ kind: WorkspaceMember
 metadata:
   name: adopt-member-alice
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "adopt"
     app.kubernetes.io/name: workspace
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "member-alice"
     krm.hfl.dev/deletion-policy: abandon

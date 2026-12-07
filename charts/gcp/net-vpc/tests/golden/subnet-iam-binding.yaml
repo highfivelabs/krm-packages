@@ -5,10 +5,8 @@ kind: ComputeNetwork
 metadata:
   name: subnet-iam-binding
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "subnet-iam-binding"
     app.kubernetes.io/name: net-vpc
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "network"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -26,10 +24,8 @@ kind: ComputeRoute
 metadata:
   name: subnet-iam-binding-route-directpath-googleapis
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "subnet-iam-binding"
     app.kubernetes.io/name: net-vpc
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "route:directpath-googleapis"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -48,10 +44,8 @@ kind: ComputeRoute
 metadata:
   name: subnet-iam-binding-route-private-googleapis
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "subnet-iam-binding"
     app.kubernetes.io/name: net-vpc
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "route:private-googleapis"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -70,10 +64,8 @@ kind: ComputeRoute
 metadata:
   name: subnet-iam-binding-route-restricted-googleapis
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "subnet-iam-binding"
     app.kubernetes.io/name: net-vpc
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "route:restricted-googleapis"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -92,10 +84,8 @@ kind: ComputeSubnetwork
 metadata:
   name: subnet-iam-binding-subnet-europe-west1-apps
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "subnet-iam-binding"
     app.kubernetes.io/name: net-vpc
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "subnet:europe-west1/apps"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -114,10 +104,8 @@ kind: IAMPartialPolicy
 metadata:
   name: subnet-iam-binding-subnet-europe-west1-apps-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "subnet-iam-binding"
     app.kubernetes.io/name: net-vpc
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "subnet:europe-west1/apps:iam"
 spec:

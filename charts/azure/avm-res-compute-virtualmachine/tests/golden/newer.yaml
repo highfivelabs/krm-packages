@@ -5,10 +5,8 @@ kind: ConfigurationAssignment
 metadata:
   name: newer-vm-maint-weekly
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "newer"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "maintenance_configuration_assignment:weekly"
 spec:
@@ -25,10 +23,8 @@ kind: Disk
 metadata:
   name: newer-disk-data
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "newer"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "data_disk:data"
 spec:
@@ -50,10 +46,8 @@ kind: ManagementLock
 metadata:
   name: newer-vm-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "newer"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "lock"
 spec:
@@ -69,10 +63,8 @@ kind: NetworkInterface
 metadata:
   name: newer-nic-nic0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "newer"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "network_interface:nic0"
 spec:
@@ -102,10 +94,8 @@ kind: PublicIPAddress
 metadata:
   name: newer-pip-nic0-ipc0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "newer"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "public_ip:nic0-ipc0"
 spec:
@@ -130,10 +120,8 @@ kind: RoleAssignment
 metadata:
   name: newer-vm-role-owner
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "newer"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "role-assignment-owner"
 spec:
@@ -150,10 +138,8 @@ kind: Schedule
 metadata:
   name: newer-vm-shutdown-nightly
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "newer"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "shutdown_schedule:nightly"
 spec:
@@ -178,10 +164,8 @@ kind: VirtualMachine
 metadata:
   name: newer-vm
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "newer"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "virtual_machine"
 spec:
@@ -246,10 +230,8 @@ kind: VirtualMachinesExtension
 metadata:
   name: newer-vm-ext-script
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "newer"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "extension:script"
 spec:
@@ -270,10 +252,8 @@ kind: VirtualMachinesRunCommand
 metadata:
   name: newer-vm-run-hello
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "newer"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "run_command:hello"
 spec:

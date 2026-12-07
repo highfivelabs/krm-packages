@@ -54,10 +54,8 @@ kcc.metadata: the metadata of one Config Connector object.
 {{- define "kcc.metadata" -}}
 name: {{ .name }}
 labels:
-  app.kubernetes.io/managed-by: {{ .root.Release.Service }}
   app.kubernetes.io/instance: {{ .root.Release.Name | quote }}
   app.kubernetes.io/name: {{ .root.Chart.Name }}
-  app.kubernetes.io/version: {{ .root.Chart.Version | quote }}
 {{- range $k, $v := (include "kcc.labels" (list .root (.labels | default dict)) | fromJson) }}
   {{ $k }}: {{ $v | quote }}
 {{- end }}
@@ -101,7 +99,7 @@ app.kubernetes.io keys, stops the render.
 {{- $gcpValue := "^([a-z0-9]([a-z0-9_-]{0,61}[a-z0-9])?)?$" -}}
 {{- $k8sKey := "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$" -}}
 {{- $k8sValue := "^([A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?)?$" -}}
-{{- $standard := list "app.kubernetes.io/managed-by" "app.kubernetes.io/instance" "app.kubernetes.io/name" "app.kubernetes.io/version" -}}
+{{- $standard := list "app.kubernetes.io/instance" "app.kubernetes.io/name" -}}
 {{- /* A tags value that is a list is a module's own variable of that name
 (gke-nodepool's network tags), not cloud labels: the chart maps it. */ -}}
 {{- $tags := $root.Values.tags | default dict -}}

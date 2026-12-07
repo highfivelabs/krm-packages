@@ -5,10 +5,8 @@ kind: NetworkSecurityAuthzPolicy
 metadata:
   name: iap-dry-run-authz-policy-iap
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iap-dry-run"
     app.kubernetes.io/name: geap-agent-gateway
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "iap_policy"
     cnrm.cloud.google.com/project-id: "my-project-id"
@@ -33,10 +31,8 @@ kind: NetworkServicesAgentGateway
 metadata:
   name: iap-dry-run
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iap-dry-run"
     app.kubernetes.io/name: geap-agent-gateway
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "gateway"
     cnrm.cloud.google.com/project-id: "my-project-id"
@@ -55,10 +51,8 @@ kind: NetworkServicesAuthzExtension
 metadata:
   name: iap-dry-run-authz-extension-iap
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iap-dry-run"
     app.kubernetes.io/name: geap-agent-gateway
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "iap_extension"
     cnrm.cloud.google.com/project-id: "my-project-id"

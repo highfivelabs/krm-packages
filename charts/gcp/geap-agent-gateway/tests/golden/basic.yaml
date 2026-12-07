@@ -5,10 +5,8 @@ kind: NetworkSecurityAuthzPolicy
 metadata:
   name: basic-authz-policy-iap
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: geap-agent-gateway
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "iap_policy"
     cnrm.cloud.google.com/project-id: "my-project-id"
@@ -33,10 +31,8 @@ kind: NetworkServicesAgentGateway
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: geap-agent-gateway
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "gateway"
     cnrm.cloud.google.com/project-id: "my-project-id"
@@ -55,10 +51,8 @@ kind: NetworkServicesAuthzExtension
 metadata:
   name: basic-authz-extension-iap
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: geap-agent-gateway
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "iap_extension"
     cnrm.cloud.google.com/project-id: "my-project-id"

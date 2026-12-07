@@ -5,10 +5,8 @@ kind: BinaryAuthorizationAttestor
 metadata:
   name: basic-attestor-test
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: binauthz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "attestor:test"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -28,10 +26,8 @@ kind: BinaryAuthorizationPolicy
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: binauthz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -54,10 +50,8 @@ kind: ContainerAnalysisNote
 metadata:
   name: basic-note-test
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: binauthz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "note:test"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -73,10 +67,8 @@ kind: IAMBinding
 metadata:
   name: basic-attestor-test-iam-roles-viewer-3df57117
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: binauthz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "attestor-iam:test/roles/viewer"
     cnrm.cloud.google.com/project-id: "my-project"

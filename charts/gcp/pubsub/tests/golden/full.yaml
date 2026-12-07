@@ -5,10 +5,8 @@ kind: IAMBinding
 metadata:
   name: full-iam-binding-viewers
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "iam-binding-viewers"
@@ -27,10 +25,8 @@ kind: IAMPartialPolicy
 metadata:
   name: full-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "iam"
@@ -50,10 +46,8 @@ kind: IAMPartialPolicy
 metadata:
   name: full-sub-pull-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "subscription:pull:iam"
@@ -73,10 +67,8 @@ kind: IAMPolicyMember
 metadata:
   name: full-iam-admin
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "iam-additive-admin"
@@ -94,10 +86,8 @@ kind: IAMPolicyMember
 metadata:
   name: full-sub-pull-iam-viewer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "subscription:pull:iam-additive-viewer"
@@ -115,10 +105,8 @@ kind: PubSubSchema
 metadata:
   name: full-schema
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "schema"
@@ -137,10 +125,8 @@ kind: PubSubSubscription
 metadata:
   name: full-sub-bq-sub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "subscription:bq-sub"
@@ -163,10 +149,8 @@ kind: PubSubSubscription
 metadata:
   name: full-sub-gcs-sub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "subscription:gcs-sub"
@@ -192,10 +176,8 @@ kind: PubSubSubscription
 metadata:
   name: full-sub-pull
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
     team: "data"
   annotations:
@@ -226,10 +208,8 @@ kind: PubSubSubscription
 metadata:
   name: full-sub-push
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "subscription:push"
@@ -254,10 +234,8 @@ kind: PubSubTopic
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "topic"

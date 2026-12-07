@@ -5,10 +5,8 @@ kind: ComputeBackendService
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-int
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "backend_service"
@@ -61,10 +59,8 @@ kind: ComputeForwardingRule
 metadata:
   name: full-fr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-int
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "forwarding_rule:"
@@ -94,10 +90,8 @@ kind: ComputeForwardingRule
 metadata:
   name: full-fr-ipv6
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-int
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "forwarding_rule:ipv6"
@@ -127,10 +121,8 @@ kind: ComputeHealthCheck
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-int
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "health_check"
@@ -157,10 +149,8 @@ kind: ComputeInstanceGroup
 metadata:
   name: full-group-my-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-int
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "group:my-group"
@@ -182,10 +172,8 @@ kind: ComputeServiceAttachment
 metadata:
   name: full-psc
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-int
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "service_attachment:"

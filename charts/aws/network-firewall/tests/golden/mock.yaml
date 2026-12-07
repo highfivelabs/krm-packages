@@ -5,10 +5,8 @@ kind: Firewall
 metadata:
   name: mock-firewall
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: network-firewall
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "firewall"
     services.k8s.aws/region: "us-east-1"
@@ -33,10 +31,8 @@ kind: FirewallPolicy
 metadata:
   name: mock-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: network-firewall
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy"
     services.k8s.aws/region: "us-east-1"

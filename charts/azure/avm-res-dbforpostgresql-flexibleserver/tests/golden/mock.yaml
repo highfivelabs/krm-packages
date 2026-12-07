@@ -5,10 +5,8 @@ kind: FlexibleServer
 metadata:
   name: mock-psql
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "server"
 spec:
@@ -44,10 +42,8 @@ kind: FlexibleServersAdministrator
 metadata:
   name: mock-psql-admin-aso
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "ad_administrator:aso"
 spec:
@@ -64,10 +60,8 @@ kind: FlexibleServersConfiguration
 metadata:
   name: mock-psql-config-slow
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "server_configuration:slow"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -84,10 +78,8 @@ kind: FlexibleServersDatabase
 metadata:
   name: mock-psql-db-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "database:app"
 spec:
@@ -101,10 +93,8 @@ kind: FlexibleServersFirewallRule
 metadata:
   name: mock-psql-fw-office
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall_rule:office"
 spec:

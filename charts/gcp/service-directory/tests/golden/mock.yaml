@@ -5,10 +5,8 @@ kind: IAMPartialPolicy
 metadata:
   name: mock-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: service-directory
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam"
@@ -28,10 +26,8 @@ kind: IAMPartialPolicy
 metadata:
   name: mock-service-web-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: service-directory
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "service:web/iam"
@@ -51,10 +47,8 @@ kind: ServiceDirectoryEndpoint
 metadata:
   name: mock-endpoint-web-a-c271e362
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: service-directory
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
     zone: "b"
   annotations:
@@ -73,10 +67,8 @@ kind: ServiceDirectoryNamespace
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: service-directory
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "namespace"
@@ -92,10 +84,8 @@ kind: ServiceDirectoryService
 metadata:
   name: mock-service-web
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: service-directory
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
     tier: "frontend"
   annotations:

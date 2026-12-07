@@ -5,10 +5,8 @@ kind: CacheCluster
 metadata:
   name: cluster-in-group-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cluster-in-group"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "cluster"
 spec:
@@ -27,10 +25,8 @@ kind: CacheSubnetGroup
 metadata:
   name: cluster-in-group-subnet-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cluster-in-group"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "subnet-group"
 spec:
@@ -48,10 +44,8 @@ kind: ReplicationGroup
 metadata:
   name: cluster-in-group-replication-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cluster-in-group"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "replication-group"
 spec:
@@ -79,10 +73,8 @@ kind: SecurityGroup
 metadata:
   name: cluster-in-group-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cluster-in-group"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "security-group"
 spec:

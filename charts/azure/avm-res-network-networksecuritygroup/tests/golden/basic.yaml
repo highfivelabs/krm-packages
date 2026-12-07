@@ -5,10 +5,8 @@ kind: NetworkSecurityGroup
 metadata:
   name: basic-nsg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-res-network-networksecuritygroup
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "network_security_group"
 spec:
@@ -23,10 +21,8 @@ kind: NetworkSecurityGroupsSecurityRule
 metadata:
   name: basic-rule-https
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-res-network-networksecuritygroup
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security_rule:https"
 spec:

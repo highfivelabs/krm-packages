@@ -5,10 +5,8 @@ kind: CacheCluster
 metadata:
   name: memcached-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "memcached"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "cluster"
 spec:
@@ -40,10 +38,8 @@ kind: CacheSubnetGroup
 metadata:
   name: memcached-subnet-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "memcached"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "subnet-group"
 spec:
@@ -62,10 +58,8 @@ kind: SecurityGroup
 metadata:
   name: memcached-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "memcached"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "security-group"
 spec:

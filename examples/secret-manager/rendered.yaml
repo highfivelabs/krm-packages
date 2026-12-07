@@ -6,10 +6,8 @@ kind: IAMPartialPolicy
 metadata:
   name: secret-manager-dev-secret-manager-test-auto-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "secret-manager-dev-secret-manager"
     app.kubernetes.io/name: secret-manager
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "secret:test-auto:iam"
 spec:
@@ -28,10 +26,8 @@ kind: SecretManagerSecret
 metadata:
   name: secret-manager-dev-secret-manager-test-auto
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "secret-manager-dev-secret-manager"
     app.kubernetes.io/name: secret-manager
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "secret:test-auto"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -46,10 +42,8 @@ kind: SecretManagerSecret
 metadata:
   name: secret-manager-dev-secret-manager-test-user
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "secret-manager-dev-secret-manager"
     app.kubernetes.io/name: secret-manager
-    app.kubernetes.io/version: "0.2.0"
     app: "checkout"
   annotations:
     hfl.dev/id: "secret:test-user"

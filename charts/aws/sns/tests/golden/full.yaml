@@ -5,10 +5,8 @@ kind: Subscription
 metadata:
   name: full-subscription-email
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: sns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "subscriptions/email"
     services.k8s.aws/region: "us-east-1"
@@ -27,10 +25,8 @@ kind: Subscription
 metadata:
   name: full-subscription-firehose
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: sns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "subscriptions/firehose"
     services.k8s.aws/region: "us-east-1"
@@ -49,10 +45,8 @@ kind: Subscription
 metadata:
   name: full-subscription-sqs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: sns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "subscriptions/sqs"
     services.k8s.aws/region: "us-east-1"
@@ -73,10 +67,8 @@ kind: Topic
 metadata:
   name: full-topic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: sns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "topic"
     services.k8s.aws/region: "us-east-1"

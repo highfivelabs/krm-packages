@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: full-monitoring-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "enhanced-monitoring-role"
 spec:
@@ -29,10 +27,8 @@ kind: DBCluster
 metadata:
   name: full-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
     services.k8s.aws/region: "eu-west-1"
@@ -100,10 +96,8 @@ kind: DBClusterEndpoint
 metadata:
   name: full-endpoint-excluded
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "endpoint-excluded"
     services.k8s.aws/region: "eu-west-1"
@@ -125,10 +119,8 @@ kind: DBClusterEndpoint
 metadata:
   name: full-endpoint-static
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "endpoint-static"
     services.k8s.aws/region: "eu-west-1"
@@ -152,10 +144,8 @@ kind: DBClusterParameterGroup
 metadata:
   name: full-cluster-parameter-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-cluster-parameter-group"
     services.k8s.aws/region: "eu-west-1"
@@ -176,10 +166,8 @@ kind: DBInstance
 metadata:
   name: full-instance-analytics
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "instance-analytics"
     services.k8s.aws/region: "eu-west-1"
@@ -212,10 +200,8 @@ kind: DBInstance
 metadata:
   name: full-instance-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "instance-reader"
     services.k8s.aws/region: "eu-west-1"
@@ -250,10 +236,8 @@ kind: DBInstance
 metadata:
   name: full-instance-writer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "instance-writer"
     services.k8s.aws/region: "eu-west-1"
@@ -286,10 +270,8 @@ kind: DBParameterGroup
 metadata:
   name: full-db-parameter-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-parameter-group"
     services.k8s.aws/region: "eu-west-1"
@@ -309,10 +291,8 @@ kind: DBRoleAssociation
 metadata:
   name: full-role-association-lambda
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role-association-lambda"
     services.k8s.aws/region: "eu-west-1"
@@ -329,10 +309,8 @@ kind: DBRoleAssociation
 metadata:
   name: full-role-association-s3import-dd939dac
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role-association-s3Import"
     services.k8s.aws/region: "eu-west-1"
@@ -349,10 +327,8 @@ kind: DBSubnetGroup
 metadata:
   name: full-subnet-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-subnet-group"
     services.k8s.aws/region: "eu-west-1"
@@ -372,10 +348,8 @@ kind: LogGroup
 metadata:
   name: full-log-audit
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group-audit"
     services.k8s.aws/region: "eu-west-1"
@@ -393,10 +367,8 @@ kind: LogGroup
 metadata:
   name: full-log-error
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group-error"
     services.k8s.aws/region: "eu-west-1"
@@ -414,10 +386,8 @@ kind: LogGroup
 metadata:
   name: full-log-slowquery
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group-slowquery"
     services.k8s.aws/region: "eu-west-1"
@@ -435,10 +405,8 @@ kind: ScalableTarget
 metadata:
   name: full-autoscaling-target
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "autoscaling-target"
     services.k8s.aws/region: "eu-west-1"
@@ -455,10 +423,8 @@ kind: ScalingPolicy
 metadata:
   name: full-autoscaling-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "autoscaling-policy"
     services.k8s.aws/region: "eu-west-1"
@@ -483,10 +449,8 @@ kind: SecurityGroup
 metadata:
   name: full-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
     services.k8s.aws/region: "eu-west-1"

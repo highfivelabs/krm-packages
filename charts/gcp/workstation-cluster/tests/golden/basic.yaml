@@ -5,10 +5,8 @@ kind: Workstation
 metadata:
   name: basic-ws-my-workstation-config-my-workstation
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: workstation-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "workstation:my-workstation-config-my-workstation"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -26,10 +24,8 @@ kind: WorkstationCluster
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: workstation-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "cluster"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -49,10 +45,8 @@ kind: WorkstationConfig
 metadata:
   name: basic-config-my-workstation-config
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: workstation-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "config:my-workstation-config"
     cnrm.cloud.google.com/project-id: "my-project"

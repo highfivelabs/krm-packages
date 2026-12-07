@@ -5,10 +5,8 @@ kind: PrivateEndpoint
 metadata:
   name: mock-kv-pe-pe
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-keyvault-vault
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:pe"
 spec:
@@ -35,10 +33,8 @@ kind: PrivateEndpointsPrivateDnsZoneGroup
 metadata:
   name: mock-kv-pe-pe-dns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-keyvault-vault
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:pe/dns_zone_group"
 spec:
@@ -56,10 +52,8 @@ kind: Vault
 metadata:
   name: mock-kv
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-keyvault-vault
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "vault"
 spec:
@@ -91,10 +85,8 @@ kind: VaultKey
 metadata:
   name: mock-key-k
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-keyvault-vault
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "key:k"
 spec:
@@ -114,10 +106,8 @@ kind: VaultSecret
 metadata:
   name: mock-secret-s
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-keyvault-vault
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "secret:s"
 spec:

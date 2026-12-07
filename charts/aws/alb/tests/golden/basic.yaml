@@ -5,10 +5,8 @@ kind: Listener
 metadata:
   name: basic-listener-ex-http-https-redirect
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "listener-ex-http-https-redirect"
 spec:
@@ -35,10 +33,8 @@ kind: Listener
 metadata:
   name: basic-listener-ex-https
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "listener-ex-https"
 spec:
@@ -67,10 +63,8 @@ kind: LoadBalancer
 metadata:
   name: basic-lb
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "load-balancer"
 spec:
@@ -105,10 +99,8 @@ kind: Rule
 metadata:
   name: basic-rule-ex-https-ex-fixed
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "rule-ex-https/ex-fixed"
 spec:
@@ -144,10 +136,8 @@ kind: SecurityGroup
 metadata:
   name: basic-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
 spec:
@@ -181,10 +171,8 @@ kind: TargetGroup
 metadata:
   name: basic-tg-ex-instance
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "target-group-ex-instance"
 spec:

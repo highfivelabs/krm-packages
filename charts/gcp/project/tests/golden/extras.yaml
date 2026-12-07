@@ -5,10 +5,8 @@ kind: Service
 metadata:
   name: extras-service-compute
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "extras"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "service:compute.googleapis.com"
     cnrm.cloud.google.com/disable-dependent-services: "false"
@@ -24,10 +22,8 @@ kind: ComputeSharedVPCHostProject
 metadata:
   name: extras-shared-vpc-host
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "extras"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "shared_vpc_host"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -38,10 +34,8 @@ kind: ComputeSharedVPCServiceProject
 metadata:
   name: extras-shared-vpc-service-service-project-1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "extras"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "shared_vpc_service_project:service-project-1"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -55,10 +49,8 @@ kind: ComputeSharedVPCServiceProject
 metadata:
   name: extras-shared-vpc-service-projects-service-project-2-7d2f505a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "extras"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "shared_vpc_service_project:projects/service-project-2"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -72,10 +64,8 @@ kind: IAMAuditConfig
 metadata:
   name: extras-audit-allservices-ff0cc05b
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "extras"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "data-access:allServices"
 spec:
@@ -94,10 +84,8 @@ kind: IAMAuditConfig
 metadata:
   name: extras-audit-storage-googleapis-com-21ddd306
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "extras"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "data-access:storage.googleapis.com"
 spec:
@@ -116,10 +104,8 @@ kind: IAMCustomRole
 metadata:
   name: extras-role-myotherrole-6c82a9e5
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "extras"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "custom-role:myOtherRole"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -137,10 +123,8 @@ kind: IAMCustomRole
 metadata:
   name: extras-role-myrole-acc56f78
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "extras"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "custom-role:myRole"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -158,10 +142,8 @@ kind: LoggingLogExclusion
 metadata:
   name: extras-exclusion-no-gce-instances
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "extras"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "logging-exclusion:no-gce-instances"
 spec:
@@ -177,10 +159,8 @@ kind: Project
 metadata:
   name: extras
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "extras"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "project"
     cnrm.cloud.google.com/auto-create-network: "false"
@@ -198,10 +178,8 @@ kind: TagsTagBinding
 metadata:
   name: extras-tag-env
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "extras"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "tag-binding:env"
 spec:

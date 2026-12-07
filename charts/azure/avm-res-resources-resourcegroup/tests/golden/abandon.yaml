@@ -5,10 +5,8 @@ kind: ManagementLock
 metadata:
   name: abandon-rg-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "abandon"
     app.kubernetes.io/name: avm-res-resources-resourcegroup
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "lock"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -26,10 +24,8 @@ kind: ResourceGroup
 metadata:
   name: abandon-rg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "abandon"
     app.kubernetes.io/name: avm-res-resources-resourcegroup
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "resource_group"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -43,10 +39,8 @@ kind: RoleAssignment
 metadata:
   name: abandon-rg-role-ops
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "abandon"
     app.kubernetes.io/name: avm-res-resources-resourcegroup
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role-assignment-ops"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete

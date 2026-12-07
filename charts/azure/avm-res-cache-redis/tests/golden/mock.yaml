@@ -5,10 +5,8 @@ kind: Redis
 metadata:
   name: mock-redis
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-cache-redis
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cache"
 spec:
@@ -37,10 +35,8 @@ kind: RedisAccessPolicy
 metadata:
   name: mock-redis-policy-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-cache-redis
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "access_policy:reader"
 spec:
@@ -55,10 +51,8 @@ kind: RedisAccessPolicyAssignment
 metadata:
   name: mock-redis-assign-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-cache-redis
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "access_policy_assignment:app"
 spec:
@@ -75,10 +69,8 @@ kind: RedisFirewallRule
 metadata:
   name: mock-redis-fw-doc
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-cache-redis
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "firewall_rule:doc"
 spec:
@@ -94,10 +86,8 @@ kind: RedisPatchSchedule
 metadata:
   name: mock-redis-patch
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-cache-redis
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "patch_schedule"
 spec:

@@ -5,10 +5,8 @@ kind: NetworkInterface
 metadata:
   name: mock-windows-nic-nic0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock-windows"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "network_interface:nic0"
 spec:
@@ -35,10 +33,8 @@ kind: VirtualMachine
 metadata:
   name: mock-windows-vm
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock-windows"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "virtual_machine"
 spec:
@@ -96,10 +92,8 @@ kind: VirtualMachinesRunCommand
 metadata:
   name: mock-windows-vm-run-whoami
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock-windows"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "run_command:whoami"
 spec:

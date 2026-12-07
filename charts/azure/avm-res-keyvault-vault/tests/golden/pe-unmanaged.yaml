@@ -5,10 +5,8 @@ kind: ManagementLock
 metadata:
   name: pe-unmanaged-kv-pe-pe-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pe-unmanaged"
     app.kubernetes.io/name: avm-res-keyvault-vault
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:pe/lock"
 spec:
@@ -25,10 +23,8 @@ kind: PrivateEndpoint
 metadata:
   name: pe-unmanaged-kv-pe-pe
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pe-unmanaged"
     app.kubernetes.io/name: avm-res-keyvault-vault
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:pe"
 spec:
@@ -55,10 +51,8 @@ kind: Vault
 metadata:
   name: pe-unmanaged-kv
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pe-unmanaged"
     app.kubernetes.io/name: avm-res-keyvault-vault
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "vault"
 spec:

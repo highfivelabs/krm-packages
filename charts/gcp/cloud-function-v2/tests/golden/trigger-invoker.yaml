@@ -5,10 +5,8 @@ kind: CloudFunctions2Function
 metadata:
   name: trigger-invoker
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "trigger-invoker"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "function"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -48,10 +46,8 @@ kind: IAMPolicyMember
 metadata:
   name: trigger-invoker-invoker
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "trigger-invoker"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "invoker"
 spec:
@@ -70,10 +66,8 @@ kind: IAMPolicyMember
 metadata:
   name: trigger-invoker-sa-roles-logging-logwriter-f191c91d
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "trigger-invoker"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/logging.logWriter"
 spec:
@@ -92,10 +86,8 @@ kind: IAMPolicyMember
 metadata:
   name: trigger-invoker-sa-roles-monitoring-metricwriter-c1f22603
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "trigger-invoker"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/monitoring.metricWriter"
 spec:
@@ -114,10 +106,8 @@ kind: IAMServiceAccount
 metadata:
   name: trigger-invoker-trigger
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "trigger-invoker"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "trigger_service_account"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -131,10 +121,8 @@ kind: IAMServiceAccount
 metadata:
   name: trigger-invoker-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "trigger-invoker"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"

@@ -5,10 +5,8 @@ kind: DiagnosticSetting
 metadata:
   name: full-psql-diag-law
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "diagnostic-setting-law"
 spec:
@@ -33,10 +31,8 @@ kind: FlexibleServer
 metadata:
   name: full-psql
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "server"
 spec:
@@ -98,10 +94,8 @@ kind: FlexibleServersAdministrator
 metadata:
   name: full-psql-admin-dba
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "ad_administrator:dba"
 spec:
@@ -118,10 +112,8 @@ kind: FlexibleServersConfiguration
 metadata:
   name: full-psql-config-slow
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "server_configuration:slow"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -138,10 +130,8 @@ kind: FlexibleServersDatabase
 metadata:
   name: full-psql-db-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "database:app"
 spec:
@@ -157,10 +147,8 @@ kind: FlexibleServersDatabase
 metadata:
   name: full-psql-db-reports
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "database:reports"
 spec:
@@ -174,10 +162,8 @@ kind: FlexibleServersFirewallRule
 metadata:
   name: full-psql-fw-office
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall_rule:office"
 spec:
@@ -193,10 +179,8 @@ kind: FlexibleServersVirtualEndpoint
 metadata:
   name: full-psql-ve-rw
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "virtual_endpoint:rw"
 spec:
@@ -213,10 +197,8 @@ kind: ManagementLock
 metadata:
   name: full-psql-pe-hub-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:hub/lock"
 spec:
@@ -234,10 +216,8 @@ kind: ManagementLock
 metadata:
   name: full-psql-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "lock"
 spec:
@@ -255,10 +235,8 @@ kind: PrivateEndpoint
 metadata:
   name: full-psql-pe-hub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:hub"
 spec:
@@ -294,10 +272,8 @@ kind: PrivateEndpointsPrivateDnsZoneGroup
 metadata:
   name: full-psql-pe-hub-dns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:hub/dns_zone_group"
 spec:
@@ -315,10 +291,8 @@ kind: RoleAssignment
 metadata:
   name: full-psql-pe-hub-role-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:hub/role-assignment-reader"
 spec:
@@ -336,10 +310,8 @@ kind: RoleAssignment
 metadata:
   name: full-psql-role-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "role-assignment-reader"
 spec:

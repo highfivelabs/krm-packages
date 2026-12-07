@@ -5,10 +5,8 @@ kind: Alias
 metadata:
   name: replica-alias-replica
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "replica"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "alias-replica"
     services.k8s.aws/region: "eu-west-1"
@@ -22,10 +20,8 @@ kind: ReplicaKey
 metadata:
   name: replica-key
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "replica"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "key"
     services.k8s.aws/region: "us-east-1"

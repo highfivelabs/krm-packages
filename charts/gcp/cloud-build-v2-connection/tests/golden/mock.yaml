@@ -5,10 +5,8 @@ kind: CloudBuildConnection
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-build-v2-connection
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "connection"
@@ -30,10 +28,8 @@ kind: IAMBinding
 metadata:
   name: mock-iam-roles-cloudbuild-connectionviewer-76163764
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-build-v2-connection
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam:roles/cloudbuild.connectionViewer"

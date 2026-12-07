@@ -6,10 +6,8 @@ kind: APIGatewayAPI
 metadata:
   name: api-gateway-dev-gateway
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "api-gateway-dev-gateway"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "api"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -25,10 +23,8 @@ kind: APIGatewayAPIConfig
 metadata:
   name: api-gateway-dev-gateway-config-ea2f1bc9
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "api-gateway-dev-gateway"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "api_config"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -51,10 +47,8 @@ kind: APIGatewayGateway
 metadata:
   name: api-gateway-dev-gateway-gateway
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "api-gateway-dev-gateway"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "gateway"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -72,10 +66,8 @@ kind: IAMBinding
 metadata:
   name: api-gateway-dev-gateway-iam-roles-apigateway-viewer-fe717773
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "api-gateway-dev-gateway"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam:api/roles/apigateway.viewer"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -94,10 +86,8 @@ kind: IAMBinding
 metadata:
   name: api-gateway-dev-gateway-config-ea2f1bc9-iam-roles-apig-5e64f544
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "api-gateway-dev-gateway"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam:api_config/roles/apigateway.viewer"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -116,10 +106,8 @@ kind: IAMBinding
 metadata:
   name: api-gateway-dev-gateway-gateway-iam-roles-apigateway-v-87deb070
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "api-gateway-dev-gateway"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam:gateway/roles/apigateway.viewer"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -138,10 +126,8 @@ kind: IAMServiceAccount
 metadata:
   name: api-gateway-dev-gateway-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "api-gateway-dev-gateway"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "myproject"

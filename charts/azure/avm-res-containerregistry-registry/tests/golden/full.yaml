@@ -5,10 +5,8 @@ kind: DiagnosticSetting
 metadata:
   name: full-acr-diag-law
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "diagnostic-setting-law"
 spec:
@@ -32,10 +30,8 @@ kind: ManagementLock
 metadata:
   name: full-acr-pe-hub-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:hub/lock"
 spec:
@@ -53,10 +49,8 @@ kind: ManagementLock
 metadata:
   name: full-acr-pe-spoke-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:spoke/lock"
 spec:
@@ -74,10 +68,8 @@ kind: ManagementLock
 metadata:
   name: full-acr-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "lock"
 spec:
@@ -95,10 +87,8 @@ kind: PrivateEndpoint
 metadata:
   name: full-acr-pe-hub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:hub"
 spec:
@@ -134,10 +124,8 @@ kind: PrivateEndpoint
 metadata:
   name: full-acr-pe-spoke
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:spoke"
 spec:
@@ -162,10 +150,8 @@ kind: PrivateEndpointsPrivateDnsZoneGroup
 metadata:
   name: full-acr-pe-hub-dns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:hub/dns_zone_group"
 spec:
@@ -183,10 +169,8 @@ kind: PrivateEndpointsPrivateDnsZoneGroup
 metadata:
   name: full-acr-pe-spoke-dns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:spoke/dns_zone_group"
 spec:
@@ -204,10 +188,8 @@ kind: RegistriesCredentialSet
 metadata:
   name: full-credset-hub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "credential_set:hub"
 spec:
@@ -228,10 +210,8 @@ kind: RegistriesScopeMap
 metadata:
   name: full-scopemap-pull
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "scope_map:pull"
 spec:
@@ -249,10 +229,8 @@ kind: RegistriesToken
 metadata:
   name: full-token-pull-ci
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "scope_map:pull:token:ci"
 spec:
@@ -271,10 +249,8 @@ kind: RegistriesToken
 metadata:
   name: full-token-pull-old
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "scope_map:pull:token:old"
 spec:
@@ -293,10 +269,8 @@ kind: Registry
 metadata:
   name: full-acr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "registry"
 spec:
@@ -353,10 +327,8 @@ kind: RegistryCacheRule
 metadata:
   name: full-cache-hub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "cache_rule:hub"
 spec:
@@ -374,10 +346,8 @@ kind: RegistryCacheRule
 metadata:
   name: full-cache-mcr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "cache_rule:mcr"
 spec:
@@ -395,10 +365,8 @@ kind: RegistryReplication
 metadata:
   name: full-replica-northeurope
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "georeplication:northeurope"
 spec:
@@ -417,10 +385,8 @@ kind: RegistryReplication
 metadata:
   name: full-replica-swedencentral
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "georeplication:swedencentral"
 spec:
@@ -437,10 +403,8 @@ kind: RoleAssignment
 metadata:
   name: full-acr-role-pull
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "role-assignment-pull"
 spec:

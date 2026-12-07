@@ -5,10 +5,8 @@ kind: ManagementLock
 metadata:
   name: full-rt-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-routetable
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "lock"
 spec:
@@ -26,10 +24,8 @@ kind: RoleAssignment
 metadata:
   name: full-rt-role-deployer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-routetable
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role-assignment-deployer"
 spec:
@@ -48,10 +44,8 @@ kind: RoleAssignment
 metadata:
   name: full-rt-role-netops
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-routetable
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role-assignment-netops"
 spec:
@@ -70,10 +64,8 @@ kind: RouteTable
 metadata:
   name: full-rt
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-routetable
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route_table"
 spec:
@@ -91,10 +83,8 @@ kind: RouteTablesRoute
 metadata:
   name: full-route-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-routetable
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route:default"
 spec:
@@ -111,10 +101,8 @@ kind: RouteTablesRoute
 metadata:
   name: full-route-drop
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-routetable
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route:drop"
 spec:
@@ -130,10 +118,8 @@ kind: RouteTablesRoute
 metadata:
   name: full-route-gw
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-routetable
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route:gw"
 spec:
@@ -149,10 +135,8 @@ kind: RouteTablesRoute
 metadata:
   name: full-route-local
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-routetable
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route:local"
 spec:
@@ -168,10 +152,8 @@ kind: RouteTablesRoute
 metadata:
   name: full-route-monitor
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-routetable
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route:monitor"
 spec:

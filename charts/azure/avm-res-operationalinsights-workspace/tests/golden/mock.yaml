@@ -5,10 +5,8 @@ kind: PrivateEndpoint
 metadata:
   name: mock-law-pe-ampls
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-operationalinsights-workspace
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:ampls"
 spec:
@@ -31,10 +29,8 @@ kind: PrivateEndpointsPrivateDnsZoneGroup
 metadata:
   name: mock-law-pe-ampls-dns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-operationalinsights-workspace
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:ampls/dns_zone_group"
 spec:
@@ -52,10 +48,8 @@ kind: PrivateLinkScope
 metadata:
   name: mock-ampls-ampls
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-operationalinsights-workspace
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "monitor_private_link_scope:ampls"
 spec:
@@ -75,10 +69,8 @@ kind: PrivateLinkScopesScopedResource
 metadata:
   name: mock-ampls-ampls-scoped
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-operationalinsights-workspace
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "monitor_private_link_scope:ampls:scoped_service"
 spec:
@@ -94,10 +86,8 @@ kind: Workspace
 metadata:
   name: mock-law
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-operationalinsights-workspace
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "workspace"
 spec:
@@ -121,10 +111,8 @@ kind: WorkspacesDataExport
 metadata:
   name: mock-export-storage
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-operationalinsights-workspace
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "data_export:storage"
 spec:
@@ -144,10 +132,8 @@ kind: WorkspacesLinkedStorageAccount
 metadata:
   name: mock-linked-storage-query
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-operationalinsights-workspace
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "linked_storage_account:query"
 spec:
@@ -163,10 +149,8 @@ kind: WorkspacesTable
 metadata:
   name: mock-table-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-operationalinsights-workspace
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "table:app"
 spec:
@@ -188,10 +172,8 @@ kind: WorkspacesTable
 metadata:
   name: mock-table-update-heartbeat-fce3fb12
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-operationalinsights-workspace
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "table_update:heartbeat"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete

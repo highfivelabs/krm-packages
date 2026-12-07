@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: auto-cluster-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "auto"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster-role"
 spec:
@@ -29,10 +27,8 @@ kind: Role
 metadata:
   name: auto-node-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "auto"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node-role"
 spec:
@@ -53,10 +49,8 @@ kind: Cluster
 metadata:
   name: auto-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "auto"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
 spec:
@@ -100,10 +94,8 @@ kind: Policy
 metadata:
   name: auto-auto-mode-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "auto"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "auto-mode-policy"
 spec:
@@ -117,10 +109,8 @@ kind: SecurityGroup
 metadata:
   name: auto-cluster-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "auto"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
 spec:
@@ -137,10 +127,8 @@ kind: SecurityGroup
 metadata:
   name: auto-node-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "auto"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node-security-group"
 spec:

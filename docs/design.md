@@ -396,8 +396,12 @@ plan time too (a blocking finding), so the chart's check is the early copy.
   chart's `labels`). Config Connector copies unprefixed labels to the cloud
   resource and skips prefixed ones, so Bundt's `hfl.dev/*` and ApplySet
   labels never reach the cloud.
-- Every object carries `hfl.dev/id` (below) and the standard
-  `app.kubernetes.io/*` labels.
+- Every object carries `hfl.dev/id` (below) and two standard labels,
+  `app.kubernetes.io/name` (the chart) and `app.kubernetes.io/instance`
+  (the release). Not `managed-by`: Bundt applies the objects, not Helm, and
+  the ApplySet labels already say what manages them. Not `version`: the
+  chart's version is in its Package and Chart.yaml, and a label carrying it
+  would change every object on every release.
 
 ### Outputs
 

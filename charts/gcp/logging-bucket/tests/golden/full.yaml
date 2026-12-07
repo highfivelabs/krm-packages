@@ -5,10 +5,8 @@ kind: LoggingLogBucket
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: logging-bucket
-    app.kubernetes.io/version: "0.3.0"
     env: "prod"
   annotations:
     hfl.dev/id: "bucket"
@@ -30,10 +28,8 @@ kind: LoggingLogView
 metadata:
   name: full-view-stdout
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: logging-bucket
-    app.kubernetes.io/version: "0.3.0"
     env: "prod"
   annotations:
     hfl.dev/id: "view:stdout"
@@ -55,10 +51,8 @@ kind: TagsTagBinding
 metadata:
   name: full-tag-env
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: logging-bucket
-    app.kubernetes.io/version: "0.3.0"
     env: "prod"
   annotations:
     hfl.dev/id: "tag:env"

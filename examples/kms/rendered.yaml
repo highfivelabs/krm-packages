@@ -6,10 +6,8 @@ kind: IAMPartialPolicy
 metadata:
   name: kms-dev-kms-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "kms-dev-kms"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -28,10 +26,8 @@ kind: IAMPolicyMember
 metadata:
   name: kms-dev-kms-key-data-iam-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "kms-dev-kms"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "key:data:iam-additive-app"
 spec:
@@ -48,10 +44,8 @@ kind: KMSCryptoKey
 metadata:
   name: kms-dev-kms-key-data
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "kms-dev-kms"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "key:data"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -68,10 +62,8 @@ kind: KMSKeyRing
 metadata:
   name: kms-dev-kms
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "kms-dev-kms"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "keyring"
     cnrm.cloud.google.com/project-id: "myproject"

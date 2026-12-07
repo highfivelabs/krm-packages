@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: outposts-cluster-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "outposts"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster-role"
 spec:
@@ -24,10 +22,8 @@ kind: Cluster
 metadata:
   name: outposts-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "outposts"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
 spec:
@@ -69,10 +65,8 @@ kind: LogGroup
 metadata:
   name: outposts-log-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "outposts"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group"
 spec:
@@ -87,10 +81,8 @@ kind: SecurityGroup
 metadata:
   name: outposts-cluster-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "outposts"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
 spec:
@@ -107,10 +99,8 @@ kind: SecurityGroup
 metadata:
   name: outposts-node-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "outposts"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node-security-group"
 spec:

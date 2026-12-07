@@ -5,10 +5,8 @@ kind: CloudFunctionsFunction
 metadata:
   name: pubsub-trigger
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pubsub-trigger"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "function"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -38,10 +36,8 @@ kind: IAMPolicyMember
 metadata:
   name: pubsub-trigger-sa-roles-logging-logwriter-8bdf3ac5
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pubsub-trigger"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "sa-role:roles/logging.logWriter"
 spec:
@@ -60,10 +56,8 @@ kind: IAMPolicyMember
 metadata:
   name: pubsub-trigger-sa-roles-monitoring-metricwriter-46ca1563
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pubsub-trigger"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "sa-role:roles/monitoring.metricWriter"
 spec:
@@ -82,10 +76,8 @@ kind: IAMServiceAccount
 metadata:
   name: pubsub-trigger-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pubsub-trigger"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"

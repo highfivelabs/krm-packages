@@ -5,10 +5,8 @@ kind: IAMBinding
 metadata:
   name: mock-iam-roles-privateca-certificaterequester-b43d9143
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: certificate-authority-service
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam:roles/privateca.certificateRequester"
@@ -27,10 +25,8 @@ kind: PrivateCACAPool
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: certificate-authority-service
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "ca_pool"
@@ -48,10 +44,8 @@ kind: PrivateCACertificateAuthority
 metadata:
   name: mock-ca-catalog-mock-root
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: certificate-authority-service
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "ca:catalog-mock-root"

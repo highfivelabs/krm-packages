@@ -5,10 +5,8 @@ kind: DataprocCluster
 metadata:
   name: gce
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "gce"
     app.kubernetes.io/name: dataproc
-    app.kubernetes.io/version: "0.2.0"
     env: "prod"
   annotations:
     hfl.dev/id: "cluster"
@@ -125,10 +123,8 @@ kind: IAMPartialPolicy
 metadata:
   name: gce-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "gce"
     app.kubernetes.io/name: dataproc
-    app.kubernetes.io/version: "0.2.0"
     env: "prod"
   annotations:
     hfl.dev/id: "iam"
@@ -157,10 +153,8 @@ kind: IAMPolicyMember
 metadata:
   name: gce-iam-one
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "gce"
     app.kubernetes.io/name: dataproc
-    app.kubernetes.io/version: "0.2.0"
     env: "prod"
   annotations:
     hfl.dev/id: "iam-additive-one"

@@ -6,10 +6,8 @@ kind: ComputeNetwork
 metadata:
   name: names-dev-vpc
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names-dev-vpc"
     app.kubernetes.io/name: net-vpc
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "network"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -27,10 +25,8 @@ kind: ComputeRoute
 metadata:
   name: names-dev-vpc-route-directpath-googleapis
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names-dev-vpc"
     app.kubernetes.io/name: net-vpc
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "route:directpath-googleapis"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -49,10 +45,8 @@ kind: ComputeRoute
 metadata:
   name: names-dev-vpc-route-private-googleapis
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names-dev-vpc"
     app.kubernetes.io/name: net-vpc
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "route:private-googleapis"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -71,10 +65,8 @@ kind: ComputeRoute
 metadata:
   name: names-dev-vpc-route-restricted-googleapis
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names-dev-vpc"
     app.kubernetes.io/name: net-vpc
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "route:restricted-googleapis"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -93,10 +85,8 @@ kind: ComputeSubnetwork
 metadata:
   name: names-dev-vpc-subnet-europe-west1-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names-dev-vpc"
     app.kubernetes.io/name: net-vpc
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "subnet:europe-west1/app"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -116,10 +106,8 @@ kind: IAMServiceAccount
 metadata:
   name: names-dev-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names-dev-reader"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -134,10 +122,8 @@ kind: IAMPolicyMember
 metadata:
   name: names-dev-bucket-iam-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names-dev-bucket"
     app.kubernetes.io/name: gcs
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "iam-additive-reader"
 spec:
@@ -154,10 +140,8 @@ kind: StorageBucket
 metadata:
   name: names-dev-bucket
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names-dev-bucket"
     app.kubernetes.io/name: gcs
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "bucket"
     cnrm.cloud.google.com/project-id: "myproject"

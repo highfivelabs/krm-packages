@@ -6,10 +6,8 @@ kind: CloudBuildTrigger
 metadata:
   name: source-repository-dev-repo-trigger-foo
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "source-repository-dev-repo"
     app.kubernetes.io/name: source-repository
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "trigger:foo"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -28,10 +26,8 @@ kind: IAMPartialPolicy
 metadata:
   name: source-repository-dev-repo-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "source-repository-dev-repo"
     app.kubernetes.io/name: source-repository
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -50,10 +46,8 @@ kind: SourceRepoRepository
 metadata:
   name: source-repository-dev-repo
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "source-repository-dev-repo"
     app.kubernetes.io/name: source-repository
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "repository"
     cnrm.cloud.google.com/project-id: "my-project"

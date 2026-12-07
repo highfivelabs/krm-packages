@@ -5,10 +5,8 @@ kind: DNSManagedZone
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "zone"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -31,10 +29,8 @@ kind: DNSRecordSet
 metadata:
   name: basic-rs-a-localhost-27ef9980
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "recordset:A localhost"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -53,10 +49,8 @@ kind: DNSRecordSet
 metadata:
   name: basic-rs-a-myhost-01bbc368
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "recordset:A myhost"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -75,10 +69,8 @@ kind: IAMPartialPolicy
 metadata:
   name: basic-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:

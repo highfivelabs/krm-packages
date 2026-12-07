@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: mock-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds-proxy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role"
 spec:
@@ -27,10 +25,8 @@ kind: DBProxy
 metadata:
   name: mock-proxy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds-proxy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "proxy"
     services.k8s.aws/region: "us-east-1"
@@ -62,10 +58,8 @@ kind: LogGroup
 metadata:
   name: mock-log-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds-proxy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group"
     services.k8s.aws/region: "us-east-1"

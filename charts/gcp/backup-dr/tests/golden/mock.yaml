@@ -5,10 +5,8 @@ kind: BackupDRBackupPlan
 metadata:
   name: mock-plan-catalog-mock-plan
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: backup-dr
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "backup_plan:catalog-mock-plan"
@@ -37,10 +35,8 @@ kind: BackupDRBackupVault
 metadata:
   name: mock-vault
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: backup-dr
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "backup_vault"
@@ -58,10 +54,8 @@ kind: BackupDRManagementServer
 metadata:
   name: mock-management-server
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: backup-dr
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "management_server"

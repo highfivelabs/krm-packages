@@ -5,10 +5,8 @@ kind: ComputeBackendBucket
 metadata:
   name: full-bucket-static
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "backend_bucket:static"
@@ -27,10 +25,8 @@ kind: ComputeBackendService
 metadata:
   name: full-bs-api
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "backend_service:api"
@@ -86,10 +82,8 @@ kind: ComputeBackendService
 metadata:
   name: full-bs-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "backend_service:default"
@@ -202,10 +196,8 @@ kind: ComputeBackendService
 metadata:
   name: full-bs-mirror
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "backend_service:mirror"
@@ -233,10 +225,8 @@ kind: ComputeForwardingRule
 metadata:
   name: full-fr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "forwarding_rule:"
@@ -261,10 +251,8 @@ kind: ComputeForwardingRule
 metadata:
   name: full-fr-v6
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "forwarding_rule:v6"
@@ -288,10 +276,8 @@ kind: ComputeGlobalNetworkEndpoint
 metadata:
   name: full-ep-neg-e-e1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "global_endpoint:neg-e-e1"
@@ -310,10 +296,8 @@ kind: ComputeGlobalNetworkEndpointGroup
 metadata:
   name: full-neg-neg-e
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "global_neg:neg-e"
@@ -332,10 +316,8 @@ kind: ComputeHealthCheck
 metadata:
   name: full-hc-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "health_check:default"
@@ -364,10 +346,8 @@ kind: ComputeHealthCheck
 metadata:
   name: full-hc-grpc
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "health_check:grpc"
@@ -387,10 +367,8 @@ kind: ComputeInstanceGroup
 metadata:
   name: full-group-ig
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "group:ig"
@@ -412,10 +390,8 @@ kind: ComputeInstanceGroup
 metadata:
   name: full-group-ig2
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "group:ig2"
@@ -432,10 +408,8 @@ kind: ComputeManagedSSLCertificate
 metadata:
   name: full-managed-cert-m
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "managed_ssl_certificate:m"
@@ -456,10 +430,8 @@ kind: ComputeNetworkEndpoint
 metadata:
   name: full-ep-neg-a-e1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "endpoint:neg-a-e1"
@@ -482,10 +454,8 @@ kind: ComputeNetworkEndpointGroup
 metadata:
   name: full-neg-neg-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "neg:neg-a"
@@ -507,10 +477,8 @@ kind: ComputeRegionNetworkEndpointGroup
 metadata:
   name: full-neg-neg-b
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "serverless_neg:neg-b"
@@ -530,10 +498,8 @@ kind: ComputeRegionNetworkEndpointGroup
 metadata:
   name: full-neg-neg-c
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "psc_neg:neg-c"
@@ -556,10 +522,8 @@ kind: ComputeRegionNetworkEndpointGroup
 metadata:
   name: full-neg-neg-d
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "serverless_neg:neg-d"
@@ -579,10 +543,8 @@ kind: ComputeSSLCertificate
 metadata:
   name: full-cert-own
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "ssl_certificate:own"
@@ -601,10 +563,8 @@ kind: ComputeTargetHTTPSProxy
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "target_proxy"
@@ -635,10 +595,8 @@ kind: ComputeURLMap
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "url_map"

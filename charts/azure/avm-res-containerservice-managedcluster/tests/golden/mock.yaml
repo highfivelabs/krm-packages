@@ -5,10 +5,8 @@ kind: ActionGroup
 metadata:
   name: mock-aks-alerts-ag
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "alerting:ag"
 spec:
@@ -31,10 +29,8 @@ kind: DataCollectionEndpoint
 metadata:
   name: mock-aks-msprom-dce
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:dce_msprom"
 spec:
@@ -52,10 +48,8 @@ kind: DataCollectionRule
 metadata:
   name: mock-aks-msprom-dcr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:dcr_msprom"
 spec:
@@ -89,10 +83,8 @@ kind: DataCollectionRule
 metadata:
   name: mock-aks-msci-dcr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:dcr_msci"
 spec:
@@ -128,10 +120,8 @@ kind: DataCollectionRuleAssociation
 metadata:
   name: mock-aks-msprom-dcra
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:dcr_msprom_aks"
 spec:
@@ -151,10 +141,8 @@ kind: DataCollectionRuleAssociation
 metadata:
   name: mock-aks-msprom-dcea
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:dce_msprom_aks"
 spec:
@@ -174,10 +162,8 @@ kind: DataCollectionRuleAssociation
 metadata:
   name: mock-aks-msci-dcra
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:dcr_msci_aks"
 spec:
@@ -197,10 +183,8 @@ kind: MaintenanceConfiguration
 metadata:
   name: mock-maintenance-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "maintenance_configuration:default"
 spec:
@@ -219,10 +203,8 @@ kind: ManagedCluster
 metadata:
   name: mock-aks
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "managed_cluster"
 spec:
@@ -264,10 +246,8 @@ kind: ManagedClustersAgentPool
 metadata:
   name: mock-default-pool
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "default_agent_pool"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -288,10 +268,8 @@ kind: ManagedClustersAgentPool
 metadata:
   name: mock-pool-user
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "agent_pool:user"
 spec:
@@ -309,10 +287,8 @@ kind: MetricAlert
 metadata:
   name: mock-aks-alert-cpu
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "alerting:metricalert_cpu"
 spec:
@@ -354,10 +330,8 @@ kind: MetricAlert
 metadata:
   name: mock-aks-alert-memory
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "alerting:metricalert_memory"
 spec:
@@ -399,10 +373,8 @@ kind: PrivateEndpoint
 metadata:
   name: mock-aks-pe-mgmt
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:mgmt"
 spec:
@@ -427,10 +399,8 @@ kind: PrivateEndpointsPrivateDnsZoneGroup
 metadata:
   name: mock-aks-pe-mgmt-dns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:mgmt/dns_zone_group"
 spec:
@@ -448,10 +418,8 @@ kind: PrometheusRuleGroup
 metadata:
   name: mock-aks-node
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:prg_node"
 spec:
@@ -503,10 +471,8 @@ kind: PrometheusRuleGroup
 metadata:
   name: mock-aks-ux
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:prg_ux"
 spec:
@@ -640,10 +606,8 @@ kind: PrometheusRuleGroup
 metadata:
   name: mock-aks-k8s
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:prg_k8s"
 spec:

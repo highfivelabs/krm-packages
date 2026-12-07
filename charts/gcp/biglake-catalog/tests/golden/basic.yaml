@@ -5,10 +5,8 @@ kind: BigLakeCatalog
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: biglake-catalog
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "catalog"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -24,10 +22,8 @@ kind: BigLakeDatabase
 metadata:
   name: basic-database-my-database-c4bae459
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: biglake-catalog
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "database:my_database"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -49,10 +45,8 @@ kind: BigLakeTable
 metadata:
   name: basic-table-my-database-my-table-80fbc8a4
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: biglake-catalog
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "table:my_database-my_table"
     cnrm.cloud.google.com/project-id: "my-project"

@@ -5,10 +5,8 @@ kind: Listener
 metadata:
   name: mock-listener-http
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "listener-http"
     services.k8s.aws/region: "us-east-1"
@@ -33,10 +31,8 @@ kind: LoadBalancer
 metadata:
   name: mock-lb
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "load-balancer"
     services.k8s.aws/region: "us-east-1"
@@ -64,10 +60,8 @@ kind: Rule
 metadata:
   name: mock-rule-http-health
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "rule-http/health"
     services.k8s.aws/region: "us-east-1"
@@ -97,10 +91,8 @@ kind: SecurityGroup
 metadata:
   name: mock-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
     services.k8s.aws/region: "us-east-1"
@@ -124,10 +116,8 @@ kind: TargetGroup
 metadata:
   name: mock-tg-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "target-group-app"
     services.k8s.aws/region: "us-east-1"

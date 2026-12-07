@@ -5,10 +5,8 @@ kind: Subscription
 metadata:
   name: fifo-subscription-sqs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "fifo"
     app.kubernetes.io/name: sns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "subscriptions/sqs"
     services.k8s.aws/region: "us-east-1"
@@ -26,10 +24,8 @@ kind: Topic
 metadata:
   name: fifo-topic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "fifo"
     app.kubernetes.io/name: sns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "topic"
     services.k8s.aws/region: "us-east-1"

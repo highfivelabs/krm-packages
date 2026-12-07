@@ -5,10 +5,8 @@ kind: ManagementGroup
 metadata:
   name: basic-mg-alz
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-ptn-alz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "management_group:alz"
 spec:
@@ -21,10 +19,8 @@ kind: ManagementGroup
 metadata:
   name: basic-mg-landingzones
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-ptn-alz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "management_group:landingzones"
 spec:
@@ -43,10 +39,8 @@ kind: PolicyAssignment
 metadata:
   name: basic-pa-alz-enforce-network-e84fd7d2
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-ptn-alz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy_assignment:alz/Enforce-Network"
 spec:
@@ -86,10 +80,8 @@ kind: PolicyDefinition
 metadata:
   name: basic-pd-alz-deny-public-ip-6dd79a4e
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-ptn-alz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy_definition:alz/Deny-Public-IP"
 spec:
@@ -129,10 +121,8 @@ kind: PolicySetDefinition
 metadata:
   name: basic-psd-alz-enforce-network-57c8ef83
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-ptn-alz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy_set_definition:alz/Enforce-Network"
 spec:
@@ -174,10 +164,8 @@ kind: RoleAssignment
 metadata:
   name: basic-pra-4640a37a-71a6-50d7-b143-fda11debc85d
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-ptn-alz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy_role_assignment:4640a37a-71a6-50d7-b143-fda11debc85d"
 spec:
@@ -198,10 +186,8 @@ kind: RoleDefinition
 metadata:
   name: basic-rd-alz-network-ops-87c4238d
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-ptn-alz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role_definition:alz/Network-Ops"
 spec:

@@ -5,10 +5,8 @@ kind: AzureFirewall
 metadata:
   name: mock-fw
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-azurefirewall
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "azure_firewall"
 spec:
@@ -44,10 +42,8 @@ kind: ManagementLock
 metadata:
   name: mock-fw-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-azurefirewall
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "lock"
 spec:

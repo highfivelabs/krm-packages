@@ -5,10 +5,8 @@ kind: ContainerCluster
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: gke-cluster-standard
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -211,10 +209,8 @@ kind: ContainerClusterFields
 metadata:
   name: full-fields
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: gke-cluster-standard
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster-fields"
     cnrm.cloud.google.com/deletion-policy: abandon
@@ -241,10 +237,8 @@ kind: GKEBackupBackupChannel
 metadata:
   name: full-backup-channel-to-dr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: gke-cluster-standard
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backup_channel:to-dr"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -263,10 +257,8 @@ kind: GKEBackupBackupPlan
 metadata:
   name: full-backup-plan-daily
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: gke-cluster-standard
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backup_plan:daily"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -298,10 +290,8 @@ kind: GKEBackupBackupPlan
 metadata:
   name: full-backup-plan-ns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: gke-cluster-standard
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backup_plan:ns"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -327,10 +317,8 @@ kind: GKEBackupRestoreChannel
 metadata:
   name: full-restore-channel-from-dr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: gke-cluster-standard
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "restore_channel:from-dr"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -348,10 +336,8 @@ kind: GKEBackupRestorePlan
 metadata:
   name: full-restore-plan-all
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: gke-cluster-standard
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "restore_plan:all"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -393,10 +379,8 @@ kind: PubSubTopic
 metadata:
   name: full-notifications
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: gke-cluster-standard
-    app.kubernetes.io/version: "0.2.0"
     content: "gke-notifications"
   annotations:
     hfl.dev/id: "notifications"

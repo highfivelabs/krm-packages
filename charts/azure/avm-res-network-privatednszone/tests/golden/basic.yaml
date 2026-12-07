@@ -5,10 +5,8 @@ kind: PrivateDnsZone
 metadata:
   name: basic-zone
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-res-network-privatednszone
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "private_dns_zone"
 spec:
@@ -23,10 +21,8 @@ kind: PrivateDnsZonesARecord
 metadata:
   name: basic-a-web
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-res-network-privatednszone
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "a_record:web"
 spec:
@@ -43,10 +39,8 @@ kind: PrivateDnsZonesVirtualNetworkLink
 metadata:
   name: basic-link-hub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-res-network-privatednszone
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network_link:hub"
 spec:

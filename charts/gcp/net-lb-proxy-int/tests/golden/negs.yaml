@@ -5,10 +5,8 @@ kind: ComputeBackendService
 metadata:
   name: negs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "negs"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "backend_service"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -50,10 +48,8 @@ kind: ComputeForwardingRule
 metadata:
   name: negs-fr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "negs"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "forwarding_rule:"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -80,10 +76,8 @@ kind: ComputeHealthCheck
 metadata:
   name: negs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "negs"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "health_check"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -104,10 +98,8 @@ kind: ComputeNetworkEndpoint
 metadata:
   name: negs-ep-hybrid-e-0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "negs"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "endpoint:hybrid-e-0"
     cnrm.cloud.google.com/project-id: "other-project"
@@ -126,10 +118,8 @@ kind: ComputeNetworkEndpoint
 metadata:
   name: negs-ep-zonal-e-0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "negs"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "endpoint:zonal-e-0"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -150,10 +140,8 @@ kind: ComputeNetworkEndpointGroup
 metadata:
   name: negs-neg-hybrid
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "negs"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "neg:hybrid"
     cnrm.cloud.google.com/project-id: "other-project"
@@ -171,10 +159,8 @@ kind: ComputeNetworkEndpointGroup
 metadata:
   name: negs-neg-zonal
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "negs"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "neg:zonal"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -194,10 +180,8 @@ kind: ComputeRegionNetworkEndpoint
 metadata:
   name: negs-ep-web-e-0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "negs"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "internet_endpoint:web-e-0"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -216,10 +200,8 @@ kind: ComputeRegionNetworkEndpointGroup
 metadata:
   name: negs-neg-web
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "negs"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "internet_neg:web"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -236,10 +218,8 @@ kind: ComputeTargetTCPProxy
 metadata:
   name: negs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "negs"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "target_proxy"
     cnrm.cloud.google.com/project-id: "my-project"

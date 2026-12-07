@@ -5,10 +5,8 @@ kind: APIGatewayAPI
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "api"
@@ -25,10 +23,8 @@ kind: APIGatewayAPIConfig
 metadata:
   name: mock-config-7dc6c99f
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "api_config"
@@ -52,10 +48,8 @@ kind: APIGatewayGateway
 metadata:
   name: mock-gateway
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "gateway"
@@ -74,10 +68,8 @@ kind: IAMBinding
 metadata:
   name: mock-iam-roles-apigateway-viewer-4ed6f994
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam:api/roles/apigateway.viewer"
@@ -97,10 +89,8 @@ kind: IAMBinding
 metadata:
   name: mock-config-7dc6c99f-iam-roles-apigateway-viewer-885aa6d3
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam:api_config/roles/apigateway.viewer"
@@ -120,10 +110,8 @@ kind: IAMBinding
 metadata:
   name: mock-gateway-iam-roles-apigateway-viewer-51418d3b
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam:gateway/roles/apigateway.viewer"
@@ -143,10 +131,8 @@ kind: IAMServiceAccount
 metadata:
   name: mock-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: api-gateway
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "service_account"

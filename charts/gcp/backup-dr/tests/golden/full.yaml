@@ -5,10 +5,8 @@ kind: BackupDRBackupPlan
 metadata:
   name: full-plan-disks
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: backup-dr
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backup_plan:disks"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -39,10 +37,8 @@ kind: BackupDRBackupPlan
 metadata:
   name: full-plan-instances
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: backup-dr
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backup_plan:instances"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -71,10 +67,8 @@ kind: BackupDRBackupVault
 metadata:
   name: full-vault
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: backup-dr
-    app.kubernetes.io/version: "0.2.0"
     key: "value"
   annotations:
     hfl.dev/id: "backup_vault"
@@ -97,10 +91,8 @@ kind: BackupDRManagementServer
 metadata:
   name: full-management-server
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: backup-dr
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "management_server"
     cnrm.cloud.google.com/project-id: "my-project"

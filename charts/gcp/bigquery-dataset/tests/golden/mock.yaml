@@ -5,10 +5,8 @@ kind: BigQueryDataset
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: bigquery-dataset
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "dataset"
@@ -28,10 +26,8 @@ kind: BigQueryDatasetAccess
 metadata:
   name: mock-access-readers
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: bigquery-dataset
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "access:readers"
@@ -49,10 +45,8 @@ kind: BigQueryRoutine
 metadata:
   name: mock-routine-add-one-7b8f5841
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: bigquery-dataset
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "routine:add_one"
@@ -77,10 +71,8 @@ kind: BigQueryTable
 metadata:
   name: mock-table-countries
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: bigquery-dataset
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "table:countries"
@@ -100,10 +92,8 @@ kind: BigQueryTable
 metadata:
   name: mock-view-population
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: bigquery-dataset
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "view:population"
@@ -123,10 +113,8 @@ kind: IAMBinding
 metadata:
   name: mock-iam-roles-bigquery-dataeditor-36d7a569
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: bigquery-dataset
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam:roles/bigquery.dataEditor"
@@ -145,10 +133,8 @@ kind: IAMMember
 metadata:
   name: mock-iam-member-viewer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: bigquery-dataset
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam-member:viewer"

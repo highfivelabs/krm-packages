@@ -5,10 +5,8 @@ kind: IAMBinding
 metadata:
   name: basic-key-key-b-iam-binding-encrypter
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "key:key-b:iam-binding-encrypter"
 spec:
@@ -26,10 +24,8 @@ kind: IAMPartialPolicy
 metadata:
   name: basic-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -48,10 +44,8 @@ kind: KMSCryptoKey
 metadata:
   name: basic-key-key-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "key:key-a"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -67,10 +61,8 @@ kind: KMSCryptoKey
 metadata:
   name: basic-key-key-b
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "key:key-b"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -87,10 +79,8 @@ kind: KMSKeyRing
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "keyring"
     cnrm.cloud.google.com/project-id: "my-project"

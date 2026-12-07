@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: mock-cluster-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster-role"
 spec:
@@ -27,10 +25,8 @@ kind: Role
 metadata:
   name: mock-node-group-role-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-role-node-group-default"
 spec:
@@ -52,10 +48,8 @@ kind: Role
 metadata:
   name: mock-fargate-profile-role-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-role-fargate-profile-default"
 spec:
@@ -76,10 +70,8 @@ kind: AccessEntry
 metadata:
   name: mock-access-entry-viewer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "access-entry-viewer"
     services.k8s.aws/region: "us-east-1"
@@ -102,10 +94,8 @@ kind: Alias
 metadata:
   name: mock-kms-alias-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "kms-alias-cluster"
     services.k8s.aws/region: "us-east-1"
@@ -121,10 +111,8 @@ kind: Cluster
 metadata:
   name: mock-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
     services.k8s.aws/region: "us-east-1"
@@ -174,10 +162,8 @@ kind: FargateProfile
 metadata:
   name: mock-fargate-profile-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "fargate-profile-default"
     services.k8s.aws/region: "us-east-1"
@@ -203,10 +189,8 @@ kind: Key
 metadata:
   name: mock-kms-key
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "kms-key"
     services.k8s.aws/region: "us-east-1"
@@ -226,10 +210,8 @@ kind: LogGroup
 metadata:
   name: mock-log-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group"
     services.k8s.aws/region: "us-east-1"
@@ -246,10 +228,8 @@ kind: Nodegroup
 metadata:
   name: mock-node-group-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node-group-default"
     services.k8s.aws/region: "us-east-1"
@@ -285,10 +265,8 @@ kind: SecurityGroup
 metadata:
   name: mock-cluster-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
     services.k8s.aws/region: "us-east-1"
@@ -308,10 +286,8 @@ kind: SecurityGroup
 metadata:
   name: mock-node-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node-security-group"
     services.k8s.aws/region: "us-east-1"

@@ -5,10 +5,8 @@ kind: EventarcTrigger
 metadata:
   name: eventarc-audit-log-audit-log-setiampolicy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "eventarc-audit-log"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "trigger:audit-log:setiampolicy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -38,10 +36,8 @@ kind: IAMPartialPolicy
 metadata:
   name: eventarc-audit-log-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "eventarc-audit-log"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -60,10 +56,8 @@ kind: IAMPolicyMember
 metadata:
   name: eventarc-audit-log-sa-roles-logging-logwriter-11c401f8
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "eventarc-audit-log"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/logging.logWriter"
 spec:
@@ -82,10 +76,8 @@ kind: IAMPolicyMember
 metadata:
   name: eventarc-audit-log-sa-roles-monitoring-metricwriter-9616a48c
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "eventarc-audit-log"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/monitoring.metricWriter"
 spec:
@@ -104,10 +96,8 @@ kind: IAMServiceAccount
 metadata:
   name: eventarc-audit-log-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "eventarc-audit-log"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -121,10 +111,8 @@ kind: RunService
 metadata:
   name: eventarc-audit-log
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "eventarc-audit-log"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "resource"
     cnrm.cloud.google.com/project-id: "my-project"

@@ -5,10 +5,8 @@ kind: VirtualNetwork
 metadata:
   name: ipam-vnet
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "ipam"
     app.kubernetes.io/name: avm-res-network-virtualnetwork
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network"
 spec:
@@ -33,10 +31,8 @@ kind: VirtualNetworksSubnet
 metadata:
   name: ipam-subnet-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "ipam"
     app.kubernetes.io/name: avm-res-network-virtualnetwork
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "subnet:a"
 spec:

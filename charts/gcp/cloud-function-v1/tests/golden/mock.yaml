@@ -5,10 +5,8 @@ kind: CloudFunctionsFunction
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "function"
@@ -36,10 +34,8 @@ kind: IAMBinding
 metadata:
   name: mock-iam-roles-cloudfunctions-invoker-b7d8edf0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam:roles/cloudfunctions.invoker"
@@ -58,10 +54,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-sa-roles-logging-logwriter-bda95243
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "sa-role:roles/logging.logWriter"
@@ -81,10 +75,8 @@ kind: IAMServiceAccount
 metadata:
   name: mock-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "service_account"
@@ -99,10 +91,8 @@ kind: StorageBucket
 metadata:
   name: mock-bucket
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "bucket"

@@ -6,10 +6,8 @@ kind: IAMPartialPolicy
 metadata:
   name: iam-service-account-dev-vm-default-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam-service-account-dev-vm-default"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -28,10 +26,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-service-account-dev-vm-default-grant-project-mypro-3b765081
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam-service-account-dev-vm-default"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "grant-project|myproject-roles/logging.logWriter"
 spec:
@@ -50,10 +46,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-service-account-dev-vm-default-grant-project-mypro-a120ce5e
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam-service-account-dev-vm-default"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "grant-project|myproject-roles/monitoring.metricWriter"
 spec:
@@ -72,10 +66,8 @@ kind: IAMServiceAccount
 metadata:
   name: iam-service-account-dev-vm-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam-service-account-dev-vm-default"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "myproject"

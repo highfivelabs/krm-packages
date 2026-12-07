@@ -5,10 +5,8 @@ kind: PrivateCACAPool
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: certificate-authority-service
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "ca_pool"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -25,10 +23,8 @@ kind: PrivateCACertificateAuthority
 metadata:
   name: basic-ca-test-ca
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: certificate-authority-service
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "ca:test-ca"
     cnrm.cloud.google.com/project-id: "my-project"

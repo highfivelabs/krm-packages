@@ -5,10 +5,8 @@ kind: ContainerCluster
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "cluster"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -120,10 +118,8 @@ kind: ContainerNodePool
 metadata:
   name: basic-pool-default-node-pool
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "pool:default-node-pool"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -184,10 +180,8 @@ kind: IAMPolicyMember
 metadata:
   name: basic-grant-my-project-roles-container-defaultnodeserv-43a59301
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-my-project|roles/container.defaultNodeServiceAccount"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -207,10 +201,8 @@ kind: IAMPolicyMember
 metadata:
   name: basic-grant-my-project-roles-monitoring-metricwriter-b0e6de4d
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-my-project|roles/monitoring.metricWriter"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -230,10 +222,8 @@ kind: IAMPolicyMember
 metadata:
   name: basic-grant-my-project-roles-stackdriver-resourcemetad-d29eb40c
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-my-project|roles/stackdriver.resourceMetadata.writer"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -253,10 +243,8 @@ kind: IAMServiceAccount
 metadata:
   name: basic-nodes
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"

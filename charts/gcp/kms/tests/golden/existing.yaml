@@ -5,10 +5,8 @@ kind: IAMPolicyMember
 metadata:
   name: existing-iam-user
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-additive-user"
 spec:
@@ -25,10 +23,8 @@ kind: KMSCryptoKey
 metadata:
   name: existing-key-app-key
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "key:app-key"
     cnrm.cloud.google.com/project-id: "my-project"

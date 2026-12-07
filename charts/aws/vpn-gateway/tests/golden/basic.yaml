@@ -5,10 +5,8 @@ kind: VPNConnection
 metadata:
   name: basic-vpn-connection
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: vpn-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "vpn-connection"
     services.k8s.aws/region: "us-east-1"
@@ -34,10 +32,8 @@ kind: VPNGatewayRoutePropagation
 metadata:
   name: basic-route-propagation-0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: vpn-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route-propagation-0"
     services.k8s.aws/region: "us-east-1"
@@ -51,10 +47,8 @@ kind: VPNGatewayRoutePropagation
 metadata:
   name: basic-route-propagation-1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: vpn-gateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route-propagation-1"
     services.k8s.aws/region: "us-east-1"

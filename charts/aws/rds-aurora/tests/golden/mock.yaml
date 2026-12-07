@@ -5,10 +5,8 @@ kind: DBCluster
 metadata:
   name: mock-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
     services.k8s.aws/region: "us-east-1"
@@ -46,10 +44,8 @@ kind: DBClusterEndpoint
 metadata:
   name: mock-endpoint-readers
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "endpoint-readers"
     services.k8s.aws/region: "us-east-1"
@@ -69,10 +65,8 @@ kind: DBClusterParameterGroup
 metadata:
   name: mock-cluster-parameter-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-cluster-parameter-group"
     services.k8s.aws/region: "us-east-1"
@@ -90,10 +84,8 @@ kind: DBInstance
 metadata:
   name: mock-instance-one
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "instance-one"
     services.k8s.aws/region: "us-east-1"
@@ -116,10 +108,8 @@ kind: DBSubnetGroup
 metadata:
   name: mock-subnet-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-subnet-group"
     services.k8s.aws/region: "us-east-1"
@@ -139,10 +129,8 @@ kind: LogGroup
 metadata:
   name: mock-log-postgresql
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group-postgresql"
     services.k8s.aws/region: "us-east-1"
@@ -158,10 +146,8 @@ kind: ScalableTarget
 metadata:
   name: mock-autoscaling-target
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "autoscaling-target"
     services.k8s.aws/region: "us-east-1"
@@ -178,10 +164,8 @@ kind: ScalingPolicy
 metadata:
   name: mock-autoscaling-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "autoscaling-policy"
     services.k8s.aws/region: "us-east-1"
@@ -206,10 +190,8 @@ kind: SecurityGroup
 metadata:
   name: mock-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
     services.k8s.aws/region: "us-east-1"

@@ -5,10 +5,8 @@ kind: DBInstance
 metadata:
   name: mock-db-instance
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-instance"
     services.k8s.aws/region: "us-east-1"
@@ -45,10 +43,8 @@ kind: DBSubnetGroup
 metadata:
   name: mock-subnet-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: rds
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-subnet-group"
     services.k8s.aws/region: "us-east-1"

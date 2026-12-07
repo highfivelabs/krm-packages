@@ -5,10 +5,8 @@ kind: DBInstance
 metadata:
   name: replica-db-instance
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "replica"
     app.kubernetes.io/name: rds
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-instance"
     rds.services.k8s.aws/delete-automated-backups: "true"

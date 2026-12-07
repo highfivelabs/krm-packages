@@ -6,10 +6,8 @@ kind: SQLDatabase
 metadata:
   name: cloudsql-instance-dev-db-db-orders
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cloudsql-instance-dev-db"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "database:orders"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -24,10 +22,8 @@ kind: SQLInstance
 metadata:
   name: cloudsql-instance-dev-db
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cloudsql-instance-dev-db"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "instance"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -67,10 +63,8 @@ kind: SQLUser
 metadata:
   name: cloudsql-instance-dev-db-user-app-myproject-iam-gservi-be45c713
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cloudsql-instance-dev-db"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "user:app@myproject.iam.gserviceaccount.com"
     cnrm.cloud.google.com/project-id: "myproject"

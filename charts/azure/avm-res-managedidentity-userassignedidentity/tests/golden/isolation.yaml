@@ -5,10 +5,8 @@ kind: FederatedIdentityCredential
 metadata:
   name: isolation-fic-ci
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "isolation"
     app.kubernetes.io/name: avm-res-managedidentity-userassignedidentity
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "federated_identity_credential:ci"
 spec:
@@ -26,10 +24,8 @@ kind: ManagementLock
 metadata:
   name: isolation-id-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "isolation"
     app.kubernetes.io/name: avm-res-managedidentity-userassignedidentity
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "lock"
 spec:
@@ -45,10 +41,8 @@ kind: RoleAssignment
 metadata:
   name: isolation-role-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "isolation"
     app.kubernetes.io/name: avm-res-managedidentity-userassignedidentity
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "outbound_role_assignment:reader"
 spec:
@@ -66,10 +60,8 @@ kind: UserAssignedIdentity
 metadata:
   name: isolation-id
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "isolation"
     app.kubernetes.io/name: avm-res-managedidentity-userassignedidentity
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "user_assigned_identity"
 spec:

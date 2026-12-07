@@ -5,10 +5,8 @@ kind: ComputeBackendService
 metadata:
   name: forwarding-rules-bs-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backend_service:default"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -36,10 +34,8 @@ kind: ComputeForwardingRule
 metadata:
   name: forwarding-rules-fr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -61,10 +57,8 @@ kind: ComputeForwardingRule
 metadata:
   name: forwarding-rules-fr-ip
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:ip"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -87,10 +81,8 @@ kind: ComputeForwardingRule
 metadata:
   name: forwarding-rules-fr-ipv6
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:ipv6"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -112,10 +104,8 @@ kind: ComputeForwardingRule
 metadata:
   name: forwarding-rules-fr-reserved
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:reserved"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -139,10 +129,8 @@ kind: ComputeHealthCheck
 metadata:
   name: forwarding-rules-hc-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "health_check:default"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -159,10 +147,8 @@ kind: ComputeTargetHTTPProxy
 metadata:
   name: forwarding-rules
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "target_proxy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -180,10 +166,8 @@ kind: ComputeURLMap
 metadata:
   name: forwarding-rules
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "url_map"
     cnrm.cloud.google.com/project-id: "my-project"

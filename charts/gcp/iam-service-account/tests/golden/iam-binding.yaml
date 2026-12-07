@@ -5,10 +5,8 @@ kind: IAMBinding
 metadata:
   name: iam-binding-iam-binding-users
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam-binding"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "iam-binding-users"
 spec:
@@ -26,10 +24,8 @@ kind: IAMServiceAccount
 metadata:
   name: iam-binding
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam-binding"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "myproject"

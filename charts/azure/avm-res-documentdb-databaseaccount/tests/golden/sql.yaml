@@ -5,10 +5,8 @@ kind: DatabaseAccount
 metadata:
   name: sql-cosmos
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "sql"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "account"
 spec:
@@ -53,10 +51,8 @@ kind: DatabaseAccountsService
 metadata:
   name: sql-cosmos-gateway
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "sql"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_dedicated_gateway"
 spec:
@@ -75,10 +71,8 @@ kind: SqlDatabase
 metadata:
   name: sql-cosmos-sqldb-autoscale
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "sql"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_database:autoscale"
 spec:
@@ -97,10 +91,8 @@ kind: SqlDatabase
 metadata:
   name: sql-cosmos-sqldb-database1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "sql"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_database:database1"
 spec:
@@ -118,10 +110,8 @@ kind: SqlDatabase
 metadata:
   name: sql-cosmos-sqldb-empty
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "sql"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_database:empty"
 spec:
@@ -137,10 +127,8 @@ kind: SqlDatabaseContainer
 metadata:
   name: sql-cosmos-sqlc-database1-container1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "sql"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_container:database1/container1"
 spec:
@@ -188,10 +176,8 @@ kind: SqlDatabaseContainer
 metadata:
   name: sql-cosmos-sqlc-database1-custom
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "sql"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_container:database1/custom"
 spec:
@@ -218,10 +204,8 @@ kind: SqlDatabaseContainerStoredProcedure
 metadata:
   name: sql-cosmos-sqlsp-database1-container1-stored1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "sql"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_stored_procedure:database1/container1/stored1"
 spec:
@@ -238,10 +222,8 @@ kind: SqlDatabaseContainerTrigger
 metadata:
   name: sql-cosmos-sqlt-database1-container1-trigger1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "sql"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_trigger:database1/container1/trigger1"
 spec:
@@ -260,10 +242,8 @@ kind: SqlDatabaseContainerUserDefinedFunction
 metadata:
   name: sql-cosmos-sqlf-database1-container1-function1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "sql"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_function:database1/container1/function1"
 spec:

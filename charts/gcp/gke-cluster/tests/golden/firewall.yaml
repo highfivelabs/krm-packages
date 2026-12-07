@@ -5,10 +5,8 @@ kind: ComputeFirewall
 metadata:
   name: firewall-fw-intra-egress
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:intra_egress"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -35,10 +33,8 @@ kind: ComputeFirewall
 metadata:
   name: firewall-fw-tpu-egress
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:tpu_egress"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -65,10 +61,8 @@ kind: ComputeFirewall
 metadata:
   name: firewall-fw-webhooks
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:master_webhooks"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -91,10 +85,8 @@ kind: ComputeFirewall
 metadata:
   name: firewall-fw-shadow-all
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:shadow_allow_pods"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -123,10 +115,8 @@ kind: ComputeFirewall
 metadata:
   name: firewall-fw-shadow-master
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:shadow_allow_master"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -151,10 +141,8 @@ kind: ComputeFirewall
 metadata:
   name: firewall-fw-shadow-vms
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:shadow_allow_nodes"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -182,10 +170,8 @@ kind: ComputeFirewall
 metadata:
   name: firewall-fw-shadow-inkubelet
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:shadow_allow_inkubelet"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -211,10 +197,8 @@ kind: ComputeFirewall
 metadata:
   name: firewall-fw-shadow-exkubelet
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:shadow_deny_exkubelet"
     cnrm.cloud.google.com/project-id: "host-project"
@@ -239,10 +223,8 @@ kind: ContainerCluster
 metadata:
   name: firewall
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "cluster"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -372,10 +354,8 @@ kind: ContainerNodePool
 metadata:
   name: firewall-pool-pool-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "pool:pool-a"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -421,10 +401,8 @@ kind: ContainerNodePool
 metadata:
   name: firewall-pool-pool-b
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "pool:pool-b"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -473,10 +451,8 @@ kind: IAMPolicyMember
 metadata:
   name: firewall-grant-my-project-roles-container-defaultnodes-fd48f12c
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-my-project|roles/container.defaultNodeServiceAccount"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -496,10 +472,8 @@ kind: IAMPolicyMember
 metadata:
   name: firewall-grant-my-project-roles-monitoring-metricwrite-4bebc1fd
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-my-project|roles/monitoring.metricWriter"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -519,10 +493,8 @@ kind: IAMPolicyMember
 metadata:
   name: firewall-grant-my-project-roles-stackdriver-resourceme-371295c2
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-my-project|roles/stackdriver.resourceMetadata.writer"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -542,10 +514,8 @@ kind: IAMPolicyMember
 metadata:
   name: firewall-service-agent-roles-gkehub-serviceagent-7b7d2fb0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "service_agent-roles/gkehub.serviceAgent"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -565,10 +535,8 @@ kind: IAMPolicyMember
 metadata:
   name: firewall-service-agent-roles-gkehub-crossprojectservic-f6b6d4f9
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "service_agent-roles/gkehub.crossProjectServiceAgent"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -588,10 +556,8 @@ kind: IAMServiceAccount
 metadata:
   name: firewall-nodes
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -606,10 +572,8 @@ kind: ServiceIdentity
 metadata:
   name: firewall-gkehub-agent
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "firewall"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "fleet_project"
     cnrm.cloud.google.com/project-id: "my-project"

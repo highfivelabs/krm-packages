@@ -5,10 +5,8 @@ kind: DataplexDataScan
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: dataplex-datascan
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "datascan"
@@ -40,10 +38,8 @@ kind: IAMBinding
 metadata:
   name: mock-iam-roles-dataplex-datascanviewer-67f3fb51
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: dataplex-datascan
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam:roles/dataplex.dataScanViewer"

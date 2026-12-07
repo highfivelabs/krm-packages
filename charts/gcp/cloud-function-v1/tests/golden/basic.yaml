@@ -5,10 +5,8 @@ kind: CloudFunctionsFunction
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "function"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -35,10 +33,8 @@ kind: IAMPolicyMember
 metadata:
   name: basic-sa-roles-logging-logwriter-4c4c6ef8
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "sa-role:roles/logging.logWriter"
 spec:
@@ -57,10 +53,8 @@ kind: IAMPolicyMember
 metadata:
   name: basic-sa-roles-monitoring-metricwriter-cf40cd71
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "sa-role:roles/monitoring.metricWriter"
 spec:
@@ -79,10 +73,8 @@ kind: IAMServiceAccount
 metadata:
   name: basic-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-function-v1
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"

@@ -5,10 +5,8 @@ kind: SecretManagerSecret
 metadata:
   name: basic-test-auto
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: secret-manager
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "secret:test-auto"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -23,10 +21,8 @@ kind: SecretManagerSecret
 metadata:
   name: basic-test-user
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: secret-manager
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "secret:test-user"
     cnrm.cloud.google.com/project-id: "my-project"

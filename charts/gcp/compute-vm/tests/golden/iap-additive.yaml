@@ -5,10 +5,8 @@ kind: ComputeInstance
 metadata:
   name: iap-additive
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iap-additive"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "instance"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -48,10 +46,8 @@ kind: IAMMember
 metadata:
   name: iap-additive-iap-iam-member-dev
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iap-additive"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "iap_iam_member:dev"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -72,10 +68,8 @@ kind: IAMMember
 metadata:
   name: iap-additive-iap-iam-member-ops
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iap-additive"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "iap_iam_member:ops"
     cnrm.cloud.google.com/project-id: "my-project"

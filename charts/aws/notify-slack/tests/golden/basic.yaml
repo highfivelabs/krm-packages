@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: basic-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: notify-slack
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role"
 spec:
@@ -23,10 +21,8 @@ kind: Function
 metadata:
   name: basic-function
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: notify-slack
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "function"
     services.k8s.aws/region: "us-east-1"
@@ -59,10 +55,8 @@ kind: LogGroup
 metadata:
   name: basic-log-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: notify-slack
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group"
     services.k8s.aws/region: "us-east-1"
@@ -75,10 +69,8 @@ kind: Subscription
 metadata:
   name: basic-subscription
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: notify-slack
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "subscription"
     services.k8s.aws/region: "us-east-1"
@@ -95,10 +87,8 @@ kind: Topic
 metadata:
   name: basic-topic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: notify-slack
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "topic"
     services.k8s.aws/region: "us-east-1"

@@ -5,10 +5,8 @@ kind: ComputeFirewall
 metadata:
   name: mock-default-ssh
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: net-vpc-firewall
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "default:ssh"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -30,10 +28,8 @@ kind: ComputeFirewall
 metadata:
   name: mock-rule-catalog-mock-allow-ntp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: net-vpc-firewall
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "rule:catalog-mock-allow-ntp"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -56,10 +52,8 @@ kind: ComputeFirewall
 metadata:
   name: mock-rule-catalog-mock-deny-egress
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: net-vpc-firewall
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "rule:catalog-mock-deny-egress"
     cnrm.cloud.google.com/project-id: "mock-project"

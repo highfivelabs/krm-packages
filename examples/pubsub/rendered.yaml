@@ -6,10 +6,8 @@ kind: IAMPartialPolicy
 metadata:
   name: pubsub-dev-pubsub-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pubsub-dev-pubsub"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -28,10 +26,8 @@ kind: PubSubSubscription
 metadata:
   name: pubsub-dev-pubsub-sub-test-pull
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pubsub-dev-pubsub"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "subscription:test-pull"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -50,10 +46,8 @@ kind: PubSubSubscription
 metadata:
   name: pubsub-dev-pubsub-sub-test-push
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pubsub-dev-pubsub"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "subscription:test-push"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -70,10 +64,8 @@ kind: PubSubTopic
 metadata:
   name: pubsub-dev-pubsub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pubsub-dev-pubsub"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "topic"
     cnrm.cloud.google.com/project-id: "myproject"

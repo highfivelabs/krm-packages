@@ -5,10 +5,8 @@ kind: AuthConfig
 metadata:
   name: full-auth-current
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-app-containerapp
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "auth_config:current"
 spec:
@@ -147,10 +145,8 @@ kind: ContainerApp
 metadata:
   name: full-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-app-containerapp
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "container_app"
 spec:
@@ -360,10 +356,8 @@ kind: ManagementLock
 metadata:
   name: full-app-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-app-containerapp
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "lock"
 spec:
@@ -379,10 +373,8 @@ kind: RoleAssignment
 metadata:
   name: full-app-role-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-app-containerapp
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "role-assignment-reader"
 spec:

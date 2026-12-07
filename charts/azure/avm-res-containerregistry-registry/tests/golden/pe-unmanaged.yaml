@@ -5,10 +5,8 @@ kind: ManagementLock
 metadata:
   name: pe-unmanaged-acr-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pe-unmanaged"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "lock"
 spec:
@@ -26,10 +24,8 @@ kind: PrivateEndpoint
 metadata:
   name: pe-unmanaged-acr-pe-pe
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pe-unmanaged"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:pe"
 spec:
@@ -54,10 +50,8 @@ kind: Registry
 metadata:
   name: pe-unmanaged-acr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pe-unmanaged"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "registry"
 spec:

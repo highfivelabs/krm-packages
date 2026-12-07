@@ -5,10 +5,8 @@ kind: Service
 metadata:
   name: mock-service-compute
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "service:compute.googleapis.com"
@@ -25,10 +23,8 @@ kind: Service
 metadata:
   name: mock-service-container
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "service:container.googleapis.com"
@@ -45,10 +41,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-node-sa-artifactregistry-reader-7abb66ed
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "node_grant:roles/artifactregistry.reader"
@@ -69,10 +63,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-node-sa-logging-logwriter-c6bb76ff
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "node_grant:roles/logging.logWriter"
@@ -93,10 +85,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-node-sa-monitoring-metricwriter-9a298f80
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "node_grant:roles/monitoring.metricWriter"
@@ -117,10 +107,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-node-sa-monitoring-viewer-49aa5ce4
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "node_grant:roles/monitoring.viewer"
@@ -141,10 +129,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-node-sa-stackdriver-resourcemetadata-writer-7b29eeea
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "node_grant:roles/stackdriver.resourceMetadata.writer"
@@ -165,10 +151,8 @@ kind: IAMServiceAccount
 metadata:
   name: mock-node-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "node_service_account"
@@ -184,10 +168,8 @@ kind: Project
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
     env: "test"
   annotations:
     hfl.dev/id: "project"

@@ -5,10 +5,8 @@ kind: ManagementGroupsSubscription
 metadata:
   name: basic-mg-subscription
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "management_group_subscription_association"
 spec:
@@ -22,10 +20,8 @@ kind: ResourceGroup
 metadata:
   name: basic-rg-network
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "resource_group:network"
 spec:
@@ -38,10 +34,8 @@ kind: VirtualNetwork
 metadata:
   name: basic-vnet-primary
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network:primary"
 spec:
@@ -61,10 +55,8 @@ kind: VirtualNetworksSubnet
 metadata:
   name: basic-vnet-primary-subnet-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-ptn-alz-sub-vending
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network:primary/subnet:default"
 spec:

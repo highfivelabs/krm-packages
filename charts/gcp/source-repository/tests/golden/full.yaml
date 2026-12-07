@@ -5,10 +5,8 @@ kind: CloudBuildTrigger
 metadata:
   name: full-trigger-foo
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: source-repository
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "trigger:foo"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -32,10 +30,8 @@ kind: CloudBuildTrigger
 metadata:
   name: full-trigger-release
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: source-repository
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "trigger:release"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -54,10 +50,8 @@ kind: IAMPartialPolicy
 metadata:
   name: full-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: source-repository
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -83,10 +77,8 @@ kind: IAMPolicyMember
 metadata:
   name: full-iam-bot
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: source-repository
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-additive-bot"
 spec:
@@ -103,10 +95,8 @@ kind: SourceRepoRepository
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: source-repository
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "repository"
     cnrm.cloud.google.com/project-id: "my-project"

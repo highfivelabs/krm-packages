@@ -5,10 +5,8 @@ kind: Account
 metadata:
   name: aiservices-account
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "aiservices"
     app.kubernetes.io/name: avm-res-cognitiveservices-account
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "account"
 spec:
@@ -56,10 +54,8 @@ kind: PrivateEndpoint
 metadata:
   name: aiservices-account-pe-hub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "aiservices"
     app.kubernetes.io/name: avm-res-cognitiveservices-account
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:hub"
 spec:

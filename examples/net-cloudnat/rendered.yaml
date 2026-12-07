@@ -6,10 +6,8 @@ kind: ComputeRouter
 metadata:
   name: net-cloudnat-dev-nat-router
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "net-cloudnat-dev-nat"
     app.kubernetes.io/name: net-cloudnat
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "router"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -25,10 +23,8 @@ kind: ComputeRouterNAT
 metadata:
   name: net-cloudnat-dev-nat
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "net-cloudnat-dev-nat"
     app.kubernetes.io/name: net-cloudnat
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "nat"
     cnrm.cloud.google.com/project-id: "myproject"

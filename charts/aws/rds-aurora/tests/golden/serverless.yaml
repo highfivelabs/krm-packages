@@ -5,10 +5,8 @@ kind: DBCluster
 metadata:
   name: serverless-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "serverless"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
     rds.services.k8s.aws/skip-final-snapshot: "true"

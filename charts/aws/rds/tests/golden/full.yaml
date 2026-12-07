@@ -5,10 +5,8 @@ kind: DBInstance
 metadata:
   name: full-db-instance
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "db-instance"
     services.k8s.aws/region: "eu-west-1"
@@ -66,10 +64,8 @@ kind: DBRoleAssociation
 metadata:
   name: full-role-association-s3import-dd939dac
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role-association-s3Import"
     services.k8s.aws/region: "eu-west-1"
@@ -86,10 +82,8 @@ kind: LogGroup
 metadata:
   name: full-log-postgresql
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group-postgresql"
     services.k8s.aws/region: "eu-west-1"
@@ -107,10 +101,8 @@ kind: LogGroup
 metadata:
   name: full-log-upgrade
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: rds
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group-upgrade"
     services.k8s.aws/region: "eu-west-1"

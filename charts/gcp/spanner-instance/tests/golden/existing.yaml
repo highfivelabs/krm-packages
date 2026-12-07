@@ -5,10 +5,8 @@ kind: IAMPartialPolicy
 metadata:
   name: existing-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: spanner-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -27,10 +25,8 @@ kind: SpannerDatabase
 metadata:
   name: existing-db-my-database
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: spanner-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "database:my-database"
     cnrm.cloud.google.com/project-id: "my-project"

@@ -5,10 +5,8 @@ kind: ComputeBackendService
 metadata:
   name: url-map-bs-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "url-map"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backend_service:default"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -41,10 +39,8 @@ kind: ComputeBackendService
 metadata:
   name: url-map-bs-video
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "url-map"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backend_service:video"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -77,10 +73,8 @@ kind: ComputeForwardingRule
 metadata:
   name: url-map-fr-europe-west1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "url-map"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:europe-west1"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -105,10 +99,8 @@ kind: ComputeForwardingRule
 metadata:
   name: url-map-fr-europe-west4
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "url-map"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:europe-west4"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -133,10 +125,8 @@ kind: ComputeHealthCheck
 metadata:
   name: url-map-hc-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "url-map"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "health_check:default"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -153,10 +143,8 @@ kind: ComputeTargetHTTPProxy
 metadata:
   name: url-map
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "url-map"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "target_proxy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -173,10 +161,8 @@ kind: ComputeURLMap
 metadata:
   name: url-map
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "url-map"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "url_map"
     cnrm.cloud.google.com/project-id: "my-project"

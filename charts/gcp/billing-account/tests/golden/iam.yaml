@@ -5,10 +5,8 @@ kind: IAMPartialPolicy
 metadata:
   name: iam-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: billing-account
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -42,10 +40,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-iam-viewer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: billing-account
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-additive-viewer"
 spec:

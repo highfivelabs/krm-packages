@@ -5,10 +5,8 @@ kind: BigLakeCatalog
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: biglake-catalog
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "catalog"
@@ -25,10 +23,8 @@ kind: BigLakeDatabase
 metadata:
   name: mock-database-mock-db-0716681c
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: biglake-catalog
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "database:mock_db"
@@ -51,10 +47,8 @@ kind: BigLakeTable
 metadata:
   name: mock-table-mock-db-mock-table-0c3bd6c8
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: biglake-catalog
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "table:mock_db-mock_table"

@@ -5,10 +5,8 @@ kind: DNSManagedZone
 metadata:
   name: routing
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "routing"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "zone"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -34,10 +32,8 @@ kind: DNSRecordSet
 metadata:
   name: routing-rs-a-geo-84b5e09d
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "routing"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "recordset:A geo"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -73,10 +69,8 @@ kind: DNSRecordSet
 metadata:
   name: routing-rs-a-wrr-8c4b592c
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "routing"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "recordset:A wrr"
     cnrm.cloud.google.com/project-id: "my-project"

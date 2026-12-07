@@ -5,10 +5,8 @@ kind: Deployment
 metadata:
   name: mock-account-deploy-gpt
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-cognitiveservices-account
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "deployment:gpt"
 spec:
@@ -32,10 +30,8 @@ kind: Account
 metadata:
   name: mock-account
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-cognitiveservices-account
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "account"
 spec:
@@ -64,10 +60,8 @@ kind: AccountsRaiPolicy
 metadata:
   name: mock-account-rai-p
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-cognitiveservices-account
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "rai_policy:p"
 spec:

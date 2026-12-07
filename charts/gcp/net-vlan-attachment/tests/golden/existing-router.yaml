@@ -5,10 +5,8 @@ kind: ComputeInterconnectAttachment
 metadata:
   name: existing-router
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing-router"
     app.kubernetes.io/name: net-vlan-attachment
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "attachment"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -29,10 +27,8 @@ kind: ComputeRouterRoutePolicy
 metadata:
   name: existing-router-route-policy-export
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing-router"
     app.kubernetes.io/name: net-vlan-attachment
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "route_policy:export"
     cnrm.cloud.google.com/project-id: "my-project"

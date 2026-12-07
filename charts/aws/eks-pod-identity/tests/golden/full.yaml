@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: full-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks-pod-identity
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role"
     services.k8s.aws/deletion-policy: retain
@@ -32,10 +30,8 @@ kind: PodIdentityAssociation
 metadata:
   name: full-association-web
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks-pod-identity
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "association-web"
     services.k8s.aws/region: "us-west-2"
@@ -58,10 +54,8 @@ kind: PodIdentityAssociation
 metadata:
   name: full-association-worker
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks-pod-identity
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "association-worker"
     services.k8s.aws/region: "us-west-2"
@@ -85,10 +79,8 @@ kind: Policy
 metadata:
   name: full-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks-pod-identity
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy"
     services.k8s.aws/deletion-policy: retain

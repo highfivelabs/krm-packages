@@ -5,10 +5,8 @@ kind: DataformRepository
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: dataform-repository
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "repository"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -32,10 +30,8 @@ kind: IAMBinding
 metadata:
   name: full-iam-roles-dataform-viewer-cdef8165
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: dataform-repository
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "iam:roles/dataform.viewer"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -53,10 +49,8 @@ kind: IAMBinding
 metadata:
   name: full-iam-binding-editors
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: dataform-repository
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "iam-binding:editors"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -77,10 +71,8 @@ kind: IAMMember
 metadata:
   name: full-iam-member-runner
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: dataform-repository
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "iam-member:runner"
     cnrm.cloud.google.com/project-id: "my-project"

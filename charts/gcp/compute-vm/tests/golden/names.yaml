@@ -5,10 +5,8 @@ kind: ComputeDisk
 metadata:
   name: names-disk-data
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
     disk_name: "data"
     disk_type: "pd-balanced"
     environment: "dev"
@@ -30,10 +28,8 @@ kind: ComputeInstance
 metadata:
   name: names
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
     environment: "dev"
     hfl.dev/environment: "dev"
     hfl.dev/team: "shop"
@@ -90,10 +86,8 @@ kind: ComputeInstanceGroup
 metadata:
   name: names-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
     environment: "dev"
     hfl.dev/environment: "dev"
     hfl.dev/team: "shop"
@@ -116,10 +110,8 @@ kind: ComputeResourcePolicy
 metadata:
   name: names-schedule
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
     environment: "dev"
     hfl.dev/environment: "dev"
     hfl.dev/team: "shop"
@@ -142,10 +134,8 @@ kind: IAMServiceAccount
 metadata:
   name: names-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
     environment: "dev"
     hfl.dev/environment: "dev"
     hfl.dev/team: "shop"

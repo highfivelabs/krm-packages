@@ -5,10 +5,8 @@ kind: DnsForwardingRuleSetsForwardingRule
 metadata:
   name: full-rule-primary-corp-corp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:primary-rs-corp-corp"
 spec:
@@ -31,10 +29,8 @@ kind: DnsForwardingRuleSetsForwardingRule
 metadata:
   name: full-rule-primary-corp-legacy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:primary-rs-corp-legacy"
 spec:
@@ -53,10 +49,8 @@ kind: DnsForwardingRuleSetsVirtualNetworkLink
 metadata:
   name: full-dlink-primary-corp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network_link:primary-rs-corp"
 spec:
@@ -73,10 +67,8 @@ kind: DnsForwardingRuleSetsVirtualNetworkLink
 metadata:
   name: full-vlink-primary-corp-spoke1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network_link:primary-rs-corp-spoke1"
 spec:
@@ -95,10 +87,8 @@ kind: DnsForwardingRuleSetsVirtualNetworkLink
 metadata:
   name: full-vlink-primary-corp-spoke2
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network_link:primary-rs-corp-spoke2"
 spec:
@@ -115,10 +105,8 @@ kind: DnsForwardingRuleset
 metadata:
   name: full-frs-primary-corp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_ruleset:primary-rs-corp"
 spec:
@@ -141,10 +129,8 @@ kind: DnsForwardingRuleset
 metadata:
   name: full-frs-secondary-onprem
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_ruleset:secondary-ruleset-secondary-onprem"
 spec:
@@ -164,10 +150,8 @@ kind: DnsResolver
 metadata:
   name: full-dnsr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "dns_resolver"
 spec:
@@ -187,10 +171,8 @@ kind: DnsResolversInboundEndpoint
 metadata:
   name: full-in-dynamic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "inbound_endpoint:dynamic"
 spec:
@@ -212,10 +194,8 @@ kind: DnsResolversInboundEndpoint
 metadata:
   name: full-in-static
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "inbound_endpoint:static"
 spec:
@@ -239,10 +219,8 @@ kind: DnsResolversOutboundEndpoint
 metadata:
   name: full-out-primary
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "outbound_endpoint:primary"
 spec:
@@ -263,10 +241,8 @@ kind: DnsResolversOutboundEndpoint
 metadata:
   name: full-out-secondary
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "outbound_endpoint:secondary"
 spec:
@@ -284,10 +260,8 @@ kind: ManagementLock
 metadata:
   name: full-frs-primary-corp-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "ruleset/primary-rs-corp/lock"
 spec:
@@ -305,10 +279,8 @@ kind: ManagementLock
 metadata:
   name: full-frs-secondary-onprem-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "ruleset/secondary-ruleset-secondary-onprem/lock"
 spec:
@@ -326,10 +298,8 @@ kind: ManagementLock
 metadata:
   name: full-dnsr-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "lock"
 spec:
@@ -347,10 +317,8 @@ kind: RoleAssignment
 metadata:
   name: full-frs-primary-corp-role-deployer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "ruleset/primary-rs-corp/role-assignment-deployer"
 spec:
@@ -369,10 +337,8 @@ kind: RoleAssignment
 metadata:
   name: full-frs-primary-corp-role-dnsops
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "ruleset/primary-rs-corp/role-assignment-dnsops"
 spec:
@@ -392,10 +358,8 @@ kind: RoleAssignment
 metadata:
   name: full-frs-secondary-onprem-role-deployer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "ruleset/secondary-ruleset-secondary-onprem/role-assignment-deployer"
 spec:
@@ -414,10 +378,8 @@ kind: RoleAssignment
 metadata:
   name: full-frs-secondary-onprem-role-dnsops
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "ruleset/secondary-ruleset-secondary-onprem/role-assignment-dnsops"
 spec:
@@ -437,10 +399,8 @@ kind: RoleAssignment
 metadata:
   name: full-dnsr-role-deployer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role-assignment-deployer"
 spec:
@@ -459,10 +419,8 @@ kind: RoleAssignment
 metadata:
   name: full-dnsr-role-dnsops
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role-assignment-dnsops"
 spec:

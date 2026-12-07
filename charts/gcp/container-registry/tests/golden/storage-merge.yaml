@@ -5,10 +5,8 @@ kind: ArtifactRegistryRepository
 metadata:
   name: storage-merge
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "storage-merge"
     app.kubernetes.io/name: container-registry
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "registry"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -28,10 +26,8 @@ kind: IAMPartialPolicy
 metadata:
   name: storage-merge-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "storage-merge"
     app.kubernetes.io/name: container-registry
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "iam"
 spec:

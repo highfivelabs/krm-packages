@@ -5,10 +5,8 @@ kind: ComputeBackendService
 metadata:
   name: external-hc
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "external-hc"
     app.kubernetes.io/name: net-lb-int
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backend_service"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -30,10 +28,8 @@ kind: ComputeForwardingRule
 metadata:
   name: external-hc-fr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "external-hc"
     app.kubernetes.io/name: net-lb-int
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:"
     cnrm.cloud.google.com/project-id: "my-project"

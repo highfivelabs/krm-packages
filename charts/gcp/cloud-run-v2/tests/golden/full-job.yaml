@@ -5,10 +5,8 @@ kind: IAMPartialPolicy
 metadata:
   name: full-job-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full-job"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam"
@@ -28,10 +26,8 @@ kind: RunJob
 metadata:
   name: full-job
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full-job"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "resource"
@@ -122,10 +118,8 @@ kind: TagsLocationTagBinding
 metadata:
   name: full-job-tag-env
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full-job"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "tag:env"

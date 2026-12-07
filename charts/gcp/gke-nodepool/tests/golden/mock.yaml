@@ -5,10 +5,8 @@ kind: ContainerNodePool
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-nodepool
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "nodepool"
@@ -44,10 +42,8 @@ kind: ContainerNodePoolFields
 metadata:
   name: mock-fields
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-nodepool
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "nodepool-fields"
@@ -65,10 +61,8 @@ kind: IAMServiceAccount
 metadata:
   name: mock-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-nodepool
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "service_account"
