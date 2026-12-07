@@ -5,10 +5,8 @@ kind: IAMPolicyMember
 metadata:
   name: job-tags-sa-roles-logging-logwriter-875fe277
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "job-tags"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/logging.logWriter"
 spec:
@@ -27,10 +25,8 @@ kind: IAMPolicyMember
 metadata:
   name: job-tags-sa-roles-monitoring-metricwriter-fef5d096
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "job-tags"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/monitoring.metricWriter"
 spec:
@@ -49,10 +45,8 @@ kind: IAMServiceAccount
 metadata:
   name: job-tags-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "job-tags"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -66,10 +60,8 @@ kind: RunJob
 metadata:
   name: job-tags
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "job-tags"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "resource"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -92,10 +84,8 @@ kind: TagsLocationTagBinding
 metadata:
   name: job-tags-tag-env-sandbox
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "job-tags"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "tag:env-sandbox"
     cnrm.cloud.google.com/project-id: "my-project"

@@ -5,10 +5,8 @@ kind: CloudBuildConnection
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-build-v2-connection
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "connection"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -29,10 +27,8 @@ kind: CloudBuildRepository
 metadata:
   name: basic-repo-my-repository
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-build-v2-connection
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "repository:my-repository"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -50,10 +46,8 @@ kind: CloudBuildTrigger
 metadata:
   name: basic-trigger-my-repository-my-trigger
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-build-v2-connection
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "trigger:my-repository-my-trigger"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -72,10 +66,8 @@ kind: IAMBinding
 metadata:
   name: basic-iam-roles-cloudbuild-connectionviewer-6985033e
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloud-build-v2-connection
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "iam:roles/cloudbuild.connectionViewer"
     cnrm.cloud.google.com/project-id: "my-project"

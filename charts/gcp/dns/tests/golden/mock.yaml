@@ -5,10 +5,8 @@ kind: DNSManagedZone
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "zone"
@@ -28,10 +26,8 @@ kind: DNSRecordSet
 metadata:
   name: mock-rs-a-www-e0f16c4a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "recordset:A www"
@@ -51,10 +47,8 @@ kind: DNSRecordSet
 metadata:
   name: mock-rs-txt-daefbc19
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "recordset:TXT "
@@ -74,10 +68,8 @@ kind: IAMPartialPolicy
 metadata:
   name: mock-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam"

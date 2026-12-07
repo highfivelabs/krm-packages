@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: full-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: iam-role
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role"
 spec:
@@ -33,10 +31,8 @@ kind: InstanceProfile
 metadata:
   name: full-instance-profile
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: iam-role
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "instance-profile"
 spec:

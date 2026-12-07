@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: existing-node-group-role-v6
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-role-node-group-v6"
 spec:
@@ -27,10 +25,8 @@ kind: Cluster
 metadata:
   name: existing-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
     services.k8s.aws/region: "us-east-2"
@@ -73,10 +69,8 @@ kind: FargateProfile
 metadata:
   name: existing-fargate-profile-apps
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "fargate-profile-apps"
     services.k8s.aws/region: "us-east-2"
@@ -97,10 +91,8 @@ kind: LogGroup
 metadata:
   name: existing-log-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group"
     services.k8s.aws/region: "us-east-2"
@@ -116,10 +108,8 @@ kind: Nodegroup
 metadata:
   name: existing-node-group-v6
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node-group-v6"
     services.k8s.aws/region: "us-east-2"
@@ -151,10 +141,8 @@ kind: Policy
 metadata:
   name: existing-cni-ipv6-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cni-ipv6-policy"
 spec:

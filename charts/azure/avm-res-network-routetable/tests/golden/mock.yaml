@@ -5,10 +5,8 @@ kind: RouteTable
 metadata:
   name: mock-rt
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-routetable
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route_table"
 spec:
@@ -26,10 +24,8 @@ kind: RouteTablesRoute
 metadata:
   name: mock-route-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-routetable
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route:default"
 spec:
@@ -46,10 +42,8 @@ kind: RouteTablesRoute
 metadata:
   name: mock-route-local
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-routetable
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "route:local"
 spec:

@@ -5,10 +5,8 @@ kind: ApplicationGateway
 metadata:
   name: entra-appgw
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "entra"
     app.kubernetes.io/name: avm-res-network-applicationgateway
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "application_gateway"
 spec:
@@ -91,10 +89,8 @@ kind: ManagementLock
 metadata:
   name: entra-appgw-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "entra"
     app.kubernetes.io/name: avm-res-network-applicationgateway
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "lock"
 spec:
@@ -110,10 +106,8 @@ kind: PublicIPAddress
 metadata:
   name: entra-pip-pub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "entra"
     app.kubernetes.io/name: avm-res-network-applicationgateway
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "public_ip:pub"
 spec:
@@ -136,10 +130,8 @@ kind: RoleAssignment
 metadata:
   name: entra-appgw-role-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "entra"
     app.kubernetes.io/name: avm-res-network-applicationgateway
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "role-assignment-reader"
 spec:

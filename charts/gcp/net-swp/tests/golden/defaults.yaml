@@ -5,10 +5,8 @@ kind: NetworkSecurityGatewaySecurityPolicy
 metadata:
   name: defaults-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "defaults"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "gateway_security_policy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -25,10 +23,8 @@ kind: NetworkServicesGateway
 metadata:
   name: defaults
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "defaults"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "gateway"
     cnrm.cloud.google.com/project-id: "my-project"

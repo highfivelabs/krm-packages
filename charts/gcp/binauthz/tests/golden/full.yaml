@@ -5,10 +5,8 @@ kind: BinaryAuthorizationAttestor
 metadata:
   name: full-attestor-build
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: binauthz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "attestor:build"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -36,10 +34,8 @@ kind: BinaryAuthorizationAttestor
 metadata:
   name: full-attestor-security
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: binauthz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "attestor:security"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -58,10 +54,8 @@ kind: BinaryAuthorizationPolicy
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: binauthz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -94,10 +88,8 @@ kind: ContainerAnalysisNote
 metadata:
   name: full-note-build
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: binauthz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "note:build"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -114,10 +106,8 @@ kind: IAMBinding
 metadata:
   name: full-attestor-build-iam-roles-binaryauthorization-atte-527ff494
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: binauthz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "attestor-iam:build/roles/binaryauthorization.attestorsViewer"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -137,10 +127,8 @@ kind: IAMBinding
 metadata:
   name: full-attestor-build-iam-roles-containeranalysis-notes-42f87f32
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: binauthz
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "attestor-iam:build/roles/containeranalysis.notes.attacher"
     cnrm.cloud.google.com/project-id: "my-project"

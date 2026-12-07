@@ -5,10 +5,8 @@ kind: ComputeInstanceGroupManager
 metadata:
   name: stateful
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "stateful"
     app.kubernetes.io/name: compute-mig
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "group_manager"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -31,10 +29,8 @@ kind: ComputePerInstanceConfig
 metadata:
   name: stateful-instance-instance-1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "stateful"
     app.kubernetes.io/name: compute-mig
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "stateful_config:instance-1"
     cnrm.cloud.google.com/project-id: "my-project"

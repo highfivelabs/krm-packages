@@ -5,10 +5,8 @@ kind: ComputeBackendService
 metadata:
   name: service-attachment-bs-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "backend_service:default"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -35,10 +33,8 @@ kind: ComputeForwardingRule
 metadata:
   name: service-attachment-fr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "forwarding_rule"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -64,10 +60,8 @@ kind: ComputeHealthCheck
 metadata:
   name: service-attachment-hc-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "health_check:default"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -84,10 +78,8 @@ kind: ComputeServiceAttachment
 metadata:
   name: service-attachment-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "service_attachment"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -116,10 +108,8 @@ kind: ComputeTargetHTTPProxy
 metadata:
   name: service-attachment
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "target_proxy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -136,10 +126,8 @@ kind: ComputeURLMap
 metadata:
   name: service-attachment
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "url_map"
     cnrm.cloud.google.com/project-id: "my-project"

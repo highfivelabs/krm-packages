@@ -5,10 +5,8 @@ kind: NatGateway
 metadata:
   name: standard-natgw
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "standard"
     app.kubernetes.io/name: avm-res-network-natgateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "nat_gateway"
 spec:
@@ -33,10 +31,8 @@ kind: PublicIPAddress
 metadata:
   name: standard-pip-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "standard"
     app.kubernetes.io/name: avm-res-network-natgateway
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "public_ip:a"
 spec:

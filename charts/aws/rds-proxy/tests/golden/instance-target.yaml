@@ -5,10 +5,8 @@ kind: DBProxy
 metadata:
   name: instance-target-proxy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "instance-target"
     app.kubernetes.io/name: rds-proxy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "proxy"
     services.k8s.aws/region: "us-east-1"
@@ -29,10 +27,8 @@ kind: DBProxyTarget
 metadata:
   name: instance-target-target
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "instance-target"
     app.kubernetes.io/name: rds-proxy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "target"
     services.k8s.aws/region: "us-east-1"

@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: full-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: lambda
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role"
 spec:
@@ -28,10 +26,8 @@ kind: EventSourceMapping
 metadata:
   name: full-esm-sqs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: lambda
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "event-source-mapping/sqs"
 spec:
@@ -48,10 +44,8 @@ kind: Function
 metadata:
   name: full-fn
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: lambda
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "function"
 spec:
@@ -85,10 +79,8 @@ kind: FunctionURLConfig
 metadata:
   name: full-url
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: lambda
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "function-url"
 spec:
@@ -103,10 +95,8 @@ kind: LogGroup
 metadata:
   name: full-log-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: lambda
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group"
 spec:
@@ -120,10 +110,8 @@ kind: Permission
 metadata:
   name: full-perm-events
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: lambda
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "permission/events"
 spec:

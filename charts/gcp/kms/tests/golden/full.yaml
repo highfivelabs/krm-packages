@@ -5,10 +5,8 @@ kind: IAMBinding
 metadata:
   name: full-iam-binding-admins
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "iam-binding-admins"
@@ -27,10 +25,8 @@ kind: IAMPartialPolicy
 metadata:
   name: full-key-hsm-key-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "key:hsm-key:iam"
@@ -50,10 +46,8 @@ kind: IAMPolicyMember
 metadata:
   name: full-iam-viewer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "iam-additive-viewer"
@@ -71,10 +65,8 @@ kind: IAMPolicyMember
 metadata:
   name: full-key-hsm-key-iam-viewer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "key:hsm-key:iam-additive-viewer"
@@ -95,10 +87,8 @@ kind: KMSCryptoKey
 metadata:
   name: full-key-hsm-key
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     app: "payments"
     env: "dev"
   annotations:
@@ -122,10 +112,8 @@ kind: KMSCryptoKey
 metadata:
   name: full-key-signer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "key:signer"
@@ -147,10 +135,8 @@ kind: KMSImportJob
 metadata:
   name: full-import-job
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "import-job"
@@ -169,10 +155,8 @@ kind: KMSKeyRing
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "keyring"
@@ -188,10 +172,8 @@ kind: TagsLocationTagBinding
 metadata:
   name: full-tag-env
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     env: "dev"
   annotations:
     hfl.dev/id: "tag-env"

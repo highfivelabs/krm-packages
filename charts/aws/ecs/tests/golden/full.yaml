@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: full-task-exec-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "task-exec-role"
 spec:
@@ -25,10 +23,8 @@ kind: Role
 metadata:
   name: full-svc-api-exec-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service/api/task-exec-role"
 spec:
@@ -43,10 +39,8 @@ kind: Role
 metadata:
   name: full-svc-api-task-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service/api/task-role"
 spec:
@@ -59,10 +53,8 @@ kind: Service
 metadata:
   name: full-svc-api
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service/api"
 spec:
@@ -82,10 +74,8 @@ kind: Cluster
 metadata:
   name: full-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
 spec:
@@ -102,10 +92,8 @@ kind: LogGroup
 metadata:
   name: full-log-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group"
 spec:
@@ -118,10 +106,8 @@ kind: ScalableTarget
 metadata:
   name: full-svc-api-target
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service/api/scalable-target"
 spec:
@@ -137,10 +123,8 @@ kind: ScalingPolicy
 metadata:
   name: full-svc-api-policy-cpu
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service/api/scaling-policy/cpu"
 spec:
@@ -160,10 +144,8 @@ kind: ScheduledAction
 metadata:
   name: full-svc-api-sched-scale-up-4761e2ab
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service/api/scheduled-action/scale_up"
 spec:
@@ -182,10 +164,8 @@ kind: TaskDefinition
 metadata:
   name: full-td-api
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service/api/task-definition"
 spec:

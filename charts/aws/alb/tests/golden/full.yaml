@@ -5,10 +5,8 @@ kind: Listener
 metadata:
   name: full-listener-https
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "listener-https"
     services.k8s.aws/region: "eu-west-1"
@@ -45,10 +43,8 @@ kind: LoadBalancer
 metadata:
   name: full-lb
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "load-balancer"
     services.k8s.aws/region: "eu-west-1"
@@ -108,10 +104,8 @@ kind: Rule
 metadata:
   name: full-rule-https-cognito
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "rule-https/cognito"
     services.k8s.aws/region: "eu-west-1"
@@ -145,10 +139,8 @@ kind: Rule
 metadata:
   name: full-rule-https-oidc
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "rule-https/oidc"
     services.k8s.aws/region: "eu-west-1"
@@ -204,10 +196,8 @@ kind: SecurityGroup
 metadata:
   name: full-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
     services.k8s.aws/region: "eu-west-1"
@@ -231,10 +221,8 @@ kind: TargetGroup
 metadata:
   name: full-tg-ip
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "target-group-ip"
     services.k8s.aws/region: "eu-west-1"
@@ -288,10 +276,8 @@ kind: TargetGroup
 metadata:
   name: full-tg-lambda
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: alb
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "target-group-lambda"
     services.k8s.aws/region: "eu-west-1"

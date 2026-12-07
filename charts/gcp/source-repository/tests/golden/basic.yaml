@@ -5,10 +5,8 @@ kind: IAMPartialPolicy
 metadata:
   name: basic-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: source-repository
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -27,10 +25,8 @@ kind: SourceRepoRepository
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: source-repository
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "repository"
     cnrm.cloud.google.com/project-id: "my-project"

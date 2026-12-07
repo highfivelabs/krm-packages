@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: full-cluster-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster-role"
 spec:
@@ -33,10 +31,8 @@ kind: Role
 metadata:
   name: full-node-group-role-general
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-role-node-group-general"
 spec:
@@ -65,10 +61,8 @@ kind: Role
 metadata:
   name: full-fargate-profile-role-kube-system
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-role-fargate-profile-kube-system"
 spec:
@@ -93,10 +87,8 @@ kind: AccessEntry
 metadata:
   name: full-access-entry-admins
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "access-entry-admins"
     services.k8s.aws/region: "eu-west-1"
@@ -123,10 +115,8 @@ kind: AccessEntry
 metadata:
   name: full-access-entry-nodes
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "access-entry-nodes"
     services.k8s.aws/region: "eu-west-1"
@@ -145,10 +135,8 @@ kind: Addon
 metadata:
   name: full-addon-aws-ebs-csi-driver
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "addon-aws-ebs-csi-driver"
     services.k8s.aws/region: "eu-west-1"
@@ -170,10 +158,8 @@ kind: Addon
 metadata:
   name: full-addon-coredns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "addon-coredns"
     services.k8s.aws/region: "eu-west-1"
@@ -194,10 +180,8 @@ kind: Addon
 metadata:
   name: full-addon-vpc-cni
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "addon-vpc-cni"
     services.k8s.aws/region: "eu-west-1"
@@ -218,10 +202,8 @@ kind: Cluster
 metadata:
   name: full-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
     services.k8s.aws/region: "eu-west-1"
@@ -301,10 +283,8 @@ kind: FargateProfile
 metadata:
   name: full-fargate-profile-kube-system
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "fargate-profile-kube-system"
     services.k8s.aws/region: "eu-west-1"
@@ -333,10 +313,8 @@ kind: IdentityProviderConfig
 metadata:
   name: full-identity-provider-okta
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "identity-provider-okta"
     services.k8s.aws/region: "eu-west-1"
@@ -363,10 +341,8 @@ kind: LogGroup
 metadata:
   name: full-log-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group"
     services.k8s.aws/region: "eu-west-1"
@@ -385,10 +361,8 @@ kind: Nodegroup
 metadata:
   name: full-node-group-external-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node-group-external-role"
     services.k8s.aws/region: "eu-west-1"
@@ -420,10 +394,8 @@ kind: Nodegroup
 metadata:
   name: full-node-group-general
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node-group-general"
     services.k8s.aws/region: "eu-west-1"
@@ -472,10 +444,8 @@ kind: Policy
 metadata:
   name: full-encryption-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "encryption-policy"
 spec:
@@ -495,10 +465,8 @@ kind: SecurityGroup
 metadata:
   name: full-cluster-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
     services.k8s.aws/region: "eu-west-1"
@@ -532,10 +500,8 @@ kind: SecurityGroup
 metadata:
   name: full-node-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: eks
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node-security-group"
     services.k8s.aws/region: "eu-west-1"

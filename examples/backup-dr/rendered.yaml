@@ -6,10 +6,8 @@ kind: BackupDRBackupPlan
 metadata:
   name: backup-dr-dev-dr-plan-my-backup-plan
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "backup-dr-dev-dr"
     app.kubernetes.io/name: backup-dr
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backup_plan:my-backup-plan"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -39,10 +37,8 @@ kind: BackupDRBackupVault
 metadata:
   name: backup-dr-dev-dr-vault
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "backup-dr-dev-dr"
     app.kubernetes.io/name: backup-dr
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backup_vault"
     cnrm.cloud.google.com/project-id: "myproject"

@@ -5,10 +5,8 @@ kind: BillingBudgetsBudget
 metadata:
   name: mock-budget-monthly
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: billing-account
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "budget:monthly"
@@ -36,10 +34,8 @@ kind: IAMPartialPolicy
 metadata:
   name: mock-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: billing-account
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam"
@@ -59,10 +55,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-iam-user
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: billing-account
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam-additive-user"
@@ -80,10 +74,8 @@ kind: LoggingBillingAccountSink
 metadata:
   name: mock-sink-gcs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: billing-account
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "sink:gcs"
@@ -103,10 +95,8 @@ kind: MonitoringNotificationChannel
 metadata:
   name: mock-channel-ops
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: billing-account
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "channel:ops"

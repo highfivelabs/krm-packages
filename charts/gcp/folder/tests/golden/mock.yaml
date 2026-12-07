@@ -5,10 +5,8 @@ kind: AssetFeed
 metadata:
   name: mock-feed-catalog-mock-feed
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: folder
-    app.kubernetes.io/version: "0.6.0"
   annotations:
     hfl.dev/id: "asset-feed:catalog-mock-feed"
 spec:
@@ -28,10 +26,8 @@ kind: Folder
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: folder
-    app.kubernetes.io/version: "0.6.0"
   annotations:
     hfl.dev/id: "folder"
 spec:
@@ -45,10 +41,8 @@ kind: IAMDenyPolicy
 metadata:
   name: mock-deny-no-sa-keys
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: folder
-    app.kubernetes.io/version: "0.6.0"
   annotations:
     hfl.dev/id: "iam_deny_policy:no-sa-keys"
 spec:
@@ -72,10 +66,8 @@ kind: IAMMember
 metadata:
   name: mock-sink-writer-audit
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: folder
-    app.kubernetes.io/version: "0.6.0"
   annotations:
     hfl.dev/id: "logging-sink-writer:audit"
 spec:
@@ -94,10 +86,8 @@ kind: IAMPartialPolicy
 metadata:
   name: mock-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: folder
-    app.kubernetes.io/version: "0.6.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -116,10 +106,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-iam-browser
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: folder
-    app.kubernetes.io/version: "0.6.0"
   annotations:
     hfl.dev/id: "iam-additive-browser"
 spec:
@@ -136,10 +124,8 @@ kind: LoggingLogExclusion
 metadata:
   name: mock-exclusion-no-gce
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: folder
-    app.kubernetes.io/version: "0.6.0"
   annotations:
     hfl.dev/id: "logging-exclusion:no-gce"
 spec:
@@ -155,10 +141,8 @@ kind: LoggingLogSink
 metadata:
   name: mock-sink-audit
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: folder
-    app.kubernetes.io/version: "0.6.0"
   annotations:
     hfl.dev/id: "logging-sink:audit"
 spec:
@@ -180,10 +164,8 @@ kind: LoggingSettings
 metadata:
   name: mock-logging-settings
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: folder
-    app.kubernetes.io/version: "0.6.0"
   annotations:
     hfl.dev/id: "logging-settings"
     cnrm.cloud.google.com/deletion-policy: abandon
@@ -199,10 +181,8 @@ kind: ServiceIdentity
 metadata:
   name: mock-agent-osconfig
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: folder
-    app.kubernetes.io/version: "0.6.0"
   annotations:
     hfl.dev/id: "service-identity:osconfig.googleapis.com"
 spec:

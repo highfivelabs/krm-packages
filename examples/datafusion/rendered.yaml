@@ -6,10 +6,8 @@ kind: ComputeFirewall
 metadata:
   name: datafusion-dev-datafusion-allow-ssh
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "datafusion-dev-datafusion"
     app.kubernetes.io/name: datafusion
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "firewall"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -30,10 +28,8 @@ kind: DataFusionInstance
 metadata:
   name: datafusion-dev-datafusion
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "datafusion-dev-datafusion"
     app.kubernetes.io/name: datafusion
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "instance"
     cnrm.cloud.google.com/project-id: "my-project"

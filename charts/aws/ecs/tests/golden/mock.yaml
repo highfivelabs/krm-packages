@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: mock-task-exec-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "task-exec-role"
 spec:
@@ -26,10 +24,8 @@ kind: Service
 metadata:
   name: mock-svc-web
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service/web"
 spec:
@@ -57,10 +53,8 @@ kind: Cluster
 metadata:
   name: mock-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
 spec:
@@ -81,10 +75,8 @@ kind: LogGroup
 metadata:
   name: mock-log-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group"
 spec:
@@ -99,10 +91,8 @@ kind: TaskDefinition
 metadata:
   name: mock-td-web
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service/web/task-definition"
 spec:

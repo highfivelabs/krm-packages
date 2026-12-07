@@ -5,10 +5,8 @@ kind: SQLDatabase
 metadata:
   name: postgres-iam-db-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "postgres-iam"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "database:app"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -23,10 +21,8 @@ kind: SQLInstance
 metadata:
   name: postgres-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "postgres-iam"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "instance"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -65,10 +61,8 @@ kind: SQLUser
 metadata:
   name: postgres-iam-user-app-myproject-iam-gserviceaccount-co-65bb079a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "postgres-iam"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "user:app@myproject.iam.gserviceaccount.com"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -84,10 +78,8 @@ kind: SQLUser
 metadata:
   name: postgres-iam-user-dev-example-com-7a410440
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "postgres-iam"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "user:dev@example.com"
     cnrm.cloud.google.com/project-id: "myproject"

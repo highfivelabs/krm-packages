@@ -5,10 +5,8 @@ kind: ComputeFirewall
 metadata:
   name: basic-allow-ssh
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: datafusion
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "firewall"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -29,10 +27,8 @@ kind: DataFusionInstance
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: datafusion
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "instance"
     cnrm.cloud.google.com/project-id: "my-project"

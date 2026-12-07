@@ -5,10 +5,8 @@ kind: Cluster
 metadata:
   name: names-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
 spec:
@@ -23,10 +21,8 @@ kind: LogGroup
 metadata:
   name: names-log-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: ecs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group"
 spec:

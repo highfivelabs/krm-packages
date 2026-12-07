@@ -5,10 +5,8 @@ kind: Workstation
 metadata:
   name: full-ws-dev-alice
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: workstation-cluster
-    app.kubernetes.io/version: "0.3.0"
     env: "prod"
   annotations:
     hfl.dev/id: "workstation:dev-alice"
@@ -33,10 +31,8 @@ kind: WorkstationCluster
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: workstation-cluster
-    app.kubernetes.io/version: "0.3.0"
     env: "prod"
   annotations:
     hfl.dev/id: "cluster"
@@ -68,10 +64,8 @@ kind: WorkstationConfig
 metadata:
   name: full-config-dev
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: workstation-cluster
-    app.kubernetes.io/version: "0.3.0"
     env: "prod"
   annotations:
     hfl.dev/id: "config:dev"

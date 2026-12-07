@@ -5,10 +5,8 @@ kind: ComputeServiceAttachment
 metadata:
   name: mock-psc
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "service_attachment"
@@ -32,10 +30,8 @@ kind: NetworkSecurityGatewaySecurityPolicy
 metadata:
   name: mock-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "gateway_security_policy"
@@ -53,10 +49,8 @@ kind: NetworkSecurityGatewaySecurityPolicyRule
 metadata:
   name: mock-rule-allow-list
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "policy_rule:allow-list"
@@ -79,10 +73,8 @@ kind: NetworkSecurityGatewaySecurityPolicyRule
 metadata:
   name: mock-rule-deny-google
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "policy_rule:deny-google"
@@ -105,10 +97,8 @@ kind: NetworkSecurityURLList
 metadata:
   name: mock-url-list-cat-mock-swp-allow
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "url_list:cat-mock-swp-allow"
@@ -128,10 +118,8 @@ kind: NetworkServicesGateway
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "gateway"

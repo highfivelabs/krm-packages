@@ -5,10 +5,8 @@ kind: ComputeFirewallPolicy
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: hierarchical-firewall-policy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy"
 spec:
@@ -22,10 +20,8 @@ kind: ComputeFirewallPolicyRule
 metadata:
   name: mock-rule-1000
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: hierarchical-firewall-policy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "rule:1000"
 spec:

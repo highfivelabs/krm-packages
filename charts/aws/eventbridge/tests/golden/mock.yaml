@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: mock-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role"
 spec:
@@ -29,10 +27,8 @@ kind: Role
 metadata:
   name: mock-pipe-role-forward
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role-pipe-forward"
 spec:
@@ -53,10 +49,8 @@ kind: Archive
 metadata:
   name: mock-archive-all
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "archive-all"
     services.k8s.aws/region: "us-east-1"
@@ -73,10 +67,8 @@ kind: Delivery
 metadata:
   name: mock-log-delivery-cloudwatch-logs-4c459821
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-delivery-cloudwatch_logs"
     services.k8s.aws/region: "us-east-1"
@@ -96,10 +88,8 @@ kind: DeliveryDestination
 metadata:
   name: mock-log-destination-cloudwatch-logs-e3285d14
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-destination-cloudwatch_logs"
     services.k8s.aws/region: "us-east-1"
@@ -116,10 +106,8 @@ kind: DeliverySource
 metadata:
   name: mock-log-source
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-source"
     services.k8s.aws/region: "us-east-1"
@@ -136,10 +124,8 @@ kind: EventBus
 metadata:
   name: mock-bus
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "bus"
     services.k8s.aws/region: "us-east-1"
@@ -156,10 +142,8 @@ kind: Pipe
 metadata:
   name: mock-pipe-forward
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "pipe-forward"
     services.k8s.aws/region: "us-east-1"
@@ -179,10 +163,8 @@ kind: Policy
 metadata:
   name: mock-policy-sqs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy-sqs"
 spec:
@@ -200,10 +182,8 @@ kind: Policy
 metadata:
   name: mock-pipe-policy-forward
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy-pipe-forward"
 spec:
@@ -216,10 +196,8 @@ kind: Rule
 metadata:
   name: mock-rule-orders
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "rule-orders"
     services.k8s.aws/region: "us-east-1"

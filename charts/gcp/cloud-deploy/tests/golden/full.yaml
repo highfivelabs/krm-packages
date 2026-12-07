@@ -5,10 +5,8 @@ kind: CloudDeployAutomation
 metadata:
   name: full-automation-nightly
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "automation:nightly"
@@ -38,10 +36,8 @@ kind: CloudDeployAutomation
 metadata:
   name: full-automation-promote
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "automation:promote"
@@ -84,10 +80,8 @@ kind: CloudDeployAutomation
 metadata:
   name: full-automation-repair
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "automation:repair"
@@ -126,10 +120,8 @@ kind: CloudDeployDeliveryPipeline
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "pipeline"
@@ -209,10 +201,8 @@ kind: CloudDeployDeployPolicy
 metadata:
   name: full-policy-freeze
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "deploy_policy:freeze"
@@ -281,10 +271,8 @@ kind: CloudDeployTarget
 metadata:
   name: full-target-dev
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "target:dev"
@@ -317,10 +305,8 @@ kind: CloudDeployTarget
 metadata:
   name: full-target-staging
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "target:staging"
@@ -339,10 +325,8 @@ kind: CloudDeployTarget
 metadata:
   name: full-target-prod
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "target:prod"
@@ -365,10 +349,8 @@ kind: CloudDeployTarget
 metadata:
   name: full-target-hidden
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "target:hidden"
@@ -387,10 +369,8 @@ kind: IAMBinding
 metadata:
   name: full-iam-roles-clouddeploy-approver-b47e8f07
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "iam:roles/clouddeploy.approver"
@@ -409,10 +389,8 @@ kind: IAMBinding
 metadata:
   name: full-iam-roles-clouddeploy-releaser-a14ac20d
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "iam:roles/clouddeploy.releaser"
@@ -431,10 +409,8 @@ kind: IAMBinding
 metadata:
   name: full-iam-binding-conditional
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "iam-binding:conditional"
@@ -456,10 +432,8 @@ kind: IAMBinding
 metadata:
   name: full-target-dev-iam-roles-clouddeploy-admin-affc7874
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "target:dev:iam:roles/clouddeploy.admin"
@@ -478,10 +452,8 @@ kind: IAMBinding
 metadata:
   name: full-target-dev-iam-roles-clouddeploy-operator-e791ab3e
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "target:dev:iam:roles/clouddeploy.operator"
@@ -500,10 +472,8 @@ kind: IAMBinding
 metadata:
   name: full-target-dev-iam-binding-viewers
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "target:dev:iam-binding:viewers"
@@ -522,10 +492,8 @@ kind: IAMMember
 metadata:
   name: full-iam-member-bob
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "iam-member:bob"
@@ -543,10 +511,8 @@ kind: IAMMember
 metadata:
   name: full-target-dev-iam-member-runner
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     team: "platform"
   annotations:
     hfl.dev/id: "target:dev:iam-member:runner"

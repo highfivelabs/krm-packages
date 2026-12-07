@@ -5,10 +5,8 @@ kind: DBCluster
 metadata:
   name: multi-az-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "multi-az"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
     rds.services.k8s.aws/skip-final-snapshot: "true"
@@ -42,10 +40,8 @@ kind: SecurityGroup
 metadata:
   name: multi-az-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "multi-az"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
 spec:

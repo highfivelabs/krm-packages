@@ -5,10 +5,8 @@ kind: ManagementLock
 metadata:
   name: slots-site-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "lock"
 spec:
@@ -25,10 +23,8 @@ kind: ManagementLock
 metadata:
   name: slots-site-slot-canary-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "slot:canary/lock"
 spec:
@@ -45,10 +41,8 @@ kind: ManagementLock
 metadata:
   name: slots-site-slot-canary-pe-hub-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "slot:canary/private_endpoint:hub/lock"
 spec:
@@ -65,10 +59,8 @@ kind: ManagementLock
 metadata:
   name: slots-site-slot-canary-pe-spoke-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "slot:canary/private_endpoint:spoke/lock"
 spec:
@@ -85,10 +77,8 @@ kind: ManagementLock
 metadata:
   name: slots-site-slot-staging-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "slot:staging/lock"
 spec:
@@ -105,10 +95,8 @@ kind: PrivateEndpoint
 metadata:
   name: slots-site-slot-canary-pe-hub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "slot:canary/private_endpoint:hub"
 spec:
@@ -140,10 +128,8 @@ kind: PrivateEndpoint
 metadata:
   name: slots-site-slot-canary-pe-spoke
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "slot:canary/private_endpoint:spoke"
 spec:
@@ -170,10 +156,8 @@ kind: PrivateEndpointsPrivateDnsZoneGroup
 metadata:
   name: slots-site-slot-canary-pe-hub-dns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "slot:canary/private_endpoint:hub/dns_zone_group"
 spec:
@@ -191,10 +175,8 @@ kind: RoleAssignment
 metadata:
   name: slots-site-slot-canary-role-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "slot:canary/role-assignment-reader"
 spec:
@@ -212,10 +194,8 @@ kind: RoleAssignment
 metadata:
   name: slots-site-slot-canary-pe-spoke-role-net
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "slot:canary/private_endpoint:spoke/role-assignment-net"
 spec:
@@ -233,10 +213,8 @@ kind: Site
 metadata:
   name: slots-site
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "site"
 spec:
@@ -289,10 +267,8 @@ kind: SitesSlot
 metadata:
   name: slots-site-slot-canary
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "slot:canary"
 spec:
@@ -339,10 +315,8 @@ kind: SitesSlot
 metadata:
   name: slots-site-slot-staging
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "slot:staging"
 spec:
@@ -399,10 +373,8 @@ kind: SitesSlotsHostNameBinding
 metadata:
   name: slots-site-slot-staging-host-staging
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "slots"
     app.kubernetes.io/name: avm-res-web-site
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "slot:staging/hostname_binding:staging"
 spec:

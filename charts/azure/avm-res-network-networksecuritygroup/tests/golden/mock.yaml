@@ -5,10 +5,8 @@ kind: NetworkSecurityGroup
 metadata:
   name: mock-nsg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-networksecuritygroup
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "network_security_group"
 spec:
@@ -25,10 +23,8 @@ kind: NetworkSecurityGroupsSecurityRule
 metadata:
   name: mock-rule-out
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-networksecuritygroup
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security_rule:out"
 spec:
@@ -50,10 +46,8 @@ kind: NetworkSecurityGroupsSecurityRule
 metadata:
   name: mock-rule-ssh
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-networksecuritygroup
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security_rule:ssh"
 spec:

@@ -5,10 +5,8 @@ kind: ComputeServiceAttachment
 metadata:
   name: psc-psc
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "psc"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_attachment"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -38,10 +36,8 @@ kind: NetworkSecurityGatewaySecurityPolicy
 metadata:
   name: psc-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "psc"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "gateway_security_policy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -58,10 +54,8 @@ kind: NetworkServicesGateway
 metadata:
   name: psc
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "psc"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "gateway"
     cnrm.cloud.google.com/project-id: "my-project"

@@ -5,10 +5,8 @@ kind: NetworkSecurityGatewaySecurityPolicy
 metadata:
   name: tls-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "tls"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "gateway_security_policy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -26,10 +24,8 @@ kind: NetworkSecurityGatewaySecurityPolicyRule
 metadata:
   name: tls-rule-tls-0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "tls"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy_rule:tls-0"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -53,10 +49,8 @@ kind: NetworkSecurityTLSInspectionPolicy
 metadata:
   name: tls-tls
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "tls"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "tls_inspection_policy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -75,10 +69,8 @@ kind: NetworkServicesGateway
 metadata:
   name: tls
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "tls"
     app.kubernetes.io/name: net-swp
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "gateway"
     cnrm.cloud.google.com/project-id: "my-project"

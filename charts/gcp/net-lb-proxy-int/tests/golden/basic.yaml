@@ -5,10 +5,8 @@ kind: ComputeBackendService
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "backend_service"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -36,10 +34,8 @@ kind: ComputeForwardingRule
 metadata:
   name: basic-fr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "forwarding_rule:"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -66,10 +62,8 @@ kind: ComputeHealthCheck
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "health_check"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -86,10 +80,8 @@ kind: ComputeTargetTCPProxy
 metadata:
   name: basic
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "target_proxy"
     cnrm.cloud.google.com/project-id: "my-project"

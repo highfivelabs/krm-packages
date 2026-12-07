@@ -5,10 +5,8 @@ kind: IAMPartialPolicy
 metadata:
   name: mock-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam"
@@ -28,10 +26,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-key-catalog-mock-key-iam-encrypter
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "key:catalog-mock-key:iam-additive-encrypter"
@@ -49,10 +45,8 @@ kind: KMSCryptoKey
 metadata:
   name: mock-key-catalog-mock-key
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "key:catalog-mock-key"
@@ -70,10 +64,8 @@ kind: KMSKeyRing
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "keyring"

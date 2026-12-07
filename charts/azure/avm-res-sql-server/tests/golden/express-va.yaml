@@ -5,10 +5,8 @@ kind: Server
 metadata:
   name: express-va-sql
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "express-va"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "server"
 spec:
@@ -31,10 +29,8 @@ kind: ServersSqlVulnerabilityAssessment
 metadata:
   name: express-va-sql-va
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "express-va"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "express_vulnerability_assessment"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete

@@ -50,10 +50,8 @@ Bundt's overlay, global.bundt.deletionPolicy, can change).
 {{- define "ack.metadata" -}}
 name: {{ .name }}
 labels:
-  app.kubernetes.io/managed-by: {{ .root.Release.Service }}
   app.kubernetes.io/instance: {{ .root.Release.Name | quote }}
   app.kubernetes.io/name: {{ .root.Chart.Name }}
-  app.kubernetes.io/version: {{ .root.Chart.Version | quote }}
 {{- range $k, $v := (include "ack.labels" .root | fromJson) }}
   {{ $k }}: {{ $v | quote }}
 {{- end }}
@@ -80,7 +78,7 @@ chart sets itself are refused.
 {{- $out := dict -}}
 {{- $k8sKey := "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$" -}}
 {{- $k8sValue := "^([A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?)?$" -}}
-{{- $standard := list "app.kubernetes.io/managed-by" "app.kubernetes.io/instance" "app.kubernetes.io/name" "app.kubernetes.io/version" -}}
+{{- $standard := list "app.kubernetes.io/instance" "app.kubernetes.io/name" -}}
 {{- range $k, $raw := (.Values.labels | default dict) -}}
 {{- $v := toString $raw -}}
 {{- if kindIs "invalid" $raw }}{{ $v = "" }}{{ end -}}

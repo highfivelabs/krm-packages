@@ -6,10 +6,8 @@ kind: AlloyDBCluster
 metadata:
   name: alloydb-dev-alloydb
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alloydb-dev-alloydb"
     app.kubernetes.io/name: alloydb
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "cluster"
 spec:
@@ -45,10 +43,8 @@ kind: AlloyDBInstance
 metadata:
   name: alloydb-dev-alloydb
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alloydb-dev-alloydb"
     app.kubernetes.io/name: alloydb
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "instance"
 spec:
@@ -72,10 +68,8 @@ kind: AlloyDBInstance
 metadata:
   name: alloydb-dev-alloydb-read-pool-ro
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alloydb-dev-alloydb"
     app.kubernetes.io/name: alloydb
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "read-pool:ro"
 spec:
@@ -95,10 +89,8 @@ kind: AlloyDBUser
 metadata:
   name: alloydb-dev-alloydb-user-app-example-com-a4c61387
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alloydb-dev-alloydb"
     app.kubernetes.io/name: alloydb
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "user:app@example.com"
 spec:

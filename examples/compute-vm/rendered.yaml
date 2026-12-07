@@ -6,10 +6,8 @@ kind: ComputeDisk
 metadata:
   name: compute-vm-dev-web-vm-disk-data
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "compute-vm-dev-web-vm"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
     app: "web"
     disk_name: "data"
     disk_type: "pd-ssd"
@@ -28,10 +26,8 @@ kind: ComputeDiskResourcePolicyAttachment
 metadata:
   name: compute-vm-dev-web-vm-disk-data-snapshot-daily
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "compute-vm-dev-web-vm"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
     app: "web"
   annotations:
     hfl.dev/id: "disk_snapshot:data-daily"
@@ -50,10 +46,8 @@ kind: ComputeInstance
 metadata:
   name: compute-vm-dev-web-vm
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "compute-vm-dev-web-vm"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
     app: "web"
   annotations:
     hfl.dev/id: "instance"
@@ -105,10 +99,8 @@ kind: ComputeResourcePolicy
 metadata:
   name: compute-vm-dev-web-vm-snapshot-daily
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "compute-vm-dev-web-vm"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
     app: "web"
   annotations:
     hfl.dev/id: "snapshot_schedule:daily"
@@ -132,10 +124,8 @@ kind: IAMServiceAccount
 metadata:
   name: compute-vm-dev-web-vm-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "compute-vm-dev-web-vm"
     app.kubernetes.io/name: compute-vm
-    app.kubernetes.io/version: "0.3.0"
     app: "web"
   annotations:
     hfl.dev/id: "service_account"

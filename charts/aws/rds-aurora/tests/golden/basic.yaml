@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: basic-monitoring-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "enhanced-monitoring-role"
 spec:
@@ -28,10 +26,8 @@ kind: DBCluster
 metadata:
   name: basic-cluster
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "cluster"
     rds.services.k8s.aws/final-db-snapshot-identifier: "test-aurora-db-postgres96-final"
@@ -67,10 +63,8 @@ kind: DBInstance
 metadata:
   name: basic-instance-one
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "instance-one"
 spec:
@@ -97,10 +91,8 @@ kind: DBInstance
 metadata:
   name: basic-instance-two
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "instance-two"
 spec:
@@ -127,10 +119,8 @@ kind: SecurityGroup
 metadata:
   name: basic-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: rds-aurora
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
 spec:

@@ -5,10 +5,8 @@ kind: ApplicationGateway
 metadata:
   name: mock-tls-appgw
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock-tls"
     app.kubernetes.io/name: avm-res-network-applicationgateway
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "application_gateway"
 spec:
@@ -104,10 +102,8 @@ kind: PublicIPAddress
 metadata:
   name: mock-tls-pip-pub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock-tls"
     app.kubernetes.io/name: avm-res-network-applicationgateway
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "public_ip:pub"
 spec:

@@ -5,10 +5,8 @@ kind: ArtifactRegistryRepository
 metadata:
   name: storage-object-viewer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "storage-object-viewer"
     app.kubernetes.io/name: container-registry
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "registry"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -25,10 +23,8 @@ kind: IAMPartialPolicy
 metadata:
   name: storage-object-viewer-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "storage-object-viewer"
     app.kubernetes.io/name: container-registry
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "iam"
 spec:

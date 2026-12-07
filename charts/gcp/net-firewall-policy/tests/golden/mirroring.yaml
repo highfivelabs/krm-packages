@@ -5,10 +5,8 @@ kind: ComputeNetworkFirewallPolicy
 metadata:
   name: mirroring-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mirroring"
     app.kubernetes.io/name: net-firewall-policy
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "policy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -23,10 +21,8 @@ kind: ComputeNetworkFirewallPolicyPacketMirroringRule
 metadata:
   name: mirroring-rule-mirror-egress-skip-dea38c8e
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mirroring"
     app.kubernetes.io/name: net-firewall-policy
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "rule:mirror/egress/skip"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -52,10 +48,8 @@ kind: ComputeNetworkFirewallPolicyPacketMirroringRule
 metadata:
   name: mirroring-rule-mirror-ingress-all-0e7c4579
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mirroring"
     app.kubernetes.io/name: net-firewall-policy
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "rule:mirror/ingress/all"
     cnrm.cloud.google.com/project-id: "my-project"

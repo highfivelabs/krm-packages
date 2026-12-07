@@ -5,10 +5,8 @@ kind: ComputeOrganizationSecurityPolicyAssociation
 metadata:
   name: cloud-armor-cloud-armor
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cloud-armor"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "cloud_armor_policy"
 spec:
@@ -23,10 +21,8 @@ kind: ServiceIdentity
 metadata:
   name: cloud-armor-agent-privilegedaccessmanager
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cloud-armor"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "service-identity:privilegedaccessmanager.googleapis.com"
 spec:
@@ -40,10 +36,8 @@ kind: ServiceIdentity
 metadata:
   name: cloud-armor-agent-securitycenter
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cloud-armor"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "service-identity:securitycenter.googleapis.com"
 spec:

@@ -5,10 +5,8 @@ kind: PrivateEndpoint
 metadata:
   name: mock-acr-pe-pe
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:pe"
 spec:
@@ -33,10 +31,8 @@ kind: PrivateEndpointsPrivateDnsZoneGroup
 metadata:
   name: mock-acr-pe-pe-dns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:pe/dns_zone_group"
 spec:
@@ -54,10 +50,8 @@ kind: RegistriesCredentialSet
 metadata:
   name: mock-credset-hub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "credential_set:hub"
 spec:
@@ -78,10 +72,8 @@ kind: RegistriesScopeMap
 metadata:
   name: mock-scopemap-pull
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "scope_map:pull"
 spec:
@@ -97,10 +89,8 @@ kind: RegistriesToken
 metadata:
   name: mock-token-pull-ci
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "scope_map:pull:token:ci"
 spec:
@@ -119,10 +109,8 @@ kind: Registry
 metadata:
   name: mock-acr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "registry"
 spec:
@@ -159,10 +147,8 @@ kind: RegistryCacheRule
 metadata:
   name: mock-cache-mcr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-containerregistry-registry
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "cache_rule:mcr"
 spec:

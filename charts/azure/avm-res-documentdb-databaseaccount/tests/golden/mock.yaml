@@ -5,10 +5,8 @@ kind: DatabaseAccount
 metadata:
   name: mock-cosmos
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "account"
 spec:
@@ -57,10 +55,8 @@ kind: DatabaseAccountsGremlinDatabase
 metadata:
   name: mock-cosmos-gremlindb-graphs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "gremlin_database:graphs"
 spec:
@@ -76,10 +72,8 @@ kind: DatabaseAccountsGremlinDatabasesGraph
 metadata:
   name: mock-cosmos-graph-graphs-people
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "gremlin_graph:graphs/people"
 spec:
@@ -98,10 +92,8 @@ kind: DatabaseAccountsService
 metadata:
   name: mock-cosmos-gateway
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_dedicated_gateway"
 spec:
@@ -120,10 +112,8 @@ kind: SqlDatabase
 metadata:
   name: mock-cosmos-sqldb-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_database:app"
 spec:
@@ -139,10 +129,8 @@ kind: SqlDatabaseContainer
 metadata:
   name: mock-cosmos-sqlc-app-items
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_container:app/items"
 spec:
@@ -163,10 +151,8 @@ kind: SqlDatabaseContainerStoredProcedure
 metadata:
   name: mock-cosmos-sqlsp-app-items-hello
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_stored_procedure:app/items/hello"
 spec:
@@ -183,10 +169,8 @@ kind: SqlDatabaseContainerTrigger
 metadata:
   name: mock-cosmos-sqlt-app-items-stamp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_trigger:app/items/stamp"
 spec:
@@ -205,10 +189,8 @@ kind: SqlDatabaseContainerUserDefinedFunction
 metadata:
   name: mock-cosmos-sqlf-app-items-upper
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-documentdb-databaseaccount
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sql_function:app/items/upper"
 spec:

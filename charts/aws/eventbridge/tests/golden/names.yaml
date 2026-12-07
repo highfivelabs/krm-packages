@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: names-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "role"
@@ -27,10 +25,8 @@ kind: DeliverySource
 metadata:
   name: names-log-source
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "log-source"
@@ -48,10 +44,8 @@ kind: EventBus
 metadata:
   name: names-bus
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "bus"
@@ -68,10 +62,8 @@ kind: Rule
 metadata:
   name: names-rule-orders
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "rule-orders"

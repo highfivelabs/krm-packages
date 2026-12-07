@@ -5,10 +5,8 @@ kind: ComputeAutoscaler
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: compute-mig
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "autoscaler"
@@ -56,10 +54,8 @@ kind: ComputeHealthCheck
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: compute-mig
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "health_check"
@@ -85,10 +81,8 @@ kind: ComputeInstanceGroupManager
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: compute-mig
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "group_manager"
@@ -146,10 +140,8 @@ kind: ComputePerInstanceConfig
 metadata:
   name: full-instance-instance-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: compute-mig
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "stateful_config:instance-a"

@@ -5,10 +5,8 @@ kind: FileSystem
 metadata:
   name: alpha-fs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alpha"
     app.kubernetes.io/name: efs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "file-system"
 spec:
@@ -28,10 +26,8 @@ kind: MountTarget
 metadata:
   name: alpha-mount-target-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alpha"
     app.kubernetes.io/name: efs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "mount-target-a"
 spec:
@@ -51,10 +47,8 @@ kind: SecurityGroup
 metadata:
   name: alpha-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alpha"
     app.kubernetes.io/name: efs
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
 spec:

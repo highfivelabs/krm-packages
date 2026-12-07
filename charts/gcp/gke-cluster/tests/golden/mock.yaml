@@ -5,10 +5,8 @@ kind: ComputeFirewall
 metadata:
   name: mock-fw-intra-egress
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:intra_egress"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -35,10 +33,8 @@ kind: ComputeFirewall
 metadata:
   name: mock-fw-webhooks
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:master_webhooks"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -61,10 +57,8 @@ kind: ComputeFirewall
 metadata:
   name: mock-fw-shadow-all
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:shadow_allow_pods"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -93,10 +87,8 @@ kind: ComputeFirewall
 metadata:
   name: mock-fw-shadow-master
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:shadow_allow_master"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -121,10 +113,8 @@ kind: ComputeFirewall
 metadata:
   name: mock-fw-shadow-vms
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:shadow_allow_nodes"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -152,10 +142,8 @@ kind: ComputeFirewall
 metadata:
   name: mock-fw-shadow-inkubelet
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:shadow_allow_inkubelet"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -181,10 +169,8 @@ kind: ComputeFirewall
 metadata:
   name: mock-fw-shadow-exkubelet
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall:shadow_deny_exkubelet"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -209,10 +195,8 @@ kind: ContainerCluster
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "cluster"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -305,10 +289,8 @@ kind: ContainerNodePool
 metadata:
   name: mock-pool-pool-1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "pool:pool-1"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -354,10 +336,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-grant-mock-project-roles-container-defaultnodeser-dc166a72
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-mock-project|roles/container.defaultNodeServiceAccount"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -377,10 +357,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-grant-mock-project-roles-monitoring-metricwriter-5493e371
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-mock-project|roles/monitoring.metricWriter"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -400,10 +378,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-grant-mock-project-roles-stackdriver-resourcemeta-5a7fc7e8
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-mock-project|roles/stackdriver.resourceMetadata.writer"
     cnrm.cloud.google.com/project-id: "mock-project"
@@ -423,10 +399,8 @@ kind: IAMServiceAccount
 metadata:
   name: mock-nodes
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "mock-project"

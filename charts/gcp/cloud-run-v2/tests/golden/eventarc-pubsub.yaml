@@ -5,10 +5,8 @@ kind: EventarcTrigger
 metadata:
   name: eventarc-pubsub-pubsub-topic-1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "eventarc-pubsub"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "trigger:pubsub:topic-1"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -36,10 +34,8 @@ kind: IAMPolicyMember
 metadata:
   name: eventarc-pubsub-sa-roles-logging-logwriter-927b1036
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "eventarc-pubsub"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/logging.logWriter"
 spec:
@@ -58,10 +54,8 @@ kind: IAMPolicyMember
 metadata:
   name: eventarc-pubsub-sa-roles-monitoring-metricwriter-f78cd9f2
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "eventarc-pubsub"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/monitoring.metricWriter"
 spec:
@@ -80,10 +74,8 @@ kind: IAMServiceAccount
 metadata:
   name: eventarc-pubsub-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "eventarc-pubsub"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -97,10 +89,8 @@ kind: RunService
 metadata:
   name: eventarc-pubsub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "eventarc-pubsub"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "resource"
     cnrm.cloud.google.com/project-id: "my-project"

@@ -5,10 +5,8 @@ kind: IAMBinding
 metadata:
   name: iam-iam-binding-conditional
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "iam-binding-conditional"
 spec:
@@ -29,10 +27,8 @@ kind: IAMPartialPolicy
 metadata:
   name: iam-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -55,10 +51,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-iam-iam-bpa-user-b-example-com-roles-iam-serviceac-35250620
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "iam-additive-iam-bpa:user:b@example.com-roles/iam.serviceAccountViewer"
 spec:
@@ -75,10 +69,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-iam-token
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "iam-additive-token"
 spec:
@@ -95,10 +87,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-grant-billing-abcde-12345-abcde-roles-billing-user-4bb0783f
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "grant-billing|ABCDE-12345-ABCDE-roles/billing.user"
 spec:
@@ -117,10 +107,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-grant-folder-folders-1234567890-roles-resourcemana-b61821df
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "grant-folder|folders/1234567890-roles/resourcemanager.folderViewer"
 spec:
@@ -139,10 +127,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-grant-organization-1234567890-roles-browser-698336fe
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "grant-organization|1234567890-roles/browser"
 spec:
@@ -161,10 +147,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-grant-project-conditional-a231d930
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "grant-project|conditional"
 spec:
@@ -186,10 +170,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-grant-project-myproject-roles-logging-logwriter-4a6664a7
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "grant-project|myproject-roles/logging.logWriter"
 spec:
@@ -208,10 +190,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-grant-sa-other-myproject-iam-gserviceaccount-com-r-cf587968
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "grant-sa|other@myproject.iam.gserviceaccount.com-roles/iam.serviceAccountTokenCreator"
 spec:
@@ -230,10 +210,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-grant-storage-my-bucket-roles-storage-objectadmin-e0afd485
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "grant-storage|my-bucket-roles/storage.objectAdmin"
 spec:
@@ -252,10 +230,8 @@ kind: IAMServiceAccount
 metadata:
   name: iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: iam-service-account
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "myproject"

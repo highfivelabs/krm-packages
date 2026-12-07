@@ -5,10 +5,8 @@ kind: ComputeRouter
 metadata:
   name: gcp-to-gcp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "gcp-to-gcp"
     app.kubernetes.io/name: net-vpn-ha
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "router"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -31,10 +29,8 @@ kind: ComputeRouterInterface
 metadata:
   name: gcp-to-gcp-interface-remote-0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "gcp-to-gcp"
     app.kubernetes.io/name: net-vpn-ha
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "router_interface:remote-0"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -53,10 +49,8 @@ kind: ComputeRouterInterface
 metadata:
   name: gcp-to-gcp-interface-remote-1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "gcp-to-gcp"
     app.kubernetes.io/name: net-vpn-ha
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "router_interface:remote-1"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -75,10 +69,8 @@ kind: ComputeRouterPeer
 metadata:
   name: gcp-to-gcp-bgp-peer-remote-0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "gcp-to-gcp"
     app.kubernetes.io/name: net-vpn-ha
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "bgp_peer:remote-0"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -99,10 +91,8 @@ kind: ComputeRouterPeer
 metadata:
   name: gcp-to-gcp-bgp-peer-remote-1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "gcp-to-gcp"
     app.kubernetes.io/name: net-vpn-ha
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "bgp_peer:remote-1"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -123,10 +113,8 @@ kind: ComputeVPNGateway
 metadata:
   name: gcp-to-gcp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "gcp-to-gcp"
     app.kubernetes.io/name: net-vpn-ha
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "gateway"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -144,10 +132,8 @@ kind: ComputeVPNTunnel
 metadata:
   name: gcp-to-gcp-tunnel-remote-0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "gcp-to-gcp"
     app.kubernetes.io/name: net-vpn-ha
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "tunnel:remote-0"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -170,10 +156,8 @@ kind: ComputeVPNTunnel
 metadata:
   name: gcp-to-gcp-tunnel-remote-1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "gcp-to-gcp"
     app.kubernetes.io/name: net-vpn-ha
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "tunnel:remote-1"
     cnrm.cloud.google.com/project-id: "my-project"

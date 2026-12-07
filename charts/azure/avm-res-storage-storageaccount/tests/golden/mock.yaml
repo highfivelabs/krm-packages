@@ -5,10 +5,8 @@ kind: PrivateEndpoint
 metadata:
   name: mock-storage-pe-blob
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:blob"
 spec:
@@ -35,10 +33,8 @@ kind: PrivateEndpointsPrivateDnsZoneGroup
 metadata:
   name: mock-storage-pe-blob-dns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:blob/dns_zone_group"
 spec:
@@ -56,10 +52,8 @@ kind: StorageAccount
 metadata:
   name: mock-storage
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "storage_account"
 spec:
@@ -97,10 +91,8 @@ kind: StorageAccountsBlobService
 metadata:
   name: mock-storage-blob
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "blob_service"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -118,10 +110,8 @@ kind: StorageAccountsBlobServicesContainer
 metadata:
   name: mock-container-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "container:a"
 spec:
@@ -138,10 +128,8 @@ kind: StorageAccountsBlobServicesContainer
 metadata:
   name: mock-dlfs-raw
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "data_lake_gen2_filesystem:raw"
 spec:
@@ -155,10 +143,8 @@ kind: StorageAccountsLocalUser
 metadata:
   name: mock-localuser-sftp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "local_user:sftp"
 spec:
@@ -183,10 +169,8 @@ kind: StorageAccountsManagementPolicy
 metadata:
   name: mock-storage-lifecycle
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "management_policy"
 spec:
@@ -212,10 +196,8 @@ kind: StorageAccountsQueueService
 metadata:
   name: mock-storage-queue
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "queue_service"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -236,10 +218,8 @@ kind: StorageAccountsQueueServicesQueue
 metadata:
   name: mock-queue-q
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "queue:q"
 spec:

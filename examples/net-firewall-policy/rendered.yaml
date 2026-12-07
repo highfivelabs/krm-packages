@@ -6,10 +6,8 @@ kind: ComputeNetworkFirewallPolicy
 metadata:
   name: net-firewall-policy-dev-firewall-policy-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "net-firewall-policy-dev-firewall-policy"
     app.kubernetes.io/name: net-firewall-policy
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "policy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -24,10 +22,8 @@ kind: ComputeNetworkFirewallPolicyAssociation
 metadata:
   name: net-firewall-policy-dev-firewall-policy-association-my-vpc
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "net-firewall-policy-dev-firewall-policy"
     app.kubernetes.io/name: net-firewall-policy
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "association:my-vpc"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -46,10 +42,8 @@ kind: ComputeNetworkFirewallPolicyRule
 metadata:
   name: net-firewall-policy-dev-firewall-policy-rule-egress-sm-f022b754
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "net-firewall-policy-dev-firewall-policy"
     app.kubernetes.io/name: net-firewall-policy
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "rule:egress/smtp"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -77,10 +71,8 @@ kind: ComputeNetworkFirewallPolicyRule
 metadata:
   name: net-firewall-policy-dev-firewall-policy-rule-ingress-i-525e5097
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "net-firewall-policy-dev-firewall-policy"
     app.kubernetes.io/name: net-firewall-policy
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "rule:ingress/icmp"
     cnrm.cloud.google.com/project-id: "my-project"

@@ -5,10 +5,8 @@ kind: ComputeNetworkFirewallPolicy
 metadata:
   name: offramp-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "offramp"
     app.kubernetes.io/name: network-firewall-policy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -24,10 +22,8 @@ kind: ComputeNetworkFirewallPolicyAssociation
 metadata:
   name: offramp-association-shared
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "offramp"
     app.kubernetes.io/name: network-firewall-policy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "association:shared"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -46,10 +42,8 @@ kind: ComputeNetworkFirewallPolicyRule
 metadata:
   name: offramp-rule-1000
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "offramp"
     app.kubernetes.io/name: network-firewall-policy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "rule:1000"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -80,10 +74,8 @@ kind: ComputeNetworkFirewallPolicyRule
 metadata:
   name: offramp-rule-2000
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "offramp"
     app.kubernetes.io/name: network-firewall-policy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "rule:2000"
     cnrm.cloud.google.com/project-id: "my-project"

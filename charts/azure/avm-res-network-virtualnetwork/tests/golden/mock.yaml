@@ -5,10 +5,8 @@ kind: VirtualNetwork
 metadata:
   name: mock-vnet
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-virtualnetwork
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network"
 spec:
@@ -30,10 +28,8 @@ kind: VirtualNetworksSubnet
 metadata:
   name: mock-subnet-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-virtualnetwork
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "subnet:a"
 spec:
@@ -51,10 +47,8 @@ kind: VirtualNetworksSubnet
 metadata:
   name: mock-subnet-b
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-virtualnetwork
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "subnet:b"
 spec:

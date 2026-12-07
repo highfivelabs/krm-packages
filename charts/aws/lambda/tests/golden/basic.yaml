@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: basic-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: lambda
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role"
 spec:
@@ -27,10 +25,8 @@ kind: Function
 metadata:
   name: basic-fn
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: lambda
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "function"
 spec:
@@ -59,10 +55,8 @@ kind: LogGroup
 metadata:
   name: basic-log-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: lambda
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group"
 spec:

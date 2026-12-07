@@ -5,10 +5,8 @@ kind: Distribution
 metadata:
   name: basic-distribution
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloudfront
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "distribution"
 spec:
@@ -51,10 +49,8 @@ kind: OriginAccessControl
 metadata:
   name: basic-oac-s3
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: cloudfront
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "origin-access-control/s3"
 spec:

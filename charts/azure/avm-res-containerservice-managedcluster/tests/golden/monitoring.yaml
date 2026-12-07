@@ -5,10 +5,8 @@ kind: DataCollectionEndpoint
 metadata:
   name: monitoring-aks-msprom-dce
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:dce_msprom"
 spec:
@@ -26,10 +24,8 @@ kind: DataCollectionRule
 metadata:
   name: monitoring-aks-msprom-dcr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:dcr_msprom"
 spec:
@@ -63,10 +59,8 @@ kind: DataCollectionRule
 metadata:
   name: monitoring-aks-msci-dcr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:dcr_msci"
 spec:
@@ -102,10 +96,8 @@ kind: DataCollectionRuleAssociation
 metadata:
   name: monitoring-aks-msprom-dcra
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:dcr_msprom_aks"
 spec:
@@ -125,10 +117,8 @@ kind: DataCollectionRuleAssociation
 metadata:
   name: monitoring-aks-msprom-dcea
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:dce_msprom_aks"
 spec:
@@ -148,10 +138,8 @@ kind: DataCollectionRuleAssociation
 metadata:
   name: monitoring-aks-msci-dcra
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:dcr_msci_aks"
 spec:
@@ -171,10 +159,8 @@ kind: ManagedCluster
 metadata:
   name: monitoring-aks
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "managed_cluster"
 spec:
@@ -210,10 +196,8 @@ kind: ManagedClustersAgentPool
 metadata:
   name: monitoring-default-pool
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "default_agent_pool"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -233,10 +217,8 @@ kind: PrivateEndpoint
 metadata:
   name: monitoring-aks-pe-mgmt
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "private_endpoint:mgmt"
 spec:
@@ -261,10 +243,8 @@ kind: PrometheusRuleGroup
 metadata:
   name: monitoring-aks-node
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:prg_node"
 spec:
@@ -316,10 +296,8 @@ kind: PrometheusRuleGroup
 metadata:
   name: monitoring-aks-ux
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:prg_ux"
 spec:
@@ -453,10 +431,8 @@ kind: PrometheusRuleGroup
 metadata:
   name: monitoring-aks-k8s
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "monitoring:prg_k8s"
 spec:

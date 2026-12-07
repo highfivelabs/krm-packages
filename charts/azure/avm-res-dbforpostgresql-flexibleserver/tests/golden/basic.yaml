@@ -5,10 +5,8 @@ kind: FlexibleServer
 metadata:
   name: basic-psql
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "server"
 spec:
@@ -44,10 +42,8 @@ kind: FlexibleServersFirewallRule
 metadata:
   name: basic-psql-fw-rule1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: avm-res-dbforpostgresql-flexibleserver
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "firewall_rule:rule1"
 spec:

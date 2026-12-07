@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: full-iam-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-role"
 spec:
@@ -31,10 +29,8 @@ kind: AutoScalingGroup
 metadata:
   name: full-autoscaling-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "autoscaling-group"
 spec:
@@ -124,10 +120,8 @@ kind: InstanceProfile
 metadata:
   name: full-instance-profile
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-instance-profile"
 spec:
@@ -148,10 +142,8 @@ kind: LaunchTemplate
 metadata:
   name: full-launch-template
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "launch-template"
 spec:
@@ -249,10 +241,8 @@ kind: ScalingPolicy
 metadata:
   name: full-policy-cpu
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "scaling-policy-cpu"
 spec:
@@ -271,10 +261,8 @@ kind: ScalingPolicy
 metadata:
   name: full-policy-predictive
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "scaling-policy-predictive"
 spec:
@@ -295,10 +283,8 @@ kind: ScalingPolicy
 metadata:
   name: full-policy-queue
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "scaling-policy-queue"
 spec:
@@ -330,10 +316,8 @@ kind: ScalingPolicy
 metadata:
   name: full-policy-steps
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "scaling-policy-steps"
 spec:
@@ -355,10 +339,8 @@ kind: ScheduledAction
 metadata:
   name: full-schedule-morning
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "schedule-morning"
 spec:
@@ -374,10 +356,8 @@ kind: ScheduledAction
 metadata:
   name: full-schedule-night
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "schedule-night"
 spec:
@@ -395,10 +375,8 @@ kind: WarmPool
 metadata:
   name: full-warm-pool
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "warm-pool"
 spec:

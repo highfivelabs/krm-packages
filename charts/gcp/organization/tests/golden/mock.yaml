@@ -5,10 +5,8 @@ kind: AssetFeed
 metadata:
   name: mock-feed-catalog-mock-feed
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "asset-feed:catalog-mock-feed"
 spec:
@@ -28,10 +26,8 @@ kind: IAMCustomRole
 metadata:
   name: mock-role-catalogmockrole-70da00a5
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "custom-role:catalogMockRole"
     cnrm.cloud.google.com/organization-id: "123450000000"
@@ -48,10 +44,8 @@ kind: IAMDenyPolicy
 metadata:
   name: mock-deny-no-sa-keys
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "deny-policy:no-sa-keys"
 spec:
@@ -73,10 +67,8 @@ kind: IAMMember
 metadata:
   name: mock-sink-writer-audit
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "logging-sink-writer:audit"
 spec:
@@ -95,10 +87,8 @@ kind: IAMPartialPolicy
 metadata:
   name: mock-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -117,10 +107,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-iam-browser
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "iam-additive-browser"
 spec:
@@ -137,10 +125,8 @@ kind: LoggingLogExclusion
 metadata:
   name: mock-exclusion-no-gce
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "logging-exclusion:no-gce"
 spec:
@@ -156,10 +142,8 @@ kind: LoggingLogSink
 metadata:
   name: mock-sink-audit
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "logging-sink:audit"
 spec:
@@ -181,10 +165,8 @@ kind: LoggingSettings
 metadata:
   name: mock-logging-settings
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "logging-settings"
     cnrm.cloud.google.com/deletion-policy: abandon
@@ -200,10 +182,8 @@ kind: OrgPolicyCustomConstraint
 metadata:
   name: mock-constraint-custom-catalogmockconstraint-85e0abab
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "custom-constraint:custom.catalogMockConstraint"
 spec:
@@ -221,10 +201,8 @@ kind: OrgPolicyPolicy
 metadata:
   name: mock-org-policy-compute-disableguestattributesaccess-c4974076
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "org_policy:compute.disableGuestAttributesAccess"
 spec:
@@ -241,10 +219,8 @@ kind: ServiceIdentity
 metadata:
   name: mock-agent-privilegedaccessmanager
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "service-identity:privilegedaccessmanager.googleapis.com"
 spec:
@@ -258,10 +234,8 @@ kind: TagsTagKey
 metadata:
   name: mock-tag-catalog-mock-env
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "tag-key:catalog-mock-env"
 spec:
@@ -275,10 +249,8 @@ kind: TagsTagValue
 metadata:
   name: mock-tag-catalog-mock-env-dev
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: organization
-    app.kubernetes.io/version: "0.8.0"
   annotations:
     hfl.dev/id: "tag-value:catalog-mock-env/dev"
 spec:

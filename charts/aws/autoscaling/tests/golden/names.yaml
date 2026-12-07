@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: names-iam-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "iam-role"
@@ -25,10 +23,8 @@ kind: AutoScalingGroup
 metadata:
   name: names-autoscaling-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "autoscaling-group"
@@ -53,10 +49,8 @@ kind: InstanceProfile
 metadata:
   name: names-instance-profile
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "iam-instance-profile"
@@ -75,10 +69,8 @@ kind: LaunchTemplate
 metadata:
   name: names-launch-template
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: autoscaling
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "launch-template"

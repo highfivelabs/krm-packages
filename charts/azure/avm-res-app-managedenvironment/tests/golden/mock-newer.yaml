@@ -5,10 +5,8 @@ kind: ManagedEnvironment
 metadata:
   name: mock-newer-cae
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock-newer"
     app.kubernetes.io/name: avm-res-app-managedenvironment
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "managed_environment"
 spec:
@@ -65,10 +63,8 @@ kind: ManagedEnvironmentsDaprComponent
 metadata:
   name: mock-newer-dapr-state
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock-newer"
     app.kubernetes.io/name: avm-res-app-managedenvironment
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "dapr_component:state"
 spec:
@@ -87,10 +83,8 @@ kind: ManagedEnvironmentsStorage
 metadata:
   name: mock-newer-storage-nfs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock-newer"
     app.kubernetes.io/name: avm-res-app-managedenvironment
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "storage:nfs"
 spec:
@@ -109,10 +103,8 @@ kind: ManagementLock
 metadata:
   name: mock-newer-cae-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock-newer"
     app.kubernetes.io/name: avm-res-app-managedenvironment
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "lock"
 spec:

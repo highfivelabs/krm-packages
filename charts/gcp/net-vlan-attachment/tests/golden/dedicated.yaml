@@ -5,10 +5,8 @@ kind: ComputeInterconnectAttachment
 metadata:
   name: dedicated
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "dedicated"
     app.kubernetes.io/name: net-vlan-attachment
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "attachment"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -36,10 +34,8 @@ kind: ComputeRouter
 metadata:
   name: dedicated
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "dedicated"
     app.kubernetes.io/name: net-vlan-attachment
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "router"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -58,10 +54,8 @@ kind: ComputeRouterInterface
 metadata:
   name: dedicated-intf
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "dedicated"
     app.kubernetes.io/name: net-vlan-attachment
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "router_interface"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -80,10 +74,8 @@ kind: ComputeRouterPeer
 metadata:
   name: dedicated-peer
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "dedicated"
     app.kubernetes.io/name: net-vlan-attachment
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "router_peer"
     cnrm.cloud.google.com/project-id: "my-project"

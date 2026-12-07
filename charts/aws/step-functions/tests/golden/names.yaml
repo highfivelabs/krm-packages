@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: names-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: step-functions
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role"
 spec:
@@ -24,10 +22,8 @@ kind: LogGroup
 metadata:
   name: names-log-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: step-functions
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-group"
     services.k8s.aws/region: "us-east-1"
@@ -40,10 +36,8 @@ kind: Policy
 metadata:
   name: names-policy-logs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: step-functions
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy-logs"
 spec:
@@ -56,10 +50,8 @@ kind: StateMachine
 metadata:
   name: names-state-machine
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: step-functions
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "state-machine"
     services.k8s.aws/region: "us-east-1"

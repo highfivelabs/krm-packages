@@ -5,10 +5,8 @@ kind: CloudBuildRepository
 metadata:
   name: existing-repo-infra
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: cloud-build-v2-connection
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "repository:infra"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -26,10 +24,8 @@ kind: CloudBuildTrigger
 metadata:
   name: existing-trigger-infra-pr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: cloud-build-v2-connection
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "trigger:infra-pr"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -48,10 +44,8 @@ kind: IAMBinding
 metadata:
   name: existing-iam-roles-cloudbuild-connectionviewer-b1fabb2f
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: cloud-build-v2-connection
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "iam:roles/cloudbuild.connectionViewer"
     cnrm.cloud.google.com/project-id: "my-project"

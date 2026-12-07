@@ -5,10 +5,8 @@ kind: PrivateDnsZone
 metadata:
   name: mock-zone
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-privatednszone
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "private_dns_zone"
 spec:
@@ -25,10 +23,8 @@ kind: PrivateDnsZonesARecord
 metadata:
   name: mock-a-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-privatednszone
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "a_record:app"
 spec:
@@ -45,10 +41,8 @@ kind: PrivateDnsZonesTXTRecord
 metadata:
   name: mock-txt-owner
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-privatednszone
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "txt_record:owner"
 spec:

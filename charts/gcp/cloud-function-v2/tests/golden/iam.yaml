@@ -5,10 +5,8 @@ kind: CloudFunctions2Function
 metadata:
   name: iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "function"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -50,10 +48,8 @@ kind: IAMBinding
 metadata:
   name: iam-iam-roles-cloudfunctions-viewer-bc8ecf91
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam:roles/cloudfunctions.viewer"
 spec:
@@ -71,10 +67,8 @@ kind: IAMBinding
 metadata:
   name: iam-invoker
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "invoker"
 spec:
@@ -94,10 +88,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-sa-roles-logging-logwriter-31addf0b
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/logging.logWriter"
 spec:
@@ -116,10 +108,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-sa-roles-monitoring-metricwriter-a3f8753d
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/monitoring.metricWriter"
 spec:
@@ -138,10 +128,8 @@ kind: IAMServiceAccount
 metadata:
   name: iam-trigger
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "trigger_service_account"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -155,10 +143,8 @@ kind: IAMServiceAccount
 metadata:
   name: iam-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"

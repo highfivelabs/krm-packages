@@ -6,10 +6,8 @@ kind: DNSManagedZone
 metadata:
   name: dns-dev-private-dns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "dns-dev-private-dns"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "zone"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -32,10 +30,8 @@ kind: DNSRecordSet
 metadata:
   name: dns-dev-private-dns-rs-a-localhost-623f0793
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "dns-dev-private-dns"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "recordset:A localhost"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -54,10 +50,8 @@ kind: DNSRecordSet
 metadata:
   name: dns-dev-private-dns-rs-a-myhost-7666c6ef
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "dns-dev-private-dns"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "recordset:A myhost"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -76,10 +70,8 @@ kind: IAMPartialPolicy
 metadata:
   name: dns-dev-private-dns-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "dns-dev-private-dns"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:

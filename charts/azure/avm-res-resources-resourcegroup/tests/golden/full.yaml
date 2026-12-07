@@ -5,10 +5,8 @@ kind: ManagementLock
 metadata:
   name: full-rg-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-resources-resourcegroup
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "lock"
 spec:
@@ -25,10 +23,8 @@ kind: ResourceGroup
 metadata:
   name: full-rg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-resources-resourcegroup
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "resource_group"
 spec:
@@ -45,10 +41,8 @@ kind: RoleAssignment
 metadata:
   name: full-rg-role-blob
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-resources-resourcegroup
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role-assignment-blob"
 spec:
@@ -70,10 +64,8 @@ kind: RoleAssignment
 metadata:
   name: full-rg-role-readers
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-resources-resourcegroup
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role-assignment-readers"
 spec:

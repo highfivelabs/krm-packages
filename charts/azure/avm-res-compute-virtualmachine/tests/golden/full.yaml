@@ -5,10 +5,8 @@ kind: ConfigurationAssignment
 metadata:
   name: full-vm-maint-weekly
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "maintenance_configuration_assignment:weekly"
 spec:
@@ -25,10 +23,8 @@ kind: DiagnosticSetting
 metadata:
   name: full-vm-diag-law
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "diagnostic-setting-law"
 spec:
@@ -50,10 +46,8 @@ kind: DiagnosticSetting
 metadata:
   name: full-nic-a-diag-law
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "network_interface:a/diagnostic-setting-law"
 spec:
@@ -77,10 +71,8 @@ kind: Disk
 metadata:
   name: full-disk-data
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "data_disk:data"
 spec:
@@ -107,10 +99,8 @@ kind: Disk
 metadata:
   name: full-disk-zrs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "data_disk:zrs"
 spec:
@@ -133,10 +123,8 @@ kind: ManagementLock
 metadata:
   name: full-disk-data-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "data_disk:data/lock"
 spec:
@@ -153,10 +141,8 @@ kind: ManagementLock
 metadata:
   name: full-vm-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "lock"
 spec:
@@ -172,10 +158,8 @@ kind: ManagementLock
 metadata:
   name: full-pip-a-v4-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "public_ip:a-v4/lock"
 spec:
@@ -192,10 +176,8 @@ kind: ManagementLock
 metadata:
   name: full-nic-a-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "network_interface:a/lock"
 spec:
@@ -212,10 +194,8 @@ kind: NetworkInterface
 metadata:
   name: full-nic-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "network_interface:a"
 spec:
@@ -267,10 +247,8 @@ kind: NetworkInterface
 metadata:
   name: full-nic-b
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "network_interface:b"
 spec:
@@ -303,10 +281,8 @@ kind: PublicIPAddress
 metadata:
   name: full-pip-a-v4
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "public_ip:a-v4"
 spec:
@@ -335,10 +311,8 @@ kind: RoleAssignment
 metadata:
   name: full-disk-data-role-backup
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "data_disk:data/role-assignment-backup"
 spec:
@@ -356,10 +330,8 @@ kind: RoleAssignment
 metadata:
   name: full-vm-role-owner
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "role-assignment-owner"
 spec:
@@ -376,10 +348,8 @@ kind: RoleAssignment
 metadata:
   name: full-vm-mi-role-kv
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "system_managed_identity_role_assignment:kv"
 spec:
@@ -398,10 +368,8 @@ kind: RoleAssignment
 metadata:
   name: full-nic-a-role-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "network_interface:a/role-assignment-reader"
 spec:
@@ -420,10 +388,8 @@ kind: Schedule
 metadata:
   name: full-vm-shutdown-nightly
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "shutdown_schedule:nightly"
 spec:
@@ -452,10 +418,8 @@ kind: VirtualMachine
 metadata:
   name: full-vm
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "virtual_machine"
 spec:
@@ -600,10 +564,8 @@ kind: VirtualMachinesExtension
 metadata:
   name: full-vm-ext-ama
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "extension:ama"
 spec:
@@ -626,10 +588,8 @@ kind: VirtualMachinesExtension
 metadata:
   name: full-vm-ext-script
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "extension:script"
 spec:
@@ -657,10 +617,8 @@ kind: VirtualMachinesRunCommand
 metadata:
   name: full-vm-run-builtin
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "run_command:builtin"
 spec:
@@ -677,10 +635,8 @@ kind: VirtualMachinesRunCommand
 metadata:
   name: full-vm-run-hello
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: avm-res-compute-virtualmachine
-    app.kubernetes.io/version: "0.7.0"
   annotations:
     hfl.dev/id: "run_command:hello"
 spec:

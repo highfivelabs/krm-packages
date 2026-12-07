@@ -5,10 +5,8 @@ kind: IAMPartialPolicy
 metadata:
   name: iam-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: spanner-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:
@@ -30,10 +28,8 @@ kind: IAMPartialPolicy
 metadata:
   name: iam-db-my-database-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: spanner-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "database:my-database/iam"
 spec:
@@ -59,10 +55,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-iam-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: spanner-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-additive-reader"
 spec:
@@ -79,10 +73,8 @@ kind: IAMPolicyMember
 metadata:
   name: iam-db-my-database-iam-my-database-spanner-database-ad-5967792e
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: spanner-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "database:my-database/iam-additive-my-database.spanner-database-admin"
 spec:
@@ -103,10 +95,8 @@ kind: SpannerDatabase
 metadata:
   name: iam-db-my-database
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: spanner-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "database:my-database"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -122,10 +112,8 @@ kind: SpannerInstance
 metadata:
   name: iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "iam"
     app.kubernetes.io/name: spanner-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "instance"
     cnrm.cloud.google.com/project-id: "my-project"

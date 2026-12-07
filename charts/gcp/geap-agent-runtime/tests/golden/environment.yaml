@@ -5,10 +5,8 @@ kind: AIPlatformReasoningEngine
 metadata:
   name: environment
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "environment"
     app.kubernetes.io/name: geap-agent-runtime
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "agent"
     cnrm.cloud.google.com/project-id: "project-id"
@@ -49,10 +47,8 @@ kind: IAMPolicyMember
 metadata:
   name: environment-sa-roles-aiplatform-user-86a05c82
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "environment"
     app.kubernetes.io/name: geap-agent-runtime
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-member-sa:roles/aiplatform.user"
     cnrm.cloud.google.com/project-id: "project-id"
@@ -72,10 +68,8 @@ kind: IAMPolicyMember
 metadata:
   name: environment-sa-roles-storage-objectviewer-889b061e
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "environment"
     app.kubernetes.io/name: geap-agent-runtime
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-member-sa:roles/storage.objectViewer"
     cnrm.cloud.google.com/project-id: "project-id"
@@ -95,10 +89,8 @@ kind: IAMServiceAccount
 metadata:
   name: environment-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "environment"
     app.kubernetes.io/name: geap-agent-runtime
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "project-id"

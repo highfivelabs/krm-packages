@@ -5,10 +5,8 @@ kind: SQLInstance
 metadata:
   name: mysql-users
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mysql-users"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "instance"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -36,10 +34,8 @@ kind: SQLUser
 metadata:
   name: mysql-users-user-admin
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mysql-users"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "user:admin"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -56,10 +52,8 @@ kind: SQLUser
 metadata:
   name: mysql-users-user-app-10-0-0-54898106
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mysql-users"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "user:app@10.0.0.%"
     cnrm.cloud.google.com/project-id: "myproject"
@@ -77,10 +71,8 @@ kind: SQLUser
 metadata:
   name: mysql-users-user-dev-example-com-506624b1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mysql-users"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "user:dev@example.com"
     cnrm.cloud.google.com/project-id: "myproject"

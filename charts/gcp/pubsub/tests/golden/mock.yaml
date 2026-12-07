@@ -5,10 +5,8 @@ kind: IAMPartialPolicy
 metadata:
   name: mock-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam"
@@ -28,10 +26,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-sub-catalog-mock-sub-iam-sub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "subscription:catalog-mock-sub:iam-additive-sub"
@@ -49,10 +45,8 @@ kind: PubSubSubscription
 metadata:
   name: mock-sub-catalog-mock-sub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "subscription:catalog-mock-sub"
@@ -72,10 +66,8 @@ kind: PubSubTopic
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: pubsub
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "topic"

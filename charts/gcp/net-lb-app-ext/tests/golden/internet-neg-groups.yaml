@@ -5,10 +5,8 @@ kind: ComputeBackendService
 metadata:
   name: internet-neg-groups-bs-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "internet-neg-groups"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backend_service:default"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -33,10 +31,8 @@ kind: ComputeForwardingRule
 metadata:
   name: internet-neg-groups-fr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "internet-neg-groups"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -58,10 +54,8 @@ kind: ComputeGlobalNetworkEndpointGroup
 metadata:
   name: internet-neg-groups-neg-neg-0
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "internet-neg-groups"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "global_neg:neg-0"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -78,10 +72,8 @@ kind: ComputeTargetHTTPProxy
 metadata:
   name: internet-neg-groups
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "internet-neg-groups"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "target_proxy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -98,10 +90,8 @@ kind: ComputeURLMap
 metadata:
   name: internet-neg-groups
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "internet-neg-groups"
     app.kubernetes.io/name: net-lb-app-ext
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "url_map"
     cnrm.cloud.google.com/project-id: "my-project"

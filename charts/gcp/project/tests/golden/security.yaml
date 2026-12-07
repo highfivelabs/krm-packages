@@ -5,10 +5,8 @@ kind: AccessContextManagerServicePerimeterResource
 metadata:
   name: security-vpc-sc
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "security"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "vpc_sc"
 spec:
@@ -23,10 +21,8 @@ kind: IAMDenyPolicy
 metadata:
   name: security-deny-no-sa-keys
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "security"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "iam_deny_policy:no-sa-keys"
 spec:
@@ -53,10 +49,8 @@ kind: Project
 metadata:
   name: security
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "security"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "project"
     cnrm.cloud.google.com/auto-create-network: "false"

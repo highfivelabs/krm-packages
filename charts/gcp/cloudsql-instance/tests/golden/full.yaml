@@ -5,10 +5,8 @@ kind: SQLDatabase
 metadata:
   name: full-db-orders
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
     cost-center: "devops"
   annotations:
     hfl.dev/id: "database:orders"
@@ -25,10 +23,8 @@ kind: SQLDatabase
 metadata:
   name: full-db-payments
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
     cost-center: "devops"
   annotations:
     hfl.dev/id: "database:payments"
@@ -45,10 +41,8 @@ kind: SQLInstance
 metadata:
   name: full
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
     cost-center: "devops"
   annotations:
     hfl.dev/id: "instance"
@@ -128,10 +122,8 @@ kind: SQLInstance
 metadata:
   name: full-replica-orders-replica-1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
     cost-center: "devops"
   annotations:
     hfl.dev/id: "replica:orders-replica-1"
@@ -179,10 +171,8 @@ kind: SQLInstance
 metadata:
   name: full-replica-orders-replica-2
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
     cost-center: "devops"
   annotations:
     hfl.dev/id: "replica:orders-replica-2"
@@ -231,10 +221,8 @@ kind: SQLSSLCert
 metadata:
   name: full-cert-app-client
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
     cost-center: "devops"
   annotations:
     hfl.dev/id: "client-certificate:app-client"
@@ -251,10 +239,8 @@ kind: SQLUser
 metadata:
   name: full-user-app-myproject-iam-gserviceaccount-com-887bde93
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
     cost-center: "devops"
   annotations:
     hfl.dev/id: "user:app@myproject.iam.gserviceaccount.com"
@@ -272,10 +258,8 @@ kind: SQLUser
 metadata:
   name: full-user-dev-example-com-7f29d1df
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloudsql-instance
-    app.kubernetes.io/version: "0.3.0"
     cost-center: "devops"
   annotations:
     hfl.dev/id: "user:dev@example.com"

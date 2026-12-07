@@ -5,10 +5,8 @@ kind: ComputeBackendService
 metadata:
   name: zonal-neg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "zonal-neg"
     app.kubernetes.io/name: net-lb-proxy-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backend_service"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -37,10 +35,8 @@ kind: ComputeForwardingRule
 metadata:
   name: zonal-neg-fr-europe-west1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "zonal-neg"
     app.kubernetes.io/name: net-lb-proxy-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:europe-west1"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -65,10 +61,8 @@ kind: ComputeHealthCheck
 metadata:
   name: zonal-neg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "zonal-neg"
     app.kubernetes.io/name: net-lb-proxy-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "health_check"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -85,10 +79,8 @@ kind: ComputeNetworkEndpointGroup
 metadata:
   name: zonal-neg-neg-neg-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "zonal-neg"
     app.kubernetes.io/name: net-lb-proxy-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "neg:neg-a"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -107,10 +99,8 @@ kind: ComputeTargetTCPProxy
 metadata:
   name: zonal-neg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "zonal-neg"
     app.kubernetes.io/name: net-lb-proxy-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "target_proxy"
     cnrm.cloud.google.com/project-id: "my-project"

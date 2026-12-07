@@ -5,10 +5,8 @@ kind: AIPlatformReasoningEngine
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: geap-agent-runtime
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "agent"
@@ -37,10 +35,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-sa-roles-aiplatform-user-b8f5bda5
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: geap-agent-runtime
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam-member-sa:roles/aiplatform.user"
@@ -61,10 +57,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-sa-roles-storage-objectviewer-f60eb1c4
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: geap-agent-runtime
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam-member-sa:roles/storage.objectViewer"
@@ -85,10 +79,8 @@ kind: IAMServiceAccount
 metadata:
   name: mock-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: geap-agent-runtime
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "service_account"
@@ -103,10 +95,8 @@ kind: StorageBucket
 metadata:
   name: mock-bucket
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: geap-agent-runtime
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "bucket"

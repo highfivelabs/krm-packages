@@ -5,10 +5,8 @@ kind: Service
 metadata:
   name: reuse-service-compute
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "reuse"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service:compute.googleapis.com"
     cnrm.cloud.google.com/disable-dependent-services: "false"
@@ -24,10 +22,8 @@ kind: Service
 metadata:
   name: reuse-service-container
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "reuse"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service:container.googleapis.com"
     cnrm.cloud.google.com/disable-dependent-services: "false"
@@ -43,10 +39,8 @@ kind: Service
 metadata:
   name: reuse-service-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "reuse"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service:iam.googleapis.com"
     cnrm.cloud.google.com/disable-dependent-services: "false"
@@ -62,10 +56,8 @@ kind: Service
 metadata:
   name: reuse-service-logging
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "reuse"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service:logging.googleapis.com"
     cnrm.cloud.google.com/disable-dependent-services: "false"
@@ -81,10 +73,8 @@ kind: Service
 metadata:
   name: reuse-service-monitoring
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "reuse"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service:monitoring.googleapis.com"
     cnrm.cloud.google.com/disable-dependent-services: "false"
@@ -100,10 +90,8 @@ kind: IAMPolicyMember
 metadata:
   name: reuse-node-sa-logging-logwriter-8ec30adc
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "reuse"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node_grant:roles/logging.logWriter"
     cnrm.cloud.google.com/project-id: "existing-project"
@@ -123,10 +111,8 @@ kind: IAMPolicyMember
 metadata:
   name: reuse-node-sa-monitoring-metricwriter-276154f1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "reuse"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node_grant:roles/monitoring.metricWriter"
     cnrm.cloud.google.com/project-id: "existing-project"
@@ -146,10 +132,8 @@ kind: IAMPolicyMember
 metadata:
   name: reuse-node-sa-monitoring-viewer-fe7e8476
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "reuse"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node_grant:roles/monitoring.viewer"
     cnrm.cloud.google.com/project-id: "existing-project"
@@ -169,10 +153,8 @@ kind: IAMPolicyMember
 metadata:
   name: reuse-node-sa-stackdriver-resourcemetadata-writer-ec6debeb
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "reuse"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node_grant:roles/stackdriver.resourceMetadata.writer"
     cnrm.cloud.google.com/project-id: "existing-project"
@@ -192,10 +174,8 @@ kind: IAMServiceAccount
 metadata:
   name: reuse-node-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "reuse"
     app.kubernetes.io/name: project-wrapper
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "node_service_account"
     cnrm.cloud.google.com/project-id: "existing-project"

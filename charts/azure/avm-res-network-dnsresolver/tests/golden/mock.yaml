@@ -5,10 +5,8 @@ kind: DnsForwardingRuleSetsForwardingRule
 metadata:
   name: mock-rule-a-corp-corp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:a-ruleset-a-corp-corp"
 spec:
@@ -27,10 +25,8 @@ kind: DnsForwardingRuleSetsVirtualNetworkLink
 metadata:
   name: mock-dlink-a-corp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "virtual_network_link:a-ruleset-a-corp"
 spec:
@@ -47,10 +43,8 @@ kind: DnsForwardingRuleset
 metadata:
   name: mock-frs-a-corp
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_ruleset:a-ruleset-a-corp"
 spec:
@@ -72,10 +66,8 @@ kind: DnsResolver
 metadata:
   name: mock-dnsr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "dns_resolver"
 spec:
@@ -95,10 +87,8 @@ kind: DnsResolversInboundEndpoint
 metadata:
   name: mock-in-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "inbound_endpoint:a"
 spec:
@@ -121,10 +111,8 @@ kind: DnsResolversOutboundEndpoint
 metadata:
   name: mock-out-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "outbound_endpoint:a"
 spec:
@@ -144,10 +132,8 @@ kind: ManagementLock
 metadata:
   name: mock-frs-a-corp-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "ruleset/a-ruleset-a-corp/lock"
 spec:
@@ -165,10 +151,8 @@ kind: ManagementLock
 metadata:
   name: mock-dnsr-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-dnsresolver
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "lock"
 spec:

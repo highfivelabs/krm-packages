@@ -5,10 +5,8 @@ kind: ComputeBackendService
 metadata:
   name: health-check
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "health-check"
     app.kubernetes.io/name: net-lb-proxy-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backend_service"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -37,10 +35,8 @@ kind: ComputeForwardingRule
 metadata:
   name: health-check-fr-europe-west1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "health-check"
     app.kubernetes.io/name: net-lb-proxy-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:europe-west1"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -65,10 +61,8 @@ kind: ComputeHealthCheck
 metadata:
   name: health-check
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "health-check"
     app.kubernetes.io/name: net-lb-proxy-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "health_check"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -85,10 +79,8 @@ kind: ComputeTargetTCPProxy
 metadata:
   name: health-check
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "health-check"
     app.kubernetes.io/name: net-lb-proxy-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "target_proxy"
     cnrm.cloud.google.com/project-id: "my-project"

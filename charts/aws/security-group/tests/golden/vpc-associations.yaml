@@ -5,10 +5,8 @@ kind: SecurityGroup
 metadata:
   name: vpc-associations-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "vpc-associations"
     app.kubernetes.io/name: security-group
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "security-group"
     services.k8s.aws/region: "us-east-1"
@@ -32,10 +30,8 @@ kind: SecurityGroupVpcAssociation
 metadata:
   name: vpc-associations-vpc-association-analytics
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "vpc-associations"
     app.kubernetes.io/name: security-group
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "vpc-association-analytics"
     services.k8s.aws/region: "us-east-1"
@@ -51,10 +47,8 @@ kind: SecurityGroupVpcAssociation
 metadata:
   name: vpc-associations-vpc-association-batch
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "vpc-associations"
     app.kubernetes.io/name: security-group
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "vpc-association-batch"
     services.k8s.aws/region: "us-east-1"

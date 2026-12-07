@@ -5,10 +5,8 @@ kind: IAMPartialPolicy
 metadata:
   name: mock-catalog-mock-auto-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: secret-manager
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "secret:catalog-mock-auto:iam"
@@ -28,10 +26,8 @@ kind: IAMPolicyMember
 metadata:
   name: mock-catalog-mock-auto-iam-adder
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: secret-manager
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "secret:catalog-mock-auto:iam-additive-adder"
@@ -49,10 +45,8 @@ kind: SecretManagerSecret
 metadata:
   name: mock-catalog-mock-auto
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: secret-manager
-    app.kubernetes.io/version: "0.2.0"
     app: "mock"
     env: "test"
   annotations:
@@ -69,10 +63,8 @@ kind: SecretManagerSecret
 metadata:
   name: mock-catalog-mock-user
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: secret-manager
-    app.kubernetes.io/version: "0.2.0"
     env: "test"
   annotations:
     hfl.dev/id: "secret:catalog-mock-user"

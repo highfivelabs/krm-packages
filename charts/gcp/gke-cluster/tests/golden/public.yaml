@@ -5,10 +5,8 @@ kind: ContainerCluster
 metadata:
   name: public
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "public"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "cluster"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -100,10 +98,8 @@ kind: ContainerNodePool
 metadata:
   name: public-pool-pool-01
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "public"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "pool:pool-01"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -147,10 +143,8 @@ kind: IAMPolicyMember
 metadata:
   name: public-grant-my-project-roles-container-defaultnodeser-205ca921
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "public"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-my-project|roles/container.defaultNodeServiceAccount"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -170,10 +164,8 @@ kind: IAMPolicyMember
 metadata:
   name: public-grant-my-project-roles-monitoring-metricwriter-b5aa4e56
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "public"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-my-project|roles/monitoring.metricWriter"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -193,10 +185,8 @@ kind: IAMPolicyMember
 metadata:
   name: public-grant-my-project-roles-stackdriver-resourcemeta-0f5f0aa6
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "public"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "grant-my-project|roles/stackdriver.resourceMetadata.writer"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -216,10 +206,8 @@ kind: IAMServiceAccount
 metadata:
   name: public-nodes
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "public"
     app.kubernetes.io/name: gke-cluster
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"

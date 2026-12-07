@@ -5,10 +5,8 @@ kind: CloudFunctions2Function
 metadata:
   name: direct-egress
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "direct-egress"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "function"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -49,10 +47,8 @@ kind: IAMPolicyMember
 metadata:
   name: direct-egress-sa-roles-logging-logwriter-41260050
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "direct-egress"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/logging.logWriter"
 spec:
@@ -71,10 +67,8 @@ kind: IAMPolicyMember
 metadata:
   name: direct-egress-sa-roles-monitoring-metricwriter-07f41a0a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "direct-egress"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/monitoring.metricWriter"
 spec:
@@ -93,10 +87,8 @@ kind: IAMServiceAccount
 metadata:
   name: direct-egress-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "direct-egress"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -110,10 +102,8 @@ kind: VPCAccessConnector
 metadata:
   name: direct-egress-connector
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "direct-egress"
     app.kubernetes.io/name: cloud-function-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "vpc_connector"
     cnrm.cloud.google.com/project-id: "my-project"

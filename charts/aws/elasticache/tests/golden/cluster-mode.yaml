@@ -5,10 +5,8 @@ kind: CacheParameterGroup
 metadata:
   name: cluster-mode-parameter-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cluster-mode"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "parameter-group"
 spec:
@@ -32,10 +30,8 @@ kind: LogGroup
 metadata:
   name: cluster-mode-log-slow-log
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cluster-mode"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "log-group-slow-log"
     services.k8s.aws/deletion-policy: "retain"
@@ -54,10 +50,8 @@ kind: ReplicationGroup
 metadata:
   name: cluster-mode-replication-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "cluster-mode"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "replication-group"
 spec:

@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: basic-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: eks-pod-identity
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role"
 spec:
@@ -28,10 +26,8 @@ kind: PodIdentityAssociation
 metadata:
   name: basic-association-this
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: eks-pod-identity
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "association-this"
 spec:
@@ -50,10 +46,8 @@ kind: Policy
 metadata:
   name: basic-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: eks-pod-identity
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy"
 spec:

@@ -5,10 +5,8 @@ kind: DNSResponsePolicy
 metadata:
   name: basic-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: dns-response-policy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -26,10 +24,8 @@ kind: DNSResponsePolicyRule
 metadata:
   name: basic-rule-pubsub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: dns-response-policy
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "rule:pubsub"
     cnrm.cloud.google.com/project-id: "my-project"

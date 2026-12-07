@@ -5,10 +5,8 @@ kind: IAMPolicyMember
 metadata:
   name: connector-create-sa-roles-logging-logwriter-91c85d4b
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "connector-create"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/logging.logWriter"
 spec:
@@ -27,10 +25,8 @@ kind: IAMPolicyMember
 metadata:
   name: connector-create-sa-roles-monitoring-metricwriter-7d5730aa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "connector-create"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "sa-role:roles/monitoring.metricWriter"
 spec:
@@ -49,10 +45,8 @@ kind: IAMServiceAccount
 metadata:
   name: connector-create-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "connector-create"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_account"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -66,10 +60,8 @@ kind: RunService
 metadata:
   name: connector-create
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "connector-create"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "resource"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -95,10 +87,8 @@ kind: VPCAccessConnector
 metadata:
   name: connector-create-connector
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "connector-create"
     app.kubernetes.io/name: cloud-run-v2
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "vpc_connector"
     cnrm.cloud.google.com/project-id: "my-project"

@@ -5,10 +5,8 @@ kind: CacheSubnetGroup
 metadata:
   name: alpha-subnet-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alpha"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "subnet-group"
 spec:
@@ -27,10 +25,8 @@ kind: LogGroup
 metadata:
   name: alpha-log-slow-log
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alpha"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "log-group-slow-log"
 spec:
@@ -46,10 +42,8 @@ kind: ReplicationGroup
 metadata:
   name: alpha-replication-group
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alpha"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "replication-group"
 spec:
@@ -89,10 +83,8 @@ kind: SecurityGroup
 metadata:
   name: alpha-sg
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "alpha"
     app.kubernetes.io/name: elasticache
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "security-group"
 spec:

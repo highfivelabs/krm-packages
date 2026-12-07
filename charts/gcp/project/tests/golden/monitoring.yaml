@@ -5,10 +5,8 @@ kind: APIQuotaPreference
 metadata:
   name: monitoring-quota-cpus
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "quota:cpus"
 spec:
@@ -30,10 +28,8 @@ kind: MonitoringAlertPolicy
 metadata:
   name: monitoring-alert-errors
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
     team: "ops"
   annotations:
     hfl.dev/id: "alert:errors"
@@ -80,10 +76,8 @@ kind: MonitoringAlertPolicy
 metadata:
   name: monitoring-alert-logs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "alert:logs"
     cnrm.cloud.google.com/project-id: "ops-project"
@@ -106,10 +100,8 @@ kind: MonitoringAlertPolicy
 metadata:
   name: monitoring-alert-queries
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "alert:queries"
     cnrm.cloud.google.com/project-id: "ops-project"
@@ -137,10 +129,8 @@ kind: MonitoringMonitoredProject
 metadata:
   name: monitoring-metric-scope-monitoring-host
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "metric-scope:monitoring-host"
 spec:
@@ -153,10 +143,8 @@ kind: MonitoringNotificationChannel
 metadata:
   name: monitoring-channel-email
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
     team: "ops"
   annotations:
     hfl.dev/id: "notification-channel:email"
@@ -172,10 +160,8 @@ kind: MonitoringNotificationChannel
 metadata:
   name: monitoring-channel-pager
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "notification-channel:pager"
     cnrm.cloud.google.com/project-id: "ops-project"
@@ -189,10 +175,8 @@ kind: Project
 metadata:
   name: monitoring
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "monitoring"
     app.kubernetes.io/name: project
-    app.kubernetes.io/version: "0.12.0"
   annotations:
     hfl.dev/id: "project"
     cnrm.cloud.google.com/auto-create-network: "false"

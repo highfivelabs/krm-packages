@@ -5,10 +5,8 @@ kind: ComputeBackendService
 metadata:
   name: service-attachment-bs-default
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "backend_service:default"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -38,10 +36,8 @@ kind: ComputeForwardingRule
 metadata:
   name: service-attachment-fr-europe-west1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:europe-west1"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -66,10 +62,8 @@ kind: ComputeForwardingRule
 metadata:
   name: service-attachment-fr-europe-west4
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "forwarding_rule:europe-west4"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -94,10 +88,8 @@ kind: ComputeRegionNetworkEndpointGroup
 metadata:
   name: service-attachment-neg-neg-ew1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "serverless_neg:neg-ew1"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -116,10 +108,8 @@ kind: ComputeRegionNetworkEndpointGroup
 metadata:
   name: service-attachment-neg-neg-ew4
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "serverless_neg:neg-ew4"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -138,10 +128,8 @@ kind: ComputeServiceAttachment
 metadata:
   name: service-attachment-sa-europe-west1
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_attachment:europe-west1"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -167,10 +155,8 @@ kind: ComputeServiceAttachment
 metadata:
   name: service-attachment-sa-europe-west4
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "service_attachment:europe-west4"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -196,10 +182,8 @@ kind: ComputeTargetHTTPProxy
 metadata:
   name: service-attachment
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "target_proxy"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -216,10 +200,8 @@ kind: ComputeURLMap
 metadata:
   name: service-attachment
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "service-attachment"
     app.kubernetes.io/name: net-lb-app-int-cross-region
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "url_map"
     cnrm.cloud.google.com/project-id: "my-project"

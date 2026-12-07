@@ -5,10 +5,8 @@ kind: PrivateEndpoint
 metadata:
   name: pe-unmanaged-sql-pe-a
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pe-unmanaged"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "private_endpoint:a"
 spec:
@@ -33,10 +31,8 @@ kind: Server
 metadata:
   name: pe-unmanaged-sql
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "pe-unmanaged"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "server"
 spec:

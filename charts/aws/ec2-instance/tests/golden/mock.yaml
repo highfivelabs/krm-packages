@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: mock-iam-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: ec2-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-role"
 spec:
@@ -26,10 +24,8 @@ kind: EIPAssociation
 metadata:
   name: mock-eip-association
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: ec2-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "eip-association"
     services.k8s.aws/region: "us-east-1"
@@ -47,10 +43,8 @@ kind: ElasticIPAddress
 metadata:
   name: mock-eip
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: ec2-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "eip"
     services.k8s.aws/region: "us-east-1"
@@ -65,10 +59,8 @@ kind: Instance
 metadata:
   name: mock-instance
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: ec2-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "instance"
     services.k8s.aws/region: "us-east-1"
@@ -96,10 +88,8 @@ kind: InstanceProfile
 metadata:
   name: mock-instance-profile
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: ec2-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-instance-profile"
 spec:

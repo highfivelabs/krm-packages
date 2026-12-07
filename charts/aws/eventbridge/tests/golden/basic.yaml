@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: basic-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "role"
 spec:
@@ -27,10 +25,8 @@ kind: DeliverySource
 metadata:
   name: basic-log-source
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "log-source"
     services.k8s.aws/region: "us-east-1"
@@ -47,10 +43,8 @@ kind: EventBus
 metadata:
   name: basic-bus
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "bus"
     services.k8s.aws/region: "us-east-1"
@@ -66,10 +60,8 @@ kind: Policy
 metadata:
   name: basic-policy-sqs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy-sqs"
 spec:
@@ -85,10 +77,8 @@ kind: Rule
 metadata:
   name: basic-rule-orders
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: eventbridge
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "rule-orders"
     services.k8s.aws/region: "us-east-1"

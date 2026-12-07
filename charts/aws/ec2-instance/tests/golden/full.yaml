@@ -5,10 +5,8 @@ kind: Role
 metadata:
   name: full-iam-role
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ec2-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-role"
 spec:
@@ -31,10 +29,8 @@ kind: Instance
 metadata:
   name: full-instance
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ec2-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "instance"
     services.k8s.aws/region: "eu-west-1"
@@ -111,10 +107,8 @@ kind: InstanceProfile
 metadata:
   name: full-instance-profile
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: ec2-instance
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam-instance-profile"
 spec:

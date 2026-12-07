@@ -5,10 +5,8 @@ kind: DNSRecordSet
 metadata:
   name: existing-rs-a-app-existing-example-521b4f4b
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "recordset:A app.existing.example."
     cnrm.cloud.google.com/project-id: "my-project"
@@ -27,10 +25,8 @@ kind: IAMPartialPolicy
 metadata:
   name: existing-iam
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "existing"
     app.kubernetes.io/name: dns
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "iam"
 spec:

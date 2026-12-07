@@ -5,10 +5,8 @@ kind: Server
 metadata:
   name: mock-sql
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "server"
 spec:
@@ -34,10 +32,8 @@ kind: ServersConnectionPolicy
 metadata:
   name: mock-sql-connection-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "connection_policy"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -52,10 +48,8 @@ kind: ServersDatabase
 metadata:
   name: mock-sql-db-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "database:app"
 spec:
@@ -75,10 +69,8 @@ kind: ServersDatabase
 metadata:
   name: mock-sql-db-dw
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "database:dw"
 spec:
@@ -98,10 +90,8 @@ kind: ServersDatabasesBackupShortTermRetentionPolicy
 metadata:
   name: mock-sql-db-app-str
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "database:app/short_term_retention_policy"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -117,10 +107,8 @@ kind: ServersDatabasesGeoBackupPolicy
 metadata:
   name: mock-sql-db-dw-geo
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "database:dw/geo_backup_policy"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -135,10 +123,8 @@ kind: ServersElasticPool
 metadata:
   name: mock-sql-pool-pool
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "elastic_pool:pool"
 spec:
@@ -162,10 +148,8 @@ kind: ServersFirewallRule
 metadata:
   name: mock-sql-fw-office
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "firewall_rule:office"
 spec:
@@ -181,10 +165,8 @@ kind: ServersSqlVulnerabilityAssessment
 metadata:
   name: mock-sql-va
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-sql-server
-    app.kubernetes.io/version: "0.5.0"
   annotations:
     hfl.dev/id: "express_vulnerability_assessment"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete

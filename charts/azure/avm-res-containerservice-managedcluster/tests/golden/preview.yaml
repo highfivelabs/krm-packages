@@ -5,10 +5,8 @@ kind: ManagedCluster
 metadata:
   name: preview-aks
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "preview"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "managed_cluster"
 spec:
@@ -54,10 +52,8 @@ kind: ManagedClustersAgentPool
 metadata:
   name: preview-default-pool
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "preview"
     app.kubernetes.io/name: avm-res-containerservice-managedcluster
-    app.kubernetes.io/version: "0.4.0"
   annotations:
     hfl.dev/id: "default_agent_pool"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete

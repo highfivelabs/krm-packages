@@ -5,10 +5,8 @@ kind: Alias
 metadata:
   name: default-alias-app
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "default"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "alias-app"
 spec:
@@ -23,10 +21,8 @@ kind: Key
 metadata:
   name: default-key
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "default"
     app.kubernetes.io/name: kms
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "key"
 spec:

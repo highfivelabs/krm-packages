@@ -50,10 +50,8 @@ ASO never copies metadata.labels to Azure: Azure tags are spec.tags
 {{- define "aso.metadata" -}}
 name: {{ .name }}
 labels:
-  app.kubernetes.io/managed-by: {{ .root.Release.Service }}
   app.kubernetes.io/instance: {{ .root.Release.Name | quote }}
   app.kubernetes.io/name: {{ .root.Chart.Name }}
-  app.kubernetes.io/version: {{ .root.Chart.Version | quote }}
 {{- range $k, $v := (include "aso.labels" (list .root (.labels | default dict)) | fromJson) }}
   {{ $k }}: {{ $v | quote }}
 {{- end }}
@@ -75,7 +73,7 @@ keys, or a key set twice with different values, stops the render.
 {{- $out := dict -}}
 {{- $k8sKey := "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$" -}}
 {{- $k8sValue := "^([A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?)?$" -}}
-{{- $standard := list "app.kubernetes.io/managed-by" "app.kubernetes.io/instance" "app.kubernetes.io/name" "app.kubernetes.io/version" -}}
+{{- $standard := list "app.kubernetes.io/instance" "app.kubernetes.io/name" -}}
 {{- $sources := list (list "labels" ($root.Values.labels | default dict)) (list "labels of this object" $own) -}}
 {{- range $s := $sources -}}
 {{- $from := index $s 0 -}}

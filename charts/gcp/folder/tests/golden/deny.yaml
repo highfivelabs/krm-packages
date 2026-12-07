@@ -5,10 +5,8 @@ kind: Folder
 metadata:
   name: deny
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "deny"
     app.kubernetes.io/name: folder
-    app.kubernetes.io/version: "0.6.0"
   annotations:
     hfl.dev/id: "folder"
 spec:
@@ -22,10 +20,8 @@ kind: IAMDenyPolicy
 metadata:
   name: deny-deny-no-sa-keys
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "deny"
     app.kubernetes.io/name: folder
-    app.kubernetes.io/version: "0.6.0"
   annotations:
     hfl.dev/id: "iam_deny_policy:no-sa-keys"
 spec:

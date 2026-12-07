@@ -5,10 +5,8 @@ kind: ManagementLock
 metadata:
   name: names-redis-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: avm-res-cache-redis
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "lock"
@@ -28,10 +26,8 @@ kind: Redis
 metadata:
   name: names-redis
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "names"
     app.kubernetes.io/name: avm-res-cache-redis
-    app.kubernetes.io/version: "0.2.0"
     hfl.dev/team: "shop"
   annotations:
     hfl.dev/id: "cache"

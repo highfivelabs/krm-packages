@@ -5,10 +5,8 @@ kind: CertificateManagerCertificate
 metadata:
   name: full-certificate-dns-cert
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: certificate-manager
-    app.kubernetes.io/version: "0.3.0"
     kind: "dns"
   annotations:
     hfl.dev/id: "certificate:dns-cert"
@@ -34,10 +32,8 @@ kind: CertificateManagerCertificate
 metadata:
   name: full-certificate-private-cert
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: certificate-manager
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "certificate:private-cert"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -60,10 +56,8 @@ kind: CertificateManagerCertificateIssuanceConfig
 metadata:
   name: full-issuance-config-private-ca
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: certificate-manager
-    app.kubernetes.io/version: "0.3.0"
     ca: "private"
   annotations:
     hfl.dev/id: "issuance_config:private-ca"
@@ -90,10 +84,8 @@ kind: CertificateManagerCertificateMap
 metadata:
   name: full-map
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: certificate-manager
-    app.kubernetes.io/version: "0.3.0"
     env: "dev"
   annotations:
     hfl.dev/id: "map"
@@ -111,10 +103,8 @@ kind: CertificateManagerCertificateMapEntry
 metadata:
   name: full-entry-primary
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: certificate-manager
-    app.kubernetes.io/version: "0.3.0"
     entry: "primary"
   annotations:
     hfl.dev/id: "entry:primary"
@@ -138,10 +128,8 @@ kind: CertificateManagerDNSAuthorization
 metadata:
   name: full-dns-authorization-example-com
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: certificate-manager
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "dns_authorization:example-com"
     cnrm.cloud.google.com/project-id: "my-project"

@@ -5,10 +5,8 @@ kind: Firewall
 metadata:
   name: basic-firewall
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: network-firewall
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "firewall"
     services.k8s.aws/region: "us-east-1"
@@ -33,10 +31,8 @@ kind: FirewallPolicy
 metadata:
   name: basic-policy
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "basic"
     app.kubernetes.io/name: network-firewall
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "policy"
     services.k8s.aws/region: "us-east-1"

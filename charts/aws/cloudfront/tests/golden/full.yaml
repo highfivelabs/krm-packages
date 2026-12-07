@@ -5,10 +5,8 @@ kind: CachePolicy
 metadata:
   name: full-cp-custom
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloudfront
-    app.kubernetes.io/version: "0.2.0"
     team: "platform"
   annotations:
     hfl.dev/id: "cache-policy/custom"
@@ -34,10 +32,8 @@ kind: Distribution
 metadata:
   name: full-distribution
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloudfront
-    app.kubernetes.io/version: "0.2.0"
     team: "platform"
   annotations:
     hfl.dev/id: "distribution"
@@ -90,10 +86,8 @@ kind: Function
 metadata:
   name: full-fn-rewrite
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloudfront
-    app.kubernetes.io/version: "0.2.0"
     team: "platform"
   annotations:
     hfl.dev/id: "function/rewrite"
@@ -110,10 +104,8 @@ kind: OriginAccessControl
 metadata:
   name: full-oac-s3
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "full"
     app.kubernetes.io/name: cloudfront
-    app.kubernetes.io/version: "0.2.0"
     team: "platform"
   annotations:
     hfl.dev/id: "origin-access-control/s3"

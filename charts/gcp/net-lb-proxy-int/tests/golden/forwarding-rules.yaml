@@ -5,10 +5,8 @@ kind: ComputeBackendService
 metadata:
   name: forwarding-rules
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "backend_service"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -44,10 +42,8 @@ kind: ComputeForwardingRule
 metadata:
   name: forwarding-rules-fr
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "forwarding_rule:"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -74,10 +70,8 @@ kind: ComputeForwardingRule
 metadata:
   name: forwarding-rules-fr-reserved
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "forwarding_rule:reserved"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -105,10 +99,8 @@ kind: ComputeForwardingRule
 metadata:
   name: forwarding-rules-fr-v6
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "forwarding_rule:v6"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -135,10 +127,8 @@ kind: ComputeInstanceGroup
 metadata:
   name: forwarding-rules-group-ig
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "group:ig"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -158,10 +148,8 @@ kind: ComputeServiceAttachment
 metadata:
   name: forwarding-rules-sa
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "service_attachment"
     cnrm.cloud.google.com/project-id: "my-project"
@@ -190,10 +178,8 @@ kind: ComputeTargetTCPProxy
 metadata:
   name: forwarding-rules
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "forwarding-rules"
     app.kubernetes.io/name: net-lb-proxy-int
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "target_proxy"
     cnrm.cloud.google.com/project-id: "my-project"

@@ -5,10 +5,8 @@ kind: LoadBalancer
 metadata:
   name: mock-lb
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-loadbalancer
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "load_balancer"
 spec:
@@ -75,10 +73,8 @@ kind: PublicIPAddress
 metadata:
   name: mock-pip-pub
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: avm-res-network-loadbalancer
-    app.kubernetes.io/version: "0.2.0"
   annotations:
     hfl.dev/id: "public_ip:pub"
 spec:

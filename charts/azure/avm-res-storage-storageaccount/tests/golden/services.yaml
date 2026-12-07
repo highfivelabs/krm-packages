@@ -5,10 +5,8 @@ kind: ManagementLock
 metadata:
   name: services-storage-pe-blob-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:blob/lock"
 spec:
@@ -26,10 +24,8 @@ kind: ManagementLock
 metadata:
   name: services-storage-pe-dfs-lock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:dfs/lock"
 spec:
@@ -47,10 +43,8 @@ kind: PrivateEndpoint
 metadata:
   name: services-storage-pe-blob
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:blob"
 spec:
@@ -79,10 +73,8 @@ kind: PrivateEndpoint
 metadata:
   name: services-storage-pe-dfs
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:dfs"
 spec:
@@ -116,10 +108,8 @@ kind: PrivateEndpointsPrivateDnsZoneGroup
 metadata:
   name: services-storage-pe-blob-dns
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:blob/dns_zone_group"
 spec:
@@ -140,10 +130,8 @@ kind: RoleAssignment
 metadata:
   name: services-storage-pe-blob-role-reader
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "private_endpoint:blob/role-assignment-reader"
 spec:
@@ -161,10 +149,8 @@ kind: StorageAccount
 metadata:
   name: services-storage
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "storage_account"
 spec:
@@ -200,10 +186,8 @@ kind: StorageAccountsBlobService
 metadata:
   name: services-storage-blob
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "blob_service"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -244,10 +228,8 @@ kind: StorageAccountsBlobServicesContainer
 metadata:
   name: services-dlfs-curated
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "data_lake_gen2_filesystem:curated"
 spec:
@@ -264,10 +246,8 @@ kind: StorageAccountsBlobServicesContainer
 metadata:
   name: services-dlfs-raw
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "data_lake_gen2_filesystem:raw"
 spec:
@@ -281,10 +261,8 @@ kind: StorageAccountsFileService
 metadata:
   name: services-storage-file
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "file_service"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -309,10 +287,8 @@ kind: StorageAccountsManagementPolicy
 metadata:
   name: services-storage-lifecycle
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "management_policy"
 spec:
@@ -366,10 +342,8 @@ kind: StorageAccountsQueueService
 metadata:
   name: services-storage-queue
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "queue_service"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete
@@ -390,10 +364,8 @@ kind: StorageAccountsTableService
 metadata:
   name: services-storage-table
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "services"
     app.kubernetes.io/name: avm-res-storage-storageaccount
-    app.kubernetes.io/version: "0.3.0"
   annotations:
     hfl.dev/id: "table_service"
     serviceoperator.azure.com/reconcile-policy: detach-on-delete

@@ -5,10 +5,8 @@ kind: CloudDeployAutomation
 metadata:
   name: mock-automation-catalog-mock-promote
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "automation:catalog-mock-promote"
@@ -35,10 +33,8 @@ kind: CloudDeployDeliveryPipeline
 metadata:
   name: mock
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "pipeline"
@@ -63,10 +59,8 @@ kind: CloudDeployDeployPolicy
 metadata:
   name: mock-policy-catalog-mock-freeze
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "deploy_policy:catalog-mock-freeze"
@@ -102,10 +96,8 @@ kind: CloudDeployTarget
 metadata:
   name: mock-target-catalog-mock-dev
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "target:catalog-mock-dev"
@@ -123,10 +115,8 @@ kind: IAMBinding
 metadata:
   name: mock-iam-roles-clouddeploy-releaser-4228f122
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "iam:roles/clouddeploy.releaser"
@@ -145,10 +135,8 @@ kind: IAMBinding
 metadata:
   name: mock-target-catalog-mock-dev-iam-roles-clouddeploy-ope-9c2d0089
   labels:
-    app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/instance: "mock"
     app.kubernetes.io/name: cloud-deploy
-    app.kubernetes.io/version: "0.3.0"
     env: "test"
   annotations:
     hfl.dev/id: "target:catalog-mock-dev:iam:roles/clouddeploy.operator"
