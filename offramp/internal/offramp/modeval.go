@@ -490,7 +490,7 @@ func (s *modScope) resource(r *ModResource, ctx *hcl.EvalContext, used map[strin
 				attrs["region"] = s.region
 			}
 		}
-		full := addr + indexSuffix(jsonKey(k.key))
+		full := addr + indexSuffix(stateIndexKey(k.key))
 		fillUnknown(r.Type, full, attrs, unknown, str(attrs["project"]))
 		s.record(r, k.key, attrs, ctx)
 		v, err := anyToCty(attrs, cty.DynamicPseudoType)
@@ -531,7 +531,7 @@ func withUnknown(v cty.Value, used map[string]bool) cty.Value {
 	return cty.ObjectVal(m)
 }
 
-func jsonKey(k any) any {
+func stateIndexKey(k any) any {
 	if i, ok := k.(int64); ok {
 		return float64(i)
 	}
@@ -561,7 +561,7 @@ func (s *modScope) record(r *ModResource, key any, attrs map[string]any, ctx *hc
 	sort.Strings(deps)
 	in := map[string]any{"schema_version": 0, "attributes": attrs, "sensitive_attributes": []any{}, "dependencies": dedupe(deps)}
 	if key != nil {
-		in["index_key"] = jsonKey(key)
+		in["index_key"] = stateIndexKey(key)
 	}
 	res["instances"] = append(res["instances"].([]any), in)
 }
@@ -685,7 +685,7 @@ func (s *modScope) call(c *ModCall, ctx *hcl.EvalContext) cty.Value {
 			s.ev.note(where, "not evaluated: %v", err)
 			return cty.DynamicVal
 		}
-		cs := &modScope{m: child, ev: s.ev, path: where + indexSuffix(jsonKey(k.key)), vars: vars, project: s.project, region: s.region}
+		cs := &modScope{m: child, ev: s.ev, path: where + indexSuffix(stateIndexKey(k.key)), vars: vars, project: s.project, region: s.region}
 		if p := child.Providers["google"]; p == nil {
 			// A child inherits the default provider.
 			cs.project, cs.region = s.project, s.region

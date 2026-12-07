@@ -409,12 +409,17 @@ func (f *FieldEvidence) Derived() bool {
 // what the source builds it from. It settles a field the fleet alone
 // cannot: with two instances a name and a codename can vary together by
 // coincidence, but "${var.name}-nodes" is derived however few there are.
-// nil when no argument the source sets holds those values.
+// A child module's argument that is one of its variables is followed up
+// to what its caller passes, so the answer is in this module's terms.
+// nil when no argument the source sets holds those values, or when
+// several do and the source builds them differently.
 func (ev *SourceEvidence) Explain(address string, perInstance map[string]any) *FieldEvidence {
-	src := sourceResource(ev.Module, moduleOf(address), stripKey(lastResource(address)))
+	steps, rest := splitModules(address)
+	src := sourceResource(ev.Module, moduleOf(address), stripKey(rest))
 	if src == nil || len(perInstance) == 0 {
 		return nil
 	}
+	var found *FieldEvidence
 	for _, p := range sortedKeys(src.Attrs) {
 		match := true
 		for inst, want := range perInstance {
@@ -424,12 +429,37 @@ func (ev *SourceEvidence) Explain(address string, perInstance map[string]any) *F
 				break
 			}
 		}
-		if match {
-			e := src.Attrs[p]
-			return &FieldEvidence{Path: p, Expr: e.Text, Kind: e.Kind, Vars: e.Vars}
+		if !match {
+			continue
+		}
+		e := resolveUp(ev.Module, steps, src.Attrs[p])
+		f := &FieldEvidence{Path: p, Expr: e.Text, Kind: e.Kind, Vars: e.Vars}
+		if found != nil && (found.Kind != f.Kind || !reflect.DeepEqual(found.Vars, f.Vars)) {
+			return nil
+		}
+		if found == nil {
+			found = f
 		}
 	}
-	return nil
+	return found
+}
+
+// resolveUp follows an expression that is one variable of a child module
+// to the argument its caller passes, up to the root module.
+func resolveUp(root *Module, steps []modStep, e *ModExpr) *ModExpr {
+	for len(steps) > 0 && e.Kind == ExprVariable {
+		parent := root
+		for _, st := range steps[:len(steps)-1] {
+			parent = parent.Children[st.name]
+		}
+		c := parent.Call(steps[len(steps)-1].name)
+		arg := c.Args[e.VarOf()]
+		if arg == nil {
+			return e
+		}
+		e, steps = arg, steps[:len(steps)-1]
+	}
+	return e
 }
 
 // lastResource is an address without its module path:

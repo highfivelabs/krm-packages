@@ -175,7 +175,10 @@ func TestExplainSettlesDerived(t *testing.T) {
 		{"google_container_cluster.main", map[string]any{"auth": "us-east1-a", "cart": "europe-west1-a"}, "location", ExprInterpolated, true},
 		{"google_container_node_pool.apps", map[string]any{"auth": "n2-standard-4", "cart": "e2-standard-4"}, "node_config.machine_type", ExprVariable, false},
 		{"google_compute_network.vpc", map[string]any{"auth": "REGIONAL", "cart": "REGIONAL"}, "routing_mode", ExprLiteral, false},
-		{`module.assets[0].google_storage_bucket.this`, map[string]any{"auth": "acme-prod-auth-assets", "cart": "acme-prod-cart-assets"}, "name", ExprVariable, false},
+		// The bucket module's name is its var.name, which the caller
+		// builds as "${var.project_id}-${var.name}-assets".
+		{`module.assets[0].google_storage_bucket.this`, map[string]any{"auth": "acme-prod-auth-assets", "cart": "acme-prod-cart-assets"}, "name", ExprInterpolated, true},
+		{`module.assets[0].google_storage_bucket.this`, map[string]any{"auth": "STANDARD", "cart": "STANDARD"}, "storage_class", ExprVariable, false},
 	}
 	for _, c := range cases {
 		f := ev.Explain(c.addr, c.values)
@@ -215,5 +218,29 @@ func TestRepresentativeInputs(t *testing.T) {
 	}
 	if got := cases[2].Inputs["machine_type"]; cases[2].Name != "machine_type" || got != "e2-standard-8" {
 		t.Errorf("machine_type case: %+v", cases[2])
+	}
+}
+
+// A chart per call reads the call's own module: the bucket module's
+// variables against what each instance's module.assets holds.
+func TestEvidenceForCall(t *testing.T) {
+	m := readApp(t)
+	states := map[string]*State{}
+	for name, st := range fleetStates(t, fleetInstances...) {
+		for key, cs := range CallStates(st, "assets") {
+			states[name+key] = cs
+		}
+	}
+	if !reflect.DeepEqual(sortedKeys(states), []string{"auth[0]", "cart[0]", "shop[0]"}) {
+		t.Fatalf("call states: %v", sortedKeys(states))
+	}
+	ev := m.Children["assets"].Evidence(states)
+	status := map[string]string{}
+	for _, v := range ev.Variables {
+		status[v.Name] = v.Status
+	}
+	want := map[string]string{"name": VarVaries, "location": VarVaries, "readers": VarVaries, "storage_class": VarConstant}
+	if !reflect.DeepEqual(status, want) || len(ev.Findings) > 0 {
+		t.Errorf("statuses %v, findings %+v", status, ev.Findings)
 	}
 }

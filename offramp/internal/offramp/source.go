@@ -545,3 +545,30 @@ func (s *infScope) ctx() *hcl.EvalContext {
 func ctyText(v cty.Value) string {
 	return fmt.Sprintf("%v", jsonText(ctyToAny(v)))
 }
+
+// CallStates re-roots what a state holds inside one root module call
+// (module.<call>, each of its instances) as states of the called module,
+// so a chart composed per call can be read against the child module's own
+// source. The keys are the call's instance keys ("" without count or
+// for_each, else [0], ["a"]).
+func CallStates(st *State, call string) map[string]*State {
+	out := map[string]*State{}
+	for _, r := range st.Resources {
+		steps, _ := splitModules(r.Module + ".x")
+		if len(steps) == 0 || steps[0].name != call {
+			continue
+		}
+		key := steps[0].key
+		prefix := "module." + call + key
+		rest := strings.TrimPrefix(strings.TrimPrefix(r.Module, prefix), ".")
+		ns := out[key]
+		if ns == nil {
+			ns = &State{Version: st.Version, TerraformVersion: st.TerraformVersion, Tool: st.Tool, Form: st.Form}
+			out[key] = ns
+		}
+		c := r
+		c.Module = rest
+		ns.Resources = append(ns.Resources, c)
+	}
+	return out
+}
