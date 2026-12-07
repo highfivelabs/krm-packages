@@ -1,0 +1,11 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+# A per-resource override beats the chart-wide policy, both ways.
+deletionPolicy: delete
+deletionPolicies:
+  network: abandon
+  vpc: abandon
+  vnet: abandon
+  repo: abandon
+  s3-bucket: delete
+  storage-account: null

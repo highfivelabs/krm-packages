@@ -1,0 +1,104 @@
+# hfl-common
+
+A Helm library chart of the helpers every Bundt chart shares, whatever its
+provider (BND-52). It starts with the deletion policy; names, labels,
+common annotations and resource references follow.
+
+Every catalog chart carries a copy of `templates/_hfl-common.tpl` as its
+own `templates/_hfl-common.tpl`, beside its provider's helpers
+(`lib/_kcc.tpl`, `lib/_ack.tpl`, `lib/_aso.tpl`), because a chart is
+published alone; `offramp compose` writes the same copy into every chart
+it composes. `hack/sync-lib.sh` makes the copies and `hack/test-lib.sh`
+fails when one differs. The library is also a real `type: library` chart,
+so a chart can take it as a dependency instead (its test chart does).
+
+## Deletion policy
+
+One abstract setting says what deleting an object does to its cloud
+resource: `abandon` keeps it, `delete` deletes it. A chart exposes:
+
+```yaml
+deletionPolicy: abandon        # the chart-wide default
+deletionPolicies:              # per resource, by its stable key (hfl.dev/id)
+  sqlinstance-orders: abandon
+  computenetwork-main: delete
+```
+
+For each object the first of these that is set wins:
+
+| Order | Setting | Who sets it |
+| --- | --- | --- |
+| 1 | `global.bundt.forceAbandon: true` | Bundt's planner, at render time (below) |
+| 2 | `deletionPolicies.<id>` | the user, per resource |
+| 3 | the chart-wide default | the user: `deletionPolicy` in a composed chart; a catalog chart's `deletion_policy`, resolved by the chart (`DELETE` by default) |
+| 4 | the kind default | the library: `abandon` for a stateful kind (`hfl-common.statefulKinds`: databases, buckets, KMS keys, disks, ...), else `delete` |
+
+A chart can mark an object `keep` (the helper's `keep` argument;
+`kcc.metadata` and `aso.metadata` take it too). That covers a child its
+provider cannot delete apart from its parent, such as a storage
+account's blob service, or a setting. Such an object always abandons,
+and `deletionPolicies.<id>: delete` for it stops the render instead of
+being silently ignored.
+
+An unknown value stops the render: guessing either way can lose a
+resource or leave one behind.
+
+`hfl-common.deletionPolicy.annotations` (YAML lines) and
+`hfl-common.deletionPolicy.annotationMap` (JSON) render the provider's own
+annotation. `delete` renders nothing, since it is every provider's
+default; on krm-rest-runtime an explicit `delete` would also lift a
+protected kind's deletion protection.
+
+| Provider | `provider` | Annotation for `abandon` | Checked against |
+| --- | --- | --- | --- |
+| Config Connector (and config-connector-extensions) | `kcc` | `cnrm.cloud.google.com/deletion-policy: abandon` | [Managing and deleting resources](https://cloud.google.com/config-connector/docs/how-to/managing-deleting-resources) |
+| ACK (and ack-extensions) | `ack` | `services.k8s.aws/deletion-policy: retain` | [Deletion policy](https://aws-controllers-k8s.github.io/community/docs/user-docs/deletion-policy/) |
+| Azure Service Operator (and aso-extensions) | `aso` | `serviceoperator.azure.com/reconcile-policy: detach-on-delete` | [Annotations](https://azure.github.io/azure-service-operator/guide/annotations/) |
+| krm-rest-runtime (the `*-krm-extensions`) | `krm` | `krm.hfl.dev/deletion-policy: abandon` | krm-rest-runtime `reconciler/reconciler.go` (`AnnDeletionPolicy`, v0.23.0) |
+
+ASO folds "what the operator may do" and "what deleting does" into one
+annotation: an object that needs `skip` (read only) must not also take
+this helper's annotation.
+
+```yaml
+metadata:
+  annotations:
+    hfl.dev/id: "bucket"
+    {{- with include "hfl-common.deletionPolicy.annotations" (dict "root" $ "provider" "kcc" "id" "bucket" "apiVersion" "storage.cnrm.cloud.google.com/v1beta1" "kind" "StorageBucket") }}
+    {{- . | nindent 4 }}
+    {{- end }}
+```
+
+Pass `"default"` when the chart resolves its own chart-wide policy (the
+catalog's `kcc.metadata`, `ack.metadata` and `aso.metadata` pass their
+chart's `deletion_policy`); without it the helper reads `deletionPolicy`.
+
+### Bundt's overlay (the hook for the cutover planner)
+
+During a cutover Bundt must be able to abandon every resource of a chart
+without touching the user's values, so a cutover that fails halfway can't
+lose state. The planner renders with one more values layer of its own:
+
+```yaml
+global:
+  bundt:
+    forceAbandon: true
+```
+
+It beats every other setting, reaches subcharts (it is under `global`),
+and leaves `deletionPolicy` and `deletionPolicies` as the user wrote them:
+the planner restores the user's choice by rendering without the layer.
+A bad user value still stops the render under the overlay, so it can't
+surface only once the overlay is removed. Composed charts accept the key
+in their values schema today; catalog charts' closed schemas accept it
+(and `deletionPolicies`) from their next minor release.
+
+## Tests
+
+`hack/test-lib.sh` (run by `task test`) renders `tests/chart`, which takes
+the library as a dependency and renders one object per provider, stateful
+and not, for each `tests/<case>.values.yaml` against `tests/golden/`, and
+checks that each `tests/<case>.fail.yaml` is refused with its message.
+Every catalog chart's golden renders are unchanged by the library, and
+`offramp`'s `TestComposedDeletionPolicy` covers the precedence on a
+composed chart.

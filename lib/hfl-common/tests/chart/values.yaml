@@ -1,0 +1,13 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+# One object per provider, stateful and not; each case sets the policies.
+objects:
+  - {provider: kcc, apiVersion: storage.cnrm.cloud.google.com/v1beta1, kind: StorageBucket, id: bucket}
+  - {provider: kcc, apiVersion: compute.cnrm.cloud.google.com/v1beta1, kind: ComputeNetwork, id: network}
+  - {provider: ack, apiVersion: s3.services.k8s.aws/v1alpha1, kind: Bucket, id: s3-bucket}
+  - {provider: ack, apiVersion: ec2.services.k8s.aws/v1alpha1, kind: VPC, id: vpc}
+  - {provider: aso, apiVersion: storage.azure.com/v1api20230101, kind: StorageAccount, id: storage-account}
+  - {provider: aso, apiVersion: network.azure.com/v1api20201101, kind: VirtualNetwork, id: vnet}
+  - {provider: krm, apiVersion: github.krm.hfl.dev/v1alpha1, kind: Repository, id: repo}
+deletionPolicy: null
+deletionPolicies: {}

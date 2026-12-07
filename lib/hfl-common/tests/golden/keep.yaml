@@ -1,0 +1,33 @@
+---
+# Source: hfl-common-test/templates/objects.yaml
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: network
+  annotations:
+    hfl.dev/id: "network"
+    hfl.dev/policy: delete
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: logging.cnrm.cloud.google.com/v1beta1
+kind: LoggingLogBucket
+metadata:
+  name: log-settings
+  annotations:
+    hfl.dev/id: "log-settings"
+    cnrm.cloud.google.com/deletion-policy: abandon
+    hfl.dev/policy: abandon
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: storage.azure.com/v1api20230101
+kind: StorageAccountsBlobService
+metadata:
+  name: blob-service
+  annotations:
+    hfl.dev/id: "blob-service"
+    serviceoperator.azure.com/reconcile-policy: detach-on-delete
+    hfl.dev/policy: abandon

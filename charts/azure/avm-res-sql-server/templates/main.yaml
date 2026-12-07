@@ -147,7 +147,7 @@ metadata:
   (sqlVulnerabilityAssessments/default), which azurerm sets when the
   value is true; a setting of the server with no delete in Azure: always
   detached on delete. */}}
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj "va")) "id" "express_vulnerability_assessment" "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj "va")) "id" "express_vulnerability_assessment" "keep" "true") | nindent 2 }}
 spec:
   owner:
     name: {{ $obj }}
@@ -160,7 +160,7 @@ kind: ServersConnectionPolicy
 metadata:
   {{- /* Always detached on delete: a server's connection policy has no
   delete in Azure (it goes with the server), as azurerm leaves it. */}}
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj "connection-policy")) "id" "connection_policy" "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj "connection-policy")) "id" "connection_policy" "keep" "true") | nindent 2 }}
 spec:
   owner:
     name: {{ $obj }}
@@ -316,7 +316,7 @@ metadata:
   transparent data encryption are settings of the database (blocks of
   azurerm_mssql_database), with no delete in Azure: always detached on
   delete; they go with the database. */}}
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $db "ltr")) "id" (printf "database:%s/long_term_retention_policy" $k) "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $db "ltr")) "id" (printf "database:%s/long_term_retention_policy" $k) "keep" "true") | nindent 2 }}
 spec:
   owner:
     name: {{ $db }}
@@ -338,7 +338,7 @@ spec:
 apiVersion: sql.azure.com/v20250101
 kind: ServersDatabasesBackupShortTermRetentionPolicy
 metadata:
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $db "str")) "id" (printf "database:%s/short_term_retention_policy" $k) "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $db "str")) "id" (printf "database:%s/short_term_retention_policy" $k) "keep" "true") | nindent 2 }}
 spec:
   owner:
     name: {{ $db }}
@@ -354,7 +354,7 @@ metadata:
   which azurerm sets for DW SKUs only; on any other SKU the value has no
   effect, as in the module. A setting of the database with no delete in
   Azure: always detached on delete. */}}
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $db "geo")) "id" (printf "database:%s/geo_backup_policy" $k) "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $db "geo")) "id" (printf "database:%s/geo_backup_policy" $k) "keep" "true") | nindent 2 }}
 spec:
   owner:
     name: {{ $db }}
@@ -365,7 +365,7 @@ spec:
 apiVersion: sql.azure.com/v20250101
 kind: ServersDatabasesSecurityAlertPolicy
 metadata:
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $db "threat")) "id" (printf "database:%s/threat_detection_policy" $k) "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $db "threat")) "id" (printf "database:%s/threat_detection_policy" $k) "keep" "true") | nindent 2 }}
 spec:
   owner:
     name: {{ $db }}
@@ -391,7 +391,7 @@ spec:
 apiVersion: sql.azure.com/v20250101
 kind: ServersDatabasesTransparentDataEncryption
 metadata:
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $db "tde")) "id" (printf "database:%s/transparent_data_encryption" $k) "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $db "tde")) "id" (printf "database:%s/transparent_data_encryption" $k) "keep" "true") | nindent 2 }}
 spec:
   owner:
     name: {{ $db }}

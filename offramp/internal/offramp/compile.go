@@ -5,6 +5,7 @@ package offramp
 
 import (
 	"bytes"
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -17,6 +18,14 @@ import (
 
 	"sigs.k8s.io/yaml"
 )
+
+// hflCommon is the hfl-common library's helpers
+// (lib/hfl-common/templates/_hfl-common.tpl, copied by hack/sync-lib.sh),
+// which every composed chart carries as templates/_hfl-common.tpl, as the
+// catalog's charts do.
+//
+//go:embed hflcommon/_hfl-common.tpl
+var hflCommon []byte
 
 // Compile writes the chart a ChartSpec describes into dir: Chart.yaml,
 // values.yaml, a closed values.schema.json, the Bundt Package with its
@@ -88,8 +97,9 @@ func Compile(spec *ChartSpec, dir string) error {
 	for _, r := range spec.Resources {
 		nameDefaults[r.ID] = r.NameDefault
 	}
+	files[filepath.Join("templates", "_hfl-common.tpl")] = hflCommon
 	for _, r := range spec.Resources {
-		t, err := template(r.Object, nameDefaults)
+		t, err := template(r, nameDefaults)
 		if err != nil {
 			return fmt.Errorf("%s: %w", r.ID, err)
 		}
@@ -168,13 +178,46 @@ func valuesSchema(spec *ChartSpec) map[string]any {
 			p["additionalProperties"] = map[string]any{"type": "string"}
 		}
 		if v.Name == "deletionPolicy" {
-			p["enum"] = []any{"abandon", "delete"}
+			p["type"] = []any{"string", "null"}
+			p["enum"] = []any{"abandon", "delete", nil}
+		}
+		if v.Name == "deletionPolicies" {
+			var ids []any
+			for _, r := range spec.Resources {
+				if r.Provider != "" {
+					ids = append(ids, r.ID)
+				}
+			}
+			p["additionalProperties"] = map[string]any{"enum": []any{"abandon", "delete"}}
+			if len(ids) > 0 {
+				p["propertyNames"] = map[string]any{"enum": ids}
+			} else {
+				p["maxProperties"] = 0
+			}
 		}
 		if v.Type == "integer" || v.Type == "number" {
 			p["type"] = []any{"integer", "number"}
 		}
 		props[v.Name] = p
-		required = append(required, v.Name)
+		// null leaves the deletion policy to the kind default; Helm
+		// drops a key set to null, so these two may be absent.
+		if v.Name != "deletionPolicy" && v.Name != "deletionPolicies" {
+			required = append(required, v.Name)
+		}
+	}
+	// Bundt's overlay: the planner sets global.bundt.forceAbandon in its
+	// own values layer at render time to abandon every resource during a
+	// cutover, leaving the user's values as they are (hfl-common).
+	props["global"] = map[string]any{
+		"type": "object",
+		"properties": map[string]any{
+			"bundt": map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"forceAbandon": map[string]any{"type": []any{"boolean", "null"}, "description": "Set by Bundt's planner only: abandon every resource whatever deletionPolicy and deletionPolicies say."},
+				},
+			},
+		},
 	}
 	return map[string]any{
 		"$schema":              "https://json-schema.org/draft-07/schema#",
@@ -193,8 +236,11 @@ var valueRefRE = regexp.MustCompile(`\$\{values\.([A-Za-z0-9_]+)\}`)
 
 // template turns a resource into a Helm template: the object as YAML, with
 // each bound field replaced by a Go template expression rendering JSON
-// (valid YAML in flow style), so types survive.
-func template(obj map[string]any, nameDefaults map[string]string) ([]byte, error) {
+// (valid YAML in flow style), so types survive. A resource with a
+// provider gets its deletion-policy annotation from hfl-common, merged
+// into its own annotations.
+func template(r SpecRes, nameDefaults map[string]string) ([]byte, error) {
+	obj := r.Object
 	exprs := map[string]string{}
 	n := 0
 	token := func(expr string) string {
@@ -244,7 +290,21 @@ func template(obj map[string]any, nameDefaults map[string]string) ([]byte, error
 		}
 		return v
 	}
-	c := walk(deepCopy(obj))
+	o := deepCopy(obj).(map[string]any)
+	if r.Provider != "" {
+		md, _ := o["metadata"].(map[string]any)
+		if md == nil {
+			return nil, fmt.Errorf("no metadata")
+		}
+		ann, _ := md["annotations"].(map[string]any)
+		var parts []string
+		for _, k := range sortedKeys(ann) {
+			parts = append(parts, strconv.Quote(k), stringExpr(str(ann[k])))
+		}
+		args := fmt.Sprintf("dict \"root\" $ \"provider\" %q \"id\" %q \"apiVersion\" %q \"kind\" %q", r.Provider, r.ID, str(obj["apiVersion"]), str(obj["kind"]))
+		md["annotations"] = token(fmt.Sprintf("{{ toJson (merge (dict %s) (include \"hfl-common.deletionPolicy.annotationMap\" (%s) | fromJson)) }}", strings.Join(parts, " "), args))
+	}
+	c := walk(o)
 	b, err := yaml.Marshal(c)
 	if err != nil {
 		return nil, err
@@ -301,7 +361,7 @@ func readme(spec *ChartSpec) string {
 	for _, r := range spec.Resources {
 		st := ""
 		if r.Stateful {
-			st = "yes (always abandoned)"
+			st = "yes (abandoned when deletionPolicy is null)"
 		}
 		fmt.Fprintf(&b, "| `%s` | %s | %s |\n", r.ID, r.Kind, st)
 	}
@@ -421,7 +481,7 @@ func Verify(spec *ChartSpec, dir string, objs []*Object) *Verification {
 }
 
 // metaDiffs compares what adoption also writes outside spec: labels (the
-// cloud's labels) and the project.
+// cloud's labels), the project and the deletion policy.
 func metaDiffs(a, b []map[string]any) []Difference {
 	ib := map[string]map[string]any{}
 	for _, o := range b {
@@ -444,6 +504,11 @@ func metaDiffs(a, b []map[string]any) []Difference {
 		pa, pb := dig(o, "metadata", "annotations", annProject), dig(w, "metadata", "annotations", annProject)
 		if str(pa) != str(pb) {
 			out = append(out, Difference{id, "metadata.annotations." + annProject, pa, pb})
+		}
+		// The deletion policy: whether the object keeps its resource.
+		if ka, kb := keeps(o), keeps(w); ka != kb {
+			_, key, _ := deletionAnnotation(str(o["apiVersion"]))
+			out = append(out, Difference{id, "metadata.annotations." + key, dig(o, "metadata", "annotations", key), dig(w, "metadata", "annotations", key)})
 		}
 	}
 	return out

@@ -44,7 +44,9 @@ krm.metadata: the metadata of one krm-extensions object.
 The chart's labels value is added to every object (Kubernetes labels only:
 the controllers send nothing from metadata to the vendor). deletion_policy
 ABANDON keeps the vendor's resource when the object is deleted
-(krm.hfl.dev/deletion-policy: abandon); reconcile_policy observe only reads
+(krm.hfl.dev/deletion-policy: abandon), rendered by hfl-common as the
+chart-wide policy under a per-resource override and Bundt's overlay
+(lib/hfl-common/README.md); reconcile_policy observe only reads
 it (krm.hfl.dev/reconcile-policy: observe), for adopting resources made by
 hand before handing them over (docs/native.md, "Adopting").
 */}}
@@ -60,8 +62,8 @@ labels:
 {{- end }}
 annotations:
   hfl.dev/id: {{ .id | quote }}
-{{- if include "krm.abandon" .root }}
-  krm.hfl.dev/deletion-policy: abandon
+{{- with include "hfl-common.deletionPolicy.annotations" (dict "root" .root "provider" "krm" "id" .id "default" (ternary "abandon" "delete" (not (empty (include "krm.abandon" .root))))) }}
+{{- . | nindent 2 }}
 {{- end }}
 {{- with include "krm.reconcilePolicy" .root }}
   krm.hfl.dev/reconcile-policy: {{ . }}

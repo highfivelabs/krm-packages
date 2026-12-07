@@ -75,7 +75,8 @@
         "properties": {
           "id": { "type": "string", "minLength": 1 },
           "kind": { "type": "string", "minLength": 1 },
-          "stateful": { "type": "boolean" },
+          "stateful": { "type": "boolean", "description": "A kind that holds data: with no chart-wide deletion policy and no override, it abandons." },
+          "provider": { "enum": ["kcc", "ack", "aso", "krm"], "description": "The hfl-common provider whose deletion-policy annotation the object takes; the compiled template renders it from the deletionPolicy and deletionPolicies values, Bundt's overlay and the kind default." },
           "identityFields": { "type": "array", "items": { "type": "string" } },
           "nameDefault": { "type": "string", "description": "The name when the names value does not override it; metadata.name and references inside the chart hold ${name.<id>}." },
           "object": {

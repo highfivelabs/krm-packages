@@ -1,0 +1,8 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+# Overrides delete the stateful objects of a chart that abandons everything else.
+deletionPolicy: abandon
+deletionPolicies:
+  bucket: delete
+  s3-bucket: delete
+  storage-account: delete

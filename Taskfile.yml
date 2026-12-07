@@ -58,8 +58,9 @@ tasks:
     silent: true
 
   test:
-    desc: Render tests for every chart (CHART=gcs for one); offline, a few seconds
+    desc: Render tests for every chart (CHART=gcs for one) and for the hfl-common library; offline, a few seconds
     cmds:
+      - '{{if not .CHART}}hack/test-lib.sh{{end}}'
       - hack/test.sh {{.CHART}}
     vars:
       CHART: '{{.CHART | default ""}}'
@@ -67,12 +68,13 @@ tasks:
   test-update:
     desc: Accept new renders as the golden files (CHART=gcs for one)
     cmds:
+      - '{{if not .CHART}}UPDATE=1 hack/test-lib.sh{{end}}'
       - UPDATE=1 hack/test.sh {{.CHART}}
     vars:
       CHART: '{{.CHART | default ""}}'
 
   sync-lib:
-    desc: Copy lib/_kcc.tpl (Config Connector charts) and lib/_ack.tpl (charts/aws) into every chart
+    desc: Copy lib/_kcc.tpl (Config Connector charts), lib/_ack.tpl (charts/aws), lib/_aso.tpl (charts/azure) and lib/hfl-common's _hfl-common.tpl (every chart, and offramp) into place
     cmds:
       - hack/sync-lib.sh
 

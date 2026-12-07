@@ -41,7 +41,15 @@ kcc.metadata: the metadata of one Config Connector object.
               to Google Cloud labels); the chart's labels and tags values
               are added to every object (kcc.labels)
   annotations further annotations
-  abandon     true to keep the cloud resource when the object is deleted
+  abandon     true when the chart's deletion_policy keeps this object's cloud
+              resource (kcc.abandon), else false or absent; it is the
+              chart-wide policy hfl-common.deletionPolicy takes, under a
+              per-resource override (deletionPolicies.<id>) and Bundt's
+              overlay (global.bundt.forceAbandon)
+  keep        true when the chart always keeps this object whatever the
+              values say (a child its provider cannot delete apart from its
+              parent, or a setting); hfl-common refuses deletionPolicies.<id>:
+              delete for it
 */}}
 {{- define "kcc.metadata" -}}
 name: {{ .name }}
@@ -58,8 +66,8 @@ annotations:
 {{- with .project }}
   cnrm.cloud.google.com/project-id: {{ . | quote }}
 {{- end }}
-{{- if .abandon }}
-  cnrm.cloud.google.com/deletion-policy: abandon
+{{- with include "hfl-common.deletionPolicy.annotations" (dict "root" .root "provider" "kcc" "id" .id "default" (ternary "abandon" "delete" (not (empty .abandon))) "keep" .keep) }}
+{{- . | nindent 2 }}
 {{- end }}
 {{- range $k, $v := (.annotations | default dict) }}
   {{ $k }}: {{ $v | quote }}

@@ -927,6 +927,15 @@ default is the same.
   unless `force_destroy` (the `force-destroy` annotation); KMS keys are
   never destroyed, only their versions; services stay enabled on delete
   (`disable_on_destroy: false`, fabric's default, as an annotation).
+- The annotation itself is rendered by the provider-neutral library
+  `lib/hfl-common` (`hfl-common.deletionPolicy.annotations`), which every
+  chart carries: `kcc.metadata`, `ack.metadata` and `aso.metadata` hand it
+  the chart's `deletion_policy` as the chart-wide policy, so the renders
+  are unchanged. The library also reads a per-resource override,
+  `deletionPolicies.<hfl.dev/id>`, and Bundt's render-time overlay,
+  `global.bundt.forceAbandon`, which beat the chart-wide policy
+  (`lib/hfl-common/README.md`); a catalog chart's closed values schema
+  accepts them from its next minor release.
 - Bundt prunes a deleted component's objects together. The fake-cloud run
   deletes every object of a chart at once, IAM with the resource it is
   on, and checks all are gone ("Pilot").

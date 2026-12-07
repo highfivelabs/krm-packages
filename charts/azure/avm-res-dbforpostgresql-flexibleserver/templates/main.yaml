@@ -245,7 +245,7 @@ metadata:
   parameter (it goes with the server), so ASO cannot delete one (found
   live). Removing an entry leaves the parameter's value in Azure, where
   azurerm would reset it to its default. */}}
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj "config" $k)) "id" (printf "server_configuration:%s" $k) "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj "config" $k)) "id" (printf "server_configuration:%s" $k) "keep" "true") | nindent 2 }}
 spec:
   azureName: {{ $c.name | quote }}
   owner:

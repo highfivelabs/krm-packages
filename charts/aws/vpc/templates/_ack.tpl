@@ -43,7 +43,9 @@ ack.metadata: the metadata of one ACK object.
 The chart's labels value is added to every object (Kubernetes labels only:
 ACK does not copy labels to AWS; tags are in each kind's spec, ack.tags).
 deletion_policy ABANDON keeps the AWS resource when the object is deleted
-(services.k8s.aws/deletion-policy: retain).
+(services.k8s.aws/deletion-policy: retain, rendered by hfl-common's
+deletion policy, which a per-resource override, deletionPolicies.<id>, and
+Bundt's overlay, global.bundt.forceAbandon, can change).
 */}}
 {{- define "ack.metadata" -}}
 name: {{ .name }}
@@ -60,8 +62,8 @@ annotations:
 {{- with .region }}
   services.k8s.aws/region: {{ . | quote }}
 {{- end }}
-{{- if include "ack.abandon" .root }}
-  services.k8s.aws/deletion-policy: retain
+{{- with include "hfl-common.deletionPolicy.annotations" (dict "root" .root "provider" "ack" "id" .id "default" (ternary "abandon" "delete" (not (empty (include "ack.abandon" .root))))) }}
+{{- . | nindent 2 }}
 {{- end }}
 {{- range $k, $v := (.annotations | default dict) }}
   {{ $k }}: {{ $v | quote }}

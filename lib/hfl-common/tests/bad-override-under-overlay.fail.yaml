@@ -1,0 +1,9 @@
+# expect: deletionPolicies.vpc is "orphan": want abandon or delete
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+# The overlay does not hide a bad value: it would surface once removed.
+deletionPolicies:
+  vpc: orphan
+global:
+  bundt:
+    forceAbandon: true

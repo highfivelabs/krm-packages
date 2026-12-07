@@ -80,7 +80,7 @@ metadata:
   {{- /* Always detached on delete: Azure has no delete for a component's plan
   (it goes with the component; ASO refuses with DeletionNotSupportedInAzure,
   found live), and the module's azapi_update_resource leaves it on destroy. */}}
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj "pricing")) "id" "pricing_plan" "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj "pricing")) "id" "pricing_plan" "keep" "true") | nindent 2 }}
 spec:
   owner:
     name: {{ $obj }}

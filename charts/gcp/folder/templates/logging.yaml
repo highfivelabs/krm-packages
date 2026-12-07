@@ -188,7 +188,7 @@ spec:
 apiVersion: logging.gcp.hfl.dev/v1beta1
 kind: LoggingSettings
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "logging-settings")) "id" "logging-settings" "abandon" "true") | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "logging-settings")) "id" "logging-settings" "keep" "true") | nindent 2 }}
 spec:
   folderRef:
     {{- include "folder.ref" $ | nindent 4 }}

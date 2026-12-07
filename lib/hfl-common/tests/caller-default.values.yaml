@@ -1,0 +1,11 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+# A caller's default (a catalog chart's deletion_policy, resolved) is the
+# chart-wide policy: the deletionPolicy value is not read; an empty one falls
+# to the kind default.
+deletionPolicy: abandon
+objects:
+  - {provider: kcc, apiVersion: storage.cnrm.cloud.google.com/v1beta1, kind: StorageBucket, id: bucket, default: delete}
+  - {provider: kcc, apiVersion: sql.cnrm.cloud.google.com/v1beta1, kind: SQLInstance, id: db, default: ""}
+  - {provider: kcc, apiVersion: compute.cnrm.cloud.google.com/v1beta1, kind: ComputeNetwork, id: network, default: ""}
+  - {provider: ack, apiVersion: ec2.services.k8s.aws/v1alpha1, kind: VPC, id: vpc, default: ABANDON}
