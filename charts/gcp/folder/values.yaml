@@ -99,6 +99,9 @@ tag_bindings: null
 # cloud resources when the component is deleted. PREVENT has no Config
 # Connector equivalent.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 # Not a fabric variable (docs/design.md, "Alpha kinds"). No feature of this
 # chart needs an alpha kind any more: cloud_armor_policy's
 # ComputeOrganizationSecurityPolicyAssociation is config-connector-extensions'

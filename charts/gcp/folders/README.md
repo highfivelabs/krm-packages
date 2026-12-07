@@ -97,8 +97,8 @@ resource_ids:
 
 The number becomes that Folder's `spec.resourceID`, and Config Connector
 acquires the folder instead of creating one. A key that names no Folder of
-the chart is refused. Empty (the default) creates new folders. The offramp
-converter fills it from the Terraform state (`google_folder.folders["prod"]`
+the chart is refused. Empty (the default) creates new folders. gtfo
+fills it from the Terraform state (`google_folder.folders["prod"]`
 has `folder_id`). Do not change it once the folder is adopted: `resourceID`
 is immutable.
 
@@ -167,6 +167,7 @@ depends on mockgcp's folder support and organization.
 
 ## Changes
 
+- **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.2.0** (2026-11-12): the admin roles render one exact `IAMBinding`
   per folder and role (config-connector-extensions,
   `iam.gcp.hfl.dev/v1beta1`), as `google_folder_iam_binding` is, instead of

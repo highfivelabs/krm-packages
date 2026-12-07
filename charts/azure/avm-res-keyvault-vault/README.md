@@ -153,6 +153,7 @@ group Ready and deleted, the outputs evaluated.
 
 ## Changes
 
+- **0.4.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.3.0** (2026-11-14): `secrets`, `secrets_value`, `secrets_value_wo`
   and `secrets_value_wo_version` are mapped, as aso-extensions
   `VaultSecret`s whose values are references to Kubernetes Secrets,

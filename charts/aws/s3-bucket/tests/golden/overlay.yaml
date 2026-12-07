@@ -1,0 +1,27 @@
+---
+# Source: s3-bucket/templates/bucket.yaml
+apiVersion: s3.services.k8s.aws/v1alpha1
+kind: Bucket
+metadata:
+  name: overlay-bucket
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "overlay"
+    app.kubernetes.io/name: s3-bucket
+    app.kubernetes.io/version: "0.2.0"
+  annotations:
+    hfl.dev/id: "bucket"
+    services.k8s.aws/deletion-policy: retain
+spec:
+  name: "my-s3-bucket"
+  ownershipControls:
+    rules:
+      - objectOwnership: "ObjectWriter"
+  publicAccessBlock:
+    blockPublicACLs: true
+    blockPublicPolicy: true
+    ignorePublicACLs: true
+    restrictPublicBuckets: true
+  acl: "private"
+  versioning:
+    status: "Enabled"

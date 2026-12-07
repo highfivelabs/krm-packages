@@ -118,6 +118,7 @@ fake cloud with stock ASO (`docs/azure.md`, "8. Charts").
 
 ## Changes
 
+- **0.5.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.4.0** (2026-11-15): the identity's client ID is always exported to
   `<release>-id-outputs` (key `clientId`), so another component can read it
   with a `*FromConfig` field (RECWEB).

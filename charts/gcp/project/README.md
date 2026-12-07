@@ -179,6 +179,7 @@ provisioner").
 
 ## Changes
 
+- **0.12.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.11.0** (2026-11-15): `asset_feeds` render config-connector-extensions'
   `AssetFeed` (`asset.gcp.hfl.dev/v1beta1`, its #134), which takes a
   project's number and ID as one project, so a feed names the project by

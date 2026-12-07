@@ -36,6 +36,9 @@ labels: {}
 # the component is deleted (ASO's reconcile-policy detach-on-delete).
 # PREVENT is refused: use lock. Not a module variable.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # Authentication certificates of the application gateway resource. Each:
 # {name, data: {secretName, key}}: the certificate's public data from a

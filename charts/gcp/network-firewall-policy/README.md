@@ -93,7 +93,7 @@ field consumers take (`docs/design.md`, "Outputs").
   reference by object name to the policy's numeric ID
   (`networkFirewallPolicyId`), while Terraform records `firewall_policy` as
   the policy's name; an association's `firewall_policy` cannot change in
-  place. The name is what the live offramp run adopted with no change.
+  place. The name is what the live gtfo run adopted with no change.
   Config Connector retries an association or rule until the policy exists.
 - **The target network is a self link.** Terraform records
   `attachment_target` as the network's self link whatever form it was given;
@@ -137,6 +137,7 @@ yet, and whether mockgcp serves network firewall policies is not known.
 
 ## Changes
 
+- **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.1.0** (2026-11-10): the port.
 
 ### Fake cloud, 2026-11-11

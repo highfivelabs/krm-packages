@@ -163,6 +163,7 @@ evaluated, both deleted and gone from Azure.
 
 ## Changes
 
+- **0.5.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.4.0** (2026-11-14): `secrets[].value` is mapped as a reference to a
   Kubernetes Secret, `{secretName, key}` (docs/secrets.md, the builder's
   decision); a string is refused. With it `registries[].username` and

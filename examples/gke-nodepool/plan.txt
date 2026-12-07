@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   gke-nodepool 1.0.0
   create  Stack      my-team/gke-nodepool  (Template gke-nodepool)
   create  Instance   my-team/dev/gke-nodepool-dev  (Stack gke-nodepool, Template version 1.0.0)
-  create  Component  gke-nodepool-dev-cluster-1-nodepool-1  (gcp-gke-nodepool 0.1.0)
+  create  Component  gke-nodepool-dev-cluster-1-nodepool-1  (gcp-gke-nodepool 0.2.0)
             create  ContainerNodePool          gke-nodepool-dev-cluster-1-nodepool-1  (named nodepool-1 in the cloud)
             create  IAMServiceAccount          gke-nodepool-dev-cluster-1-nodepool-1-sa  (named tf-gke-nodepool-1 in the cloud)
             outputs once Ready: id, name, service_account_email, service_account_iam_email

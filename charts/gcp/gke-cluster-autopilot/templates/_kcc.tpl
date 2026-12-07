@@ -45,7 +45,7 @@ kcc.metadata: the metadata of one Config Connector object.
               resource (kcc.abandon), else false or absent; it is the
               chart-wide policy hfl-common.deletionPolicy takes, under a
               per-resource override (deletionPolicies.<id>) and Bundt's
-              overlay (global.bundt.forceAbandon)
+              overlay (global.bundt.deletionPolicy)
   keep        true when the chart always keeps this object whatever the
               values say (a child its provider cannot delete apart from its
               parent, or a setting); hfl-common refuses deletionPolicies.<id>:

@@ -125,3 +125,8 @@ is the case the fake-AWS run applies, in the VPC and subnets
 A `module "elasticache" { source = "terraform-aws-modules/elasticache/aws" ... }`
 block's arguments are this chart's values one to one (`task convert`),
 except the refusals above.
+
+## Changes
+
+- **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
+- **0.2.0** and earlier: the git history of `charts/aws/elasticache`.

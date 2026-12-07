@@ -109,6 +109,7 @@ neither yet.
 
 ## Changes
 
+- **0.2.0** (2026-12-06): depends on project 0.12.0, which accepts `deletionPolicies` and Bundt's overlay (`global.bundt.deletionPolicy: abandon`; BND-52), so this chart passes them to it under `project`. No object changes: renders differ only in the chart versions.
 - **0.1.3** (2026-11-15): depends on project 0.11.0 (`asset_feeds` as
   config-connector-extensions' `AssetFeed`, `cloud_armor_policy` without
   `allow_alpha`).

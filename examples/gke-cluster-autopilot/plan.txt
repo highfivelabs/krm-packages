@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   gke-cluster-autopilot 1.0.0
   create  Stack      my-team/gke-cluster-autopilot  (Template gke-cluster-autopilot)
   create  Instance   my-team/dev/gke-cluster-autopilot-dev  (Stack gke-cluster-autopilot, Template version 1.0.0)
-  create  Component  gke-cluster-autopilot-dev-cluster-1  (gcp-gke-cluster-autopilot 0.1.0)
+  create  Component  gke-cluster-autopilot-dev-cluster-1  (gcp-gke-cluster-autopilot 0.2.0)
             create  ContainerCluster           gke-cluster-autopilot-dev-cluster-1  (named cluster-1 in the cloud)
             outputs once Ready: backup_channel_ids, backup_plan_ids, ca_certificate, dns_endpoint, endpoint, id, location, master_version, name, notifications, restore_channel_ids, restore_plan_ids, self_link, workload_identity_pool
 

@@ -235,6 +235,7 @@ answering 404, nothing left.
 
 ## Changes
 
+- **0.5.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.4.0** (2026-11-14): `ssl_certificates`, `authentication_certificates`,
   `trusted_client_certificates` and `trusted_root_certificates` are mapped:
   a certificate's `data` and `password` are references to a Kubernetes

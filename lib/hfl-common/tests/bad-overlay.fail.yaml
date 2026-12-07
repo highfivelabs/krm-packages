@@ -1,6 +1,7 @@
-# expect: global.bundt.forceAbandon is yes: want true or false
+# expect: global.bundt.deletionPolicy is "delete": Bundt's overlay can only be abandon
 # Copyright 2026 High Five Labs
 # SPDX-License-Identifier: Apache-2.0
+# The overlay can keep everything, never delete everything.
 global:
   bundt:
-    forceAbandon: "yes"
+    deletionPolicy: delete

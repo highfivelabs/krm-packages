@@ -30,6 +30,9 @@ labels: {}
 # the component is deleted (ASO's reconcile-policy detach-on-delete).
 # PREVENT is refused: use lock. Not a module variable.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # Azure region where each of the private link private DNS zones and
 # Resource Group, if created, will be deployed. A region's name (uksouth)

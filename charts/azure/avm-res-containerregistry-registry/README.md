@@ -158,6 +158,7 @@ Ready and deleted, the outputs evaluated.
 
 ## Changes
 
+- **0.4.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.3.0** (2026-11-15): `customer_managed_key` is mapped (it was refused),
   with the chart input `customer_managed_key.user_assigned_identity.client_id_from_config`.
 - **0.2.0** (2026-11-13): `private_endpoints` (with

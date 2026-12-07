@@ -25,6 +25,9 @@ allow_alpha: false
 # DELETE (ACK's default) deletes the AWS resource with its object; ABANDON
 # keeps it (services.k8s.aws/deletion-policy: retain).
 deletion_policy: DELETE
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 partition: aws
 # The account the firewall policy lives in: needed for policy_ram_resource_associations,
 # which names the policy by its ARN (no reference field exists on the RAM kind).

@@ -38,7 +38,7 @@ aso.metadata: the metadata of one ASO (or aso-extensions) object.
               Azure resource (aso.abandon), else false or absent: the
               chart-wide policy hfl-common.deletionPolicy takes, under a
               per-resource override (deletionPolicies.<id>) and Bundt's
-              overlay (global.bundt.forceAbandon); abandon renders ASO's
+              overlay (global.bundt.deletionPolicy); abandon renders ASO's
               reconcile-policy detach-on-delete
   keep        true when the chart always keeps this object whatever the
               values say (a child its provider cannot delete apart from its

@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   net-lb-ext 1.0.0
   create  Stack      my-team/net-lb-ext  (Template net-lb-ext)
   create  Instance   my-team/dev/net-lb-ext-dev  (Stack net-lb-ext, Template version 1.0.0)
-  create  Component  net-lb-ext-dev-nlb  (gcp-net-lb-ext 0.1.0)
+  create  Component  net-lb-ext-dev-nlb  (gcp-net-lb-ext 0.2.0)
             create  ComputeBackendService      net-lb-ext-dev-nlb  (named nlb-test in the cloud)
             create  ComputeForwardingRule      net-lb-ext-dev-nlb-fr  (named nlb-test in the cloud)
             create  ComputeHealthCheck         net-lb-ext-dev-nlb  (named nlb-test in the cloud)

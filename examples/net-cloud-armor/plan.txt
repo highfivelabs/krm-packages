@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   net-cloud-armor 1.0.0
   create  Stack      my-team/net-cloud-armor  (Template net-cloud-armor)
   create  Instance   my-team/dev/net-cloud-armor-dev  (Stack net-cloud-armor, Template version 1.0.0)
-  create  Component  net-cloud-armor-dev-policy  (gcp-net-cloud-armor 0.1.0)
+  create  Component  net-cloud-armor-dev-policy  (gcp-net-cloud-armor 0.2.0)
             create  ComputeSecurityPolicy      net-cloud-armor-dev-policy  (named test-premium in the cloud)
             outputs once Ready: id, name, self_link
 

@@ -14,6 +14,9 @@ namePrefix: ""
 labels: {}
 # DELETE (default) or ABANDON; PREVENT is refused (use lock).
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # Module variables (alphabetical, required ones included).
 copy_paste_enabled: true

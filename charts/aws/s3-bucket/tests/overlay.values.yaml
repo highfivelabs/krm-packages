@@ -1,0 +1,15 @@
+# Bundt's overlay (lib/hfl-common, BND-52): global.bundt.deletionPolicy,
+# set by Bundt's planner at render time during a cutover, keeps the bucket
+# (services.k8s.aws/deletion-policy: retain) over deletionPolicies' delete.
+# The bucket of tests/basic.values.yaml.
+global:
+  bundt:
+    deletionPolicy: abandon
+deletionPolicies:
+  bucket: delete
+bucket: my-s3-bucket
+acl: private
+control_object_ownership: true
+object_ownership: ObjectWriter
+versioning:
+  enabled: "true"

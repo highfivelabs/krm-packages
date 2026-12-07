@@ -108,3 +108,8 @@ and it was deleted, on AWS Emulator and on moto. The `ResourcePolicy` did
 not become Ready on either fake, as no Cloud Control kind has yet
 (`docs/aws.md`, "Charts"), so the resource policy is proven by render tests
 only.
+
+## Changes
+
+- **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
+- **0.1.0** (2026-11-15): the port.

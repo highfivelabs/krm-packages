@@ -37,3 +37,8 @@ sends each only when both tunnels have it, as the module does.
   reports no attachment ID for a `ResourceTag` to name.
 - The tunnels' inside addresses and the customer gateway configuration are
   not Package outputs: `VPNConnection`'s status does not carry them.
+
+## Changes
+
+- **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
+- **0.1.0** (2026-11-18): the port.

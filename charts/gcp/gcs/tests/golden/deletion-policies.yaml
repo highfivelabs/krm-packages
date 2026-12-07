@@ -1,0 +1,123 @@
+---
+# Source: gcs/templates/notification.yaml
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPartialPolicy
+metadata:
+  name: deletion-policies-topic-iam
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "deletion-policies"
+    app.kubernetes.io/name: gcs
+    app.kubernetes.io/version: "0.5.0"
+    cost-center: "cc-1234"
+    environment: "dev"
+    hfl.dev/environment: "dev"
+    hfl.dev/team: "shop"
+    team: "shop"
+  annotations:
+    hfl.dev/id: "topic-iam"
+spec:
+  resourceRef:
+    apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+    kind: PubSubTopic
+    name: deletion-policies-topic
+  bindings:
+    - role: roles/pubsub.publisher
+      members:
+        - member: "serviceAccount:service-123@gs-project-accounts.iam.gserviceaccount.com"
+---
+# Source: gcs/templates/iam.yaml
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: deletion-policies-iam-reader
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "deletion-policies"
+    app.kubernetes.io/name: gcs
+    app.kubernetes.io/version: "0.5.0"
+    cost-center: "cc-1234"
+    environment: "dev"
+    hfl.dev/environment: "dev"
+    hfl.dev/team: "shop"
+    team: "shop"
+  annotations:
+    hfl.dev/id: "iam-additive-reader"
+spec:
+  resourceRef:
+    apiVersion: storage.cnrm.cloud.google.com/v1beta1
+    kind: StorageBucket
+    name: deletion-policies
+  role: "roles/storage.objectViewer"
+  member: "group:readers@example.com"
+---
+# Source: gcs/templates/notification.yaml
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: deletion-policies-topic
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "deletion-policies"
+    app.kubernetes.io/name: gcs
+    app.kubernetes.io/version: "0.5.0"
+    cost-center: "cc-1234"
+    environment: "dev"
+    hfl.dev/environment: "dev"
+    hfl.dev/team: "shop"
+    team: "shop"
+  annotations:
+    hfl.dev/id: "topic"
+    cnrm.cloud.google.com/project-id: "myproject"
+spec:
+  resourceID: "shop-dev-euw1-assets-events"
+---
+# Source: gcs/templates/bucket.yaml
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: deletion-policies
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "deletion-policies"
+    app.kubernetes.io/name: gcs
+    app.kubernetes.io/version: "0.5.0"
+    cost-center: "cc-1234"
+    environment: "dev"
+    hfl.dev/environment: "dev"
+    hfl.dev/team: "shop"
+    team: "shop"
+  annotations:
+    hfl.dev/id: "bucket"
+    cnrm.cloud.google.com/project-id: "myproject"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: shop-dev-euw1-assets
+  location: "EU"
+  storageClass: STANDARD
+  uniformBucketLevelAccess: true
+---
+# Source: gcs/templates/notification.yaml
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageNotification
+metadata:
+  name: deletion-policies-notification
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "deletion-policies"
+    app.kubernetes.io/name: gcs
+    app.kubernetes.io/version: "0.5.0"
+    cost-center: "cc-1234"
+    environment: "dev"
+    hfl.dev/environment: "dev"
+    hfl.dev/team: "shop"
+    team: "shop"
+  annotations:
+    hfl.dev/id: "notification"
+    cnrm.cloud.google.com/project-id: "myproject"
+spec:
+  bucketRef:
+    name: deletion-policies
+  topicRef:
+    name: deletion-policies-topic
+  payloadFormat: JSON_API_V1

@@ -186,6 +186,7 @@ Not applied live: live runs are pending KEYLIVE.
 
 ## Changes
 
+- **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.1.0** (2026-11-13): the port: a Cloud Run service, job or worker
   pool, its service account, IAM, Eventarc triggers, VPC Access connector
   and tag bindings.

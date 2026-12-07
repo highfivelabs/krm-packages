@@ -240,6 +240,8 @@
     "data_api_access": {"description": "Not supported: SQLInstance has no Data API access field.", "type": ["string", "null"], "enum": ["ALLOW_DATA_API", "DISALLOW_DATA_API", null]},
     "enable_dataplex_integration": {"description": "Not supported: SQLInstance has no Dataplex integration field.", "$ref": "#/definitions/boolOrNull"},
     "context": {"description": "Not supported: use Bundt's ${...} expressions and valueFrom instead.", "type": "object"},
-    "deletion_policy": {"type": ["string", "null"], "enum": ["DELETE", "ABANDON", "PREVENT", null]}
+    "deletion_policy": {"type": ["string", "null"], "enum": ["DELETE", "ABANDON", "PREVENT", null]},
+    "deletionPolicies": {"type": "object", "description": "abandon or delete by resource (its hfl.dev/id), overriding deletion_policy for that resource (lib/hfl-common).", "additionalProperties": {"enum": ["abandon", "delete"]}},
+    "global": {"type": "object", "description": "Helm's global values. global.bundt.deletionPolicy: abandon is set by Bundt's planner only, at render time, to keep every resource during a cutover; it accepts only abandon (lib/hfl-common).", "properties": {"bundt": {"type": "object", "properties": {"deletionPolicy": {"type": ["string", "null"], "enum": ["abandon", null]}}}}}
   }
 }

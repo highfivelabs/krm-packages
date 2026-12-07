@@ -43,6 +43,9 @@ tags: {}
 # variable: the module's deletion_protection is Terraform's own guard and
 # has no Config Connector equivalent (README.md, "Deletion").
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 # The CIDRs the module's firewall rules (add_cluster_firewall_rules,
 # add_master_webhook_firewall_rules, add_shadow_firewall_rules) read from
 # data sources, which a chart cannot: {subnetwork: <the subnetwork's

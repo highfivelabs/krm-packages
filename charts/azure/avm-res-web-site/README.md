@@ -209,6 +209,7 @@ slot's sensitive setting from Secrets the run made) and the site's
 
 ## Changes
 
+- **0.7.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.6.0** (2026-11-15): the secret app settings and connection strings
   are mapped to aso-extensions' `SitesConfigAppSettings` and
   `SitesConfigConnectionStrings` (RECWEB, the builder's decision of

@@ -1,0 +1,12 @@
+# deletionPolicies keeps the bucket by its hfl.dev/id (lib/hfl-common,
+# BND-52): services.k8s.aws/deletion-policy: retain, though deletion_policy
+# is DELETE. The bucket of tests/basic.values.yaml.
+deletion_policy: DELETE
+deletionPolicies:
+  bucket: abandon
+bucket: my-s3-bucket
+acl: private
+control_object_ownership: true
+object_ownership: ObjectWriter
+versioning:
+  enabled: "true"

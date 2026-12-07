@@ -32,6 +32,9 @@ tags: {}
 # and its rules when the component is deleted. PREVENT is refused. Not a
 # module variable.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 # Rules are ComputeNetworkFirewallPolicyRule, a v1alpha1 Config Connector
 # kind: set true to accept that its schema may change (docs/design.md,
 # "Alpha kinds"). Not a module variable.

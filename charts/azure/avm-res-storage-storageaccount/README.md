@@ -154,6 +154,7 @@ Ready and deleted, the outputs evaluated.
 
 ## Changes
 
+- **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.2.0** (2026-11-13): `blob_properties`, `file_service_properties`,
   `queue_properties`, `table_properties` (ASO service objects),
   `storage_management_policy_rule`, `storage_data_lake_gen2_filesystems`

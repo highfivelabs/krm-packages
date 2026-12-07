@@ -193,6 +193,7 @@ the outputs evaluated.
 
 ## Changes
 
+- **0.4.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.3.0** (2026-11-14): `windows_profile_password` (with its
   `_version`), `aad_profile.server_app_secret` and
   `service_principal_profile.secret` are mapped as references to a

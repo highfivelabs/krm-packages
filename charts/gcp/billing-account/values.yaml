@@ -25,6 +25,9 @@ tags: {}
 allow_alpha: false
 # DELETE (default) or ABANDON (keeps the budgets, channels and sinks).
 deletion_policy: DELETE
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # Notification channels used by budget alerts.
 budget_notification_channels: {}

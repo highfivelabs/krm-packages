@@ -81,3 +81,8 @@ reports none), `vpc_id`, `owner_id`, `name`.
 ec2-controller v1.23.1's CRDs, and the refusal cases. `tests/mock.values.yaml`
 is the case the fake-AWS run applies (`task test-mock-aws`; `docs/aws.md`,
 "Charts"), in a VPC that `tests/mock.needs.yaml` makes.
+
+## Changes
+
+- **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
+- **0.1.0** (2026-11-12): the port.

@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   secret-manager 1.0.0
   create  Stack      my-team/secret-manager  (Template secret-manager)
   create  Instance   my-team/dev/secret-manager-dev  (Stack secret-manager, Template version 1.0.0)
-  create  Component  secret-manager-dev-secret-manager  (gcp-secret-manager 0.1.1)
+  create  Component  secret-manager-dev-secret-manager  (gcp-secret-manager 0.2.0)
             create  IAMPartialPolicy           secret-manager-dev-secret-manager-test-auto-iam
             create  SecretManagerSecret        secret-manager-dev-secret-manager-test-auto  (named test-auto in the cloud)
             create  SecretManagerSecret        secret-manager-dev-secret-manager-test-user  (named test-user in the cloud)
