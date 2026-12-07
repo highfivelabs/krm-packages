@@ -22,7 +22,6 @@ package offramp
 import (
 	"encoding/json"
 	"fmt"
-	"path/filepath"
 	"sort"
 	"strings"
 
@@ -722,6 +721,3 @@ func diagText(d hcl.Diagnostics) string {
 	}
 	return "unknown error"
 }
-
-// moduleDirLabel is a module's directory for reports.
-func moduleDirLabel(m *Module) string { return filepath.Base(filepath.Clean(m.Dir)) }

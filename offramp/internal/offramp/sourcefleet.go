@@ -108,7 +108,14 @@ func (f *fleetChooser) declareFromSource() {
 		return
 	}
 	f.declared = map[string]string{}
-	f.spec.ModuleSource = &SpecModuleSource{Dir: f.src.Module.Dir, Module: f.srcCall, Variables: f.src.Variables}
+	f.spec.ModuleSource = &SpecModuleSource{Dir: sourceLabel(f.src.Module), Module: f.srcCall, Variables: f.src.Variables}
+	for _, fd := range f.src.Module.Findings {
+		if strings.HasPrefix(fd.Resource, "module.") && f.srcCall == "" {
+			// A call not read: its own chart says so (sourceFor).
+			continue
+		}
+		f.spec.Findings = append(f.spec.Findings, fd)
+	}
 	for _, ve := range f.src.Variables {
 		if ve.Status == VarUnobserved {
 			continue
