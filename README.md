@@ -18,9 +18,10 @@ those modules keeps its variables, its names and its outputs.
 | `docs/upstream-status.md`, `.github/workflows/upstream-watch.yml` | which tracked modules have a newer release than their pin, and what changed (`task upstream-watch`); a daily workflow keeps one tracking issue; `task upstream-bump` records a release as taken |
 | `charts/gcp/<module>/`, `charts/aws/<module>/` | one chart per ported module, with its Bundt Package (`package.yaml`), README and tests |
 | `charts/azure/<module>/` | one chart per ported Azure Verified Module, of Azure Service Operator objects (`docs/azure.md`, "8. Charts") |
+| `charts/anthropic/workspace/`, `charts/openai/project/`, `docs/native.md` | native charts: the catalog's own, where no open-source module exists, of High Five Labs krm-extensions kinds; `crds/<controller>/` holds the CRDs they validate against |
 | `upstream/modules.yaml` | every open-source Terraform module the catalog tracks (91 fabric modules, terraform-google-modules' kubernetes-engine beta-private-cluster, 40 terraform-aws-modules, 37 Azure Verified Modules): repository, path, pinned release and commit, licence, registry and module pages, and the chart that ports it |
 | `charts/<cloud>/<chart>/upstream.yaml` | where one chart came from: the module, release, commit, licence and date synced |
-| `lib/_kcc.tpl`, `lib/_ack.tpl`, `lib/_aso.tpl` | helpers every Google Cloud, AWS (ACK) and Azure chart carries a copy of (`hack/sync-lib.sh`) |
+| `lib/_kcc.tpl`, `lib/_ack.tpl`, `lib/_aso.tpl`, `lib/_krm.tpl` | helpers every Google Cloud, AWS (ACK), Azure and native chart carries a copy of (`hack/sync-lib.sh`) |
 | `upstream/aws-kinds.yaml`, `crds/ack-extensions/` | Terraform AWS resource types mapped to ACK and ack-extensions kinds (read by `task coverage`); the ack-extensions CRDs the AWS charts render |
 | `tools/catalogtool` | Config Connector CRDs to kubeconform schemas; Package checks; outputs evaluated against live objects |
 | `tools/factory` | the factory generator (`task factory`): a fabric project-factory tree to Bundt Stacks and Instances, one per project (`tools/factory/README.md`) |

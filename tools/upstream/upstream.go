@@ -313,12 +313,24 @@ func CheckAll(root string, only []string) ([]string, error) {
 	// A wrapper chart (Chart.yaml annotation hfl.dev/kind: wrapper) ports
 	// no module: it composes charts that do, which carry the pins. It must
 	// not have an upstream.yaml, and it must depend on another chart.
+	//
+	// A native chart (hfl.dev/kind: native) ports no module either: no
+	// widely used Terraform module exists for its provider, so it is the
+	// catalog's own, built on a High Five Labs krm-extensions controller.
+	// It has no upstream.yaml; hfl.dev/controller names the controller,
+	// whose CRDs the render tests validate against (crds/<controller>),
+	// and hfl.dev/controller-version the release the chart targets.
 	var ported []string
 	for _, c := range charts {
-		w, deps, err := wrapper(root, c)
+		ch, err := chartMeta(root, c)
 		if err != nil {
 			return nil, err
 		}
+		if ch.kind() == "native" {
+			p = append(p, checkNative(root, c, ch)...)
+			continue
+		}
+		w, deps := ch.kind() == "wrapper", len(ch.Dependencies)
 		if !w {
 			ported = append(ported, c)
 			continue
@@ -347,22 +359,50 @@ func CheckAll(root string, only []string) ([]string, error) {
 	return p, nil
 }
 
-// wrapper reports whether the chart at chartDir (relative to root) is a
-// wrapper (Chart.yaml annotation hfl.dev/kind: wrapper), and how many
-// charts it depends on.
-func wrapper(root, chartDir string) (bool, int, error) {
+// chartYAML is what the checks read of a chart's Chart.yaml.
+type chartYAML struct {
+	Annotations  map[string]string `yaml:"annotations"`
+	Dependencies []struct {
+		Name string `yaml:"name"`
+	} `yaml:"dependencies"`
+}
+
+// kind is the chart's hfl.dev/kind annotation: "" (a port of a module),
+// "wrapper" or "native".
+func (c chartYAML) kind() string { return c.Annotations["hfl.dev/kind"] }
+
+// chartMeta reads the Chart.yaml of the chart at chartDir (relative to root).
+func chartMeta(root, chartDir string) (chartYAML, error) {
+	var ch chartYAML
 	data, err := os.ReadFile(filepath.Join(root, chartDir, "Chart.yaml"))
 	if err != nil {
-		return false, 0, err
-	}
-	var ch struct {
-		Annotations  map[string]string `yaml:"annotations"`
-		Dependencies []struct {
-			Name string `yaml:"name"`
-		} `yaml:"dependencies"`
+		return ch, err
 	}
 	if err := yaml.Unmarshal(data, &ch); err != nil {
-		return false, 0, fmt.Errorf("%s/Chart.yaml: %w", chartDir, err)
+		return ch, fmt.Errorf("%s/Chart.yaml: %w", chartDir, err)
 	}
-	return ch.Annotations["hfl.dev/kind"] == "wrapper", len(ch.Dependencies), nil
+	return ch, nil
+}
+
+// controllerVersionRE is a controller release: a semantic version, no v.
+var controllerVersionRE = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+$`)
+
+// checkNative checks a native chart: no upstream.yaml, and the controller
+// it is built on named, with its CRDs in crds/<controller> and a release.
+func checkNative(root, chartDir string, ch chartYAML) []string {
+	var p []string
+	bad := func(format string, a ...any) { p = append(p, chartDir+": "+fmt.Sprintf(format, a...)) }
+	if _, err := os.Stat(filepath.Join(root, chartDir, "upstream.yaml")); err == nil {
+		bad("a native chart (hfl.dev/kind: native) ports no module and has no upstream.yaml")
+	}
+	ctl := ch.Annotations["hfl.dev/controller"]
+	if ctl == "" {
+		bad("a native chart names the controller it is built on (Chart.yaml annotation hfl.dev/controller)")
+	} else if st, err := os.Stat(filepath.Join(root, "crds", ctl)); err != nil || !st.IsDir() {
+		bad("hfl.dev/controller %q: crds/%s, its CRDs for the render tests, does not exist", ctl, ctl)
+	}
+	if v := ch.Annotations["hfl.dev/controller-version"]; !controllerVersionRE.MatchString(v) {
+		bad("hfl.dev/controller-version %q is not the controller's release (x.y.z)", v)
+	}
+	return p
 }

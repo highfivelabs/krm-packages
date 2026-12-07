@@ -158,3 +158,56 @@ func TestResolveID(t *testing.T) {
 		t.Fatal("want an error")
 	}
 }
+
+// nativeFixture is the gcs fixture plus a native chart, charts/acme/thing,
+// built on the controller in crds/acme-krm-extensions.
+func nativeFixture(t *testing.T, chartYaml string, extra func(root string)) []string {
+	t.Helper()
+	root, _ := fixture(t, nil)
+	write(t, root, "crds/acme-krm-extensions/README.md", "x\n")
+	write(t, root, "charts/acme/thing/Chart.yaml", chartYaml)
+	if extra != nil {
+		extra(root)
+	}
+	p, err := CheckAll(root, nil)
+	if err != nil {
+		return []string{err.Error()}
+	}
+	return p
+}
+
+const nativeChart = `apiVersion: v2
+name: thing
+annotations:
+  hfl.dev/kind: native
+  hfl.dev/controller: acme-krm-extensions
+  hfl.dev/controller-version: 0.1.0
+`
+
+func TestNativeClean(t *testing.T) {
+	if p := nativeFixture(t, nativeChart, nil); len(p) != 0 {
+		t.Fatalf("want no problems, got %v", p)
+	}
+}
+
+func TestNativeProblems(t *testing.T) {
+	cases := []struct {
+		name  string
+		chart string
+		extra func(root string)
+		want  string
+	}{
+		{"no controller", strings.Replace(nativeChart, "  hfl.dev/controller: acme-krm-extensions\n", "", 1), nil, "names the controller"},
+		{"no CRDs", strings.Replace(nativeChart, "acme-krm-extensions", "other-krm-extensions", 1), nil, "crds/other-krm-extensions"},
+		{"bad version", strings.Replace(nativeChart, "0.1.0", "v0.1.0", 1), nil, "is not the controller's release"},
+		{"upstream.yaml", nativeChart, func(root string) { write(t, root, "charts/acme/thing/upstream.yaml", "module: x\n") }, "has no upstream.yaml"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			p := nativeFixture(t, c.chart, c.extra)
+			if !strings.Contains(strings.Join(p, "\n"), c.want) {
+				t.Fatalf("want a problem containing %q, got %v", c.want, p)
+			}
+		})
+	}
+}
