@@ -119,3 +119,14 @@ var modFuncs = func() map[string]function.Function {
 	fs["anytrue"] = bools(false)
 	return fs
 }()
+
+func jsonUnmarshalStr(s string, v any) error { return json.Unmarshal([]byte(s), v) }
+
+// jsonText is a value as compact JSON, for reports.
+func jsonText(v any) string {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return fmt.Sprint(v)
+	}
+	return string(b)
+}

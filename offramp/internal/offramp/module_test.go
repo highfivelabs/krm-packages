@@ -4,7 +4,6 @@
 package offramp
 
 import (
-	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -187,7 +186,7 @@ func TestEvaluateValidates(t *testing.T) {
 		`{"project_id":"p","name":"shop","node_count":"many"}`: "variable node_count: not a number",
 	} {
 		var inputs map[string]any
-		if err := jsonUnmarshalString(in, &inputs); err != nil {
+		if err := jsonUnmarshalStr(in, &inputs); err != nil {
 			t.Fatal(err)
 		}
 		_, err := m.Evaluate(inputs)
@@ -197,5 +196,3 @@ func TestEvaluateValidates(t *testing.T) {
 	}
 	_ = cty.NilVal
 }
-
-func jsonUnmarshalString(s string, v any) error { return json.Unmarshal([]byte(s), v) }
