@@ -13,7 +13,7 @@ variable "kms_key" {
 }
 
 module "archive" {
-  source                  = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gcs?ref=v59.0.0"
+  source                  = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gcs?ref=v60.0.0"
   project_id              = var.project_id
   name                    = "archive"
   location                = "EU"
