@@ -25,6 +25,9 @@ connection: ""
 # never deletes one) and removes its users, groups and service accounts.
 # ABANDON keeps them all (krm.hfl.dev/deletion-policy: abandon).
 deletion_policy: DELETE
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 # manage (default) or observe: only read the resources and report how they
 # differ from the values (status.drift), to take over a project made by
 # hand before managing it (docs/native.md, "Adopting").
