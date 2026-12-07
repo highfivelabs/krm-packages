@@ -1,0 +1,67 @@
+---
+# Source: hfl-common-test/templates/objects.yaml
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: s3.services.k8s.aws/v1alpha1
+kind: Bucket
+metadata:
+  name: s3-bucket
+  annotations:
+    hfl.dev/id: "s3-bucket"
+    hfl.dev/policy: delete
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: network
+  annotations:
+    hfl.dev/id: "network"
+    hfl.dev/policy: delete
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: github.krm.hfl.dev/v1alpha1
+kind: Repository
+metadata:
+  name: repo
+  annotations:
+    hfl.dev/id: "repo"
+    hfl.dev/policy: delete
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: storage.azure.com/v1api20230101
+kind: StorageAccount
+metadata:
+  name: storage-account
+  annotations:
+    hfl.dev/id: "storage-account"
+    hfl.dev/policy: delete
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: bucket
+  annotations:
+    hfl.dev/id: "bucket"
+    hfl.dev/policy: delete
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: VPC
+metadata:
+  name: vpc
+  annotations:
+    hfl.dev/id: "vpc"
+    hfl.dev/policy: delete
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: network.azure.com/v1api20201101
+kind: VirtualNetwork
+metadata:
+  name: vnet
+  annotations:
+    hfl.dev/id: "vnet"
+    hfl.dev/policy: delete

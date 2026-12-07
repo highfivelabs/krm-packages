@@ -88,9 +88,18 @@ type SpecValue struct {
 // ${values.<name>} (the whole field, typed) or interpolate it in a string.
 // A labels map may hold the key "$merge": "${values.labels}".
 type SpecRes struct {
-	ID             string   `json:"id"`
-	Kind           string   `json:"kind"`
-	Stateful       bool     `json:"stateful,omitempty"`
+	ID   string `json:"id"`
+	Kind string `json:"kind"`
+	// Stateful marks a kind that holds data: with no chart-wide policy and
+	// no override, it abandons (hfl-common's kind default).
+	Stateful bool `json:"stateful,omitempty"`
+	// Provider is the hfl-common provider (kcc, ack, aso, krm) whose
+	// deletion-policy annotation the object takes: the compiled template
+	// renders it with hfl-common.deletionPolicy.annotationMap, from the
+	// deletionPolicy and deletionPolicies values, Bundt's overlay and the
+	// kind default. Empty: the object's deletion is not a per-object
+	// annotation (git-hubby), or it keeps the one it was imported with.
+	Provider       string   `json:"provider,omitempty"`
 	IdentityFields []string `json:"identityFields,omitempty"`
 	// NameDefault is the resource's name when the names value does not
 	// override it: metadata.name (and a resourceID equal to it) hold
@@ -121,8 +130,9 @@ type ComposeOptions struct {
 	Source      SpecSource
 }
 
-// statefulKinds hold data: their objects always carry deletion-policy
-// abandon, whatever the deletionPolicy value says.
+// statefulKinds hold data: with no chart-wide deletion policy and no
+// override, their objects abandon (hfl-common's kind default, which lists
+// the same Config Connector kinds: TestStatefulKindsMatchHelper).
 var statefulKinds = map[string]bool{
 	"SQLInstance": true, "SQLDatabase": true, "StorageBucket": true,
 	"SpannerInstance": true, "SpannerDatabase": true, "BigtableInstance": true,
@@ -250,8 +260,10 @@ func Compose(objs []*Object, opt ComposeOptions) (*ChartSpec, error) {
 		Description: "The Environment's name, where it appears in names and labels."})
 	c.add(SpecValue{Name: "labels", Tier: TierPlacement, Type: "object", Default: commonLabels(res),
 		Description: "Labels on every labelled resource, merged under each resource's own."})
-	c.add(SpecValue{Name: "deletionPolicy", Tier: TierAdoption, Type: "string", Default: "abandon",
-		Description: "deletion-policy of resources that hold no data (stateful ones always abandon)."})
+	c.add(SpecValue{Name: "deletionPolicy", Tier: TierAdoption, Type: "string", Default: importedPolicy(objs),
+		Description: "What deleting a resource does to it: abandon keeps it, delete deletes it. For every resource deletionPolicies does not name; null leaves the resources that hold data abandoned and the rest deleted."})
+	c.add(SpecValue{Name: "deletionPolicies", Tier: TierAdoption, Type: "object", Default: statefulKept(res, objs),
+		Description: "abandon or delete by resource ID, overriding deletionPolicy for that resource. The resources that hold data (databases, buckets, keys, disks) start here as abandon, so deletionPolicy: delete does not delete them; remove an entry to let it."})
 	c.add(SpecValue{Name: "names", Tier: TierOverride, Type: "object", Default: map[string]any{}, Identity: true,
 		Description: "Full names by resource ID, replacing the codename convention for that resource, for an organization's own naming. References inside the chart follow."})
 
@@ -812,14 +824,75 @@ func (c *chooser) labels(r *SpecRes, labelled bool) {
 	c.use("labels")
 }
 
+// deletion hands the resource's deletion policy to hfl-common: the
+// annotation the import wrote comes out of the object, and the compiled
+// template renders the provider's own from the deletionPolicy and
+// deletionPolicies values.
 func (c *chooser) deletion(r *SpecRes) {
 	ann := r.Object["metadata"].(map[string]any)["annotations"].(map[string]any)
-	if r.Stateful {
-		ann[AnnDeletionPolicy] = "abandon"
+	prov, key, _ := deletionAnnotation(str(r.Object["apiVersion"]))
+	if prov == "" {
 		return
 	}
-	ann[AnnDeletionPolicy] = "${values.deletionPolicy}"
+	// ASO folds read-only (skip) into the same annotation: an object
+	// imported read-only keeps it, and its deletion with it.
+	if v, ok := ann[key]; ok && prov == "aso" && v != "detach-on-delete" {
+		return
+	}
+	delete(ann, key)
+	r.Provider = prov
 	c.use("deletionPolicy")
+	c.use("deletionPolicies")
+}
+
+// deletionAnnotation names an object's hfl-common provider, the annotation
+// that holds its deletion policy and the value that keeps the resource, or
+// "" when its deletion is not a per-object annotation (git-hubby's is
+// operator-wide).
+func deletionAnnotation(apiVersion string) (provider, key, keep string) {
+	switch {
+	case isACK(apiVersion):
+		return "ack", AnnACKDeletionPolicy, "retain"
+	case isASO(apiVersion):
+		return "aso", AnnASOReconcilePolicy, "detach-on-delete"
+	case isGitHubby(apiVersion):
+		return "", "", ""
+	case isREST(apiVersion):
+		return "krm", AnnRESTDeletionPolicy, "abandon"
+	}
+	return "kcc", AnnDeletionPolicy, "abandon"
+}
+
+// keeps says whether an object's annotations keep its resource on delete.
+func keeps(o map[string]any) bool {
+	_, key, keep := deletionAnnotation(str(o["apiVersion"]))
+	return key != "" && str(dig(o, "metadata", "annotations", key)) == keep
+}
+
+// statefulKept is deletionPolicies' default: abandon for each stateful
+// resource the import kept. A chart-wide delete then deletes what holds no
+// data and keeps what does, as Classify always did, while the order of
+// precedence stays one rule (override, chart-wide, kind default).
+func statefulKept(res []SpecRes, objs []*Object) map[string]any {
+	out := map[string]any{}
+	for i, r := range res {
+		if r.Stateful && keeps(objs[i].Obj) {
+			out[r.ID] = "abandon"
+		}
+	}
+	return out
+}
+
+// importedPolicy is the chart-wide policy the import chose: abandon when
+// it kept any resource (offramp's default), else delete, so the chart
+// renders the state's annotations with its defaults.
+func importedPolicy(objs []*Object) string {
+	for _, o := range objs {
+		if keeps(o.Obj) {
+			return "abandon"
+		}
+	}
+	return "delete"
 }
 
 func identityOf(obj map[string]any) []string {
