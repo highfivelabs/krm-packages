@@ -1,0 +1,10 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+# A chart's own keep beats a chart-wide delete and an abandon override is harmless.
+objects:
+  - {provider: aso, apiVersion: storage.azure.com/v1api20230101, kind: StorageAccountsBlobService, id: blob-service, keep: "true"}
+  - {provider: kcc, apiVersion: logging.cnrm.cloud.google.com/v1beta1, kind: LoggingLogBucket, id: log-settings, keep: "true", default: delete}
+  - {provider: kcc, apiVersion: compute.cnrm.cloud.google.com/v1beta1, kind: ComputeNetwork, id: network}
+deletionPolicy: delete
+deletionPolicies:
+  blob-service: abandon

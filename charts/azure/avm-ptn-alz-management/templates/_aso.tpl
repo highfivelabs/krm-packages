@@ -40,6 +40,10 @@ aso.metadata: the metadata of one ASO (or aso-extensions) object.
               per-resource override (deletionPolicies.<id>) and Bundt's
               overlay (global.bundt.forceAbandon); abandon renders ASO's
               reconcile-policy detach-on-delete
+  keep        true when the chart always keeps this object whatever the
+              values say (a child its provider cannot delete apart from its
+              parent, or a setting); hfl-common refuses deletionPolicies.<id>:
+              delete for it
 ASO never copies metadata.labels to Azure: Azure tags are spec.tags
 (aso.tags), so the chart's labels value stays in Kubernetes.
 */}}
@@ -55,7 +59,7 @@ labels:
 {{- end }}
 annotations:
   hfl.dev/id: {{ .id | quote }}
-{{- with include "hfl-common.deletionPolicy.annotations" (dict "root" .root "provider" "aso" "id" .id "default" (ternary "abandon" "delete" (not (empty .abandon)))) }}
+{{- with include "hfl-common.deletionPolicy.annotations" (dict "root" .root "provider" "aso" "id" .id "default" (ternary "abandon" "delete" (not (empty .abandon))) "keep" .keep) }}
 {{- . | nindent 2 }}
 {{- end }}
 {{- end -}}

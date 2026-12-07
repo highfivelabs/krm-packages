@@ -3,6 +3,7 @@
 {{- range $o := .Values.objects }}
 {{- $args := dict "root" $ "provider" $o.provider "id" $o.id "apiVersion" $o.apiVersion "kind" $o.kind }}
 {{- if hasKey $o "default" }}{{ $_ := set $args "default" $o.default }}{{ end }}
+{{- if hasKey $o "keep" }}{{ $_ := set $args "keep" $o.keep }}{{ end }}
 ---
 apiVersion: {{ $o.apiVersion }}
 kind: {{ $o.kind }}

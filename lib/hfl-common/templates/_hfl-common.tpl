@@ -27,6 +27,11 @@ these that is set wins:
   4. The kind default: abandon for a stateful kind (hfl-common.statefulKinds:
      databases, buckets, KMS keys, disks, ...), delete for every other.
 
+An object the chart itself always keeps ("keep" below: a child resource
+that cannot be deleted apart from its parent, or a setting) abandons
+whatever the values say, and deletionPolicies.<id>: delete for it stops
+the render instead of being ignored.
+
 An unknown value stops the render: guessing either way can lose a resource
 or leave one behind (krm-rest-runtime's rule for its own annotation).
 */}}
@@ -41,6 +46,9 @@ hfl-common.deletionPolicy: the deletion policy of one object, "abandon" or
   default     the chart-wide policy for this object, "abandon" or "delete"
               (any case); "" or null for none. When the key is absent, the
               chart's deletionPolicy value is the chart-wide policy.
+  keep        true when the chart always keeps this object (a child the
+              provider cannot delete apart from its parent, or a setting):
+              it abandons, and an override to delete is refused.
 */}}
 {{- define "hfl-common.deletionPolicy" -}}
 {{- $root := .root -}}
@@ -78,7 +86,11 @@ hfl-common.deletionPolicy: the deletion policy of one object, "abandon" or
 {{- if and $from (not (has $p (list "abandon" "delete"))) -}}
 {{- fail (printf "%s: %s is %q: want abandon or delete" $chart $from $p) -}}
 {{- end -}}
-{{- if and (kindIs "bool" $force) $force -}}
+{{- $keep := and (hasKey . "keep") (not (empty .keep)) (ne (lower (toString .keep)) "false") -}}
+{{- if and $keep (eq (lower (toString $own)) "delete") -}}
+{{- fail (printf "%s: deletionPolicies.%s is delete, but the chart always keeps this object (it cannot be deleted apart from its parent): remove the entry" $chart (toString .id)) -}}
+{{- end -}}
+{{- if or $keep (and (kindIs "bool" $force) $force) -}}
 abandon
 {{- else if $p -}}
 {{- $p -}}

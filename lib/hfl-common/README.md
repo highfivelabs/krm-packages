@@ -33,6 +33,13 @@ For each object the first of these that is set wins:
 | 3 | the chart-wide default | the user: `deletionPolicy` in a composed chart; a catalog chart's `deletion_policy`, resolved by the chart (`DELETE` by default) |
 | 4 | the kind default | the library: `abandon` for a stateful kind (`hfl-common.statefulKinds`: databases, buckets, KMS keys, disks, ...), else `delete` |
 
+A chart can mark an object `keep` (the helper's `keep` argument;
+`kcc.metadata` and `aso.metadata` take it too). That covers a child its
+provider cannot delete apart from its parent, such as a storage
+account's blob service, or a setting. Such an object always abandons,
+and `deletionPolicies.<id>: delete` for it stops the render instead of
+being silently ignored.
+
 An unknown value stops the render: guessing either way can lose a
 resource or leave one behind.
 

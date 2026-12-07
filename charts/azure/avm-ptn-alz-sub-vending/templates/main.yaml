@@ -136,7 +136,7 @@ existing subscription. */ -}}
 apiVersion: resources.azure.hfl.dev/v20250401
 kind: TagSet
 metadata:
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list .Release.Name "subscription-tags")) "id" "subscription_tags" "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list .Release.Name "subscription-tags")) "id" "subscription_tags" "keep" "true") | nindent 2 }}
 spec:
   owner:
     armId: {{ printf "/subscriptions/%s" $v.subscription_id | quote }}
