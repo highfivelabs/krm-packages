@@ -33,10 +33,10 @@ vars:
   # config-connector-extensions at this commit supplies the pinned Config
   # Connector and the fake cloud (docs/design.md, "Testing").
   CCE_COMMIT: 01dc7b67fcd30e8926e6f3d43d6e82167e541d2c
-  # The offramp's root modules, one per directory, relative to this
-  # repository (offramp/fixtures until they move to the
+  # gtfo's root modules, one per directory, relative to this
+  # repository (gtfo/fixtures until they move to the
   # terraform-offramp-demo repository's layout).
-  FIXTURES: '{{.FIXTURES | default "offramp/fixtures"}}'
+  FIXTURES: '{{.FIXTURES | default "gtfo/fixtures"}}'
   CCE_TARBALL: '{{.OFFLOAD_BUCKET}}/catalog-inputs/cce-{{.CCE_COMMIT | trunc 8}}.tar.gz'
   # ack-extensions at this commit supplies the fakes (AWS Emulator's pinned
   # package and moto), the no-real-AWS guard and its kinds for the AWS
@@ -74,7 +74,7 @@ tasks:
       CHART: '{{.CHART | default ""}}'
 
   sync-lib:
-    desc: Copy lib/_kcc.tpl (Config Connector charts), lib/_ack.tpl (charts/aws), lib/_aso.tpl (charts/azure) and lib/hfl-common's _hfl-common.tpl (every chart, and offramp) into place
+    desc: Copy lib/_kcc.tpl (Config Connector charts), lib/_ack.tpl (charts/aws), lib/_aso.tpl (charts/azure) and lib/hfl-common's _hfl-common.tpl (every chart, and gtfo) into place
     cmds:
       - hack/sync-lib.sh
 
@@ -186,12 +186,12 @@ tasks:
         if [ -n "$out" ]; then echo "$out"; echo "gofmt needed"; exit 1; fi
       - cd tools && go vet ./...
       - task: tools-test
-      - task: offramp-test
+      - task: gtfo-test
       - task: test
       - task: examples-test
       - task: coverage-check
       - |
-        if command -v shellcheck >/dev/null; then shellcheck -x -S warning hack/*.sh hack/*/*.sh offramp/hack/*.sh; else echo "shellcheck not installed: scripts not linted"; fi
+        if command -v shellcheck >/dev/null; then shellcheck -x -S warning hack/*.sh hack/*/*.sh gtfo/hack/*.sh; else echo "shellcheck not installed: scripts not linted"; fi
       - |
         if command -v actionlint >/dev/null; then actionlint; else echo "actionlint not installed: workflows not linted"; fi
 
@@ -243,35 +243,35 @@ tasks:
     cmds:
       - '{{.OFFLOAD}} run --machine e2-standard-8 --hours 2 -- env ASOX_TARBALL={{.ASOX_TARBALL}} MOCK_CHARTS="{{.MOCK_CHARTS}}" hack/azure-mock.sh'
 
-  offramp-test:
-    desc: gofmt, vet and the Go tests of the Terraform offramp's converter (offramp/), the equivalence of each fixture's module calls with their charts included (FIXTURES=dir of root modules, default offramp/fixtures)
-    dir: offramp
+  gtfo-test:
+    desc: gofmt, vet and the Go tests of gtfo's converter (gtfo/), the equivalence of each fixture's module calls with their charts included (FIXTURES=dir of root modules, default gtfo/fixtures)
+    dir: gtfo
     cmds:
       - |
         out="$(gofmt -l .)"
         if [ -n "$out" ]; then echo "$out"; echo "gofmt needed"; exit 1; fi
       - go vet ./...
-      - OFFRAMP_FIXTURES={{.ROOT_DIR}}/{{.FIXTURES}} go test ./...
+      - GTFO_FIXTURES={{.ROOT_DIR}}/{{.FIXTURES}} go test ./...
 
-  offramp-validate:
-    desc: terraform fmt, init and validate of the offramp's four fixtures (no credentials), on an offload VM
+  gtfo-validate:
+    desc: terraform fmt, init and validate of gtfo's four fixtures (no credentials), on an offload VM
     cmds:
-      - '{{.OFFLOAD}} run --machine e2-standard-4 --hours 1 -- env FIXTURES={{.FIXTURES}} offramp/hack/validate.sh'
+      - '{{.OFFLOAD}} run --machine e2-standard-4 --hours 1 -- env FIXTURES={{.FIXTURES}} gtfo/hack/validate.sh'
 
-  offramp-live:
-    desc: "The offramp's live proof of one fixture (SHAPE=shared-vpc) in {{.LIVE_PROJECT}}, on an offload VM acting as cce-live-tests@ (folders and platform-project: as OFFRAMP_LIVE_SA, live-tests@, by impersonation, when set): apply, scan, convert, adopt with Config Connector and config-connector-extensions, check nothing changed, destroy"
+  gtfo-live:
+    desc: "gtfo's live proof of one fixture (SHAPE=shared-vpc) in {{.LIVE_PROJECT}}, on an offload VM acting as cce-live-tests@ (folders and platform-project: as GTFO_LIVE_SA, live-tests@, by impersonation, when set): apply, scan, convert, adopt with Config Connector and config-connector-extensions, check nothing changed, destroy"
     deps: [cce-snapshot]
     preconditions:
       - sh: test -n "{{.LIVE_PROJECT}}"
         msg: 'set GCP_PROJECT (or HFL_GCP_TEST_PROJECT, the test estate''s project; see .env.example)'
       - sh: test -n "{{.GCP_CCE_LIVE_SA}}{{.ACT_AS}}"
-        msg: 'set GCP_CCE_LIVE_SA, or OFFRAMP_LIVE_SA for the folders and platform-project shapes (the service account the offramp''s live proof acts as; see .env.example)'
+        msg: 'set GCP_CCE_LIVE_SA, or GTFO_LIVE_SA for the folders and platform-project shapes (the service account gtfo''s live proof acts as; see .env.example)'
       - sh: test -n "{{.OFFLOAD_BUCKET}}"
         msg: 'set OFFLOAD_BUCKET (the offload bucket, gs://...; see .env.example)'
-      - sh: '[ "{{.SHAPE}}" != folders ] && [ "{{.SHAPE}}" != platform-project ] || [ -n "{{.OFFRAMP_PARENT}}" ]'
-        msg: 'set OFFRAMP_PARENT, OFFRAMP_ORG_ID and (platform-project) OFFRAMP_BILLING_ACCOUNT (see .env.example)'
+      - sh: '[ "{{.SHAPE}}" != folders ] && [ "{{.SHAPE}}" != platform-project ] || [ -n "{{.GTFO_PARENT}}" ]'
+        msg: 'set GTFO_PARENT, GTFO_ORG_ID and (platform-project) GTFO_BILLING_ACCOUNT (see .env.example)'
     cmds:
-      - '{{.OFFLOAD}} run {{if .ACT_AS}}--impersonate {{.ACT_AS}}{{else}}--sa {{.GCP_CCE_LIVE_SA}}{{end}} --hours 3 -- env PROJECT={{.LIVE_PROJECT}} GCP_PROJECT={{.GCP_PROJECT}} HFL_GCP_TEST_PROJECT={{.HFL_GCP_TEST_PROJECT}} OFFLOAD_BUCKET={{.OFFLOAD_BUCKET}} CCE_TARBALL={{.CCE_TARBALL}} FIXTURES={{.FIXTURES}} PARENT={{.OFFRAMP_PARENT}} ORG_ID={{.OFFRAMP_ORG_ID}} BILLING_ACCOUNT={{.OFFRAMP_BILLING_ACCOUNT}} ORG_POLICIES={{.OFFRAMP_ORG_POLICIES}} MEMBER={{.OFFRAMP_MEMBER}} FOLDER_FIREWALL={{.OFFRAMP_FOLDER_FIREWALL}} offramp/hack/live.sh {{.SHAPE}}'
+      - '{{.OFFLOAD}} run {{if .ACT_AS}}--impersonate {{.ACT_AS}}{{else}}--sa {{.GCP_CCE_LIVE_SA}}{{end}} --hours 3 -- env PROJECT={{.LIVE_PROJECT}} GCP_PROJECT={{.GCP_PROJECT}} HFL_GCP_TEST_PROJECT={{.HFL_GCP_TEST_PROJECT}} OFFLOAD_BUCKET={{.OFFLOAD_BUCKET}} CCE_TARBALL={{.CCE_TARBALL}} FIXTURES={{.FIXTURES}} PARENT={{.GTFO_PARENT}} ORG_ID={{.GTFO_ORG_ID}} BILLING_ACCOUNT={{.GTFO_BILLING_ACCOUNT}} ORG_POLICIES={{.GTFO_ORG_POLICIES}} MEMBER={{.GTFO_MEMBER}} FOLDER_FIREWALL={{.GTFO_FOLDER_FIREWALL}} gtfo/hack/live.sh {{.SHAPE}}'
     vars:
       SHAPE: '{{.SHAPE | default "shared-vpc"}}'
       # The folders and platform-project shapes: the live-tests folder
@@ -279,13 +279,13 @@ tasks:
       # project links to, and whether the folders shape sets its three
       # organization policies and its hierarchical firewall policy (see
       # .env.example).
-      OFFRAMP_ORG_POLICIES: '{{.OFFRAMP_ORG_POLICIES | default "true"}}'
-      OFFRAMP_FOLDER_FIREWALL: '{{.OFFRAMP_FOLDER_FIREWALL | default "true"}}'
+      GTFO_ORG_POLICIES: '{{.GTFO_ORG_POLICIES | default "true"}}'
+      GTFO_FOLDER_FIREWALL: '{{.GTFO_FOLDER_FIREWALL | default "true"}}'
       # The new-org shapes (folders, platform-project) act as
-      # OFFRAMP_LIVE_SA by impersonation when it is set (offload run
+      # GTFO_LIVE_SA by impersonation when it is set (offload run
       # --impersonate; the VM stays offload-runner@); the other shapes, and
       # every shape without it, run the VM as GCP_CCE_LIVE_SA.
-      ACT_AS: '{{if and .OFFRAMP_LIVE_SA (or (eq .SHAPE "folders") (eq .SHAPE "platform-project"))}}{{.OFFRAMP_LIVE_SA}}{{end}}'
+      ACT_AS: '{{if and .GTFO_LIVE_SA (or (eq .SHAPE "folders") (eq .SHAPE "platform-project"))}}{{.GTFO_LIVE_SA}}{{end}}'
 
   test-live:
     desc: Apply charts to real Google Cloud (project {{.LIVE_PROJECT}}, tiny resources, deleted straight after) on an offload VM acting as {{.LIVE_SA}}; LIVE_CHARTS="artifact-registry" picks charts (default the pilot's three; hack/live-apply.sh names the roles each needs)

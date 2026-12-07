@@ -7,7 +7,7 @@ common annotations and resource references follow.
 Every catalog chart carries a copy of `templates/_hfl-common.tpl` as its
 own `templates/_hfl-common.tpl`, beside its provider's helpers
 (`lib/_kcc.tpl`, `lib/_ack.tpl`, `lib/_aso.tpl`), because a chart is
-published alone; `offramp compose` writes the same copy into every chart
+published alone; `gtfo compose` writes the same copy into every chart
 it composes. `hack/sync-lib.sh` makes the copies and `hack/test-lib.sh`
 fails when one differs. The library is also a real `type: library` chart,
 so a chart can take it as a dependency instead (its test chart does).
@@ -104,5 +104,5 @@ the library as a dependency and renders one object per provider, stateful
 and not, for each `tests/<case>.values.yaml` against `tests/golden/`, and
 checks that each `tests/<case>.fail.yaml` is refused with its message.
 Every catalog chart's golden renders are unchanged by the library, and
-`offramp`'s `TestComposedDeletionPolicy` covers the precedence on a
+`gtfo`'s `TestComposedDeletionPolicy` covers the precedence on a
 composed chart.

@@ -7,7 +7,7 @@
 # lib/_aso.tpl into the Azure charts (Azure Service Operator), lib/_krm.tpl
 # into the native charts (anthropic, openai: docs/native.md), and the
 # provider-neutral library lib/hfl-common/templates/_hfl-common.tpl into every
-# chart and into offramp, which writes it into every composed chart.
+# chart and into gtfo, which writes it into every composed chart.
 # hack/test.sh and hack/test-lib.sh fail when a copy differs.
 set -o errexit -o nounset -o pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,5 +20,5 @@ for c in "${ROOT}"/charts/*/*/Chart.yaml; do
   esac
   cp "${ROOT}/lib/hfl-common/templates/_hfl-common.tpl" "$(dirname "$c")/templates/_hfl-common.tpl"
 done
-mkdir -p "${ROOT}/offramp/internal/offramp/hflcommon"
-cp "${ROOT}/lib/hfl-common/templates/_hfl-common.tpl" "${ROOT}/offramp/internal/offramp/hflcommon/_hfl-common.tpl"
+mkdir -p "${ROOT}/gtfo/internal/gtfo/hflcommon"
+cp "${ROOT}/lib/hfl-common/templates/_hfl-common.tpl" "${ROOT}/gtfo/internal/gtfo/hflcommon/_hfl-common.tpl"

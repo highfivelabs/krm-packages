@@ -93,7 +93,7 @@ field consumers take (`docs/design.md`, "Outputs").
   reference by object name to the policy's numeric ID
   (`networkFirewallPolicyId`), while Terraform records `firewall_policy` as
   the policy's name; an association's `firewall_policy` cannot change in
-  place. The name is what the live offramp run adopted with no change.
+  place. The name is what the live gtfo run adopted with no change.
   Config Connector retries an association or rule until the policy exists.
 - **The target network is a self link.** Terraform records
   `attachment_target` as the network's self link whatever form it was given;

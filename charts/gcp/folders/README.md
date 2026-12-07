@@ -97,8 +97,8 @@ resource_ids:
 
 The number becomes that Folder's `spec.resourceID`, and Config Connector
 acquires the folder instead of creating one. A key that names no Folder of
-the chart is refused. Empty (the default) creates new folders. The offramp
-converter fills it from the Terraform state (`google_folder.folders["prod"]`
+the chart is refused. Empty (the default) creates new folders. gtfo
+fills it from the Terraform state (`google_folder.folders["prod"]`
 has `folder_id`). Do not change it once the folder is adopted: `resourceID`
 is immutable.
 
