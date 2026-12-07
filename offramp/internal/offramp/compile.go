@@ -47,6 +47,10 @@ func Compile(spec *ChartSpec, dir string) error {
 			"hfl.dev/source-resources":    strconv.Itoa(len(spec.Source.Addresses)),
 		},
 	}
+	if spec.Fleet != nil {
+		chart["annotations"].(map[string]any)["hfl.dev/source-instances"] = strconv.Itoa(len(spec.Fleet.Instances))
+		chart["annotations"].(map[string]any)["hfl.dev/source-flavor"] = spec.Fleet.Flavor
+	}
 	b, err := yaml.Marshal(chart)
 	if err != nil {
 		return err
@@ -88,12 +92,29 @@ func Compile(spec *ChartSpec, dir string) error {
 	for _, r := range spec.Resources {
 		nameDefaults[r.ID] = r.NameDefault
 	}
+	locals := map[string]SpecLocal{}
+	for _, l := range spec.Locals {
+		locals[l.Name] = l
+	}
 	for _, r := range spec.Resources {
-		t, err := template(r.Object, nameDefaults)
+		c := tctx{root: ".", chart: spec.Chart.Name, locals: locals}
+		if r.ForEach != "" {
+			c.root = "$."
+		}
+		t, err := c.template(r.Object, nameDefaults)
 		if err != nil {
 			return fmt.Errorf("%s: %w", r.ID, err)
 		}
+		switch {
+		case r.ForEach != "":
+			t = []byte(fmt.Sprintf("{{- range $key, $each := .Values.%s }}\n---\n%s{{- end }}\n", r.ForEach, t))
+		case r.When != "":
+			t = []byte(fmt.Sprintf("{{- if .Values.%s }}\n%s{{- end }}\n", r.When, t))
+		}
 		files[filepath.Join("templates", r.ID+".yaml")] = append([]byte(header("#")), t...)
+	}
+	if len(spec.Locals) > 0 {
+		files[filepath.Join("templates", "_helpers.tpl")] = []byte(tplHeader() + regionShortHelper(spec.Chart.Name))
 	}
 
 	if b, err = yaml.Marshal(spec); err != nil {
@@ -102,6 +123,19 @@ func Compile(spec *ChartSpec, dir string) error {
 	files["chartspec.yaml"] = append([]byte("# The ChartSpec this chart was compiled from. Edit this, not the templates,\n# and compile again.\n"), b...)
 	files[".helmignore"] = []byte("chartspec.yaml\nverify.md\n")
 	files["README.md"] = []byte(readme(spec))
+	if spec.Fleet != nil {
+		files[".helmignore"] = []byte("chartspec.yaml\nverify.md\ninstances/\n")
+		if err := os.MkdirAll(filepath.Join(dir, "instances"), 0o755); err != nil {
+			return err
+		}
+		for _, in := range spec.Fleet.Instances {
+			y, err := yaml.Marshal(instanceValues(spec, in))
+			if err != nil {
+				return err
+			}
+			files[filepath.Join("instances", in.Name+".yaml")] = append([]byte(header("#")+"# The values that render instance "+in.Name+" ("+in.State+") exactly.\n"), y...)
+		}
+	}
 
 	for name, data := range files {
 		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
@@ -109,6 +143,15 @@ func Compile(spec *ChartSpec, dir string) error {
 		}
 	}
 	return nil
+}
+
+// tplHeader is header as template comments, for a .tpl file.
+func tplHeader() string {
+	var b strings.Builder
+	for _, l := range strings.Split(strings.TrimSuffix(header(""), "\n"), "\n") {
+		b.WriteString("{{/*" + l + " */}}\n")
+	}
+	return b.String()
 }
 
 func header(c string) string {
@@ -129,7 +172,7 @@ func valuesYAML(spec *ChartSpec) []byte {
 	for _, v := range orderedValues(spec) {
 		if v.Tier != tier {
 			tier = v.Tier
-			fmt.Fprintf(&b, "\n# --- %s ---\n", map[string]string{TierPlacement: "Standard placement block (Bundt fills these from the StackInstance)", TierKnob: "Knobs", TierAdoption: "Adoption", TierOverride: "Overrides (escape hatches)"}[tier])
+			fmt.Fprintf(&b, "\n# --- %s ---\n", map[string]string{TierPlacement: "Standard placement block (Bundt fills these from the StackInstance)", TierKnob: "Knobs", TierInput: "Inputs (wired from upstream StackInstances)", TierAdoption: "Adoption", TierOverride: "Overrides (escape hatches)"}[tier])
 		}
 		fmt.Fprintf(&b, "\n# %s", v.Description)
 		if v.Identity {
@@ -143,7 +186,7 @@ func valuesYAML(spec *ChartSpec) []byte {
 }
 
 func orderedValues(spec *ChartSpec) []SpecValue {
-	rank := map[string]int{TierPlacement: 0, TierKnob: 1, TierAdoption: 2, TierOverride: 3}
+	rank := map[string]int{TierPlacement: 0, TierKnob: 1, TierInput: 2, TierAdoption: 3, TierOverride: 4}
 	vs := append([]SpecValue(nil), spec.Values...)
 	sort.SliceStable(vs, func(i, j int) bool { return rank[vs[i].Tier] < rank[vs[j].Tier] })
 	return vs
@@ -173,6 +216,18 @@ func valuesSchema(spec *ChartSpec) map[string]any {
 		if v.Type == "integer" || v.Type == "number" {
 			p["type"] = []any{"integer", "number"}
 		}
+		if len(v.ItemFields) > 0 || v.Evidence == "count" || v.Evidence == "for_each" {
+			item := map[string]any{"type": "object", "additionalProperties": false, "properties": itemProps(v.ItemFields)}
+			if v.Type == "array" {
+				p["items"] = item
+			} else {
+				p["additionalProperties"] = item
+			}
+		}
+		if v.Evidence == "varies" {
+			// An instance may leave the field unset.
+			p["type"] = append(schemaTypes(p["type"]), "null")
+		}
 		props[v.Name] = p
 		required = append(required, v.Name)
 	}
@@ -185,16 +240,53 @@ func valuesSchema(spec *ChartSpec) map[string]any {
 	}
 }
 
+func itemProps(fields map[string]string) map[string]any {
+	out := map[string]any{}
+	for k, t := range fields {
+		out[k] = map[string]any{"type": append(schemaTypes(t), "null")}
+	}
+	return out
+}
+
+func schemaTypes(t any) []any {
+	switch x := t.(type) {
+	case []any:
+		return append([]any(nil), x...)
+	case string:
+		if x == "integer" || x == "number" {
+			return []any{"integer", "number"}
+		}
+		return []any{x}
+	}
+	return nil
+}
+
 var nameRE = regexp.MustCompile(`^\$\{name\.([^}]+)\}$`)
 
 var adoptRE = regexp.MustCompile(`^\$\{resourceIds\.([^}]+)\}$`)
 
 var valueRefRE = regexp.MustCompile(`\$\{values\.([A-Za-z0-9_]+)\}`)
 
+// tctx is where a template's expressions read from: root is "." in a
+// plain template and "$." inside a range.
+type tctx struct {
+	root, chart string
+	locals      map[string]SpecLocal
+}
+
+var defaultCtx = tctx{root: "."}
+
+// exprRefRE matches a reference a ChartSpec string may hold.
+var exprRefRE = regexp.MustCompile(`\$\{(values|locals|each)\.([A-Za-z0-9_]+)\}`)
+
 // template turns a resource into a Helm template: the object as YAML, with
 // each bound field replaced by a Go template expression rendering JSON
 // (valid YAML in flow style), so types survive.
 func template(obj map[string]any, nameDefaults map[string]string) ([]byte, error) {
+	return defaultCtx.template(obj, nameDefaults)
+}
+
+func (c tctx) template(obj map[string]any, nameDefaults map[string]string) ([]byte, error) {
 	exprs := map[string]string{}
 	n := 0
 	token := func(expr string) string {
@@ -214,9 +306,9 @@ func template(obj map[string]any, nameDefaults map[string]string) ([]byte, error
 					if k == mergeKey {
 						continue
 					}
-					parts = append(parts, strconv.Quote(k), stringExpr(str(t[k])))
+					parts = append(parts, strconv.Quote(k), c.stringExpr(str(t[k])))
 				}
-				return token(fmt.Sprintf("{{ toJson (merge (dict %s) (.Values.%s | default dict)) }}", strings.Join(parts, " "), name))
+				return token(fmt.Sprintf("{{ toJson (merge (dict %s) (%sValues.%s | default dict)) }}", strings.Join(parts, " "), c.root, name))
 			}
 			for k, x := range t {
 				t[k] = walk(x)
@@ -229,23 +321,29 @@ func template(obj map[string]any, nameDefaults map[string]string) ([]byte, error
 			return t
 		case string:
 			if m := nameRE.FindStringSubmatch(t); m != nil {
-				return token(fmt.Sprintf("{{ index (.Values.names | default dict) %q | default %s | toJson }}", m[1], stringExpr(nameDefaults[m[1]])))
+				return token(fmt.Sprintf("{{ index (%sValues.names | default dict) %q | default %s | toJson }}", c.root, m[1], c.stringExpr(nameDefaults[m[1]])))
 			}
 			if m := adoptRE.FindStringSubmatch(t); m != nil {
-				return token(fmt.Sprintf("{{ with index (.Values.resourceIds | default dict) %q }}{{ toJson . }}{{ end }}", m[1]))
+				return token(fmt.Sprintf("{{ with index (%sValues.resourceIds | default dict) %q }}{{ toJson . }}{{ end }}", c.root, m[1]))
 			}
-			if !strings.Contains(t, "${values.") {
+			if !exprRefRE.MatchString(t) {
 				return t
 			}
-			if m := valueRefRE.FindStringSubmatch(t); m != nil && m[0] == t {
-				return token(fmt.Sprintf("{{ toJson .Values.%s }}", m[1]))
+			if m := exprRefRE.FindStringSubmatch(t); m != nil && m[0] == t {
+				switch {
+				case m[1] == "values":
+					return token(fmt.Sprintf("{{ toJson %s }}", c.ref(m[1], m[2])))
+				case m[1] == "each" && m[2] != "key":
+					return token(fmt.Sprintf("{{ toJson %s }}", c.ref(m[1], m[2])))
+				}
+				return token(fmt.Sprintf("{{ %s | toString | toJson }}", c.ref(m[1], m[2])))
 			}
-			return token(fmt.Sprintf("{{ %s | toJson }}", stringExpr(t)))
+			return token(fmt.Sprintf("{{ %s | toJson }}", c.stringExpr(t)))
 		}
 		return v
 	}
-	c := walk(deepCopy(obj))
-	b, err := yaml.Marshal(c)
+	cp := walk(deepCopy(obj))
+	b, err := yaml.Marshal(cp)
 	if err != nil {
 		return nil, err
 	}
@@ -259,10 +357,27 @@ func template(obj map[string]any, nameDefaults map[string]string) ([]byte, error
 	return []byte(s), nil
 }
 
+// ref is the template expression a reference reads.
+func (c tctx) ref(kind, name string) string {
+	switch kind {
+	case "each":
+		if name == "key" {
+			return "$key"
+		}
+		return "$each." + name
+	case "locals":
+		l := c.locals[name]
+		return fmt.Sprintf("(include %q $.Values.%s)", c.chart+"."+l.Fn, l.Arg)
+	}
+	return c.root + "Values." + name
+}
+
 // stringExpr is a template pipeline producing the string, interpolations
 // included: (print "projects/" .Values.projectId "/x").
-func stringExpr(s string) string {
-	idx := valueRefRE.FindAllStringSubmatchIndex(s, -1)
+func stringExpr(s string) string { return defaultCtx.stringExpr(s) }
+
+func (c tctx) stringExpr(s string) string {
+	idx := exprRefRE.FindAllStringSubmatchIndex(s, -1)
 	if len(idx) == 0 {
 		return strconv.Quote(s)
 	}
@@ -272,7 +387,7 @@ func stringExpr(s string) string {
 		if m[0] > last {
 			parts = append(parts, strconv.Quote(s[last:m[0]]))
 		}
-		parts = append(parts, "(.Values."+s[m[2]:m[3]]+" | toString)")
+		parts = append(parts, "("+c.ref(s[m[2]:m[3]], s[m[4]:m[5]])+" | toString)")
 		last = m[1]
 	}
 	if last < len(s) {
@@ -321,11 +436,49 @@ func readme(spec *ChartSpec) string {
 			}
 		}
 	}
+	if spec.Fleet != nil {
+		fleetReadme(&b, spec)
+	}
 	b.WriteString("\n## Source\n\n")
 	for _, a := range spec.Source.Addresses {
 		fmt.Fprintf(&b, "- `%s`\n", a)
 	}
 	return b.String()
+}
+
+// fleetReadme describes what a fleet of states showed.
+func fleetReadme(b *strings.Builder, spec *ChartSpec) {
+	fl := spec.Fleet
+	fmt.Fprintf(b, "\n## Fleet\n\nComposed from %d instances of one root module (flavor `%s`, grouped by %s). The defaults are instance `%s`'s; `instances/<name>.yaml` renders each instance exactly.\n\n| Instance | State | Tool | Form |\n| --- | --- | --- | --- |\n", len(fl.Instances), fl.Flavor, fl.Grouping, fl.Reference)
+	for _, in := range fl.Instances {
+		fmt.Fprintf(b, "| `%s` | `%s` | %s %s | %s |\n", in.Name, in.State, orDefault(in.Tool, "unknown"), in.TerraformVersion, in.Form)
+	}
+	if len(fl.Shapes) > 0 {
+		b.WriteString("\n### Resources whose count differs\n\n| Resource | Terraform | Shape | Value |\n| --- | --- | --- | --- |\n")
+		for _, s := range fl.Shapes {
+			fmt.Fprintf(b, "| `%s` | `%s` | %s | `%s` |\n", s.Resource, s.Address, s.Shape, s.Value)
+		}
+	}
+	b.WriteString("\n### Fields\n\nEvery field that is not simply the same in every instance:\n\n| Resource | Field | Bucket | Value or template |\n| --- | --- | --- | --- |\n")
+	for _, f := range fl.Fields {
+		if f.Bucket == BucketConstant && f.Template == "" && f.Value == "" {
+			continue
+		}
+		bind := f.Value
+		if f.Template != "" {
+			bind = f.Template
+		}
+		if bind != "" {
+			bind = "`" + bind + "`"
+		}
+		fmt.Fprintf(b, "| %s | `%s` | %s | %s |\n", orDefault(f.Resource, "(values)"), f.Path, f.Bucket, bind)
+	}
+	if len(spec.Questions) > 0 {
+		b.WriteString("\n### Questions\n\n")
+		for _, q := range spec.Questions {
+			fmt.Fprintf(b, "- **%s** (`%s`, default `%s`): %s\n", q.Kind, q.ID, q.Default, q.Text)
+		}
+	}
 }
 
 // Verification is Verify's result.
@@ -376,8 +529,14 @@ func Verify(spec *ChartSpec, dir string, objs []*Object) *Verification {
 		b = append(b, w.Object)
 	}
 	v.Differences = append(Compare(a, b), metaDiffs(a, b)...)
+	v.Collisions, v.Err = collisions(spec, dir)
+	return v
+}
 
-	// Collisions.
+// collisions renders three new instances into one project and lists the
+// identities they share.
+func collisions(spec *ChartSpec, dir string) ([]string, string) {
+	var out []string
 	seen := map[string]int{}
 	for i, m := range []string{"zqa", "zqb", "zqc"} {
 		// A new instance: its own codeName and names, no adopted IDs; its
@@ -405,8 +564,7 @@ func Verify(spec *ChartSpec, dir string, objs []*Object) *Verification {
 		}
 		objs, err := renderChart(dir, spec.Chart.Name, "", vals)
 		if err != nil {
-			v.Err = "collision render: " + err.Error()
-			return v
+			return out, "collision render: " + err.Error()
 		}
 		for _, o := range objs {
 			seen[scopedIdentity(o)]++
@@ -414,10 +572,10 @@ func Verify(spec *ChartSpec, dir string, objs []*Object) *Verification {
 	}
 	for _, id := range sortedKeys(seen) {
 		if seen[id] > 1 {
-			v.Collisions = append(v.Collisions, id)
+			out = append(out, id)
 		}
 	}
-	return v
+	return out, ""
 }
 
 // metaDiffs compares what adoption also writes outside spec: labels (the

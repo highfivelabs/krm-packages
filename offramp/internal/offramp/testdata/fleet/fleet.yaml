@@ -1,0 +1,23 @@
+# The fleet: every state of the app-stack root module, with the module's
+# source and ref.
+instances:
+  - name: alpha
+    state: alpha.tfstate
+    source: git::https://git.example.com/platform/app-stack.git?ref=v1.4.0
+    environment: prod
+  - name: bravo
+    state: bravo.tfstate
+    source: git::https://git.example.com/platform/app-stack.git?ref=v1.4.0
+    environment: prod
+  - name: charlie
+    state: charlie.terraform-1.5.4.show.json
+    source: git::https://git.example.com/platform/app-stack.git?ref=v1.4.0
+    environment: staging
+  - name: delta
+    state: delta.opentofu-1.13.11.show.json
+    source: git::https://git.example.com/platform/app-stack.git?ref=v1.4.0
+    environment: staging
+  - name: echo
+    state: echo.tfstate
+    source: git::https://git.example.com/platform/app-stack.git?ref=v1.3.0
+    environment: prod

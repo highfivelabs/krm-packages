@@ -36,6 +36,14 @@ type ChartSpec struct {
 	Resources  []SpecRes     `json:"resources"`
 	Outputs    []SpecOutput  `json:"outputs,omitempty"`
 	Findings   []SpecFinding `json:"findings,omitempty"`
+	// Locals are helper results templates may use (${locals.<name>}):
+	// the region's short name. Fleet mode only.
+	Locals []SpecLocal `json:"locals,omitempty"`
+	// Fleet is the evidence a fleet of states gave (fleet.go).
+	Fleet *SpecFleet `json:"fleet,omitempty"`
+	// Questions are what the composer could not settle from the evidence,
+	// for the customer (or the agent loop, BND-61) to answer.
+	Questions []SpecQuestion `json:"questions,omitempty"`
 }
 
 type SpecMeta struct {
@@ -67,6 +75,7 @@ const (
 	TierKnob      = "knob"      // a field two real instances would set differently
 	TierAdoption  = "adoption"  // how Bundt holds the objects (deletion policy)
 	TierOverride  = "override"  // escape hatches: replace a convention outright
+	TierInput     = "input"     // a reference out of the chart, wired from an upstream StackInstance
 )
 
 // SpecValue is one chart value. Default is what the state holds, so the
@@ -82,6 +91,13 @@ type SpecValue struct {
 	Identity bool `json:"identity,omitempty"`
 	// Uses counts the fields the value binds; 0 means exposed but unused.
 	Uses int `json:"uses"`
+	// Evidence says why a fleet chart exposes the value: varies (instances
+	// set it differently), constant (the same everywhere, a suggested
+	// knob), count or for_each (a list of resources), toggle (a resource
+	// some instances have), house-rule (placement).
+	Evidence string `json:"evidence,omitempty"`
+	// ItemFields are a list value's element fields and their types.
+	ItemFields map[string]string `json:"itemFields,omitempty"`
 }
 
 // SpecRes is one resource: a normalized object whose bound fields hold
@@ -97,6 +113,13 @@ type SpecRes struct {
 	// ${name.<id>}, and so does every reference to it inside the chart.
 	NameDefault string         `json:"nameDefault,omitempty"`
 	Object      map[string]any `json:"object"`
+	// Address is the Terraform resource block it comes from (fleet mode).
+	Address string `json:"address,omitempty"`
+	// ForEach names a list value: the resource renders once per element,
+	// and its object may hold ${each.key} and ${each.<field>}.
+	ForEach string `json:"forEach,omitempty"`
+	// When names a boolean value: the resource renders only when it holds.
+	When string `json:"when,omitempty"`
 }
 
 // SpecOutput is a CEL expression over resources (by hfl.dev/id) and inputs,

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hfl.dev/schemas/composer/chartspec.v1alpha1.json",
   "title": "ChartSpec",
-  "description": "What the Bundt chart composer compiles into a Helm chart. Agents write or edit a ChartSpec, never templates. A field bound to a value holds ${values.<name>}: the whole string takes the value with its type; inside a longer string it interpolates. A labels map may hold \"$merge\": \"${values.labels}\". A cloud-assigned resource ID holds ${resourceIds.<resource id>}. A resource's name, and every reference to it inside the chart, holds ${name.<resource id>}: its nameDefault unless the names value overrides it.",
+  "description": "What the Bundt chart composer compiles into a Helm chart. Agents write or edit a ChartSpec, never templates. A field bound to a value holds ${values.<name>}: the whole string takes the value with its type; inside a longer string it interpolates. A labels map may hold \"$merge\": \"${values.labels}\". A cloud-assigned resource ID holds ${resourceIds.<resource id>}. A resource's name, and every reference to it inside the chart, holds ${name.<resource id>}: its nameDefault unless the names value overrides it. A fleet chart may hold ${locals.<name>} (a helper's result, such as the region's short name) and, in a resource with forEach, ${each.key} and ${each.<field>}.",
   "type": "object",
   "additionalProperties": false,
   "required": ["apiVersion", "kind", "metadata", "source", "chart", "values", "resources"],
@@ -20,7 +20,7 @@
       "additionalProperties": false,
       "required": ["kind"],
       "properties": {
-        "kind": { "enum": ["terraform-state", "intent", "working-set", "chart"] },
+        "kind": { "enum": ["terraform-state", "terraform-fleet", "intent", "working-set", "chart"] },
         "state": { "type": "string" },
         "tool": { "enum": ["terraform", "opentofu"] },
         "form": { "enum": ["state", "show-json"] },
@@ -47,12 +47,14 @@
         "required": ["name", "tier", "type", "default", "description", "uses"],
         "properties": {
           "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
-          "tier": { "enum": ["placement", "knob", "adoption", "override"] },
+          "tier": { "enum": ["placement", "knob", "input", "adoption", "override"] },
           "type": { "enum": ["string", "integer", "number", "boolean", "object", "array"] },
           "default": {},
           "description": { "type": "string", "minLength": 1 },
           "identity": { "type": "boolean" },
-          "uses": { "type": "integer", "minimum": 0 }
+          "uses": { "type": "integer", "minimum": 0 },
+          "evidence": { "enum": ["varies", "constant", "count", "for_each", "toggle", "house-rule", "computed"], "description": "Why a fleet chart exposes the value." },
+          "itemFields": { "type": "object", "additionalProperties": { "type": "string" }, "description": "A list value's element fields and their JSON types." }
         }
       },
       "allOf": [
@@ -78,6 +80,9 @@
           "stateful": { "type": "boolean" },
           "identityFields": { "type": "array", "items": { "type": "string" } },
           "nameDefault": { "type": "string", "description": "The name when the names value does not override it; metadata.name and references inside the chart hold ${name.<id>}." },
+          "address": { "type": "string", "description": "The Terraform resource block it comes from (fleet mode)." },
+          "forEach": { "type": "string", "description": "A list value: the resource renders once per element; its object may hold ${each.key} and ${each.<field>}." },
+          "when": { "type": "string", "description": "A boolean value: the resource renders only when it is true." },
           "object": {
             "type": "object",
             "required": ["apiVersion", "kind", "metadata"]
@@ -106,6 +111,123 @@
         "properties": {
           "resource": { "type": "string" },
           "reason": { "type": "string" }
+        }
+      }
+    },
+    "locals": {
+      "description": "Helper results templates may hold as ${locals.<name>}: regionShort is the region's short name (us-east4 is use4).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "fn", "arg"],
+        "properties": {
+          "name": { "type": "string" },
+          "fn": { "enum": ["regionShort"] },
+          "arg": { "type": "string" }
+        }
+      }
+    },
+    "fleet": {
+      "description": "What a fleet of states of one root module showed: the flavor, every instance with the values that render it, resources whose count differs, and each field's bucket.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["flavor", "grouping", "minInstances", "reference", "instances", "fields"],
+      "properties": {
+        "flavor": { "type": "string" },
+        "grouping": { "enum": ["source", "fingerprint"] },
+        "source": { "type": "string" },
+        "ref": { "type": "string" },
+        "minInstances": { "type": "integer", "minimum": 1 },
+        "reference": { "type": "string" },
+        "instances": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "state", "values"],
+            "properties": {
+              "name": { "type": "string" },
+              "state": { "type": "string" },
+              "tool": { "enum": ["terraform", "opentofu"] },
+              "form": { "enum": ["state", "show-json"] },
+              "terraformVersion": { "type": "string" },
+              "values": { "type": "object" }
+            }
+          }
+        },
+        "shapes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["resource", "address", "shape", "value", "counts"],
+            "properties": {
+              "resource": { "type": "string" },
+              "address": { "type": "string" },
+              "shape": { "enum": ["list", "map", "toggle"] },
+              "value": { "type": "string" },
+              "counts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+            }
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "bucket", "distinct"],
+            "properties": {
+              "resource": { "type": "string" },
+              "path": { "type": "string" },
+              "bucket": { "enum": ["constant", "varies", "derived", "computed", "reference"] },
+              "value": { "type": "string" },
+              "template": { "type": "string" },
+              "distinct": { "type": "integer", "minimum": 0 },
+              "providerFills": { "type": "boolean" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "questions": {
+      "description": "What the composer could not settle from the evidence, for the customer (or the agent loop) to answer.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "text", "options", "default"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["constants", "derived", "provider-fills", "drift"] },
+          "text": { "type": "string" },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path"],
+              "properties": {
+                "resource": { "type": "string" },
+                "path": { "type": "string" },
+                "value": {},
+                "template": { "type": "string" }
+              }
+            }
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "label"],
+              "properties": { "value": { "type": "string" }, "label": { "type": "string" } }
+            }
+          },
+          "default": { "type": "string" }
         }
       }
     }
