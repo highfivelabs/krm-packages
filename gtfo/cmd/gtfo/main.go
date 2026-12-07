@@ -14,6 +14,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -71,6 +72,8 @@ func usage() {
   gtfo names   --assets FILE      (full resource names for config-connector export)
   gtfo compare A.yaml B.yaml      (exit 1 when they differ)
   gtfo compose --kcc DIR --state FILE --out DIR [--single NAME] [--call C]... [--prefix P --env E --code-name M --version V]
+  gtfo compose --kcc DIR (--fleet MANIFEST | --state FILE --state FILE...) --out DIR [--provider-schema FILE]... [--min-instances N] [--single NAME] [--call C]...
+  gtfo compose --kcc DIR [--fleet MANIFEST | --state FILE...] --source MODULE_DIR --out DIR   (the module's source as evidence; with no states, from the source alone)
                      (author a chart per call from the state: ChartSpec, chart, and a zero-diff check; exit 1 when one is not proven)`)
 	os.Exit(2)
 }
@@ -407,12 +410,17 @@ func cmdSynth(args []string) error {
 
 func cmdCompose(args []string) (int, error) {
 	fs := flag.NewFlagSet("compose", flag.ExitOnError)
-	var kccDir, statePath string
-	var calls, crds multiFlag
+	var kccDir, fleet, source string
+	var calls, crds, states, schemas multiFlag
+	var minInstances int
 	var o gtfo.ComposeStateOptions
 	fs.StringVar(&kccDir, "kcc", "", "a Config Connector checkout (config/crds/resources and config/servicemappings)")
 	fs.Var(&crds, "crds", "a directory of config-connector-extensions CRDs (its config/crds), for the kinds Config Connector lacks (repeatable; default: the catalog's crds/config-connector-extensions)")
-	fs.StringVar(&statePath, "state", "", "a Terraform state, format 4 (terraform state pull)")
+	fs.Var(&states, "state", "a Terraform or OpenTofu state (raw, or show -json); repeat it for a fleet: every state of one root module")
+	fs.StringVar(&fleet, "fleet", "", "a fleet manifest: every state of one root module, with its module source and ref (docs/compose.md)")
+	fs.Var(&schemas, "provider-schema", "`terraform providers schema -json` (or tofu's) output, telling computed fields (fleet mode; repeatable)")
+	fs.StringVar(&source, "source", "", "the root module's source directory (its .tf files), read as evidence beside the states; with no --state or --fleet, the chart is composed from the source alone")
+	fs.IntVar(&minInstances, "min-instances", 3, "fleet mode: instances a flavor needs before a field the same in all of them counts as fixed without asking")
 	fs.StringVar(&o.Out, "out", "", "output directory: one chart per directory")
 	fs.StringVar(&o.Single, "single", "", "compose the whole state into one chart with this name")
 	fs.Var(&calls, "call", "compose only this root module call (repeatable; root for the root module)")
@@ -421,15 +429,25 @@ func cmdCompose(args []string) (int, error) {
 	fs.StringVar(&o.CodeName, "codeName", "", "the stack codename the names start with (default: derived from the names)")
 	fs.StringVar(&o.Version, "version", "0.1.0", "the charts' version")
 	fs.Parse(args)
-	if kccDir == "" || statePath == "" || o.Out == "" {
-		return 0, fmt.Errorf("--kcc, --state and --out are required")
+	if kccDir == "" || len(states) == 0 && fleet == "" && source == "" || o.Out == "" {
+		return 0, fmt.Errorf("--kcc, --state (or --fleet, or --source) and --out are required")
 	}
 	o.Calls = calls
-	o.StatePath = statePath
 	k, err := loadKCC(kccDir, crds)
 	if err != nil {
 		return 0, err
 	}
+	var mod *gtfo.Module
+	if source != "" {
+		if mod, err = gtfo.ReadModule(source); err != nil {
+			return 0, err
+		}
+	}
+	if fleet != "" || len(states) > 1 || mod != nil {
+		return composeFleet(k, fleet, states, schemas, minInstances, mod, o)
+	}
+	statePath := states[0]
+	o.StatePath = statePath
 	st, err := gtfo.ReadState(statePath)
 	if err != nil {
 		return 0, err
@@ -450,6 +468,66 @@ func cmdCompose(args []string) (int, error) {
 			bad++
 		}
 		fmt.Printf("%-40s %3d resources %3d values  diff %d  collisions %d  %s\n", c.Spec.Chart.Name, len(c.Spec.Resources), len(c.Spec.Values), len(c.Verify.Differences), len(c.Verify.Collisions), mark)
+	}
+	return bad, nil
+}
+
+// composeFleet composes one chart per flavor of a fleet of states.
+func composeFleet(k *gtfo.KCC, manifest string, states, schemas []string, minInstances int, mod *gtfo.Module, o gtfo.ComposeStateOptions) (int, error) {
+	var insts []*gtfo.FleetInstance
+	var err error
+	switch {
+	case manifest == "" && len(states) == 0:
+		// The source alone: representative inputs, evaluated.
+	case manifest != "":
+		if len(states) > 0 {
+			return 0, fmt.Errorf("give --fleet or --state, not both")
+		}
+		insts, err = gtfo.ReadFleetManifest(manifest)
+	default:
+		insts, err = gtfo.FleetFromStates(states)
+	}
+	if err != nil {
+		return 0, err
+	}
+	opt := gtfo.FleetOptions{Out: o.Out, Single: o.Single, Calls: o.Calls, Prefix: o.Prefix, Environment: o.Environment, Version: o.Version, MinInstances: minInstances}
+	if len(schemas) > 0 {
+		if opt.Schema, err = gtfo.LoadProviderSchema(schemas); err != nil {
+			return 0, err
+		}
+	}
+	if o.CodeName != "" {
+		return 0, fmt.Errorf("--codeName names one instance: give each instance's codeName in the fleet manifest")
+	}
+	var r *gtfo.FleetResult
+	switch {
+	case mod != nil && insts == nil:
+		r, err = gtfo.ComposeFromSource(mod, k, opt)
+	default:
+		opt.Source = mod
+		r, err = gtfo.ComposeFleet(insts, k, opt)
+	}
+	if err != nil {
+		return 0, err
+	}
+	if err := os.WriteFile(filepath.Join(o.Out, "report.md"), []byte(gtfo.FleetReport(r)), 0o644); err != nil {
+		return 0, err
+	}
+	b, err := json.MarshalIndent(r.Summary(), "", "  ")
+	if err != nil {
+		return 0, err
+	}
+	if err := os.WriteFile(filepath.Join(o.Out, "fleet.json"), append(b, '\n'), 0o644); err != nil {
+		return 0, err
+	}
+	bad := 0
+	for _, c := range r.Charts {
+		mark := "ok"
+		if !c.Verify.OK() {
+			mark = "NOT PROVEN"
+			bad++
+		}
+		fmt.Printf("%-40s %2d instances %3d resources %3d values %2d questions  %s\n", c.Spec.Chart.Name, len(c.Spec.Fleet.Instances), len(c.Spec.Resources), len(c.Spec.Values), len(c.Spec.Questions), mark)
 	}
 	return bad, nil
 }
