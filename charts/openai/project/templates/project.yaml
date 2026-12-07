@@ -1,0 +1,111 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+
+The project (Project) and every object that belongs to it. Each names the
+project by fieldRefs (projectID: its status.id once it is Ready).
+*/ -}}
+{{- include "krm.names" (list $ (list "project")) -}}
+{{- $v := .Values -}}
+{{- $name := "" -}}
+{{- if index ($v.names | default dict) "project" -}}
+{{- $name = include "krm.resourceName" (list $ "project" "project" "" 0) -}}
+{{- else if $v.name -}}
+{{- $name = include "krm.cloudName" (list $ "project" $v.name 0) -}}
+{{- else -}}
+{{- fail "project: name is required: the project's name (or names.project)" -}}
+{{- end -}}
+{{- $p := include "krm.name" (list .Release.Name "project") -}}
+{{- $ref := include "krm.ref" (list "projectID" "Project" $p) -}}
+{{- $conn := include "krm.connection" $ }}
+---
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: Project
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" $p "id" "project" "adoptId" ($v.adoptId | default "")) | nindent 2 }}
+spec:
+  name: {{ $name | quote }}
+{{- with $v.geography }}
+  geography: {{ . | quote }}
+{{- end }}
+{{- with $v.residency }}
+  residency:
+{{- toYaml . | nindent 4 }}
+{{- end }}
+{{- with $v.externalKeyId }}
+  external_key_id: {{ . | quote }}
+{{- end }}
+{{- with $conn }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- range $key := keys ($v.users | default dict) | sortAlpha }}
+{{- $u := index $v.users $key }}
+---
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: ProjectUser
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "user" $key)) "id" (printf "user-%s" $key)) | nindent 2 }}
+spec:
+{{- with $u.userId }}
+  user_id: {{ . | quote }}
+{{- end }}
+{{- with $u.email }}
+  email: {{ . | quote }}
+{{- end }}
+  role: {{ $u.role | quote }}
+  fieldRefs:
+{{- $ref | nindent 4 }}
+{{- with $conn }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- range $key := keys ($v.groups | default dict) | sortAlpha }}
+{{- $g := index $v.groups $key }}
+---
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: ProjectGroup
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "group" $key)) "id" (printf "group-%s" $key)) | nindent 2 }}
+spec:
+  group_id: {{ $g.groupId | quote }}
+  role: {{ $g.role | quote }}
+  fieldRefs:
+{{- $ref | nindent 4 }}
+{{- with $conn }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- range $key := keys ($v.serviceAccounts | default dict) | sortAlpha }}
+{{- $sa := index $v.serviceAccounts $key | default dict }}
+{{- if and $sa.createServiceAccountOnly $sa.expiresInSeconds }}
+{{- fail (printf "project: serviceAccounts.%s: expiresInSeconds is for the first API key, and createServiceAccountOnly makes none" $key) }}
+{{- end }}
+---
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: ProjectServiceAccount
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "service-account" $key)) "id" (printf "service-account-%s" $key) "adoptId" ($sa.adoptId | default "")) | nindent 2 }}
+spec:
+  name: {{ include "krm.cloudName" (list $ "service account" $key 0) | quote }}
+{{- if not (kindIs "invalid" $sa.createServiceAccountOnly) }}
+  create_service_account_only: {{ $sa.createServiceAccountOnly }}
+{{- end }}
+{{- with $sa.expiresInSeconds }}
+  expires_in_seconds: {{ . | int64 }}
+{{- end }}
+{{- with $sa.spendLimitCents }}
+  spend_limit:
+    threshold_amount: {{ . | int64 }}
+    currency: USD
+    interval: month
+{{- end }}
+{{- if not $sa.createServiceAccountOnly }}
+  writeSecretRef:
+    name: {{ $sa.secretName | default (include "krm.name" (list $.Release.Name $key "api-key")) | quote }}
+{{- end }}
+  fieldRefs:
+{{- $ref | nindent 4 }}
+{{- with $conn }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}

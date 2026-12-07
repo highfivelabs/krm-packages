@@ -1,0 +1,185 @@
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: service.anthropic.hfl.dev/v1alpha1
+kind: ServiceAccount
+metadata:
+  name: full-service-account-api
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "service-account-api"
+spec:
+  name: "api"
+  description: "The API's calls to Claude."
+  organization_role: "developer"
+  connectionRef:
+    name: "anthropic-admin"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: service.anthropic.hfl.dev/v1alpha1
+kind: ServiceAccount
+metadata:
+  name: full-service-account-worker
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "service-account-worker"
+    krm.hfl.dev/adopt-id: "svcacct_01DDDD"
+spec:
+  name: "worker"
+  connectionRef:
+    name: "anthropic-admin"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: Workspace
+metadata:
+  name: full-workspace
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "workspace"
+spec:
+  name: "app-prd"
+  display_color: "#1f6feb"
+  tags:
+    "env": "prd"
+    "team": "platform"
+  data_residency:
+    allowed_inference_geos:
+    - us
+    default_inference_geo: us
+    workspace_geo: us
+  connectionRef:
+    name: "anthropic-admin"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: WorkspaceMember
+metadata:
+  name: full-member-alice
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "member-alice"
+spec:
+  user_id: "user_01AAAA"
+  workspace_role: "workspace_admin"
+  fieldRefs:
+    workspaceId:
+      kind: Workspace
+      name: full-workspace
+  connectionRef:
+    name: "anthropic-admin"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: WorkspaceMember
+metadata:
+  name: full-member-bob-example-com-ffc5c012
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "member-bob@example.com"
+spec:
+  user_id: "user_01BBBB"
+  workspace_role: "workspace_developer"
+  fieldRefs:
+    workspaceId:
+      kind: Workspace
+      name: full-workspace
+  connectionRef:
+    name: "anthropic-admin"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: WorkspaceServiceAccount
+metadata:
+  name: full-service-account-membership-api
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "service-account-membership-api"
+spec:
+  workspace_role: "workspace_developer"
+  fieldRefs:
+    workspaceId:
+      kind: Workspace
+      name: full-workspace
+    service_account_id:
+      kind: ServiceAccount
+      name: full-service-account-api
+  connectionRef:
+    name: "anthropic-admin"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: WorkspaceServiceAccount
+metadata:
+  name: full-service-account-membership-batch
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "service-account-membership-batch"
+spec:
+  workspace_role: "workspace_user"
+  service_account_id: "svcacct_01CCCC"
+  fieldRefs:
+    workspaceId:
+      kind: Workspace
+      name: full-workspace
+  connectionRef:
+    name: "anthropic-admin"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: WorkspaceServiceAccount
+metadata:
+  name: full-service-account-membership-worker
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "service-account-membership-worker"
+spec:
+  workspace_role: "workspace_restricted_developer"
+  fieldRefs:
+    workspaceId:
+      kind: Workspace
+      name: full-workspace
+    service_account_id:
+      kind: ServiceAccount
+      name: full-service-account-worker
+  connectionRef:
+    name: "anthropic-admin"

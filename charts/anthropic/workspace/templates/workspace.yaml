@@ -1,0 +1,105 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+
+The workspace (Workspace), its members (WorkspaceMember) and its service
+accounts (ServiceAccount, WorkspaceServiceAccount). Members and accounts
+name the workspace, and an account's membership names the account, by
+fieldRefs: their IDs are taken from the objects once those are Ready.
+*/ -}}
+{{- include "krm.names" (list $ (list "workspace")) -}}
+{{- $v := .Values -}}
+{{- $wsName := "" -}}
+{{- if index ($v.names | default dict) "workspace" -}}
+{{- $wsName = include "krm.resourceName" (list $ "workspace" "workspace" "" 255) -}}
+{{- else if $v.name -}}
+{{- $wsName = include "krm.cloudName" (list $ "workspace" $v.name 255) -}}
+{{- else -}}
+{{- fail "workspace: name is required: the workspace's name (or names.workspace)" -}}
+{{- end -}}
+{{- $ws := include "krm.name" (list .Release.Name "workspace") }}
+---
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: Workspace
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" $ws "id" "workspace" "adoptId" ($v.adoptId | default "")) | nindent 2 }}
+spec:
+  name: {{ $wsName | quote }}
+{{- with $v.displayColor }}
+  display_color: {{ . | quote }}
+{{- end }}
+{{- with $v.tags }}
+  tags:
+{{- range $k := keys . | sortAlpha }}
+    {{ $k | quote }}: {{ index $v.tags $k | quote }}
+{{- end }}
+{{- end }}
+{{- with $v.dataResidency }}
+  data_residency:
+{{- toYaml . | nindent 4 }}
+{{- end }}
+{{- with $v.externalKeyId }}
+  external_key_id: {{ . | quote }}
+{{- end }}
+{{- with include "krm.connection" $ }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- range $key := keys ($v.members | default dict) | sortAlpha }}
+{{- $m := index $v.members $key }}
+---
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: WorkspaceMember
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "member" $key)) "id" (printf "member-%s" $key)) | nindent 2 }}
+spec:
+  user_id: {{ $m.userId | quote }}
+  workspace_role: {{ $m.role | quote }}
+  fieldRefs:
+{{- include "krm.ref" (list "workspaceId" "Workspace" $ws) | nindent 4 }}
+{{- with include "krm.connection" $ }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- range $key := keys ($v.serviceAccounts | default dict) | sortAlpha }}
+{{- $sa := index $v.serviceAccounts $key }}
+{{- $saObj := include "krm.name" (list $.Release.Name "service-account" $key) }}
+{{- if and $sa.id $sa.adoptId }}
+{{- fail (printf "workspace: serviceAccounts.%s: set id (an account kept elsewhere) or adoptId (one to take over), not both" $key) }}
+{{- end }}
+{{- if not $sa.id }}
+---
+apiVersion: service.anthropic.hfl.dev/v1alpha1
+kind: ServiceAccount
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" $saObj "id" (printf "service-account-%s" $key) "adoptId" ($sa.adoptId | default "")) | nindent 2 }}
+spec:
+  name: {{ include "krm.cloudName" (list $ "service account" $key 255) | quote }}
+{{- with $sa.description }}
+  description: {{ . | quote }}
+{{- end }}
+{{- with $sa.organizationRole }}
+  organization_role: {{ . | quote }}
+{{- end }}
+{{- with include "krm.connection" $ }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}
+---
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: WorkspaceServiceAccount
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "service-account-membership" $key)) "id" (printf "service-account-membership-%s" $key)) | nindent 2 }}
+spec:
+  workspace_role: {{ $sa.role | quote }}
+{{- with $sa.id }}
+  service_account_id: {{ . | quote }}
+{{- end }}
+  fieldRefs:
+{{- include "krm.ref" (list "workspaceId" "Workspace" $ws) | nindent 4 }}
+{{- if not $sa.id }}
+{{- include "krm.ref" (list "service_account_id" "ServiceAccount" $saObj) | nindent 4 }}
+{{- end }}
+{{- with include "krm.connection" $ }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,40 @@
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: Workspace
+metadata:
+  name: adopt-workspace
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "adopt"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+  annotations:
+    hfl.dev/id: "workspace"
+    krm.hfl.dev/deletion-policy: abandon
+    krm.hfl.dev/reconcile-policy: observe
+    krm.hfl.dev/adopt-id: "wrkspc_01EEEE"
+spec:
+  name: "app-dev"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: WorkspaceMember
+metadata:
+  name: adopt-member-alice
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "adopt"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+  annotations:
+    hfl.dev/id: "member-alice"
+    krm.hfl.dev/deletion-policy: abandon
+    krm.hfl.dev/reconcile-policy: observe
+spec:
+  user_id: "user_01AAAA"
+  workspace_role: "workspace_admin"
+  fieldRefs:
+    workspaceId:
+      kind: Workspace
+      name: adopt-workspace

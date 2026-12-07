@@ -1,0 +1,129 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+
+The project's settings: model and hosted tool permissions, rate limits,
+data retention, the spend limit and spend alerts. Each names the project
+by fieldRefs. A settings kind is the project's own: deleting it leaves the
+setting as it was.
+*/ -}}
+{{- $v := .Values -}}
+{{- $p := include "krm.name" (list .Release.Name "project") -}}
+{{- $ref := include "krm.ref" (list "projectID" "Project" $p) -}}
+{{- $conn := include "krm.connection" $ -}}
+{{- with $v.modelPermissions }}
+---
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: ProjectModelPermissions
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "model-permissions")) "id" "model-permissions") | nindent 2 }}
+spec:
+  mode: {{ .mode | quote }}
+  model_ids:
+{{- toYaml .modelIds | nindent 4 }}
+  fieldRefs:
+{{- $ref | nindent 4 }}
+{{- with $conn }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- with $v.hostedToolPermissions }}
+---
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: ProjectHostedToolPermissions
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "hosted-tool-permissions")) "id" "hosted-tool-permissions") | nindent 2 }}
+spec:
+{{- range $tool := keys . | sortAlpha }}
+{{- with index $v.hostedToolPermissions $tool }}
+  {{ $tool }}:
+    enabled: {{ .enabled }}
+{{- end }}
+{{- end }}
+  fieldRefs:
+{{- $ref | nindent 4 }}
+{{- with $conn }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- range $id := keys ($v.rateLimits | default dict) | sortAlpha }}
+{{- $rl := index $v.rateLimits $id }}
+---
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: ProjectRateLimit
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "rate-limit" $id)) "id" (printf "rate-limit-%s" $id)) | nindent 2 }}
+spec:
+  rateLimitID: {{ $id | quote }}
+{{- range $k := keys $rl | sortAlpha }}
+  {{ $k }}: {{ index $rl $k | int64 }}
+{{- end }}
+  fieldRefs:
+{{- $ref | nindent 4 }}
+{{- with $conn }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- with $v.dataRetention }}
+---
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: ProjectDataRetention
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "data-retention")) "id" "data-retention") | nindent 2 }}
+spec:
+  retention_type: {{ . | quote }}
+  fieldRefs:
+{{- $ref | nindent 4 }}
+{{- with $conn }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- with $v.spendLimit }}
+---
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: ProjectSpendLimit
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "spend-limit")) "id" "spend-limit") | nindent 2 }}
+spec:
+  threshold_amount: {{ .thresholdCents | int64 }}
+  currency: USD
+  interval: month
+{{- with .notificationChannel }}
+  notification_channel:
+    type: email
+    recipients:
+{{- toYaml .recipients | nindent 6 }}
+{{- with .subject_prefix }}
+    subject_prefix: {{ . | quote }}
+{{- end }}
+{{- end }}
+  fieldRefs:
+{{- $ref | nindent 4 }}
+{{- with $conn }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- range $key := keys ($v.spendAlerts | default dict) | sortAlpha }}
+{{- $a := index $v.spendAlerts $key }}
+---
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: ProjectSpendAlert
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "spend-alert" $key)) "id" (printf "spend-alert-%s" $key)) | nindent 2 }}
+spec:
+  threshold_amount: {{ $a.thresholdCents | int64 }}
+  currency: USD
+  interval: month
+  notification_channel:
+    type: email
+    recipients:
+{{- toYaml $a.notificationChannel.recipients | nindent 6 }}
+{{- with $a.notificationChannel.subject_prefix }}
+    subject_prefix: {{ . | quote }}
+{{- end }}
+  fieldRefs:
+{{- $ref | nindent 4 }}
+{{- with $conn }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}

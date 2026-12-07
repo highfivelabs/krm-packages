@@ -1,0 +1,55 @@
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: service.anthropic.hfl.dev/v1alpha1
+kind: ServiceAccount
+metadata:
+  name: names-service-account-api
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "names"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "service-account-api"
+spec:
+  name: "api"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: Workspace
+metadata:
+  name: names-workspace
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "names"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "workspace"
+spec:
+  name: "Platform Production"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: workspace.anthropic.hfl.dev/v1alpha1
+kind: WorkspaceServiceAccount
+metadata:
+  name: names-service-account-membership-api
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "names"
+    app.kubernetes.io/name: workspace
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "service-account-membership-api"
+spec:
+  workspace_role: "workspace_developer"
+  fieldRefs:
+    workspaceId:
+      kind: Workspace
+      name: names-workspace
+    service_account_id:
+      kind: ServiceAccount
+      name: names-service-account-api
