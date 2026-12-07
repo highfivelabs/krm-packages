@@ -150,7 +150,7 @@ proof covers the deletion policy too. Before this, a stateful kind
 abandoned whatever the values said; now the composer writes that as an
 `abandon` entry in `deletionPolicies` for each stateful resource, so
 `deletionPolicy: delete` still keeps them, and removing an entry lets one
-go (asked in Bundt's `asks/bnd-216-1.md`, DP2).
+go (asked in Bundt's `asks/bnd-216-3.md`, DP2).
 
 ## Terraform and OpenTofu
 
