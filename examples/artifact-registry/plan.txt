@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   artifact-registry 1.0.0
   create  Stack      my-team/artifact-registry  (Template artifact-registry)
   create  Instance   my-team/dev/artifact-registry-dev  (Stack artifact-registry, Template version 1.0.0)
-  create  Component  artifact-registry-dev-docker-artifact-registry  (gcp-artifact-registry 0.1.0)
+  create  Component  artifact-registry-dev-docker-artifact-registry  (gcp-artifact-registry 0.2.0)
             create  ArtifactRegistryRepository artifact-registry-dev-docker-artifact-registry  (named docker-registry in the cloud)
             create  IAMPartialPolicy           artifact-registry-dev-docker-artifact-registry-iam
             outputs once Ready: id, name, url

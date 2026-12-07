@@ -13,3 +13,8 @@ Port of [terraform-aws-modules/terraform-aws-apigateway-v2](https://github.com/t
 - `route_response.create` and `integration.response` are refused (no ACK `RouteResponse` or `IntegrationResponse` kinds).
 - Route 53 alias records (`hosted_zone_name`, `private_zone`, `subdomains`, `subdomain_record_types`) are refused because `RecordSet` has no reference to `DomainName.status.domainNameConfigurations[0].targetDomainName`.
 - Pass `domain_name_certificate_arn` instead of creating an ACM certificate inside this chart.
+
+## Changes
+
+- **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
+- **0.1.0** (2026-11-17): the port.

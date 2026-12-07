@@ -29,6 +29,9 @@ allow_alpha: false
 # final snapshot unless skip_final_snapshot) and everything else it made.
 # ABANDON keeps them (services.k8s.aws/deletion-policy: retain).
 deletion_policy: DELETE
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # The module's variables, in alphabetical order, with its defaults.
 

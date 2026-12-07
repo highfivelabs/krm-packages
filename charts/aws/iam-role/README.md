@@ -94,6 +94,7 @@ applies (`docs/aws.md`, "Charts").
 
 ## Changes
 
+- **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.1.1** (2026-11-15): `values.schema.json` accepts Helm's `global`, which
   Helm gives a chart used as a dependency (`google-federated-role` and
   `estate-read` use this chart's document builder). Renders unchanged.

@@ -26,6 +26,9 @@ labels: {}
 # PREVENT is refused: use lock or purge_protection_enabled. Not a module
 # variable.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # The name of the Key Vault: 3 to 24 letters, digits and dashes, starting
 # with a letter. Required.

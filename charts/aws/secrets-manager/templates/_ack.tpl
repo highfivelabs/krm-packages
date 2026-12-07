@@ -45,7 +45,7 @@ ACK does not copy labels to AWS; tags are in each kind's spec, ack.tags).
 deletion_policy ABANDON keeps the AWS resource when the object is deleted
 (services.k8s.aws/deletion-policy: retain, rendered by hfl-common's
 deletion policy, which a per-resource override, deletionPolicies.<id>, and
-Bundt's overlay, global.bundt.forceAbandon, can change).
+Bundt's overlay, global.bundt.deletionPolicy, can change).
 */}}
 {{- define "ack.metadata" -}}
 name: {{ .name }}

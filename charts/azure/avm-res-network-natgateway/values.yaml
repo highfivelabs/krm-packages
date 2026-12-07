@@ -27,6 +27,9 @@ labels: {}
 # the component is deleted (ASO's reconcile-policy detach-on-delete).
 # PREVENT is refused: use lock. Not a module variable.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # A map of diagnostic settings to create on the NAT Gateway. Each: {name
 # (required by Azure), logs: [{category, category_group, enabled (true),

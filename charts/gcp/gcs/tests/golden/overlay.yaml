@@ -1,0 +1,127 @@
+---
+# Source: gcs/templates/notification.yaml
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPartialPolicy
+metadata:
+  name: overlay-topic-iam
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "overlay"
+    app.kubernetes.io/name: gcs
+    app.kubernetes.io/version: "0.5.0"
+    cost-center: "cc-1234"
+    environment: "dev"
+    hfl.dev/environment: "dev"
+    hfl.dev/team: "shop"
+    team: "shop"
+  annotations:
+    hfl.dev/id: "topic-iam"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceRef:
+    apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+    kind: PubSubTopic
+    name: overlay-topic
+  bindings:
+    - role: roles/pubsub.publisher
+      members:
+        - member: "serviceAccount:service-123@gs-project-accounts.iam.gserviceaccount.com"
+---
+# Source: gcs/templates/iam.yaml
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: overlay-iam-reader
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "overlay"
+    app.kubernetes.io/name: gcs
+    app.kubernetes.io/version: "0.5.0"
+    cost-center: "cc-1234"
+    environment: "dev"
+    hfl.dev/environment: "dev"
+    hfl.dev/team: "shop"
+    team: "shop"
+  annotations:
+    hfl.dev/id: "iam-additive-reader"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceRef:
+    apiVersion: storage.cnrm.cloud.google.com/v1beta1
+    kind: StorageBucket
+    name: overlay
+  role: "roles/storage.objectViewer"
+  member: "group:readers@example.com"
+---
+# Source: gcs/templates/notification.yaml
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: overlay-topic
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "overlay"
+    app.kubernetes.io/name: gcs
+    app.kubernetes.io/version: "0.5.0"
+    cost-center: "cc-1234"
+    environment: "dev"
+    hfl.dev/environment: "dev"
+    hfl.dev/team: "shop"
+    team: "shop"
+  annotations:
+    hfl.dev/id: "topic"
+    cnrm.cloud.google.com/project-id: "myproject"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: "shop-dev-euw1-assets-events"
+---
+# Source: gcs/templates/bucket.yaml
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: overlay
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "overlay"
+    app.kubernetes.io/name: gcs
+    app.kubernetes.io/version: "0.5.0"
+    cost-center: "cc-1234"
+    environment: "dev"
+    hfl.dev/environment: "dev"
+    hfl.dev/team: "shop"
+    team: "shop"
+  annotations:
+    hfl.dev/id: "bucket"
+    cnrm.cloud.google.com/project-id: "myproject"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: shop-dev-euw1-assets
+  location: "EU"
+  storageClass: STANDARD
+  uniformBucketLevelAccess: true
+---
+# Source: gcs/templates/notification.yaml
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageNotification
+metadata:
+  name: overlay-notification
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "overlay"
+    app.kubernetes.io/name: gcs
+    app.kubernetes.io/version: "0.5.0"
+    cost-center: "cc-1234"
+    environment: "dev"
+    hfl.dev/environment: "dev"
+    hfl.dev/team: "shop"
+    team: "shop"
+  annotations:
+    hfl.dev/id: "notification"
+    cnrm.cloud.google.com/project-id: "myproject"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  bucketRef:
+    name: overlay
+  topicRef:
+    name: overlay-topic
+  payloadFormat: JSON_API_V1

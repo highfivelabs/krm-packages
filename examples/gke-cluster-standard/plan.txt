@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   gke-cluster-standard 1.0.0
   create  Stack      my-team/gke-cluster-standard  (Template gke-cluster-standard)
   create  Instance   my-team/dev/gke-cluster-standard-dev  (Stack gke-cluster-standard, Template version 1.0.0)
-  create  Component  gke-cluster-standard-dev-cluster-1  (gcp-gke-cluster-standard 0.1.0)
+  create  Component  gke-cluster-standard-dev-cluster-1  (gcp-gke-cluster-standard 0.2.0)
             create  ContainerCluster           gke-cluster-standard-dev-cluster-1  (named cluster-1 in the cloud)
             outputs once Ready: backup_channel_ids, backup_plan_ids, ca_certificate, dns_endpoint, endpoint, id, location, master_version, name, notifications, restore_channel_ids, restore_plan_ids, self_link, workload_identity_pool
 

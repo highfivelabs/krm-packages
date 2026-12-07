@@ -157,3 +157,8 @@ Live: not run. A Looker instance is billed by the year and takes about an
 hour to make, which the live rules exclude (`docs/design.md`, "Testing":
 nothing billed while idle); config-connector-extensions' own live run of
 the kind is pending for the same reason.
+
+## Changes
+
+- **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
+- **0.1.0** (2026-11-15): the port.

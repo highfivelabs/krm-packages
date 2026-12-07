@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   source-repository 1.0.0
   create  Stack      my-team/source-repository  (Template source-repository)
   create  Instance   my-team/dev/source-repository-dev  (Stack source-repository, Template version 1.0.0)
-  create  Component  source-repository-dev-repo  (gcp-source-repository 0.1.0)
+  create  Component  source-repository-dev-repo  (gcp-source-repository 0.2.0)
             create  CloudBuildTrigger          source-repository-dev-repo-trigger-foo
             create  IAMPartialPolicy           source-repository-dev-repo-iam
             create  SourceRepoRepository       source-repository-dev-repo  (named my-repo in the cloud)

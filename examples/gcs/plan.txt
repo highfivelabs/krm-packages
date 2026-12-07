@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   gcs 1.0.0
   create  Stack      my-team/gcs  (Template gcs)
   create  Instance   my-team/dev/gcs-dev  (Stack gcs, Template version 1.0.0)
-  create  Component  gcs-dev-bucket  (gcp-gcs 0.4.0)
+  create  Component  gcs-dev-bucket  (gcp-gcs 0.5.0)
             create  IAMPartialPolicy           gcs-dev-bucket-iam
             create  StorageBucket              gcs-dev-bucket  (named test-my-bucket in the cloud)
             outputs once Ready: id, name, notification, topic, url

@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   datafusion 1.0.0
   create  Stack      my-team/datafusion  (Template datafusion)
   create  Instance   my-team/dev/datafusion-dev  (Stack datafusion, Template version 1.0.0)
-  create  Component  datafusion-dev-datafusion  (gcp-datafusion 0.1.0)
+  create  Component  datafusion-dev-datafusion  (gcp-datafusion 0.2.0)
             create  ComputeFirewall            datafusion-dev-datafusion-allow-ssh  (named my-datafusion-allow-ssh in the cloud)
             create  DataFusionInstance         datafusion-dev-datafusion  (named my-datafusion in the cloud)
             outputs once Ready: id, ip_allocation, service_account, service_endpoint, version

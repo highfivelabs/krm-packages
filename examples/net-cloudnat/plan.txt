@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   net-cloudnat 1.0.0
   create  Stack      my-team/net-cloudnat  (Template net-cloudnat)
   create  Instance   my-team/dev/net-cloudnat-dev  (Stack net-cloudnat, Template version 1.0.0)
-  create  Component  net-cloudnat-dev-nat  (gcp-net-cloudnat 0.1.0)
+  create  Component  net-cloudnat-dev-nat  (gcp-net-cloudnat 0.2.0)
             create  ComputeRouter              net-cloudnat-dev-nat-router  (named default-nat in the cloud)
             create  ComputeRouterNAT           net-cloudnat-dev-nat  (named default in the cloud)
             outputs once Ready: id, name, nat_ip_allocate_option, region, router_name

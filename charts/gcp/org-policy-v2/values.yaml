@@ -29,6 +29,9 @@ tags: {}
 # DELETE (the default) or ABANDON, which keeps the policies when the
 # component is deleted. Not a module variable. PREVENT is refused.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # Resource hierarchy node to apply the policy to: can be one of `organization`, `folder`, or `project`.
 policy_root: organization

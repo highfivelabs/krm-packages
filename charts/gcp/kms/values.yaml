@@ -56,3 +56,6 @@ tag_bindings: {}
 # keys when the component is deleted (a keyring is never deleted: Cloud KMS
 # keeps keyrings). PREVENT has no Config Connector equivalent.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}

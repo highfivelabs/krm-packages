@@ -1,0 +1,26 @@
+# Bundt's overlay (lib/hfl-common, BND-52): global.bundt.deletionPolicy,
+# set by Bundt's planner at render time during a cutover, abandons every
+# object, whatever deletion_policy and deletionPolicies say. The objects of
+# tests/names.values.yaml.
+global:
+  bundt:
+    deletionPolicy: abandon
+deletion_policy: DELETE
+deletionPolicies:
+  topic: delete
+names:
+  bucket: shop-dev-euw1-assets
+  topic: shop-dev-euw1-assets-events
+name: assets
+prefix: ignored-when-names-bucket-is-set
+project_id: myproject
+location: EU
+labels: {hfl.dev/team: shop, hfl.dev/environment: dev}
+tags: {team: shop, environment: dev, cost-center: cc-1234}
+iam_bindings_additive:
+  reader: {member: "group:readers@example.com", role: roles/storage.objectViewer}
+notification_config:
+  enabled: true
+  payload_format: JSON_API_V1
+  sa_email: service-123@gs-project-accounts.iam.gserviceaccount.com
+  topic_name: bucket-events

@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   kms 1.0.0
   create  Stack      my-team/kms  (Template kms)
   create  Instance   my-team/dev/kms-dev  (Stack kms, Template version 1.0.0)
-  create  Component  kms-dev-kms  (gcp-kms 0.1.0)
+  create  Component  kms-dev-kms  (gcp-kms 0.2.0)
             create  IAMPartialPolicy           kms-dev-kms-iam
             create  IAMPolicyMember            kms-dev-kms-key-data-iam-app
             create  KMSCryptoKey               kms-dev-kms-key-data  (named data in the cloud)

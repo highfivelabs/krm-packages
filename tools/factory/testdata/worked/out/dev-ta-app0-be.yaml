@@ -12,7 +12,7 @@ spec:
     - name: project
       package:
         name: gcp-project
-        version: "0.11.0"
+        version: "0.12.0"
       inputs:
         name: dev-ta-app0-be
         prefix: hfl
@@ -28,7 +28,7 @@ spec:
     - name: sa-app-0-be
       package:
         name: gcp-iam-service-account
-        version: "0.4.0"
+        version: "0.5.0"
       inputs:
         project_id: "${components.project.outputs.project_id}"
         name: app-0-be
@@ -44,7 +44,7 @@ spec:
     - name: sa-app-0-fe
       package:
         name: gcp-iam-service-account
-        version: "0.4.0"
+        version: "0.5.0"
       inputs:
         project_id: "${components.project.outputs.project_id}"
         name: app-0-fe
@@ -56,7 +56,7 @@ spec:
     - name: bucket-app-0-bucket-a
       package:
         name: gcp-gcs
-        version: "0.4.0"
+        version: "0.5.0"
       inputs:
         project_id: "${components.project.outputs.project_id}"
         prefix: hfl
@@ -68,7 +68,7 @@ spec:
     - name: bucket-app-0-bucket-b
       package:
         name: gcp-gcs
-        version: "0.4.0"
+        version: "0.5.0"
       inputs:
         project_id: "${components.project.outputs.project_id}"
         prefix: hfl

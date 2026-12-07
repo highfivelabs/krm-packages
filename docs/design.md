@@ -933,7 +933,7 @@ default is the same.
   the chart's `deletion_policy` as the chart-wide policy, so the renders
   are unchanged. The library also reads a per-resource override,
   `deletionPolicies.<hfl.dev/id>`, and Bundt's render-time overlay,
-  `global.bundt.forceAbandon`, which beat the chart-wide policy
+  `global.bundt.deletionPolicy: abandon`, which beat the chart-wide policy
   (`lib/hfl-common/README.md`); a catalog chart's closed values schema
   accepts them from its next minor release.
 - Bundt prunes a deleted component's objects together. The fake-cloud run

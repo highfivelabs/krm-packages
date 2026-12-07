@@ -30,6 +30,9 @@ partition: aws
 # while it holds objects). ABANDON keeps it
 # (services.k8s.aws/deletion-policy: retain).
 deletion_policy: DELETE
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # The module's variables, in alphabetical order, with its defaults.
 

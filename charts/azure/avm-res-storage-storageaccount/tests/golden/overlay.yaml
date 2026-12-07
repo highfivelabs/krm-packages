@@ -1,0 +1,39 @@
+---
+# Source: avm-res-storage-storageaccount/templates/main.yaml
+apiVersion: storage.azure.com/v20250601
+kind: StorageAccount
+metadata:
+  name: overlay-storage
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "overlay"
+    app.kubernetes.io/name: avm-res-storage-storageaccount
+    app.kubernetes.io/version: "0.3.0"
+  annotations:
+    hfl.dev/id: "storage_account"
+    serviceoperator.azure.com/reconcile-policy: detach-on-delete
+spec:
+  azureName: "stexample001"
+  location: "eastus2"
+  owner:
+    armId: "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data"
+  kind: StorageV2
+  sku:
+    name: Standard_ZRS
+  accessTier: Hot
+  allowBlobPublicAccess: false
+  allowCrossTenantReplication: false
+  allowSharedKeyAccess: false
+  encryption:
+    keySource: Microsoft.Storage
+  isLocalUserEnabled: false
+  isNfsV3Enabled: false
+  isSftpEnabled: false
+  minimumTlsVersion: TLS1_2
+  networkAcls:
+    bypass: "AzureServices"
+    defaultAction: Deny
+    ipRules: []
+    virtualNetworkRules: []
+  publicNetworkAccess: Disabled
+  supportsHttpsTrafficOnly: true

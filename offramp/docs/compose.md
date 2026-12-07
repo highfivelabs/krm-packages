@@ -139,7 +139,7 @@ deletionPolicies:            # abandon or delete by resource ID
   storagebucket-assets: abandon   # every stateful resource starts here
 ```
 
-Precedence, first set wins: Bundt's overlay (`global.bundt.forceAbandon`,
+Precedence, first set wins: Bundt's overlay (`global.bundt.deletionPolicy: abandon`,
 set by the planner at render time, never in the user's values), the
 resource's entry in `deletionPolicies`, `deletionPolicy`, then the kind
 default (stateful kinds abandon, the rest delete; `deletionPolicy: null`
@@ -150,7 +150,7 @@ proof covers the deletion policy too. Before this, a stateful kind
 abandoned whatever the values said; now the composer writes that as an
 `abandon` entry in `deletionPolicies` for each stateful resource, so
 `deletionPolicy: delete` still keeps them, and removing an entry lets one
-go (asked in Bundt's `asks/bnd-216-1.md`, DP2).
+go (asked in Bundt's `asks/bnd-216-3.md`, DP2).
 
 ## Terraform and OpenTofu
 

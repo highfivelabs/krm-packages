@@ -143,6 +143,7 @@ deleted there.
 
 ## Changes
 
+- **0.5.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.4.0** (2026-11-13): `network_attachments` render config-connector-extensions'
   `ComputeNetworkAttachment` (`compute.gcp.hfl.dev/v1beta1`) instead of
   Config Connector's `v1alpha1` one: no `allow_alpha`, and `description`

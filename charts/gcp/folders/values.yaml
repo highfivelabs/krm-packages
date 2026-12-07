@@ -28,6 +28,9 @@ tags: {}
 # DELETE (the default) or ABANDON, which keeps the folders when the
 # component is deleted. Not a module variable (README.md, "Deletion").
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 # Adopting existing folders (README.md, "Adopting existing resources"). Not
 # a Terraform variable. A folder's number is assigned by Google, so to take
 # over a folder that exists, give its number here, keyed by the Folder
