@@ -1,0 +1,28 @@
+# A workspace with every value set: members, a created service account, one
+# kept elsewhere and one taken over, a Connection and labels.
+name: app-prd
+displayColor: "#1f6feb"
+tags:
+  team: platform
+  env: prd
+dataResidency:
+  workspace_geo: us
+  allowed_inference_geos: [us]
+  default_inference_geo: us
+connection: anthropic-admin
+labels:
+  hfl.dev/team: platform
+members:
+  alice: {userId: user_01AAAA, role: workspace_admin}
+  bob@example.com: {userId: user_01BBBB, role: workspace_developer}
+serviceAccounts:
+  api:
+    role: workspace_developer
+    description: The API's calls to Claude.
+    organizationRole: developer
+  batch:
+    role: workspace_user
+    id: svcacct_01CCCC
+  worker:
+    role: workspace_restricted_developer
+    adoptId: svcacct_01DDDD

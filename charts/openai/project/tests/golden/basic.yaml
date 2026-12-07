@@ -1,0 +1,15 @@
+---
+# Source: project/templates/project.yaml
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: Project
+metadata:
+  name: basic-project
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "basic"
+    app.kubernetes.io/name: project
+    app.kubernetes.io/version: "0.1.0"
+  annotations:
+    hfl.dev/id: "project"
+spec:
+  name: "app-dev"

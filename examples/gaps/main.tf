@@ -12,6 +12,9 @@ variable "kms_key" {
   type = string
 }
 
+# An older release than the gcs chart ports, on purpose: convert's note
+# about it is part of what this example shows (Renovate leaves this pin
+# alone: renovate.json5).
 module "archive" {
   source                  = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gcs?ref=v59.0.0"
   project_id              = var.project_id

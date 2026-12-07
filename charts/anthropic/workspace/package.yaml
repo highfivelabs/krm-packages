@@ -1,0 +1,24 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# The Bundt Package for this chart (docs/design.md, "Outputs"): the
+# workspace's ID and name, and the ID of each service account in it, keyed
+# as in the values (an account kept elsewhere: the id given).
+apiVersion: hfl.dev/v1
+kind: Package
+metadata:
+  name: anthropic-workspace
+spec:
+  version: 0.1.0
+  engine: helm
+  providers: [anthropic-krm-extensions]
+  outputs:
+    id: >-
+      'workspace' in resources && has(resources.workspace.status.id) ? resources.workspace.status.id : null
+    name: >-
+      ('workspace' in inputs.names && inputs.names.workspace != '' ? inputs.names.workspace : (inputs.namePrefix != '' ? inputs.namePrefix + '-' : '') + inputs.name)
+    service_account_ids: >-
+      inputs.serviceAccounts.transformMap(k, sa,
+        has(sa.id) && sa.id != null ? sa.id
+        : (('service-account-' + k) in resources && has(resources['service-account-' + k].status.id)
+          ? resources['service-account-' + k].status.id : null))

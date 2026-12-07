@@ -1,0 +1,21 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: workspace
+description: >-
+  A Claude Platform workspace, its members and the service accounts its
+  workloads use, as anthropic-krm-extensions objects. A native chart: no
+  open-source Terraform module manages these (docs/native.md).
+type: application
+version: 0.1.0
+# The anthropic-krm-extensions release this chart targets.
+appVersion: "anthropic-krm-extensions-0.1.0"
+kubeVersion: ">=1.27.0-0"
+keywords: [anthropic, claude, krm-extensions, workspace]
+home: https://github.com/highfivelabs/catalog
+sources:
+  - https://github.com/highfivelabs/anthropic-krm-extensions
+annotations:
+  hfl.dev/kind: native
+  hfl.dev/controller: anthropic-krm-extensions
+  hfl.dev/controller-version: "0.1.0"

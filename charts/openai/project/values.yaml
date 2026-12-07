@@ -1,0 +1,84 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# An OpenAI project and what belongs to its lifecycle: its users and
+# groups, its service accounts, and its limits, permissions and retention
+# (docs/native.md). No Terraform module to mirror: the values are this
+# chart's own, camelCase, and the fields they set are the Administration
+# API's. values.schema.json carries the types.
+
+# Names and labels (docs/design.md, "Names, labels and tags").
+#
+# The project's name in full, {project}. A name set here takes no
+# namePrefix. Unset, the project is named name.
+names: {}
+# An optional convenience: <namePrefix>- in front of the project's name and
+# every service account's (never one set under names). Empty (the default)
+# changes nothing.
+namePrefix: ""
+# Kubernetes labels on every object. They stay in Kubernetes.
+labels: {}
+# The Connection the objects use (its Secret holds an Admin API key); empty
+# for the namespace's "default".
+connection: ""
+# DELETE (default): deleting the component archives the project (OpenAI
+# never deletes one) and removes its users, groups and service accounts.
+# ABANDON keeps them all (krm.hfl.dev/deletion-policy: abandon).
+deletion_policy: DELETE
+# manage (default) or observe: only read the resources and report how they
+# differ from the values (status.drift), to take over a project made by
+# hand before managing it (docs/native.md, "Adopting").
+reconcile_policy: manage
+
+# The project's name, unless names.project is set.
+name: null
+# The ID of a project that already exists (proj_...): the chart takes it
+# over rather than creating one.
+adoptId: null
+# Set on create only: the project's geography and residency configuration,
+# as the API takes them (the organization must have access to them).
+geography: null
+residency: null
+# The customer-managed encryption key the project uses.
+externalKeyId: null
+
+# People, by a key of your choosing: <key>: {userId: user-..., role: member}
+# or {email: ..., role: owner}. role is owner or member.
+users: {}
+# Groups, by key: <key>: {groupId: group_..., role: <project role id>}.
+groups: {}
+
+# Service accounts, by key; each is named <namePrefix>-<key>:
+#   <key>:
+#     secretName: null              # the Secret its API key is written to;
+#                                   # default <component>-<key>-api-key
+#     createServiceAccountOnly: null # true: no default role and no key
+#     expiresInSeconds: null        # the first key's lifetime
+#     spendLimitCents: null         # its monthly hard limit, USD cents
+#     adoptId: null                 # an account to take over
+# OpenAI answers the key only when it creates the account, so it is written
+# to the Secret then; an adopted account's key is not.
+serviceAccounts: {}
+
+# Which models the project may use: {mode: allow_list | deny_list,
+# modelIds: [...]}. Unset, the organization's.
+modelPermissions: null
+# The hosted tools the project may use: {file_search, web_search,
+# image_generation, mcp, code_interpreter}: each {enabled: true | false}.
+hostedToolPermissions: null
+# Rate limits, by the rate limit's ID (rl-...): {max_requests_per_1_minute,
+# max_tokens_per_1_minute, max_images_per_1_minute,
+# max_audio_megabytes_per_1_minute, max_requests_per_1_day,
+# batch_1_day_max_input_tokens}. Every project has one per model; the
+# chart sets those listed and leaves the rest.
+rateLimits: {}
+# The project's data retention: organization_default, none,
+# zero_data_retention, modified_abuse_monitoring,
+# enhanced_zero_data_retention or enhanced_modified_abuse_monitoring.
+dataRetention: null
+# The project's monthly hard spend limit: {thresholdCents, and optionally
+# notificationChannel: {recipients: [...], subject_prefix}} (USD).
+spendLimit: null
+# Spend alerts, by key: <key>: {thresholdCents, notificationChannel:
+# {recipients: [...], subject_prefix}}.
+spendAlerts: {}

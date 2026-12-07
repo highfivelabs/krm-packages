@@ -1,0 +1,23 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# The Bundt Package for this chart (docs/design.md, "Outputs"): the
+# project's ID and name, and per service account its ID and the Secret its
+# API key is written to (null for an account made without a key).
+apiVersion: hfl.dev/v1
+kind: Package
+metadata:
+  name: openai-project
+spec:
+  version: 0.1.0
+  engine: helm
+  providers: [openai-krm-extensions]
+  outputs:
+    id: >-
+      'project' in resources && has(resources.project.status.id) ? resources.project.status.id : null
+    name: >-
+      ('project' in inputs.names && inputs.names.project != '' ? inputs.names.project : (inputs.namePrefix != '' ? inputs.namePrefix + '-' : '') + inputs.name)
+    service_accounts: >-
+      resources.filter(k, k.startsWith('service-account-')).transformMapEntry(i, k, {k.substring(16): {
+        'id': has(resources[k].status.id) ? resources[k].status.id : null,
+        'secret': has(resources[k].spec.writeSecretRef) ? resources[k].spec.writeSecretRef.name : null}})
