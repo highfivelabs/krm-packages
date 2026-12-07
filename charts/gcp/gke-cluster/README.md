@@ -451,6 +451,7 @@ cloud answers `generateServiceIdentity` for `gkehub.googleapis.com` with
 
 ## Changes
 
+- **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.forceAbandon`), which `lib/hfl-common` reads (BND-52). No object changes: renders differ only in the chart version.
 - **0.2.0** (2026-11-12): the firewall rules (`add_cluster_firewall_rules`,
   `add_master_webhook_firewall_rules`, `add_shadow_firewall_rules` and their
   four settings), with the new value `firewall_ranges`, and

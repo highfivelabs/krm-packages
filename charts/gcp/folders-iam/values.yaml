@@ -25,6 +25,9 @@ tags: {}
 # no resource of its own, only IAM grants, which are removed with the
 # component either way (docs/design.md, "Deletion"); PREVENT is refused.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # Map of role (key) and list of members (value) to add the IAM policies/bindings
 bindings: {}

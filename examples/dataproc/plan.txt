@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   dataproc 1.0.0
   create  Stack      my-team/dataproc  (Template dataproc)
   create  Instance   my-team/dev/dataproc-dev  (Stack dataproc, Template version 1.0.0)
-  create  Component  dataproc-dev-processing-dp-cluster  (gcp-dataproc 0.1.0)
+  create  Component  dataproc-dev-processing-dp-cluster  (gcp-dataproc 0.2.0)
             create  DataprocCluster            dataproc-dev-processing-dp-cluster  (named my-cluster in the cloud)
             create  IAMPartialPolicy           dataproc-dev-processing-dp-cluster-iam
             outputs once Ready: id, name

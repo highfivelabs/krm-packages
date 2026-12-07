@@ -34,6 +34,9 @@ tags: {}
 # DELETE (the default) or ABANDON, which keeps the NAT and the router when
 # the component is deleted. PREVENT is refused. Not a module variable.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # Optional list of external address self links.
 addresses: []

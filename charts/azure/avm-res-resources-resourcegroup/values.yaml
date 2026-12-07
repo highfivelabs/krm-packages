@@ -28,6 +28,9 @@ labels: {}
 # reconcile-policy detach-on-delete). PREVENT is refused: use lock. Not a
 # module variable.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # This variable controls whether or not telemetry is enabled for the
 # module. Accepted; the chart never sends telemetry (no deployment is made).

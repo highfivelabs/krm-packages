@@ -49,6 +49,33 @@
     null
    ]
   },
+  "deletionPolicies": {
+   "type": "object",
+   "description": "abandon or delete by resource (its hfl.dev/id), overriding deletion_policy for that resource (lib/hfl-common).",
+   "additionalProperties": {
+    "enum": [
+     "abandon",
+     "delete"
+    ]
+   }
+  },
+  "global": {
+   "type": "object",
+   "description": "Helm's global values. global.bundt.forceAbandon is set by Bundt's planner only, at render time, to keep every resource during a cutover (lib/hfl-common).",
+   "properties": {
+    "bundt": {
+     "type": "object",
+     "properties": {
+      "forceAbandon": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      }
+     }
+    }
+   }
+  },
   "subscription_id": {
    "description": "The subscription of resource_group_name when it is a name and parent_id is not set (not a Terraform variable).",
    "type": [

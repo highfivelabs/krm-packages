@@ -149,3 +149,8 @@ rule is therefore not yet checked live. The same run found that
 `hack/azure-live.sh` stopped before its summary rows for a case with
 nothing applied first (its `pre-live.json` missing under `pipefail`);
 that is fixed.
+
+## Changes
+
+- **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.forceAbandon`), which `lib/hfl-common` reads (BND-52). No object changes: renders differ only in the chart version.
+- **0.1.0** (2026-11-13): the port.

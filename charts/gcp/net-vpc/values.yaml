@@ -86,6 +86,9 @@ firewall_policy_associations: {}
 # DELETE (the default) or ABANDON, for every object of the chart. Not a
 # fabric net-vpc variable (docs/design.md, "Deletion").
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # Accept features that need an alpha (v1alpha1) Config Connector kind:
 # psa_configs export_routes, import_routes and peered_domains. Beta kinds are always on. An alpha kind's schema may

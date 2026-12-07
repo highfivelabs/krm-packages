@@ -178,3 +178,8 @@ scaling policy and a schedule), in the VPC and subnet
 A `module "asg" { source = "terraform-aws-modules/autoscaling/aws" ... }`
 block's arguments are this chart's values one to one (`task convert`),
 except the refusals above.
+
+## Changes
+
+- **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.forceAbandon`), which `lib/hfl-common` reads (BND-52). No object changes: renders differ only in the chart version.
+- **0.1.0** (2026-11-16): the port.

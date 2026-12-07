@@ -127,6 +127,7 @@ the rerun (2026-11-14, `cat-11140025-cb6a`) passed.
 
 ## Changes
 
+- **0.4.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.forceAbandon`), which `lib/hfl-common` reads (BND-52). No object changes: renders differ only in the chart version.
 - **0.3.0** (2026-11-16): packet mirroring rules render
   config-connector-extensions' `ComputeNetworkFirewallPolicyPacketMirroringRule`
   at `v1beta1` and no longer need `allow_alpha`. The kind keeps its group

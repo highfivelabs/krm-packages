@@ -6,17 +6,17 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Instance   my-team/prod/names-prod  (Stack names, Template version 1.0.0)
 
   (context expressions such as ${instance.name} are shown evaluated in the rendered objects; Bundt evaluates them when it plans)
-  create  Component  names-prod-vpc  (gcp-net-vpc 0.4.0)
+  create  Component  names-prod-vpc  (gcp-net-vpc 0.5.0)
             create  ComputeNetwork             names-prod-vpc  (named names-prod-app-network in the cloud)
             create  ComputeRoute               names-prod-vpc-route-directpath-googleapis  (named names-prod-app-network-directpath-googleapis in the cloud)
             create  ComputeRoute               names-prod-vpc-route-private-googleapis  (named names-prod-app-network-private-googleapis in the cloud)
             create  ComputeRoute               names-prod-vpc-route-restricted-googleapis  (named names-prod-app-network-restricted-googleapis in the cloud)
             create  ComputeSubnetwork          names-prod-vpc-subnet-europe-west1-app  (named names-prod-app in the cloud)
             outputs once Ready: id, name, project_id, self_link, subnet_ids, subnet_ips, subnet_ipv6_external_prefixes, subnet_regions, subnet_secondary_ranges, subnet_self_links, subnets_private_nat, subnets_proxy_only, subnets_psc
-  create  Component  names-prod-reader  (gcp-iam-service-account 0.4.0)
+  create  Component  names-prod-reader  (gcp-iam-service-account 0.5.0)
             create  IAMServiceAccount          names-prod-reader
             outputs once Ready: email, iam_email, id, name, unique_id
-  create  Component  names-prod-bucket  (gcp-gcs 0.4.0)
+  create  Component  names-prod-bucket  (gcp-gcs 0.5.0)
             after reader
             create  IAMPolicyMember            names-prod-bucket-iam-reader
             create  StorageBucket              names-prod-bucket  (named names-prod-test-data in the cloud)

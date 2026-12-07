@@ -155,3 +155,8 @@ queue, an archive, a log delivery to a log group, the role with its SQS
 policy and a pipe between two queues with its role.
 
 Run on 2026-11-16 (`off-catalog-1116164122-1722`, us-central1-b; the VM deleted itself) exited 1, with no chart bug found: on AWS Emulator 1.0.322 the bus (with its policy), rule, archive, log delivery source, destination and delivery, both roles and both policies Ready and deleted and the outputs evaluated, but the pipe, created and `RUNNING`, never synced (`ACK.Recoverable` with no message; the same spec synced and deleted on moto); on moto 5.2.5 the pipe, bus, rule and archive passed, but moto refuses an event bus as a log delivery source (`CreateDeliverySource`: "Cannot access provided service"), so the source, the delivery and the source's outputs fail, and the pipe's role was not deleted (moto deleted its policy while still attached, which AWS refuses with `DeleteConflict`, and then `DetachRolePolicy` answered `NoSuchEntity`). Gaps in the fakes, not in the chart; connections, API destinations, schedule groups, schedules and the discoverer are render-tested only.
+
+## Changes
+
+- **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.forceAbandon`), which `lib/hfl-common` reads (BND-52). No object changes: renders differ only in the chart version.
+- **0.1.0** (2026-11-16): the port.

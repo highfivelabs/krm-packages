@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   backup-dr 1.0.0
   create  Stack      my-team/backup-dr  (Template backup-dr)
   create  Instance   my-team/dev/backup-dr-dev  (Stack backup-dr, Template version 1.0.0)
-  create  Component  backup-dr-dev-dr  (gcp-backup-dr 0.1.0)
+  create  Component  backup-dr-dev-dr  (gcp-backup-dr 0.2.0)
             create  BackupDRBackupPlan         backup-dr-dev-dr-plan-my-backup-plan  (named my-backup-plan in the cloud)
             create  BackupDRBackupVault        backup-dr-dev-dr-vault  (named backup-vault in the cloud)
             outputs once Ready: backup_plans, backup_vault_id, management_server, management_server_uri

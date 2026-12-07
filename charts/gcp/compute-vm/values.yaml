@@ -167,4 +167,7 @@ zone: null
 # extensions' IAMMember is v1beta1 since 81c3f9b5); kept so components
 # that set it still render.
 deletion_policy: DELETE
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 allow_alpha: false

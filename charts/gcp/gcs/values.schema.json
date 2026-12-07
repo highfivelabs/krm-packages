@@ -211,6 +211,8 @@
     "iam_bindings": {"$ref": "#/definitions/iamBindings"},
     "iam_bindings_additive": {"$ref": "#/definitions/iamBindingsAdditive"},
     "deletion_policy": {"type": ["string", "null"], "enum": ["DELETE", "ABANDON", "PREVENT", null]},
+    "deletionPolicies": {"type": "object", "description": "abandon or delete by resource (its hfl.dev/id), overriding deletion_policy for that resource (lib/hfl-common).", "additionalProperties": {"enum": ["abandon", "delete"]}},
+    "global": {"type": "object", "description": "Helm's global values. global.bundt.forceAbandon is set by Bundt's planner only, at render time, to keep every resource during a cutover (lib/hfl-common).", "properties": {"bundt": {"type": "object", "properties": {"forceAbandon": {"type": ["boolean", "null"]}}}}},
     "enable_object_retention": {"description": "Not supported: StorageBucket has no object retention.", "type": ["boolean", "null"]},
     "enable_hierarchical_namespace": {"description": "Not supported: StorageBucket has no hierarchical namespace.", "type": ["boolean", "null"]},
     "rpo": {"description": "Not supported: StorageBucket has no rpo (Config Connector PR #13713).", "type": ["string", "null"], "enum": ["ASYNC_TURBO", "DEFAULT", null]},

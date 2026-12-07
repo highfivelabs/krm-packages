@@ -27,6 +27,9 @@ tags: {}
 allow_alpha: false
 # DELETE (default) or ABANDON (keeps the dataset and everything in it).
 deletion_policy: DELETE
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # Map of access rules with role and identity type: domain, group,
 # special_group, user or view. Keys match those in access_identities.

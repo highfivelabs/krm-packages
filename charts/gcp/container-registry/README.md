@@ -146,6 +146,7 @@ for `task test-mock MOCK_CHARTS=container-registry`.
 
 ## Changes
 
+- **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.forceAbandon`), which `lib/hfl-common` reads (BND-52). No object changes: renders differ only in the chart version.
 - **0.2.0** (2026-11-15): five Cloud Storage roles in `iam` are
   translated to Artifact Registry roles, each with a note; any other is
   still refused. A deprecation line: gcr.io repositories are legacy (the

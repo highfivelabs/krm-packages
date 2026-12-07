@@ -1,0 +1,9 @@
+# deletionPolicies keeps the account by its hfl.dev/id (lib/hfl-common,
+# BND-52): serviceoperator.azure.com/reconcile-policy: detach-on-delete,
+# though deletion_policy is DELETE. The account of tests/basic.values.yaml.
+deletion_policy: DELETE
+deletionPolicies:
+  storage_account: abandon
+name: stexample001
+location: eastus2
+parent_id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data

@@ -40,6 +40,9 @@ billing_account: null
 auto_create_network: false
 # DELETE (the default) or ABANDON. PREVENT is refused: use lien_reason.
 deletion_policy: DELETE
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 # If non-empty, creates a project lien with this description.
 lien_reason: null
 # Reuse an existing project instead of creating one:

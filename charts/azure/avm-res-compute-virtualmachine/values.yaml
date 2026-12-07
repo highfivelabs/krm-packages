@@ -30,6 +30,9 @@ labels: {}
 # the component is deleted (ASO's reconcile-policy detach-on-delete).
 # PREVENT is refused: use lock. Not a module variable.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 # The subscription of resource_group_name (and of a network interface's or
 # data disk's own resource_group_name). Not a module variable: the module's
 # azurerm provider knows its subscription; ASO's owner is an Azure resource

@@ -111,3 +111,6 @@ context: {}
 # takes it (docs/design.md, "Deletion"). ABANDON keeps the instances and
 # their databases and users when the component is deleted.
 deletion_policy: DELETE
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}

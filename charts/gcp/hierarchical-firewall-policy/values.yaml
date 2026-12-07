@@ -33,6 +33,9 @@ tags: {}
 # associations when the component is deleted. Not a module variable.
 # PREVENT is refused.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 # Adopting existing resources (not a Terraform variable; README.md,
 # "Adopting existing resources"): {<hfl.dev/id>: <server-assigned ID>}. The
 # cloud names a hierarchical firewall policy with a number; to adopt an

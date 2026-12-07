@@ -92,3 +92,8 @@ sqs-controller v1.9.0's CRDs, and the refusal cases.
 `tests/mock.values.yaml` is the case the fake-AWS run applies, with its
 dead-letter queue from `tests/mock.needs.yaml` and the fake's own account
 (`tests/mock.set.yaml`; `docs/aws.md`, "Charts").
+
+## Changes
+
+- **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.forceAbandon`), which `lib/hfl-common` reads (BND-52). No object changes: renders differ only in the chart version.
+- **0.1.0** (2026-11-12): the port.

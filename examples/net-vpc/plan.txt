@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   net-vpc 1.0.0
   create  Stack      my-team/net-vpc  (Template net-vpc)
   create  Instance   my-team/dev/net-vpc-dev  (Stack net-vpc, Template version 1.0.0)
-  create  Component  net-vpc-dev-vpc  (gcp-net-vpc 0.4.0)
+  create  Component  net-vpc-dev-vpc  (gcp-net-vpc 0.5.0)
             create  ComputeNetwork             net-vpc-dev-vpc  (named my-network in the cloud)
             create  ComputeRoute               net-vpc-dev-vpc-route-directpath-googleapis  (named my-network-directpath-googleapis in the cloud)
             create  ComputeRoute               net-vpc-dev-vpc-route-gateway  (named my-network-gateway in the cloud)

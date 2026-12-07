@@ -90,8 +90,9 @@ and leaves `deletionPolicy` and `deletionPolicies` as the user wrote them:
 the planner restores the user's choice by rendering without the layer.
 A bad user value still stops the render under the overlay, so it can't
 surface only once the overlay is removed. Composed charts accept the key
-in their values schema today; catalog charts' closed schemas accept it
-(and `deletionPolicies`) from their next minor release.
+in their values schema, and so do catalog charts' closed schemas (with
+`deletionPolicies`) from the minor release that followed this library
+(each chart's README, "Changes").
 
 ## Tests
 

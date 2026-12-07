@@ -1,0 +1,12 @@
+# Bundt's overlay (lib/hfl-common, BND-52): global.bundt.forceAbandon,
+# set by Bundt's planner at render time during a cutover, detaches the
+# account on delete over deletionPolicies' delete. The account of
+# tests/basic.values.yaml.
+global:
+  bundt:
+    forceAbandon: true
+deletionPolicies:
+  storage_account: delete
+name: stexample001
+location: eastus2
+parent_id: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data

@@ -24,6 +24,9 @@ labels: {}
 # recovery_window_in_days). ABANDON keeps it
 # (services.k8s.aws/deletion-policy: retain).
 deletion_policy: DELETE
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 # The resource policy (create_policy) is ack-extensions' Cloud Control
 # ResourcePolicy, outside ACK's releases: it needs allow_alpha: true
 # (docs/design.md, "Alpha kinds").

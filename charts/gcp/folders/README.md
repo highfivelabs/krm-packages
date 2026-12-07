@@ -167,6 +167,7 @@ depends on mockgcp's folder support and organization.
 
 ## Changes
 
+- **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.forceAbandon`), which `lib/hfl-common` reads (BND-52). No object changes: renders differ only in the chart version.
 - **0.2.0** (2026-11-12): the admin roles render one exact `IAMBinding`
   per folder and role (config-connector-extensions,
   `iam.gcp.hfl.dev/v1beta1`), as `google_folder_iam_binding` is, instead of

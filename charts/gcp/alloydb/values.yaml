@@ -58,6 +58,9 @@ database_version: POSTGRES_15
 # ABANDON (keep the cloud resources when the component is deleted) are
 # accepted too; PREVENT has no Config Connector equivalent.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 # Terraform's own guard against destroying the cluster: accepted and
 # ignored (README.md, "Differences from the module").
 deletion_protection: null

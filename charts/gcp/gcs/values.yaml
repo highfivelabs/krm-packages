@@ -80,6 +80,9 @@ iam_bindings_additive: {}
 # DELETE (the default) or ABANDON. Not a fabric gcs variable: every chart
 # takes it (docs/design.md, "Deletion").
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # Accept features that need an alpha (v1alpha1) Config Connector kind:
 # managed_folders. Beta kinds are always on. An alpha kind's schema may

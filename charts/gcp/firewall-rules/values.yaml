@@ -29,6 +29,9 @@ tags: {}
 # DELETE (the default) or ABANDON, which keeps the rules when the component
 # is deleted. PREVENT is refused. Not a module variable.
 deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id,
+# overriding deletion_policy for that resource (lib/hfl-common/README.md).
+deletionPolicies: {}
 
 # Project id of the project that holds the network.
 # Required.

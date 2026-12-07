@@ -4,7 +4,7 @@ Layout after specs/record/plans.md R2 (one change per object); not captured from
   create  Template   net-vpc-peering 1.0.0
   create  Stack      my-team/net-vpc-peering  (Template net-vpc-peering)
   create  Instance   my-team/dev/net-vpc-peering-dev  (Stack net-vpc-peering, Template version 1.0.0)
-  create  Component  net-vpc-peering-dev-peering  (gcp-net-vpc-peering 0.1.0)
+  create  Component  net-vpc-peering-dev-peering  (gcp-net-vpc-peering 0.2.0)
             create  ComputeNetworkPeering      net-vpc-peering-dev-peering-local  (named name-prefix-vpc-1-vpc-2 in the cloud)
             create  ComputeNetworkPeering      net-vpc-peering-dev-peering-peer  (named name-prefix-vpc-2-vpc-1 in the cloud)
             outputs once Ready: 
