@@ -1,0 +1,490 @@
+# gtfo
+
+`gtfo` gets an estate off Terraform and OpenTofu. Until BND-225 it was
+`offramp`; the fixtures, their cloud resources and the chart test cases
+built from them keep that name.
+
+A prototype of a no-op, day-one import from Terraform into Bundt on Google
+Cloud. It starts from a Terraform state, or from a scan of a folder or
+organization. It produces Config Connector objects that adopt each resource
+as it is, and the Bundt documents that hold them. Where a module call's
+module has a catalog chart, the call becomes an Instance of that chart, with
+the call's arguments as its values unchanged. It does so only after the
+chart's render is checked against the state.
+
+The design, the live results and the questions for the builder are in Bundt,
+`drafts/tf-offramp/README.md` (branch `tf-offramp`).
+
+| Path | What |
+| --- | --- |
+| `fixtures/` | four Terraform root modules built only from published modules pinned to exact releases (below); they may move to the `terraform-offramp-demo` repository, so every task takes `FIXTURES` |
+| `fixtures-terragrunt/` | a Terragrunt estate: units whose source is an open-source module, and units whose source is the team's own wrapper module (below) |
+| `cmd/gtfo`, `internal/gtfo` | the converter, the graduation to charts, `gtfo compose` (charts authored from a state), `gtfo synth`, the Terragrunt reader |
+| `schema/` | the ChartSpec schema `gtfo compose` writes (`docs/compose.md`) |
+| `hack/scan.sh` | the scan: Cloud Asset Inventory, else the services' own list calls |
+| `hack/live.sh` | the live proof of one shape |
+| `hack/validate.sh` | `terraform fmt`, `init` and `validate` of every fixture; keeps each fixture's `modules.json` |
+| `internal/gtfo/testdata/` | Config Connector's CRDs and service mappings for the kinds the fixtures use; `modules/` (each fixture's `modules.json`), `live/` (states from live runs), `synthetic/` (states from `gtfo synth`) |
+
+## The fixtures: module calls and their charts
+
+Every resource comes from a module call. Calls use terraform-google-modules,
+the family in use. They use Cloud Foundation Fabric where the
+catalog's existing chart ports Fabric (`net-vpc`, `project`,
+`iam-service-account`, `gcs`), so every call has a chart that ports the same
+module at the same release.
+
+| Shape | Call | Module and release | Catalog chart | Status |
+| --- | --- | --- | --- | --- |
+| shared-vpc | `vpc` | fabric `net-vpc` v60.0.0 | `net-vpc` | exists (0.3.1 renders flow log defaults) |
+| shared-vpc | `firewall_rules` | tgm `network//modules/firewall-rules` 18.3.1 | `firewall-rules` | built here |
+| shared-vpc | `network_firewall_policy` | tgm `network//modules/network-firewall-policy` 18.3.1 | `network-firewall-policy` | built here (rules are a v1alpha1 kind: `allow_alpha`) |
+| folders | `root`, `environments`, `teams` | tgm `folders` 5.2.0 | `folders` | built here |
+| folders | `auditor` | tgm `iam//modules/folders_iam` 8.3.0 | `folders-iam` | built here |
+| folders | `skip_default_network`, `resource_locations`, `require_os_login` | tgm `org-policy//modules/org_policy_v2` 7.4.0 | `org-policy-v2` | built here |
+| folders | `hierarchical_firewall` | tgm `network//modules/hierarchical-firewall-policy` 18.3.1 | `hierarchical-firewall-policy` | built here |
+| platform-project | `project` | fabric `project` v60.0.0 | `project` | exists; the render lacks fabric's default service agents and their grants (not ported), so the call stays a frozen Package |
+| platform-project | `platform_deployer`, `platform_ci`, `checkout` | fabric `iam-service-account` v60.0.0 | `iam-service-account` | exists |
+| platform-project | `checkout_assets` | fabric `gcs` v60.0.0 | `gcs` | exists |
+| platform-project | `checkout_secrets` | fabric `secret-manager` v60.0.0 | `secret-manager` | exists (global secrets, no versions) |
+| gke | `network` | fabric `net-vpc` v60.0.0 | `net-vpc` | exists |
+| gke | `gke_standard` (`gke_autopilot` with `autopilot = true`) | tgm `kubernetes-engine//modules/beta-private-cluster` (`beta-autopilot-private-cluster`) 47.0.0 | `gke-cluster` (PR #16; `mode: autopilot`) | exists on its branch; its render sets `datapathProvider` and `initialNodeCount` where the planned state holds neither, so the call stays frozen until a live run settles it |
+
+shared-vpc (on the old organization) and folders (on the new one) have
+run live end to end. Since 2026-11-15 the folders and platform-project
+shapes run against the new organization's live-tests folder (`GTFO_*`
+in `.env`, see `.env.example`):
+
+- folders: **proved a no-op** (run `ofr-11160002-a4c3`, 2026-11-16, with
+  the hierarchical firewall policy and without the organization
+  policies): 14 resources applied, `terraform plan` empty, export 6 of 6,
+  all five calls graduated to their charts with matching renders, the 14
+  objects applied to kind with config-connector-extensions' CRDs and
+  manager beside Config Connector's (its `IAMBinding` renders the
+  authoritative bindings), preview 13 good and 0 bad with no `GCP_WRITE`
+  (preview runs Config Connector's kinds only), 14 of 14 `Ready`
+  `UpToDate`, no write in either manager's log, Bundt's server-side dry
+  run and `terraform plan` both empty, and no Admin Activity entry by the
+  run's account in the adoption window in the organization's, the
+  live-tests folder's or the project's log (the run's own folders' logs
+  were not readable from the VM, and went with the folders). Google Cloud grants a folder's
+  creator `folderAdmin` and `folderEditor` on it, so the new
+  organization's domain-restricted sharing (`iam.allowedPolicyMemberDomains`)
+  sometimes refuses the create itself for the live-test service account,
+  whose project was made in the old organization (register item O34f; the
+  run before `ofr-11160002-a4c3` was refused so); the fixtures' own grants
+  go to `GTFO_MEMBER`. Its organization policies need
+  `orgpolicy.policyAdmin` (`GTFO_ORG_POLICIES=false` leaves them out).
+- platform-project: the project is created and linked to billing, then the
+  provider's deletion of its default network fails before the project's
+  Compute Engine API is usable (O34e: `compute.skipDefaultNetworkCreation`
+  on the folder).
+
+Rerun 2026-11-18, after the grants of tf-infra #25 and #30 (Deny Admin on
+the organization, the `live-tests` folder's policy), acting as
+`live-tests@hfl-testing-8347a2` through `offload run --impersonate`:
+
+- folders (run `ofr-11181651-08f6`, organization policies left out, the
+  hierarchical firewall policy in): exit 0, 14 resources applied,
+  `terraform plan` empty, 5 calls graduated, Bundt's server-side dry run
+  and `terraform plan` after adoption both empty, the abandoned objects
+  left every resource, `terraform destroy` clean, nothing named
+  `ofr-11181651-08f6` left. **Not the clean no-op of `ofr-11160002-a4c3`**:
+  the export refused all 6 folders (`accessNotConfigured`), only 6 of 14
+  objects reached `Ready` `UpToDate`, 7 ended `UpdateFailed` and 6
+  `DependencyNotReady`. The run's artifacts were not kept, so the exact
+  API error was not read; the cause is taken to be that the Cloud
+  Resource Manager, Service Usage and Cloud Billing APIs are not enabled
+  in `live-tests@`'s home project (tf-infra's `hfl-testing` lists them;
+  `gcloud services list` shows only Compute Engine, IAM, IAM Credentials
+  and Logging there), which a Config Connector call made as that account
+  is charged to. Until they are, the earlier run stays the no-op proof.
+  Its audit-log row (15 `CreateSink` in `hfl-dev-514205`) was the
+  config-connector-extensions log-sink tests running as the same account
+  at the same time, not the off-ramp.
+- platform-project (run `ofr-11181736-8aaf`): blocked at `terraform apply`
+  before anything was made: 403 `Cloud Billing API has not been used in
+  project 50660598795` (the same project) when the provider checked the
+  billing account. `terraform destroy` ran clean, nothing left. The
+  folder's `compute.skipDefaultNetworkCreation` policy (O34e) is in place
+  and is untested until the APIs are on.
+
+gke has not run live yet. The non-live shapes are validated
+(`task gtfo-validate`) and converted offline from synthetic states.
+
+## The converter
+
+```sh
+go build -o ../bin/gtfo ./cmd/gtfo
+
+# From a state. --kcc is a Config Connector checkout at the release the
+# cluster runs (its config/crds/resources and config/servicemappings).
+# --root graduates the root module's calls to catalog charts: it reads the
+# module blocks (catalogtool convert), takes each call's source and version
+# from .terraform/modules/modules.json when terraform init has run (or
+# --modules-json), renders the chart, and compares the render with the
+# objects converted from the state.
+../bin/gtfo state --kcc ~/src/k8s-config-connector --state terraform.tfstate \
+  --root path/to/root-module --tfvars path/to/terraform.tfvars \
+  --out out --name shared-vpc --team platform --env prod --target infra
+
+# --crds (repeatable; state, terragrunt and compose) loads
+# config-connector-extensions' kinds, for the types Config Connector has no
+# kind for: IAP's IAM (IAMMember, IAMBinding), Cloud Build repositories
+# (CloudBuildRepository). It defaults to the catalog's vendored copy,
+# crds/config-connector-extensions; pass it to use a newer checkout's
+# config/crds. A kind found in neither is a gap that says so. Config Connector's own direct
+# and DCL kinds, which have no service mapping (IAMCustomRole,
+# LoggingLogMetric, LoggingLogBucket, APIQuotaPreference,
+# CloudIdentityMembership, IAM on the organization and the billing account),
+# are converted from --kcc alone (internal/gtfo/direct.go).
+../bin/gtfo state --kcc ~/src/k8s-config-connector \
+  --crds ~/src/config-connector-extensions/config/crds \
+  --state terraform.tfstate --out out
+
+# A synthetic state for a root module that cannot be applied: Terraform
+# plans it offline, repeatedly; only what the cloud assigns is made up.
+../bin/gtfo synth --root fixtures/folders --tfvars folders.tfvars --out folders.tfstate
+
+# From a scan: the assets, the names to export, Config Connector's export,
+# then the same grouping (no graduation: a scan has no module calls).
+hack/scan.sh --scope folders/123 --billing-project my-project >assets.json
+../bin/gtfo names --assets assets.json >names.txt
+while read -r n; do config-connector export "$n" --iam-format policymember --output "export/$(echo "$n" | md5sum | cut -c1-8).yaml"; done <names.txt
+../bin/gtfo krm --krm export --out out-scan
+
+# What one has that the other lacks, field by field.
+../bin/gtfo compare out/krm/all.yaml out-scan/krm/all.yaml
+```
+
+The output (`--out`) holds:
+
+- `krm/all.yaml`: every object, frozen.
+- `krm/adopt.yaml`: what Bundt delivers on the import. That is the chart's
+  render for each graduated call and the frozen objects for every other
+  call. Every object carries `deletion-policy: abandon` and
+  `state-into-spec: absent`.
+- `packages/<package>/manifests/`: the frozen Packages.
+- `graduation/<component>/`: the values, the render, the state's objects and
+  their differences.
+- `bundt/prereqs.yaml`, `bundt/catalog.yaml` and `bundt/record.yaml`. A
+  graduated call is a Template component naming the chart's Package, with
+  the call's literal arguments as inputs. Its per-environment arguments are
+  the Instance's `spec.components.<c>.values`.
+- `report.md`: what became what, the "Module calls and catalog charts"
+  table, and every finding.
+
+IAM converts as the catalog's charts render it (`docs/design.md`, "IAM"):
+`google_<x>_iam_member` becomes an `IAMPolicyMember`;
+`google_<x>_iam_binding`, authoritative for its role (and condition),
+becomes one `IAMBinding` (config-connector-extensions,
+`iam.gcp.hfl.dev/v1beta1`), exact as Terraform's, on the 12 kinds that kind
+takes; on any other (a subnet) an `IAMPartialPolicy` with that one binding,
+with a note that members added out of band are no longer removed. A
+binding with no members is refused (an `IAMBinding` needs one). The
+comparison counts each binding as one grant per member and role, so a
+chart's `IAMPartialPolicy` and the state's `IAMBinding` for the same grants
+match.
+
+### Graduation: the equivalence check
+
+For each call whose module a chart ports:
+
+1. The call's arguments become the chart's values unchanged.
+2. The import adds `deletion_policy: ABANDON`. Where the chart names a
+   resource by a cloud-assigned ID (a folder's number, a hierarchical
+   firewall policy's ID), it also adds `resource_ids` from the state. Where
+   the call needs an alpha kind, it adds `allow_alpha: true`.
+3. Another call's output (`module.vpc.id`) becomes
+   `${components.vpc.outputs.id}`. A function applied to one becomes CEL
+   (`trimprefix(module.root.id, "folders/")`). To check the render, the
+   expression is evaluated against the producer's chart outputs. Those
+   outputs are computed from its render, with each object's status taken
+   from the state.
+4. The chart is rendered with `helm template` and compared with the
+   resource-level conversion, resource by resource, with references
+   compared by name.
+5. A field the render leaves out does not count as a difference. With
+   `state-into-spec: absent`, Config Connector neither sets nor changes it,
+   and the report lists it as left to the cloud.
+6. Only a call with no differences graduates. Any other call keeps its
+   frozen Package and lists why. A graduated call that reads a frozen
+   call's output gets the resolved value instead.
+
+`go test ./...` runs this for every fixture (`TestEquivalence`): against the
+live shared-vpc state, and against synthetic states for all four shapes.
+
+## AWS: ACK and ack-extensions
+
+A state's `aws` resources convert to AWS Controllers for Kubernetes (ACK)
+objects, and to ack-extensions' kinds where ACK has none (`docs/aws.md`
+maps the modules; `internal/gtfo/aws.go` maps the types, one function
+each). Each object adopts the resource with ACK's own annotations
+(ack-extensions `docs/slot-moves.md`):
+
+- `services.k8s.aws/adoption-policy: adopt` and `adoption-fields` naming
+  the kind's identifier (`{"accountID": ...}` for an `Account`, Cloud
+  Control's primary identifier as `{"identifier": "a|b"}` for its kinds).
+  `adopt`, not `adopt-or-create`: a missing resource is an error, never a
+  new account or permission set, and the spec is filled from AWS, so the
+  adoption makes no write.
+- `services.k8s.aws/deletion-policy: retain` (with `--abandon`, the
+  default) in place of Config Connector's `deletion-policy` and
+  `state-into-spec`.
+- `services.k8s.aws/region` from the resource's `region` (aws provider v6).
+
+What Terraform keeps apart and the kind holds inline is folded:
+`aws_ssoadmin_managed_policy_attachment`, `_permission_set_inline_policy`
+and `_customer_managed_policy_attachment` are fields of their
+`PermissionSet`; one on a permission set outside the state is a gap. A type
+with no function in `aws.go` is a gap that says so.
+
+Mapped so far (tf-infra's organization and Identity Center, 2026-11-26):
+`aws_organizations_account` (ACK `Account`, plus ack-extensions'
+`AccountPlacement` for its OU), `_organizational_unit` (ACK
+`OrganizationalUnit`), `_policy` and `_policy_attachment`
+(ack-extensions' `Policy`, `PolicyAttachment`), `aws_ssoadmin_permission_set`
+and `_account_assignment` (Cloud Control `PermissionSet`, `Assignment`).
+
+The Environment pins the providers the objects need, by Bundt's names
+(`providers.md` R10): `kcc` for Config Connector's kinds,
+`hfl.kcc-extensions`, `aws.ack-<service>`, `hfl.ack-extensions`. Give the
+versions with `--provider NAME=VERSION` (repeatable); one left unpinned is
+a note in the report, not a guess.
+
+## GitHub: github-krm-extensions (git-hubby opt-in)
+
+A state's `github` resources (the `integrations/github` provider) convert to
+github-krm-extensions' kinds (`internal/gtfo/github.go`). Their spec
+fields keep GitHub's own names. Each object carries krm-rest-runtime's
+annotations (its README, "Conventions"):
+
+- `krm.hfl.dev/deletion-policy: abandon` (with `--abandon`, the default):
+  deleting the object leaves the resource.
+- `krm.hfl.dev/adopt-id` on a CRUD kind: the ID `status.id` would hold
+  (a `Repository`'s or an `ActionsVariable`'s name, a `BranchProtection`'s
+  node ID), so the first reconcile reads the resource instead of making a
+  second one. Settings and upsert kinds are read before they are written
+  and need none.
+
+Terraform's `github_repository` makes several calls, and each becomes its
+own kind:
+- `Repository`: its settings. Fields only a create takes (`auto_init`, the
+  templates, `has_downloads`) are left out, since an adopted repository is
+  never created.
+- `RepositoryTopics`: its topics, when it has any.
+- `RepositoryVulnerabilityAlerts`: when Terraform turns them on.
+
+`github_branch_default` stays `BranchDefault`. `github_organization_settings`
+becomes `OrganizationSettings`, a settings kind that is never deleted.
+Settings GitHub has deprecated get a note: the
+`*_enabled_for_new_repositories` flags, replaced by code security
+configurations. So does `has_discussions`, which the REST API cannot set.
+A Pages site is a gap.
+
+The owner is the provider's, and no resource holds it. It comes from a
+`github_repository`'s `full_name` in the same state, or from an
+organization resource's ID. Without one, a repository-level resource is a
+gap. A file's text is written base64-encoded, as the contents API takes
+it. `BranchProtection` takes node IDs for actors; an actor Terraform gives
+by name (`/octocat`, `org/team`) gets a note. A test checks every object
+field by field against the kinds' CRDs (`crds/github-krm-extensions`).
+
+**git-hubby** (`--github-operator git-hubby`, `internal/gtfo/githubby.go`,
+Bundt provider `interhyp.git-hubby`) is the opt-in alternative for the
+repository and the organization. It is young (v0.13, API `v1alpha1`) and
+mostly one maintainer's work, and its objects reset or remove whatever
+their spec leaves out. With it:
+- `github_repository` becomes its `Repository`, and `github_branch_default`
+  folds into that `Repository`'s `defaultBranch`.
+- `github_organization_settings` becomes its `Organization`, and the
+  organization's Actions and workflow permissions fold into its
+  `actionsSettings`.
+- The `Organization` needs `--github-plan` and `--github-app-installation`,
+  which no state holds.
+- Every setting is written from the state, the false ones too.
+- Settings Terraform did not manage (artifact retention, runner groups) are
+  written as GitHub's defaults, with notes to compare them before applying.
+- `REPOSITORY_FINALIZER_MODE`, set once for the whole operator, decides
+  what deleting a `Repository` does.
+
+## Azure: ASO and aso-extensions
+
+A state's `azapi` resources (what the Azure Verified Modules use) convert
+to Azure Service Operator kinds, and to aso-extensions' where ASO has none
+(`internal/gtfo/azure.go`). The versions are the Azure charts' (docs/azure.md).
+An azapi resource names its ARM type and sends a body; ASO's spec is that
+body with `properties` lifted to the top. The converter also:
+
+- turns ARM IDs into ASO references: an `{id}` object becomes
+  `{reference: {armId}}`, and a field named `...Id` or `...ID` holding an
+  ARM ID becomes `...Reference: {armId}` (`roleDefinitionId`,
+  `apiServerAccessProfile.subnetId`, `hostedSystemProfile.nodeSubnetID`);
+- names the parent as the owner: by the object's name when the parent is
+  converted too (a role assignment's owner also carries group and kind),
+  by ARM ID when it is not. A resource group has no owner: ASO puts it in
+  its credential's subscription;
+- keeps each Azure name in `azureName` (a role assignment's GUID too, so
+  the object adopts the assignment rather than making another).
+
+ASO has no adopt annotation: it adopts an existing resource by name and
+owner, and its first reconcile writes the spec back (a PUT of what is
+already there). `--azure-reconcile-policy` sets
+`serviceoperator.azure.com/reconcile-policy` on every object:
+
+| Policy | ASO | When |
+| --- | --- | --- |
+| `skip` | reads only: no write, no delete | the first, safe step: check that every object goes Ready with what Azure reports, then switch |
+| `detach-on-delete` | manages, and leaves the resource on delete | the default with `--abandon`, as the Azure charts set it |
+| `manage` | manages and deletes | the default without `--abandon` |
+
+ASO takes the subscription from its credential, not from the object, so
+every object carries `hfl.dev/azure-subscription`. When a state's objects
+span subscriptions, a note says that each subscription needs a credential
+of its own (`serviceoperator.azure.com/credential-from`).
+
+Mapped: resource groups, user-assigned identities and their federated
+credentials, role assignments, virtual networks and subnets, NAT gateways,
+public IPs and AKS clusters (ASO); management groups, a subscription's
+placement under one (`ManagementGroupsSubscription`) and its tags (`TagSet`)
+(aso-extensions); subscription aliases (ASO's `Alias`). The rename of an
+existing subscription is a note: a one-time action with no kind, so the name
+stays as it is. sub-vending's cancel at destroy is not carried, so deleting
+the objects never cancels a subscription. Any other ARM type, and any
+`azurerm` resource, is a gap that names `azure.go`.
+
+The fixtures in `testdata/azure` are tf-infra's Azure units: the network,
+the AKS cluster, and the tenant layout from avm-ptn-alz and sub-vending
+(`testdata/azure/README.md`). The tests check every converted object
+against its CRD, field by field (`testdata/aso`: ASO v2.22.0's, one version
+each; `crds/aso-extensions`).
+
+## Terraform and OpenTofu states
+
+Every command that takes a state (`state`, `terragrunt`, `compose`) reads
+the same forms, from either tool:
+
+| Form | From | Notes |
+| --- | --- | --- |
+| Raw state, format 4 | Terraform 0.12 and later, every OpenTofu release (`terraform.tfstate`, `state pull`) | the tool is told by the providers' registry host (`registry.opentofu.org` or `registry.terraform.io`) |
+| `show -json` (`format_version` 1.x) | `terraform show -json`, `tofu show -json` | the documented, versioned form; carries no per-instance dependencies (a finding says so) |
+
+Refused, each with what to run instead: an OpenTofu-encrypted state
+(1.7 and later; `tofu state pull` or `tofu show -json` in the root
+decrypts it with its own keys, which the off-ramp never holds), format 3
+or older (Terraform 0.11), a format newer than 4, and a `show -json` major
+version other than 1. A deposed instance (left by `create_before_destroy`)
+is not adopted and is listed. A sensitive value is removed by its exact
+path, so the rest of its block still converts (`master_auth` keeps
+`client_certificate_config` without `client_key`). The fixtures in
+`internal/gtfo/testdata/stateformats/` were written by Terraform
+1.17.2 and OpenTofu 1.10.7 (`stateformats_test.go`).
+
+## Composing charts: `gtfo compose`
+
+Where no catalog chart ports a call's module, `gtfo compose` authors
+one from the state instead of freezing it: a ChartSpec, a catalog-shaped
+chart with the standard placement values and sizing knobs, and the same
+zero-diff proof. See `docs/compose.md`.
+
+## Terragrunt estates
+
+`gtfo terragrunt` reads a Terragrunt estate: every `terragrunt.hcl`
+under `--estate` that no other unit includes is a unit, a Terraform root
+module with its own state.
+
+```sh
+../bin/gtfo terragrunt --kcc ~/src/k8s-config-connector --estate live/prod \
+  --states pulled-states --out out --name prod --team platform --env prod
+```
+
+**Nothing runs.** Neither Terragrunt nor Terraform: each file is parsed
+with HCL and evaluated with the functions that need only the files.
+
+- **Read.** `include` (labelled or not, `expose`, `merge_strategy`
+  shallow, deep or no_merge) with the included file evaluated in the
+  unit's context, and `locals`. `inputs` merged over the included ones.
+  `terraform { source }` (`tfr://`, `git::`, GitHub, the registry, a local
+  path with Terragrunt's `//`). `dependency` and `dependencies`.
+  `remote_state` and `generate`.
+- **Functions.** `find_in_parent_folders`, `read_terragrunt_config`,
+  `path_relative_to_include` and `path_relative_from_include`,
+  `get_terragrunt_dir`, `get_parent_terragrunt_dir`, `get_repo_root` and
+  its two path functions, `read_tfvars_file`, and `get_env`, which reads
+  `--getenv NAME=VALUE`, else the default, and notes which. Also
+  Terraform's functions that need no run, including `file`,
+  `yamldecode` and `jsondecode`.
+- **Never guessed.** `run_cmd`, `sops_decrypt_file`, the `get_aws_*`
+  functions, `get_platform`, `get_terraform_command`, `timestamp`,
+  `uuid`, and a `get_env` with no default and no `--getenv` cannot be
+  evaluated from the files. Neither can a function, condition or loop over
+  a dependency's output. The input, local or source that needs one is left
+  out, and an `unevaluated` finding names the expression and why. A local
+  that fails fails only what reads it.
+- **Listed, not run.** `generate` blocks (the provider and backend files)
+  are listed with their paths. Hooks and `extra_arguments` are noted.
+  `mock_outputs` are never used.
+- **Where the state is.** `remote_state` gives each unit's state location
+  (`gs://<bucket>/<prefix>/default.tfstate` for gcs). gtfo reads
+  the state from `--states DIR` (`DIR/<unit path>/terraform.tfstate`, from
+  `terragrunt state pull`) or `--state UNIT=FILE`. A unit with no state
+  is a `gap` finding that says where its state lives.
+
+**Two cases.** A unit's source is one of two things:
+
+1. **An open-source module the catalog tracks**, such as
+   `tfr:///terraform-google-modules/network/google//modules/firewall-rules?version=18.3.1`.
+   The module is the unit's root. The unit is converted as one call of
+   that module, its inputs the arguments. Like a module call, it graduates
+   to the module's chart when the render matches the unit's state. An
+   input the chart has no value for is noted: Terraform ignores an input
+   the module does not declare, and the chart ports every variable.
+2. **The team's own root module**, a wrapper: a local path, or a remote
+   source mapped to a checkout with `--source-map URL=DIR`. It may call
+   open-source modules (Cloud Foundation Fabric's project module,
+   terraform-google-modules' beta-private-cluster). gtfo descends
+   into it. Each module call inside is converted and checked against its
+   chart, as in a plain root module, with the unit's inputs as the
+   wrapper's variables. The calls become components `<unit>-<call>`. The
+   wrapper's own resources (no module makes them) stay a frozen Package,
+   component `<unit>`, each listed as an `unmapped` finding.
+
+A remote source that is neither is a `gap`: its resources stay one frozen
+Package.
+
+**Between units.** The estate is one Template. A `dependency` output
+becomes a reference to the producing component's output:
+`dependency.vpc.outputs.name` is `${components.vpc.outputs.name}`. For a
+wrapper, the reference goes through the wrapper's `output` block to the
+call output it passes on. An output a wrapper computes itself has no
+component, so it is reported. `dependency` and `dependencies` become
+`dependsOn`. Each object's `gtfo.hfl.dev/source` is
+`<unit path>:<Terraform address>`, the state the hand-off removes it from.
+
+**The fixtures** (`fixtures-terragrunt/`, tested by `TestTerragruntEquivalence`):
+
+| Unit | Source | Case | Result |
+| --- | --- | --- | --- |
+| `network/vpc` | fabric `net-vpc` v60.0.0 over `git::` | module | graduates to `net-vpc` |
+| `network/firewall-rules` | tgm `firewall-rules` 18.3.1 over `tfr://`; `dependency.vpc.outputs.name` | module | graduates to `firewall-rules`, `network_name: ${components.vpc.outputs.name}` |
+| `network/network-firewall-policy` | tgm `network-firewall-policy` 18.3.1 over `git::`; `dependency.vpc.outputs.id` | module | graduates to `network-firewall-policy` |
+| `gke/gke-platform` | `modules//gke-platform`, a wrapper of fabric `net-vpc` and tgm `beta-private-cluster` 47.0.0, plus a firewall rule, a service account and a project grant of its own | wrapper | `network` graduates; `cluster` stays frozen (`datapathProvider`, as in `fixtures/gke`); the three own resources are `unmapped` |
+| `platform/project` | `fixtures//platform-project`, a wrapper of fabric `project`, `iam-service-account`, `gcs` and `secret-manager` | wrapper | as `fixtures/platform-project`: five calls graduate, `project` stays frozen (`ServiceIdentity`) |
+
+The network units' states are the live shared-vpc run's, split per unit.
+The others are synthetic (`internal/gtfo/testdata/terragrunt/README.md`).
+`TestTerragruntMatchesRenderJSON` checks the static reading against
+`terragrunt render-json`.
+
+## Tests
+
+- `task gtfo-test`: gofmt, vet and `go test`, including the equivalence
+  check of every fixture. It needs helm.
+- `task gtfo-validate`: checks the fixtures on an offload VM and keeps
+  each fixture's `modules.json`.
+- `task gtfo-live SHAPE=shared-vpc`: runs the live proof in the
+  live-test project (`GCP_PROJECT`) as `GCP_CCE_LIVE_SA`, adopting
+  `krm/adopt.yaml`; the other shapes need the grants the design lists.
+
+Each takes `FIXTURES`, the directory of root modules relative to the
+repository (default `gtfo/fixtures`).

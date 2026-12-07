@@ -22,13 +22,13 @@ fail=0; passed=0
 bad() { echo "FAIL $*"; fail=$((fail + 1)); }
 ok() { passed=$((passed + 1)); }
 
-# The copies: every chart's, and the one offramp compose writes into every
+# The copies: every chart's, and the one gtfo compose writes into every
 # composed chart.
 for c in charts/*/*/Chart.yaml; do
   d="$(dirname "$c")"
   if cmp -s "${LIB}" "${d}/templates/_hfl-common.tpl"; then ok; else bad "${d}: templates/_hfl-common.tpl differs from ${LIB} (run hack/sync-lib.sh)"; fi
 done
-if cmp -s "${LIB}" offramp/internal/offramp/hflcommon/_hfl-common.tpl; then ok; else bad "offramp/internal/offramp/hflcommon/_hfl-common.tpl differs from ${LIB} (run hack/sync-lib.sh)"; fi
+if cmp -s "${LIB}" gtfo/internal/gtfo/hflcommon/_hfl-common.tpl; then ok; else bad "gtfo/internal/gtfo/hflcommon/_hfl-common.tpl differs from ${LIB} (run hack/sync-lib.sh)"; fi
 
 if out="$(helm lint lib/hfl-common 2>&1)"; then ok; else bad "hfl-common: helm lint"; echo "${out}"; fi
 if out="$(helm dependency build "${TESTS}/chart" 2>&1)"; then ok; else bad "hfl-common: helm dependency build"; echo "${out}"; fi

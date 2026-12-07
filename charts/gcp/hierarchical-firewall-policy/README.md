@@ -114,7 +114,7 @@ resource_ids:
 ```
 
 It is rendered as the policy's `spec.resourceID`. Empty (the default)
-creates a new policy. The offramp converter fills it from the Terraform
+creates a new policy. gtfo fills it from the Terraform
 state. Rules (found by policy and priority) and associations (by policy and
 name) need nothing: their identities are inputs.
 

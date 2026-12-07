@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 hfl-common: the helpers every chart shares, whatever its provider (BND-52).
 The canonical copy is lib/hfl-common/templates/_hfl-common.tpl;
 hack/sync-lib.sh copies it into every catalog chart (templates/_hfl-common.tpl)
-and into offramp/internal/offramp, which writes it into every composed
+and into gtfo/internal/gtfo, which writes it into every composed
 chart. Edit it here, then run hack/sync-lib.sh.
 
 Deletion policy (lib/hfl-common/README.md, "Deletion policy")
@@ -112,8 +112,8 @@ delete
 hfl-common.statefulKinds: the kinds that hold data, as a JSON list of
 "<group>/<Kind>": their objects abandon unless an override or a chart-wide
 policy says otherwise. Until the Registry tags kinds as stateful (BND-53),
-this list is the source; offramp's Classify (statefulKinds in
-offramp/internal/offramp/compose.go) must list the same Config Connector
+this list is the source; gtfo's Classify (statefulKinds in
+gtfo/internal/gtfo/compose.go) must list the same Config Connector
 kinds (TestStatefulKindsMatchHelper).
 */}}
 {{- define "hfl-common.statefulKinds" -}}
