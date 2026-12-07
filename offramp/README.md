@@ -381,7 +381,10 @@ path, so the rest of its block still converts (`master_auth` keeps
 Where no catalog chart ports a call's module, `offramp compose` authors
 one from the state instead of freezing it: a ChartSpec, a catalog-shaped
 chart with the standard placement values and sizing knobs, and the same
-zero-diff proof. See `docs/compose.md`.
+zero-diff proof. Given every state of one root module (`--fleet` with a
+manifest, or several `--state`), it derives the chart's values from what
+the instances set differently and proves the chart against each one
+("Fleet mode"). See `docs/compose.md`.
 
 ## Terragrunt estates
 
