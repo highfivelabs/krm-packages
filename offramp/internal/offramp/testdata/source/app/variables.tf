@@ -56,3 +56,9 @@ variable "readers" {
   default     = []
   description = "Members granted read on the assets bucket."
 }
+
+variable "network_description" {
+  type        = string
+  default     = "Managed by Terraform."
+  description = "The network's description."
+}

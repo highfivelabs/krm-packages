@@ -659,3 +659,36 @@ func (m *Module) Conditionals() map[string][]string {
 	}
 	return out
 }
+
+// NamesFrom are the variables a resource's name is built from: those an
+// argument called name, or ending in _name or _id (account_id), reads,
+// here or in a local child module through its caller's arguments.
+func (m *Module) NamesFrom() map[string]bool {
+	out := map[string]bool{}
+	nameArg := func(a string) bool {
+		return a == "name" || strings.HasSuffix(a, "_name") || strings.HasSuffix(a, "_id") && a != "project_id"
+	}
+	for _, r := range m.Resources {
+		for a, e := range r.Attrs {
+			if nameArg(a) {
+				for _, v := range e.Vars {
+					out[v] = true
+				}
+			}
+		}
+	}
+	for _, c := range m.Calls {
+		child := m.Children[c.Name]
+		if child == nil {
+			continue
+		}
+		for cv := range child.NamesFrom() {
+			if arg := c.Args[cv]; arg != nil {
+				for _, v := range arg.Vars {
+					out[v] = true
+				}
+			}
+		}
+	}
+	return out
+}

@@ -4,6 +4,7 @@
 package offramp
 
 import (
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -33,8 +34,7 @@ func fleetStates(t *testing.T, names ...string) map[string]*State {
 }
 
 // Each instance's inputs come back from its state: whole variables, the
-// variables inside a template (project_id only appears in the bucket's
-// "${var.project_id}-${var.name}-assets"), a conditional count
+// provider's default project (project_id), a conditional count
 // (create_bucket) and a child module's for_each (readers).
 func TestInferInputs(t *testing.T) {
 	m := readApp(t)
@@ -52,19 +52,10 @@ func TestInferInputs(t *testing.T) {
 		if len(inf.Conflicts)+len(inf.Unread)+len(inf.Unknown) > 0 {
 			t.Errorf("%s: %v %v %v", name, inf.Conflicts, inf.Unread, inf.Unknown)
 		}
-		if got := inf.From["project_id"]; got != "module.assets.name" {
+		if got := inf.From["project_id"]; got != "google_compute_network.vpc (provider project)" {
 			t.Errorf("%s: project_id read from %q", name, got)
 		}
 	}
-}
-
-func varEvidence(ev *SourceEvidence, name string) VarEvidence {
-	for _, v := range ev.Variables {
-		if v.Name == name {
-			return v
-		}
-	}
-	return VarEvidence{}
 }
 
 // Declared and varies: a confirmed value with the declared type, default
@@ -78,7 +69,7 @@ func TestEvidenceFleet(t *testing.T) {
 		status[v.Name] = v.Status
 	}
 	want := map[string]string{
-		"name": VarVaries, "region": VarVaries, "machine_type": VarVaries, "node_count": VarVaries, "readers": VarVaries,
+		"name": VarVaries, "region": VarVaries, "machine_type": VarVaries, "node_count": VarVaries, "readers": VarVaries, "network_description": VarVaries,
 		"project_id": VarConstant, "storage_class": VarConstant, "create_bucket": VarConstant,
 	}
 	if !reflect.DeepEqual(status, want) {
@@ -165,29 +156,35 @@ func TestExplainSettlesDerived(t *testing.T) {
 	ev := m.Evidence(fleetStates(t, "auth", "cart"))
 	cases := []struct {
 		addr    string
+		leaf    string
 		values  map[string]any
 		path    string
 		kind    string
 		derived bool
 	}{
-		{"google_compute_subnetwork.nodes", map[string]any{"auth": "auth-nodes", "cart": "cart-nodes"}, "name", ExprInterpolated, true},
-		{"google_service_account.nodes", map[string]any{"auth": "Nodes of auth", "cart": "Nodes of cart"}, "display_name", ExprInterpolated, true},
-		{"google_container_cluster.main", map[string]any{"auth": "us-east1-a", "cart": "europe-west1-a"}, "location", ExprInterpolated, true},
-		{"google_container_node_pool.apps", map[string]any{"auth": "n2-standard-4", "cart": "e2-standard-4"}, "node_config.machine_type", ExprVariable, false},
-		{"google_compute_network.vpc", map[string]any{"auth": "REGIONAL", "cart": "REGIONAL"}, "routing_mode", ExprLiteral, false},
+		{"google_compute_subnetwork.nodes", "", map[string]any{"auth": "auth-nodes", "cart": "cart-nodes"}, "name", ExprInterpolated, true},
+		{"google_service_account.nodes", "", map[string]any{"auth": "Nodes of auth", "cart": "Nodes of cart"}, "display_name", ExprInterpolated, true},
+		{"google_container_cluster.main", "", map[string]any{"auth": "us-east1-a", "cart": "europe-west1-a"}, "location", ExprInterpolated, true},
+		{"google_container_node_pool.apps", "", map[string]any{"auth": "n2-standard-4", "cart": "e2-standard-4"}, "node_config.machine_type", ExprVariable, false},
+		{"google_compute_network.vpc", "routing_mode", map[string]any{"auth": "REGIONAL", "cart": "REGIONAL"}, "routing_mode", ExprLiteral, false},
 		// The bucket module's name is its var.name, which the caller
 		// builds as "${var.project_id}-${var.name}-assets".
-		{`module.assets[0].google_storage_bucket.this`, map[string]any{"auth": "acme-prod-auth-assets", "cart": "acme-prod-cart-assets"}, "name", ExprInterpolated, true},
-		{`module.assets[0].google_storage_bucket.this`, map[string]any{"auth": "STANDARD", "cart": "STANDARD"}, "storage_class", ExprVariable, false},
+		{`module.assets[0].google_storage_bucket.this`, "", map[string]any{"auth": "acme-prod-auth-assets", "cart": "acme-prod-cart-assets"}, "name", ExprInterpolated, true},
+		{`module.assets[0].google_storage_bucket.this`, "storage_class", map[string]any{"auth": "STANDARD", "cart": "STANDARD"}, "storage_class", ExprVariable, false},
 	}
 	for _, c := range cases {
-		f := ev.Explain(c.addr, c.values)
+		f := ev.ExplainField(c.addr, c.leaf, c.values)
 		if f == nil || f.Path != c.path || f.Kind != c.kind || f.Derived() != c.derived {
 			t.Errorf("%s %v: %+v, want %s %s", c.addr, c.values, f, c.path, c.kind)
 		}
 	}
 	if f := ev.Explain("google_compute_network.vpc", map[string]any{"auth": "x", "cart": "y"}); f != nil {
 		t.Errorf("no argument holds x and y: %+v", f)
+	}
+	// A value every instance holds alike counts only for an argument
+	// named like the field: false is many arguments' value.
+	if f := ev.Explain("google_container_cluster.main", map[string]any{"auth": false, "cart": false}); f != nil {
+		t.Errorf("false explained by %+v", f)
 	}
 }
 
@@ -242,5 +239,51 @@ func TestEvidenceForCall(t *testing.T) {
 	want := map[string]string{"name": VarVaries, "location": VarVaries, "readers": VarVaries, "storage_class": VarConstant}
 	if !reflect.DeepEqual(status, want) || len(ev.Findings) > 0 {
 		t.Errorf("statuses %v, findings %+v", status, ev.Findings)
+	}
+}
+
+// A template gives back the variables in it when the match is unambiguous:
+// "${var.prefix}-${var.env}-db" against "acme-prod-db" needs one of them
+// known first, since "a-b-c-db" splits two ways.
+func TestInferTemplate(t *testing.T) {
+	dir := t.TempDir()
+	src := `
+variable "prefix" { type = string }
+variable "env" { type = string }
+variable "tier" { type = string }
+resource "google_sql_database_instance" "db" {
+  name = "${var.prefix}-${var.env}-db"
+  settings { tier = var.tier }
+}
+resource "google_storage_bucket" "b" {
+  name     = "${upper(var.env)}-${var.prefix}"
+  location = "US"
+}
+`
+	if err := os.WriteFile(filepath.Join(dir, "main.tf"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m, err := ReadModule(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := func(db, bucket string) *State {
+		return &State{Version: 4, Resources: []StateResource{
+			{Mode: "managed", Type: "google_sql_database_instance", Name: "db", Provider: `provider["registry.terraform.io/hashicorp/google"]`,
+				Instances: []StateInstance{{Attributes: map[string]any{"name": db, "settings": []any{map[string]any{"tier": "db-f1-micro"}}}}}},
+			{Mode: "managed", Type: "google_storage_bucket", Name: "b", Provider: `provider["registry.terraform.io/hashicorp/google"]`,
+				Instances: []StateInstance{{Attributes: map[string]any{"name": bucket, "location": "US"}}}},
+		}}
+	}
+	// One way to split: both come back.
+	got := m.Infer(state("acme-prod-db", "PROD-acme")).Values
+	if !sameValue(got, map[string]any{"prefix": "acme", "env": "prod", "tier": "db-f1-micro"}) {
+		t.Errorf("acme-prod-db: %v", got)
+	}
+	// Two ways ("a-b" + "c", or "a" + "b-c"), and upper() hides env in
+	// the bucket: neither comes back, rather than a guess.
+	got = m.Infer(state("a-b-c-db", "C-a-b")).Values
+	if _, ok := got["prefix"]; ok {
+		t.Errorf("a-b-c-db guessed %v", got)
 	}
 }

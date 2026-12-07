@@ -23,7 +23,7 @@
         "kind": { "enum": ["terraform-state", "terraform-fleet", "intent", "working-set", "chart"] },
         "state": { "type": "string" },
         "tool": { "enum": ["terraform", "opentofu"] },
-        "form": { "enum": ["state", "show-json"] },
+        "form": { "enum": ["state", "show-json", "module-source"] },
         "terraformVersion": { "type": "string", "description": "The version of Terraform or OpenTofu that last wrote the state." },
         "call": { "type": "string" },
         "addresses": { "type": "array", "items": { "type": "string" } }
@@ -54,7 +54,8 @@
           "identity": { "type": "boolean" },
           "uses": { "type": "integer", "minimum": 0 },
           "evidence": { "enum": ["varies", "constant", "count", "for_each", "toggle", "house-rule", "computed"], "description": "Why a fleet chart exposes the value." },
-          "itemFields": { "type": "object", "additionalProperties": { "type": "string" }, "description": "A list value's element fields and their JSON types." }
+          "itemFields": { "type": "object", "additionalProperties": { "type": "string" }, "description": "A list value's element fields and their JSON types." },
+          "enum": { "type": "array", "description": "The values a declared variable's validation allows (contains([...], var.x))." }
         }
       },
       "allOf": [
@@ -151,7 +152,7 @@
               "name": { "type": "string" },
               "state": { "type": "string" },
               "tool": { "enum": ["terraform", "opentofu"] },
-              "form": { "enum": ["state", "show-json"] },
+              "form": { "enum": ["state", "show-json", "module-source"] },
               "terraformVersion": { "type": "string" },
               "values": { "type": "object" }
             }
@@ -186,7 +187,8 @@
               "template": { "type": "string" },
               "distinct": { "type": "integer", "minimum": 0 },
               "providerFills": { "type": "boolean" },
-              "note": { "type": "string" }
+              "note": { "type": "string" },
+              "sourceExpr": { "type": "string", "description": "The module source's argument for the field and its expression (node_config.machine_type = var.machine_type), when the source is given." }
             }
           }
         }
@@ -201,7 +203,7 @@
         "required": ["id", "kind", "text", "options", "default"],
         "properties": {
           "id": { "type": "string" },
-          "kind": { "enum": ["constants", "derived", "provider-fills", "drift"] },
+          "kind": { "enum": ["constants", "derived", "provider-fills", "drift", "unused-flexibility", "unobserved"] },
           "text": { "type": "string" },
           "fields": {
             "type": "array",
@@ -228,6 +230,46 @@
             }
           },
           "default": { "type": "string" }
+        }
+      }
+    },
+    "moduleSource": {
+      "description": "The Terraform module source read as evidence beside the states, or alone: each declared variable against the fleet and, for a chart composed from the source alone, the representative inputs each synthetic instance was evaluated from.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dir", "variables"],
+      "properties": {
+        "dir": { "type": "string" },
+        "module": { "type": "string", "description": "The module call whose source it is; empty for the root module." },
+        "variables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "status"],
+            "properties": {
+              "name": { "type": "string" },
+              "type": { "type": "string" },
+              "required": { "type": "boolean" },
+              "default": {},
+              "description": { "type": "string" },
+              "allowed": { "type": "array" },
+              "status": { "enum": ["varies", "constant", "unobserved"] },
+              "observed": { "type": "object", "description": "Each instance's value, read back from its state." },
+              "from": { "type": "string" },
+              "structural": { "type": "boolean" },
+              "placement": { "type": "boolean" }
+            }
+          }
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "inputs"],
+            "properties": { "name": { "type": "string" }, "inputs": { "type": "object" } }
+          }
         }
       }
     }

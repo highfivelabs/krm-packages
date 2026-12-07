@@ -80,20 +80,41 @@ type VarEvidence struct {
 	Placement bool `json:"placement,omitempty"`
 }
 
-// placementVar is a variable the house rules always expose, by its name's
-// words (project_id, region, subnetwork_name, env).
+// placementVar is a variable the house rules always expose, by what its
+// name ends with: project_id, region, gke_zone, network_name, subnetwork,
+// env. network_description is not one.
 func placementVar(name string) bool {
+	return placementNoun(name) != ""
+}
+
+// placementNoun is the placement value a variable's name ends with
+// (projectId, region, network, subnetwork, environment, codeName), or "".
+func placementNoun(name string) string {
 	n := strings.ToLower(name)
-	if strings.Contains(n, "code_name") || strings.Contains(n, "codename") {
-		return true
-	}
-	for _, w := range strings.Split(n, "_") {
-		switch w {
-		case "project", "region", "zone", "network", "subnetwork", "subnet", "environment", "env":
-			return true
+	for _, sfx := range []string{"_self_link", "_name", "_id"} {
+		if strings.HasSuffix(n, sfx) && len(n) > len(sfx) {
+			n = strings.TrimSuffix(n, sfx)
+			break
 		}
 	}
-	return false
+	words := strings.Split(n, "_")
+	last := words[len(words)-1]
+	if n == "code" || last == "codename" {
+		return "codeName"
+	}
+	switch last {
+	case "project":
+		return "projectId"
+	case "region", "zone":
+		return "region"
+	case "network", "vpc":
+		return "network"
+	case "subnetwork", "subnet":
+		return "subnetwork"
+	case "environment", "env":
+		return "environment"
+	}
+	return ""
 }
 
 // SourceFinding is something the source and the states disagree on.
@@ -345,10 +366,9 @@ func (ev *SourceEvidence) questions() {
 	}
 	if len(constant) > 0 {
 		ev.Questions = append(ev.Questions, SourceQuestion{
-			ID:   "source.unused-flexibility",
-			Kind: "unused-flexibility",
-			Text: fmt.Sprintf("The module declares %s, but all %d instances set %s the same. Keep %s as optional values with the module's defaults, fix them to the fleet's values, or make every instance set them?",
-				listWords(constant), len(ev.Instances), pronoun(len(constant)), pronoun(len(constant))),
+			ID:        "source.unused-flexibility",
+			Kind:      "unused-flexibility",
+			Text:      unusedFlexibilityText(constant, len(ev.Instances)),
 			Variables: constant,
 			Options:   []string{OptionKeepOptional, OptionFix, OptionRequire},
 			Default:   OptionKeepOptional,
@@ -414,12 +434,20 @@ func (f *FieldEvidence) Derived() bool {
 // nil when no argument the source sets holds those values, or when
 // several do and the source builds them differently.
 func (ev *SourceEvidence) Explain(address string, perInstance map[string]any) *FieldEvidence {
+	return ev.ExplainField(address, "", perInstance)
+}
+
+// ExplainField is Explain for one field of a converted object: an
+// argument named like the field (leaf, snake_case: machine_type) is
+// preferred, so two arguments that happen to hold the same values do not
+// make the answer ambiguous.
+func (ev *SourceEvidence) ExplainField(address, leaf string, perInstance map[string]any) *FieldEvidence {
 	steps, rest := splitModules(address)
 	src := sourceResource(ev.Module, moduleOf(address), stripKey(rest))
 	if src == nil || len(perInstance) == 0 {
 		return nil
 	}
-	var found *FieldEvidence
+	var named, any []*FieldEvidence
 	for _, p := range sortedKeys(src.Attrs) {
 		match := true
 		for inst, want := range perInstance {
@@ -434,14 +462,30 @@ func (ev *SourceEvidence) Explain(address string, perInstance map[string]any) *F
 		}
 		e := resolveUp(ev.Module, steps, src.Attrs[p])
 		f := &FieldEvidence{Path: p, Expr: e.Text, Kind: e.Kind, Vars: e.Vars}
-		if found != nil && (found.Kind != f.Kind || !reflect.DeepEqual(found.Vars, f.Vars)) {
-			return nil
-		}
-		if found == nil {
-			found = f
+		any = append(any, f)
+		if leaf != "" && (p == leaf || strings.HasSuffix(p, "."+leaf)) {
+			named = append(named, f)
 		}
 	}
-	return found
+	// A value every instance holds alike, or a bool or number, says
+	// little by itself (false is many arguments' value): only an
+	// argument named like the field counts.
+	sets := [][]*FieldEvidence{named, any}
+	if allEqual(perInstance) || !allStrings(perInstance) {
+		sets = sets[:1]
+	}
+	for _, set := range sets {
+		if len(set) == 0 {
+			continue
+		}
+		for _, f := range set[1:] {
+			if f.Kind != set[0].Kind || !reflect.DeepEqual(f.Vars, set[0].Vars) {
+				return nil
+			}
+		}
+		return set[0]
+	}
+	return nil
 }
 
 // resolveUp follows an expression that is one variable of a child module
@@ -474,4 +518,18 @@ func stripKey(addr string) string {
 		return strings.TrimSuffix(addr, k)
 	}
 	return addr
+}
+
+func allStrings(m map[string]any) bool {
+	for _, v := range m {
+		if _, ok := v.(string); !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func unusedFlexibilityText(vars []string, n int) string {
+	return fmt.Sprintf("The module declares %s, but all %d instances set %s the same. Keep %s as optional values with the module's defaults, fix %s to the fleet's values, or make every instance set %s?",
+		listWords(vars), n, pronoun(len(vars)), pronoun(len(vars)), pronoun(len(vars)), pronoun(len(vars)))
 }

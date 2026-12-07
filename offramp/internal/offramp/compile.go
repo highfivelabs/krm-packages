@@ -228,6 +228,13 @@ func valuesSchema(spec *ChartSpec) map[string]any {
 			// An instance may leave the field unset.
 			p["type"] = append(schemaTypes(p["type"]), "null")
 		}
+		if len(v.Enum) > 0 {
+			enum := append([]any(nil), v.Enum...)
+			if v.Evidence == "varies" {
+				enum = append(enum, nil)
+			}
+			p["enum"] = enum
+		}
 		props[v.Name] = p
 		required = append(required, v.Name)
 	}

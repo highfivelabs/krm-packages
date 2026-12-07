@@ -59,7 +59,7 @@ func TestReadModule(t *testing.T) {
 	for _, v := range m.Variables {
 		names = append(names, v.Name)
 	}
-	want := []string{"create_bucket", "machine_type", "name", "node_count", "project_id", "readers", "region", "storage_class"}
+	want := []string{"create_bucket", "machine_type", "name", "network_description", "node_count", "project_id", "readers", "region", "storage_class"}
 	if !reflect.DeepEqual(names, want) {
 		t.Fatalf("variables: %v, want %v", names, want)
 	}

@@ -123,6 +123,23 @@ func (m *Module) Infer(st *State) *Inference {
 			case r.ForEach != nil:
 				add(&obs{s: s, where: where + " (for_each)", e: r.ForEach, x: r.ForEach.Expr, value: keySet(insts)})
 			}
+			// The provider's default project and region, where the
+			// resource leaves them to it: every instance's state holds
+			// the provider block's value.
+			if p := s.m.Providers[r.Provider]; p != nil {
+				for _, k := range sortedKeys(insts) {
+					for _, arg := range []string{"project", "region"} {
+						e := p[arg]
+						if e == nil || r.Attrs[arg] != nil || len(e.Vars) == 0 || len(e.Refs) > 0 {
+							continue
+						}
+						if v, ok := insts[k][arg].(string); ok && v != "" {
+							add(&obs{s: s, where: where + " (provider " + arg + ")", e: e, x: e.Expr, value: cty.StringVal(v)})
+						}
+					}
+					break
+				}
+			}
 			// Arguments of a single instance (a multiplied resource's
 			// differ per instance through each/count).
 			if len(insts) != 1 {
