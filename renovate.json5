@@ -1,0 +1,14 @@
+// Local changes to the highfivelabs Renovate preset (factory
+// renovate/default.json5).
+{
+  packageRules: [
+    {
+      // examples/gaps pins module.archive to an older fabric release than
+      // the gcs chart ports, on purpose: `catalogtool convert`'s note about
+      // the difference is part of what the example shows (HFL-1070).
+      matchFileNames: ["examples/gaps/main.tf"],
+      matchCurrentValue: "v59.0.0",
+      enabled: false,
+    },
+  ],
+}
