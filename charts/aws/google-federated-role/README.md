@@ -154,6 +154,6 @@ real AWS.
 
 ## Changes
 
-- **0.2.0** (2026-12-06): depends on iam-role 0.2.0, which accepts `deletionPolicies` and Bundt's overlay (`global.bundt.forceAbandon`; BND-52). No object changes: renders differ only in the chart versions.
+- **0.2.0** (2026-12-06): depends on iam-role 0.2.0, which accepts `deletionPolicies` and Bundt's overlay (`global.bundt.deletionPolicy: abandon`; BND-52). No object changes: renders differ only in the chart versions.
 - **0.1.0** (2026-11-15): the role, its Google trust, its policies by
   reference or ARN, and the ack-extensions live-test instance.

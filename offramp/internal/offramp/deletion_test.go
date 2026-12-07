@@ -155,8 +155,8 @@ func TestComposedDeletionPolicy(t *testing.T) {
 		{"override delete", map[string]any{"deletionPolicies": map[string]any{bucket: "delete"}},
 			func(id string) bool { return id != bucket }},
 		{"overlay", map[string]any{"deletionPolicy": "delete", "deletionPolicies": map[string]any{bucket: "delete"},
-			"global": map[string]any{"bundt": map[string]any{"forceAbandon": true}}}, func(string) bool { return true }},
-		{"overlay off", map[string]any{"deletionPolicy": "delete", "global": map[string]any{"bundt": map[string]any{"forceAbandon": false}}},
+			"global": map[string]any{"bundt": map[string]any{"deletionPolicy": "abandon"}}}, func(string) bool { return true }},
+		{"overlay off", map[string]any{"deletionPolicy": "delete", "global": map[string]any{"bundt": map[string]any{"deletionPolicy": nil}}},
 			func(id string) bool { return stateful[id] }},
 	}
 	for _, tc := range cases {
@@ -179,7 +179,7 @@ func TestComposedDeletionPolicy(t *testing.T) {
 		{"deletionPolicies": map[string]any{"no-such-resource": "abandon"}},
 		{"deletionPolicies": map[string]any{bucket: "retain"}},
 		{"deletionPolicy": "keep"},
-		{"global": map[string]any{"bundt": map[string]any{"forceAbandon": "yes"}}},
+		{"global": map[string]any{"bundt": map[string]any{"deletionPolicy": "delete"}}},
 	} {
 		if _, err := renderChart(c.Dir, "x", "", vals); err == nil {
 			t.Errorf("%v was accepted", vals)

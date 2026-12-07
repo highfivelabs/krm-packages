@@ -1,10 +1,10 @@
-# Bundt's overlay (lib/hfl-common, BND-52): global.bundt.forceAbandon,
+# Bundt's overlay (lib/hfl-common, BND-52): global.bundt.deletionPolicy,
 # set by Bundt's planner at render time during a cutover, abandons every
 # object, whatever deletion_policy and deletionPolicies say. The objects of
 # tests/names.values.yaml.
 global:
   bundt:
-    forceAbandon: true
+    deletionPolicy: abandon
 deletion_policy: DELETE
 deletionPolicies:
   topic: delete

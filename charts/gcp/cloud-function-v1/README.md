@@ -129,7 +129,7 @@ Not applied live.
 
 ## Changes
 
-- **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.forceAbandon`), which `lib/hfl-common` reads (BND-52). No object changes: renders differ only in the chart version.
+- **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.2.0** (2026-11-15): `iam` renders config-connector-extensions'
   `IAMBinding` per role on the function (exact, as fabric's binding),
   instead of an `IAMPartialPolicy`, which left members added out of band;

@@ -28,7 +28,7 @@ For each object the first of these that is set wins:
 
 | Order | Setting | Who sets it |
 | --- | --- | --- |
-| 1 | `global.bundt.forceAbandon: true` | Bundt's planner, at render time (below) |
+| 1 | `global.bundt.deletionPolicy: abandon` | Bundt's planner, at render time (below) |
 | 2 | `deletionPolicies.<id>` | the user, per resource |
 | 3 | the chart-wide default | the user: `deletionPolicy` in a composed chart; a catalog chart's `deletion_policy`, resolved by the chart (`DELETE` by default) |
 | 4 | the kind default | the library: `abandon` for a stateful kind (`hfl-common.statefulKinds`: databases, buckets, KMS keys, disks, ...), else `delete` |
@@ -82,12 +82,15 @@ lose state. The planner renders with one more values layer of its own:
 ```yaml
 global:
   bundt:
-    forceAbandon: true
+    deletionPolicy: abandon
 ```
 
 It beats every other setting, reaches subcharts (it is under `global`),
 and leaves `deletionPolicy` and `deletionPolicies` as the user wrote them:
 the planner restores the user's choice by rendering without the layer.
+It uses the same key and word as the chart's own setting, but takes only
+`abandon` (or null): `delete` stops the render, so Bundt can never force
+a deletion.
 A bad user value still stops the render under the overlay, so it can't
 surface only once the overlay is removed. Composed charts accept the key
 in their values schema, and so do catalog charts' closed schemas (with

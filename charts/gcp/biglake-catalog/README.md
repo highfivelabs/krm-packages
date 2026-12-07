@@ -177,7 +177,7 @@ Cloud; the outputs evaluated. A check by hand after found no catalog in
 
 ## Changes
 
-- **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.forceAbandon`), which `lib/hfl-common` reads (BND-52). No object changes: renders differ only in the chart version.
+- **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.2.0** (2026-11-14): tables are config-connector-extensions'
   `BigLakeTable` (`biglake.gcp.hfl.dev/v1beta1`, at `d7b52501`), not
   Config Connector's, which never creates a table against the real API.

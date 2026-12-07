@@ -139,7 +139,7 @@ deletionPolicies:            # abandon or delete by resource ID
   storagebucket-assets: abandon   # every stateful resource starts here
 ```
 
-Precedence, first set wins: Bundt's overlay (`global.bundt.forceAbandon`,
+Precedence, first set wins: Bundt's overlay (`global.bundt.deletionPolicy: abandon`,
 set by the planner at render time, never in the user's values), the
 resource's entry in `deletionPolicies`, `deletionPolicy`, then the kind
 default (stateful kinds abandon, the rest delete; `deletionPolicy: null`

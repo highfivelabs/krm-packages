@@ -200,16 +200,14 @@
     },
     "global": {
       "type": "object",
-      "description": "Helm's global values. global.bundt.forceAbandon is set by Bundt's planner only, at render time, to keep every resource during a cutover (lib/hfl-common).",
+      "description": "Helm's global values. global.bundt.deletionPolicy: abandon is set by Bundt's planner only, at render time, to keep every resource during a cutover; it accepts only abandon (lib/hfl-common).",
       "properties": {
         "bundt": {
           "type": "object",
           "properties": {
-            "forceAbandon": {
-              "type": [
-                "boolean",
-                "null"
-              ]
+            "deletionPolicy": {
+              "type": ["string", "null"],
+              "enum": ["abandon", null]
             }
           }
         }

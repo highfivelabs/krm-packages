@@ -15,10 +15,11 @@ One abstract setting decides what deleting an object does to its cloud
 resource: "abandon" keeps the resource, "delete" deletes it. The first of
 these that is set wins:
 
-  1. Bundt's overlay: global.bundt.forceAbandon: true. Bundt's planner
+  1. Bundt's overlay: global.bundt.deletionPolicy: abandon. Bundt's planner
      sets it at render time, in its own values layer and never in the
      user's values, to abandon every object of a chart during a cutover;
      removing it restores the user's choice. global reaches subcharts too.
+     It takes only abandon: the overlay can never force a delete.
   2. The per-resource override: deletionPolicies.<id>, keyed by the
      object's stable key in the chart (its hfl.dev/id).
   3. The chart-wide default: the "default" argument when the caller
@@ -62,9 +63,10 @@ hfl-common.deletionPolicy: the deletion policy of one object, "abandon" or
 {{- if not (kindIs "map" $bundt) -}}
 {{- fail (printf "%s: global.bundt must be a map" $chart) -}}
 {{- end -}}
-{{- $force := get $bundt "forceAbandon" -}}
-{{- if not (or (kindIs "invalid" $force) (kindIs "bool" $force) (eq (toString $force) "")) -}}
-{{- fail (printf "%s: global.bundt.forceAbandon is %v: want true or false" $chart $force) -}}
+{{- $overlay := get $bundt "deletionPolicy" -}}
+{{- $overlay = ternary "" (lower (toString $overlay)) (kindIs "invalid" $overlay) -}}
+{{- if not (has $overlay (list "" "abandon")) -}}
+{{- fail (printf "%s: global.bundt.deletionPolicy is %q: Bundt's overlay can only be abandon (or unset)" $chart $overlay) -}}
 {{- end -}}
 {{- $overrides := $values.deletionPolicies | default dict -}}
 {{- if not (kindIs "map" $overrides) -}}
@@ -90,7 +92,7 @@ hfl-common.deletionPolicy: the deletion policy of one object, "abandon" or
 {{- if and $keep (eq (lower (toString $own)) "delete") -}}
 {{- fail (printf "%s: deletionPolicies.%s is delete, but the chart always keeps this object (it cannot be deleted apart from its parent): remove the entry" $chart (toString .id)) -}}
 {{- end -}}
-{{- if or $keep (and (kindIs "bool" $force) $force) -}}
+{{- if or $keep (eq $overlay "abandon") -}}
 abandon
 {{- else if $p -}}
 {{- $p -}}

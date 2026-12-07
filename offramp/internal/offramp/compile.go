@@ -205,7 +205,7 @@ func valuesSchema(spec *ChartSpec) map[string]any {
 			required = append(required, v.Name)
 		}
 	}
-	// Bundt's overlay: the planner sets global.bundt.forceAbandon in its
+	// Bundt's overlay: the planner sets global.bundt.deletionPolicy in its
 	// own values layer at render time to abandon every resource during a
 	// cutover, leaving the user's values as they are (hfl-common).
 	props["global"] = map[string]any{
@@ -214,7 +214,7 @@ func valuesSchema(spec *ChartSpec) map[string]any {
 			"bundt": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
-					"forceAbandon": map[string]any{"type": []any{"boolean", "null"}, "description": "Set by Bundt's planner only: abandon every resource whatever deletionPolicy and deletionPolicies say."},
+					"deletionPolicy": map[string]any{"type": []any{"string", "null"}, "enum": []any{"abandon", nil}, "description": "Set by Bundt's planner only: abandon keeps every resource whatever deletionPolicy and deletionPolicies say. It never takes delete."},
 				},
 			},
 		},
