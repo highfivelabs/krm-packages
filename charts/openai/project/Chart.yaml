@@ -1,0 +1,22 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: project
+description: >-
+  An OpenAI project, its people, its service accounts (their API keys
+  written to Secrets) and its limits and permissions, as
+  openai-krm-extensions objects. A native chart: no open-source Terraform
+  module manages these (docs/native.md).
+type: application
+version: 0.1.0
+# The openai-krm-extensions release this chart targets.
+appVersion: "openai-krm-extensions-0.1.0"
+kubeVersion: ">=1.27.0-0"
+keywords: [openai, krm-extensions, project]
+home: https://github.com/highfivelabs/catalog
+sources:
+  - https://github.com/highfivelabs/openai-krm-extensions
+annotations:
+  hfl.dev/kind: native
+  hfl.dev/controller: openai-krm-extensions
+  hfl.dev/controller-version: "0.1.0"

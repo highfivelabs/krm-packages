@@ -1,0 +1,11 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+# A chart that only exercises hfl-common, as a dependency (hack/test-lib.sh).
+apiVersion: v2
+name: hfl-common-test
+type: application
+version: 0.1.0
+dependencies:
+  - name: hfl-common
+    version: 0.1.0
+    repository: file://../..

@@ -51,9 +51,11 @@ state ─► convert ─► normalize ─► classify ─► choose values ─�
   becomes a `name:` ref, so a renamed instance stays wired. A
   reference outside the chart stays `external` and is listed as a
   candidate input.
-- **Classify** marks stateful kinds (always `abandon`, whatever the
-  values say) and each resource's identity fields (changing them
-  recreates the resource; the recreate guard, BND-57, will read these).
+- **Classify** marks stateful kinds (they abandon unless a value says
+  otherwise: hfl-common's kind default), each resource's provider (whose
+  deletion-policy annotation hfl-common renders) and its identity fields
+  (changing them recreates the resource; the recreate guard, BND-57,
+  will read these).
 - **Choose values** is deterministic for now:
   - **Placement** (always exposed): `projectId`, `region`, `network`,
     `subnetwork`, `codeName`, `environment`, `labels`. Their literals are
@@ -68,10 +70,10 @@ state ─► convert ─► normalize ─► classify ─► choose values ─�
     than one of that kind (`appsMachineType`).
   - **Override:** `names`, full names by resource ID (see "Names"
     below).
-  - **Adoption:** `deletionPolicy`, and `resourceIds` for cloud-assigned
-    IDs (a folder's or a hierarchical firewall policy's number). These
-    bind this adoption to these resources and are empty for a new
-    instance.
+  - **Adoption:** `deletionPolicy` and `deletionPolicies` (below), and
+    `resourceIds` for cloud-assigned IDs (a folder's or a hierarchical
+    firewall policy's number). The IDs bind this adoption to these
+    resources and are empty for a new instance.
 - **Compile** writes a catalog-shaped chart: `Chart.yaml` with
   provenance annotations, `values.yaml` in tiers, a closed
   `values.schema.json`, `package.yaml` with CEL outputs, one template per
@@ -122,6 +124,34 @@ folder. The values schema lists the resource IDs a name can be given for,
 so a typo is refused. With no override, names render exactly as before
 and the zero-diff proof is unchanged. Names Bundt cannot vary (fixed by
 default) are listed as findings, with the override that would fix them.
+
+## Deletion policy
+
+Every composed chart takes its deletion policy from the provider-neutral
+library `lib/hfl-common` (`lib/hfl-common/README.md`), whose copy the
+compiler writes as `templates/_hfl-common.tpl`. The ChartSpec names each
+resource's `provider` (`kcc`, `ack`, `aso` or `krm`), the import's own
+deletion annotation comes out of the object, and the template merges in
+what `hfl-common.deletionPolicy.annotationMap` renders. The values:
+
+```yaml
+deletionPolicy: abandon      # chart-wide; the import's choice (abandon by default)
+deletionPolicies:            # abandon or delete by resource ID
+  storagebucket-assets: abandon   # every stateful resource starts here
+```
+
+Precedence, first set wins: Bundt's overlay (`global.bundt.forceAbandon`,
+set by the planner at render time, never in the user's values), the
+resource's entry in `deletionPolicies`, `deletionPolicy`, then the kind
+default (stateful kinds abandon, the rest delete; `deletionPolicy: null`
+leaves every resource to it). The values schema names the resources an
+override can be given for and accepts the overlay's key. Verify compares
+whether each object keeps its resource with the state, so the zero-diff
+proof covers the deletion policy too. Before this, a stateful kind
+abandoned whatever the values said; now the composer writes that as an
+`abandon` entry in `deletionPolicies` for each stateful resource, so
+`deletionPolicy: delete` still keeps them, and removing an entry lets one
+go (asked in Bundt's `asks/bnd-216-1.md`, DP2).
 
 ## Fleet mode: the interface from many states
 
@@ -369,9 +399,12 @@ findings and questions.
 synthetic fixture states and the live shared-vpc state: 22 charts, all
 with zero diff. `TestVerifyCatchesDifference` checks that the check
 fails on a changed default. `TestPlacementWiring` checks that overriding
-`subnetwork` moves only the subnetwork ref. The one-state path is
-unchanged by fleet mode: its charts are byte-identical. Fleet mode's tests
-are under "Fleet mode" above.
+`subnetwork` moves only the subnetwork ref. `TestComposedDeletionPolicy`
+checks the deletion policy's precedence, the overlay and the schema's
+refusals; `TestVerifyCatchesDeletionPolicy` checks that a changed
+deletion default is not proven.
+The one-state path is unchanged by fleet mode: its charts are byte-identical.
+Fleet mode's tests are under "Fleet mode" above.
 
 ## Next
 

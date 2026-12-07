@@ -97,7 +97,7 @@ spec:
 apiVersion: modelarmor.cnrm.cloud.google.com/v1alpha1
 kind: ModelArmorFloorSetting
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "model-armor")) "id" "model_armor_floor_setting" "abandon" "true") | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "model-armor")) "id" "model_armor_floor_setting" "keep" "true") | nindent 2 }}
 spec:
   organizationRef:
     external: {{ $org | quote }}

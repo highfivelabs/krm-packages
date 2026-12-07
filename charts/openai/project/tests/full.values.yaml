@@ -1,0 +1,43 @@
+# A project with every value set.
+name: app-prd
+geography: US
+externalKeyId: ekey_01AAAA
+connection: openai-admin
+labels:
+  hfl.dev/team: platform
+users:
+  alice: {userId: user-01AAAA, role: owner}
+  bob: {email: bob@example.com, role: member}
+groups:
+  platform: {groupId: group_01BBBB, role: role_01CCCC}
+serviceAccounts:
+  api:
+    secretName: api-openai-key
+    expiresInSeconds: 7776000
+    spendLimitCents: 50000
+  ci: {}
+  audit:
+    createServiceAccountOnly: true
+  old:
+    adoptId: user-01DDDD
+modelPermissions:
+  mode: allow_list
+  modelIds: [gpt-5, gpt-5-mini]
+hostedToolPermissions:
+  web_search: {enabled: true}
+  code_interpreter: {enabled: false}
+rateLimits:
+  rl-gpt-5:
+    max_requests_per_1_minute: 500
+    max_tokens_per_1_minute: 200000
+dataRetention: zero_data_retention
+spendLimit:
+  thresholdCents: 100000
+  notificationChannel:
+    recipients: [billing@example.com]
+spendAlerts:
+  half:
+    thresholdCents: 50000
+    notificationChannel:
+      recipients: [billing@example.com]
+      subject_prefix: "[openai]"

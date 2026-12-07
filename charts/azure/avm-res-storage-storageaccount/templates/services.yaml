@@ -40,7 +40,7 @@ ManagementLock and one ASO RoleAssignment per role assignment.
 apiVersion: storage.azure.com/v20250601
 kind: StorageAccountsBlobService
 metadata:
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj "blob")) "id" "blob_service" "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj "blob")) "id" "blob_service" "keep" "true") | nindent 2 }}
 spec:
   owner:
     name: {{ $obj }}
@@ -89,7 +89,7 @@ spec:
 apiVersion: storage.azure.com/v20250601
 kind: StorageAccountsFileService
 metadata:
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj "file")) "id" "file_service" "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj "file")) "id" "file_service" "keep" "true") | nindent 2 }}
 spec:
   owner:
     name: {{ $obj }}
@@ -126,7 +126,7 @@ spec:
 apiVersion: storage.azure.com/v20250601
 kind: {{ printf "StorageAccounts%sService" (title $svc) }}
 metadata:
-  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj $svc)) "id" (printf "%s_service" $svc) "abandon" "true") | nindent 2 }}
+  {{- include "aso.metadata" (dict "root" $ "name" (include "aso.name" (list $obj $svc)) "id" (printf "%s_service" $svc) "keep" "true") | nindent 2 }}
 spec:
   owner:
     name: {{ $obj }}

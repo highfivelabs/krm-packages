@@ -1,0 +1,18 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+{{- range $o := .Values.objects }}
+{{- $args := dict "root" $ "provider" $o.provider "id" $o.id "apiVersion" $o.apiVersion "kind" $o.kind }}
+{{- if hasKey $o "default" }}{{ $_ := set $args "default" $o.default }}{{ end }}
+{{- if hasKey $o "keep" }}{{ $_ := set $args "keep" $o.keep }}{{ end }}
+---
+apiVersion: {{ $o.apiVersion }}
+kind: {{ $o.kind }}
+metadata:
+  name: {{ $o.id }}
+  annotations:
+    hfl.dev/id: {{ $o.id | quote }}
+    {{- with include "hfl-common.deletionPolicy.annotations" $args }}
+    {{- . | nindent 4 }}
+    {{- end }}
+    hfl.dev/policy: {{ include "hfl-common.deletionPolicy" $args }}
+{{- end }}

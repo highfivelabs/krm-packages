@@ -1,0 +1,11 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+# Bundt's overlay abandons everything, whatever the user's values say, and
+# leaves those values as they are.
+deletionPolicy: delete
+deletionPolicies:
+  bucket: delete
+  s3-bucket: delete
+global:
+  bundt:
+    forceAbandon: true

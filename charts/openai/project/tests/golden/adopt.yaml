@@ -1,0 +1,39 @@
+---
+# Source: project/templates/project.yaml
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: Project
+metadata:
+  name: adopt-project
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "adopt"
+    app.kubernetes.io/name: project
+    app.kubernetes.io/version: "0.1.0"
+  annotations:
+    hfl.dev/id: "project"
+    krm.hfl.dev/deletion-policy: abandon
+    krm.hfl.dev/reconcile-policy: observe
+    krm.hfl.dev/adopt-id: "proj_01EEEE"
+spec:
+  name: "app-dev"
+---
+# Source: project/templates/settings.yaml
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: ProjectDataRetention
+metadata:
+  name: adopt-data-retention
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "adopt"
+    app.kubernetes.io/name: project
+    app.kubernetes.io/version: "0.1.0"
+  annotations:
+    hfl.dev/id: "data-retention"
+    krm.hfl.dev/deletion-policy: abandon
+    krm.hfl.dev/reconcile-policy: observe
+spec:
+  retention_type: "organization_default"
+  fieldRefs:
+    projectID:
+      kind: Project
+      name: adopt-project
