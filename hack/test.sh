@@ -9,14 +9,16 @@
 #      and every variable the latter lists as refused is refused (task coverage-verify);
 #   1. each chart's shared helpers are the canonical copy: templates/_kcc.tpl
 #      is lib/_kcc.tpl (charts/gcp), templates/_ack.tpl is lib/_ack.tpl
-#      (charts/aws), templates/_aso.tpl is lib/_aso.tpl (charts/azure);
+#      (charts/aws), templates/_aso.tpl is lib/_aso.tpl (charts/azure),
+#      templates/_krm.tpl is lib/_krm.tpl (charts/anthropic, charts/openai);
 #   2. helm lint;
 #   3. its Package document matches the chart and its outputs compile;
 #   4. each tests/<case>.values.yaml renders, matches
 #      tests/golden/<case>.yaml, and validates (kubeconform -strict)
 #      against Config Connector's CRD schemas at the release in UPSTREAM.md,
 #      the ACK controllers' (hack/ack.sh) for an AWS chart, Azure Service
-#      Operator's (hack/aso.sh) for an Azure chart;
+#      Operator's (hack/aso.sh) for an Azure chart, the krm-extensions
+#      controller's (crds/<controller>) for a native chart;
 #   4b. the namePrefix check (catalogtool nameprefix) and each case rendered with a
 #      namePrefix validates too;
 #   4c. every object of every case has an hfl.dev/id, and no two share one
@@ -57,8 +59,16 @@ ASO_SCHEMAS="$(hack/aso.sh)"
 ASOX_SCHEMAS="${ROOT}/.cache/schemas-aso-extensions"
 rm -rf "${ASOX_SCHEMAS}"
 bin/catalogtool schemas crds/aso-extensions "${ASOX_SCHEMAS}" >/dev/null
+# The native charts' kinds (docs/native.md) validate against the CRDs of
+# the High Five Labs krm-extensions controllers copied in
+# crds/<controller> (anthropic-krm-extensions, openai-krm-extensions).
+NATIVE_SCHEMAS="${ROOT}/.cache/schemas-native"
+rm -rf "${NATIVE_SCHEMAS}"
+for d in crds/anthropic-krm-extensions crds/openai-krm-extensions; do
+  bin/catalogtool schemas "${d}" "${NATIVE_SCHEMAS}" >/dev/null
+done
 SCHEMA_ARGS=()
-for s in "${SCHEMAS}" "${CCE_SCHEMAS}" "${ACK_SCHEMAS}" "${ACKX_SCHEMAS}" "${ASO_SCHEMAS}" "${ASOX_SCHEMAS}"; do
+for s in "${SCHEMAS}" "${CCE_SCHEMAS}" "${ACK_SCHEMAS}" "${ACKX_SCHEMAS}" "${ASO_SCHEMAS}" "${ASOX_SCHEMAS}" "${NATIVE_SCHEMAS}"; do
   SCHEMA_ARGS+=(-schema-location "${s}/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json")
 done
 
@@ -94,6 +104,7 @@ for dir in "${dirs[@]}"; do
   case "${name%%/*}" in
     aws) lib=_ack.tpl ;;
     azure) lib=_aso.tpl ;;
+    anthropic | openai) lib=_krm.tpl ;;
     *) lib=_kcc.tpl ;;
   esac
   if cmp -s "lib/${lib}" "${dir}/templates/${lib}"; then ok; else bad "${name}: templates/${lib} differs from lib/${lib} (run hack/sync-lib.sh)"; fi

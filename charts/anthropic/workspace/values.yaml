@@ -1,0 +1,67 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# A Claude Platform workspace and what belongs to its lifecycle: its
+# members and the service accounts its workloads use (docs/native.md). No
+# Terraform module to mirror: the values are this chart's own, camelCase,
+# and the fields they set are the Admin API's. values.schema.json carries
+# the types.
+
+# Names and labels (docs/design.md, "Names, labels and tags").
+#
+# The workspace's name in full, {workspace}. A name set here takes no
+# namePrefix. Unset, the workspace is named name.
+names: {}
+# An optional convenience: <namePrefix>- in front of the workspace's name
+# and every service account's (never one set under names). Empty (the
+# default) changes nothing.
+namePrefix: ""
+# Kubernetes labels on every object. They stay in Kubernetes.
+labels: {}
+# The Connection the objects use (its Secret holds an Admin API key); empty
+# for the namespace's "default".
+connection: ""
+# DELETE (default): deleting the component archives the workspace and the
+# service accounts, and removes the members. ABANDON keeps them all
+# (krm.hfl.dev/deletion-policy: abandon).
+deletion_policy: DELETE
+# manage (default) or observe: only read the resources and report how they
+# differ from the values (status.drift), to take over a workspace made by
+# hand before managing it (docs/native.md, "Adopting").
+reconcile_policy: manage
+
+# The workspace's name (1 to 255 characters), unless names.workspace is set.
+name: null
+# The ID of a workspace that already exists (wrkspc_...): the chart takes
+# it over rather than creating one.
+adoptId: null
+# Hex colour of the workspace in the Console (#rrggbb).
+displayColor: null
+# Tags on the workspace: string keys and values; keys may not begin with
+# "anthropic".
+tags: {}
+# Data residency, as the API takes it: workspace_geo (set on create only),
+# allowed_inference_geos ("unrestricted" or a list), default_inference_geo.
+# Unset, the API's defaults (us, unrestricted, global).
+dataResidency: null
+# The customer-managed encryption key configuration (CMEK must be on for
+# the organization).
+externalKeyId: null
+
+# People in the workspace, by a key of your choosing:
+#   <key>: {userId: user_..., role: workspace_developer}
+# role is workspace_admin, workspace_developer,
+# workspace_restricted_developer or workspace_user.
+members: {}
+
+# Service accounts for the workspace's workloads, by key:
+#   <key>:
+#     role: workspace_developer   # its role in this workspace
+#     description: null
+#     organizationRole: null      # admin or developer (the API's default)
+#     id: null                    # an account that exists elsewhere: add
+#                                 # it to the workspace, do not create it
+#     adoptId: null               # an account to take over (svcacct_...)
+# A created account is named <namePrefix>-<key> (a slug: lower-case
+# letters, digits and hyphens; unique in the organization).
+serviceAccounts: {}

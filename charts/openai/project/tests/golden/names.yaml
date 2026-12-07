@@ -1,0 +1,38 @@
+---
+# Source: project/templates/project.yaml
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: Project
+metadata:
+  name: names-project
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "names"
+    app.kubernetes.io/name: project
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "project"
+spec:
+  name: "Platform Production"
+---
+# Source: project/templates/project.yaml
+apiVersion: project.openai.hfl.dev/v1alpha1
+kind: ProjectServiceAccount
+metadata:
+  name: names-service-account-api
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/instance: "names"
+    app.kubernetes.io/name: project
+    app.kubernetes.io/version: "0.1.0"
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "service-account-api"
+spec:
+  name: "api"
+  writeSecretRef:
+    name: "names-api-api-key"
+  fieldRefs:
+    projectID:
+      kind: Project
+      name: names-project

@@ -1,0 +1,18 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# The namePrefix convention (docs/design.md, "Names, labels and tags"): a
+# project's name and a service account's carry the namePrefix. Their names
+# are spec.name.
+exempt:
+  ProjectUser: a membership has no name of its own; it is a user's role in the project
+  ProjectGroup: a membership has no name of its own; it is a group's role in the project
+  ProjectModelPermissions: a setting of the project, with no name of its own
+  ProjectHostedToolPermissions: a setting of the project, with no name of its own
+  ProjectRateLimit: a setting of the project, named by OpenAI per model
+  ProjectDataRetention: a setting of the project, with no name of its own
+  ProjectSpendLimit: a setting of the project, with no name of its own
+  ProjectSpendAlert: an alert has no name of its own
+nameFields:
+  Project: name
+  ProjectServiceAccount: name
