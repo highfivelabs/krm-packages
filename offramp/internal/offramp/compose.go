@@ -44,6 +44,9 @@ type ChartSpec struct {
 	// Questions are what the composer could not settle from the evidence,
 	// for the customer (or the agent loop, BND-61) to answer.
 	Questions []SpecQuestion `json:"questions,omitempty"`
+	// ModuleSource is the Terraform module source read as evidence
+	// (sourcefleet.go), when one was given.
+	ModuleSource *SpecModuleSource `json:"moduleSource,omitempty"`
 }
 
 type SpecMeta struct {
@@ -98,6 +101,9 @@ type SpecValue struct {
 	Evidence string `json:"evidence,omitempty"`
 	// ItemFields are a list value's element fields and their types.
 	ItemFields map[string]string `json:"itemFields,omitempty"`
+	// Enum is the values a declared variable's validation allows
+	// (contains([...], var.x)).
+	Enum []any `json:"enum,omitempty"`
 }
 
 // SpecRes is one resource: a normalized object whose bound fields hold

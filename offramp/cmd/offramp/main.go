@@ -73,6 +73,7 @@ func usage() {
   offramp compare A.yaml B.yaml      (exit 1 when they differ)
   offramp compose --kcc DIR --state FILE --out DIR [--single NAME] [--call C]... [--prefix P --env E --code-name M --version V]
   offramp compose --kcc DIR (--fleet MANIFEST | --state FILE --state FILE...) --out DIR [--provider-schema FILE]... [--min-instances N] [--single NAME] [--call C]...
+  offramp compose --kcc DIR [--fleet MANIFEST | --state FILE...] --source MODULE_DIR --out DIR   (the module's source as evidence; with no states, from the source alone)
                      (author a chart per call from the state: ChartSpec, chart, and a zero-diff check; exit 1 when one is not proven)`)
 	os.Exit(2)
 }
@@ -409,7 +410,7 @@ func cmdSynth(args []string) error {
 
 func cmdCompose(args []string) (int, error) {
 	fs := flag.NewFlagSet("compose", flag.ExitOnError)
-	var kccDir, fleet string
+	var kccDir, fleet, source string
 	var calls, crds, states, schemas multiFlag
 	var minInstances int
 	var o offramp.ComposeStateOptions
@@ -418,6 +419,7 @@ func cmdCompose(args []string) (int, error) {
 	fs.Var(&states, "state", "a Terraform or OpenTofu state (raw, or show -json); repeat it for a fleet: every state of one root module")
 	fs.StringVar(&fleet, "fleet", "", "a fleet manifest: every state of one root module, with its module source and ref (docs/compose.md)")
 	fs.Var(&schemas, "provider-schema", "`terraform providers schema -json` (or tofu's) output, telling computed fields (fleet mode; repeatable)")
+	fs.StringVar(&source, "source", "", "the root module's source directory (its .tf files), read as evidence beside the states; with no --state or --fleet, the chart is composed from the source alone")
 	fs.IntVar(&minInstances, "min-instances", 3, "fleet mode: instances a flavor needs before a field the same in all of them counts as fixed without asking")
 	fs.StringVar(&o.Out, "out", "", "output directory: one chart per directory")
 	fs.StringVar(&o.Single, "single", "", "compose the whole state into one chart with this name")
@@ -427,16 +429,22 @@ func cmdCompose(args []string) (int, error) {
 	fs.StringVar(&o.CodeName, "codeName", "", "the stack codename the names start with (default: derived from the names)")
 	fs.StringVar(&o.Version, "version", "0.1.0", "the charts' version")
 	fs.Parse(args)
-	if kccDir == "" || len(states) == 0 && fleet == "" || o.Out == "" {
-		return 0, fmt.Errorf("--kcc, --state (or --fleet) and --out are required")
+	if kccDir == "" || len(states) == 0 && fleet == "" && source == "" || o.Out == "" {
+		return 0, fmt.Errorf("--kcc, --state (or --fleet, or --source) and --out are required")
 	}
 	o.Calls = calls
 	k, err := loadKCC(kccDir, crds)
 	if err != nil {
 		return 0, err
 	}
-	if fleet != "" || len(states) > 1 {
-		return composeFleet(k, fleet, states, schemas, minInstances, o)
+	var mod *offramp.Module
+	if source != "" {
+		if mod, err = offramp.ReadModule(source); err != nil {
+			return 0, err
+		}
+	}
+	if fleet != "" || len(states) > 1 || mod != nil {
+		return composeFleet(k, fleet, states, schemas, minInstances, mod, o)
 	}
 	statePath := states[0]
 	o.StatePath = statePath
@@ -465,15 +473,18 @@ func cmdCompose(args []string) (int, error) {
 }
 
 // composeFleet composes one chart per flavor of a fleet of states.
-func composeFleet(k *offramp.KCC, manifest string, states, schemas []string, minInstances int, o offramp.ComposeStateOptions) (int, error) {
+func composeFleet(k *offramp.KCC, manifest string, states, schemas []string, minInstances int, mod *offramp.Module, o offramp.ComposeStateOptions) (int, error) {
 	var insts []*offramp.FleetInstance
 	var err error
-	if manifest != "" {
+	switch {
+	case manifest == "" && len(states) == 0:
+		// The source alone: representative inputs, evaluated.
+	case manifest != "":
 		if len(states) > 0 {
 			return 0, fmt.Errorf("give --fleet or --state, not both")
 		}
 		insts, err = offramp.ReadFleetManifest(manifest)
-	} else {
+	default:
 		insts, err = offramp.FleetFromStates(states)
 	}
 	if err != nil {
@@ -488,7 +499,14 @@ func composeFleet(k *offramp.KCC, manifest string, states, schemas []string, min
 	if o.CodeName != "" {
 		return 0, fmt.Errorf("--codeName names one instance: give each instance's codeName in the fleet manifest")
 	}
-	r, err := offramp.ComposeFleet(insts, k, opt)
+	var r *offramp.FleetResult
+	switch {
+	case mod != nil && insts == nil:
+		r, err = offramp.ComposeFromSource(mod, k, opt)
+	default:
+		opt.Source = mod
+		r, err = offramp.ComposeFleet(insts, k, opt)
+	}
 	if err != nil {
 		return 0, err
 	}

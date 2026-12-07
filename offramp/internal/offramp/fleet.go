@@ -95,6 +95,10 @@ type SpecField struct {
 	Distinct      int    `json:"distinct"`
 	ProviderFills bool   `json:"providerFills,omitempty"`
 	Note          string `json:"note,omitempty"`
+	// SourceExpr is the module source's argument for the field and what
+	// it is built from (node_config.machine_type = var.machine_type),
+	// when the source is given and holds it.
+	SourceExpr string `json:"sourceExpr,omitempty"`
 }
 
 // SpecQuestion is a decision for the customer, machine-readable so an
@@ -133,6 +137,15 @@ type FleetOptions struct {
 	// the same in all of them is trusted as fixed (default 3).
 	MinInstances int
 	Schema       *ProviderSchema
+	// Source is the module's source (ReadModule), read as evidence
+	// beside the states (sourcefleet.go); nil composes from the states
+	// alone.
+	Source *Module
+
+	// cases and caseFindings are set by ComposeFromSource: the inputs
+	// each synthetic instance was evaluated from.
+	cases        []InputCase
+	caseFindings []SpecFinding
 }
 
 // FleetComposed is one chart composed from a flavor.
@@ -185,6 +198,9 @@ func ComposeFleet(insts []*FleetInstance, k *KCC, opt FleetOptions) (*FleetResul
 		opt.Version = "0.1.0"
 	}
 	insts = sortedInstances(insts)
+	if opt.Source != nil {
+		applySourceGrouping(insts, opt.Source)
+	}
 	out := &FleetResult{}
 	calls := map[string][]*fleetMember{}
 	for _, in := range insts {
@@ -476,6 +492,12 @@ type fleetChooser struct {
 	opt    FleetOptions
 	fields []SpecField
 	locals bool
+	// src is the module source's evidence (nil without --source); srcCall
+	// the call whose module it is; declared maps each declared variable
+	// to the chart value it became.
+	src      *SourceEvidence
+	srcCall  string
+	declared map[string]string
 }
 
 func composeFlavor(name string, fl *fleetFlavor, opt FleetOptions) (*ChartSpec, error) {
@@ -501,6 +523,11 @@ func composeFlavor(name string, fl *fleetFlavor, opt FleetOptions) (*ChartSpec, 
 		TerraformVersion: fleetTool(insts, func(s *State) string { return s.TerraformVersion })}
 	spec.Chart.Description = fmt.Sprintf("Composed by the Bundt chart composer from %d states of the %s.", len(ms), describeSource(spec.Source))
 	f := &fleetChooser{chooser: chooser{spec: spec}, ms: ms, opt: opt, bySlot: map[*fslot]int{}}
+	if opt.Source != nil {
+		var notes []SpecFinding
+		f.src, f.srcCall, notes = sourceFor(fl, opt)
+		spec.Findings = append(spec.Findings, notes...)
+	}
 
 	// Normalize each instance.
 	for _, m := range ms {
@@ -563,6 +590,7 @@ func composeFlavor(name string, fl *fleetFlavor, opt FleetOptions) (*ChartSpec, 
 	if f.locals {
 		spec.Locals = []SpecLocal{{Name: "regionShort", Fn: "regionShort", Arg: "region"}}
 	}
+	f.declareFromSource()
 
 	for _, s := range f.slots {
 		r, err := f.resource(s)
@@ -576,6 +604,11 @@ func composeFlavor(name string, fl *fleetFlavor, opt FleetOptions) (*ChartSpec, 
 		spec.Locals = nil
 	}
 	f.countUses()
+	f.sourceFindings()
+	if spec.ModuleSource != nil {
+		spec.ModuleSource.Cases = opt.cases
+	}
+	spec.Findings = append(spec.Findings, opt.caseFindings...)
 	var plain []SpecRes
 	for _, r := range spec.Resources {
 		if r.ForEach == "" && r.When == "" {
@@ -981,10 +1014,10 @@ func (f *fleetChooser) resource(s *fslot) (SpecRes, error) {
 	}
 	stem := identName(s.tfName)
 	if s.ranged() {
-		s.value = f.freeName(stem, strings.ToLower(s.kind))
+		s.value = f.shapeValue(s, f.freeName(stem, strings.ToLower(s.kind)))
 	}
 	if s.shape == "toggle" {
-		s.value = f.freeName(identName("enable", s.tfName), strings.ToLower(s.kind))
+		s.value = f.shapeValue(s, f.freeName(identName("enable", s.tfName), strings.ToLower(s.kind)))
 	}
 	itemFields := map[string]string{}
 	itemVals := map[*felem]map[string]any{}
@@ -1075,6 +1108,22 @@ func (f *fleetChooser) resource(s *fslot) (SpecRes, error) {
 			strs[i] = sv
 		}
 		equal := allPresent && len(distinct) == 1
+		// The module's source, when given: what the field is built from.
+		hint := f.hint(s, elems, path, vals, present)
+		if hint != nil && hint.Kind != ExprReference {
+			field.SourceExpr = hint.Path + " = " + hint.Expr
+		}
+		// A field the source sets from one declared variable is that
+		// variable's value, whatever pattern it happens to follow.
+		if name := f.declaredValue(hint, dotted); name != "" && !isRef {
+			putPath(obj, path, "${values."+name+"}")
+			field.Bucket, field.Value, field.Note = BucketVaries, name, "the source sets it from var."+hint.Vars[0]
+			if equal {
+				field.Bucket = BucketConstant
+			}
+			f.fields = append(f.fields, field)
+			continue
+		}
 		// Derived: one template over the other values, in every instance.
 		if allStr {
 			srcs := make([][]source, len(elems))
@@ -1146,6 +1195,9 @@ func (f *fleetChooser) resource(s *fslot) (SpecRes, error) {
 		}
 		// Varies.
 		field.Bucket = BucketVaries
+		if !isRef {
+			f.undeclared(s, dotted, hint)
+		}
 		if a, ok := f.opt.Schema.Attr(s.tfType, snake(at(path, 1))); ok && path[0] == "spec" && a.ProviderFills() {
 			field.ProviderFills = true
 		}
@@ -1255,7 +1307,7 @@ func (f *fleetChooser) resource(s *fslot) (SpecRes, error) {
 			def = map[string]any{}
 		}
 		f.put(SpecValue{Name: s.value, Tier: TierKnob, Type: typ, Default: def, Evidence: ev, ItemFields: itemFields, Uses: 1,
-			Description: fmt.Sprintf("One %s per element (%s in Terraform, which instances set differently): %s.", s.kind, ev, s.block)})
+			Description: fmt.Sprintf("One %s per element (%s in Terraform, which instances set differently): %s.", s.kind, ev, s.block) + f.shapeNote(s.value)})
 		f.spec.Fleet.Shapes = append(f.spec.Fleet.Shapes, SpecShape{Resource: s.id, Address: s.block, Shape: s.shape, Value: s.value, Counts: counts})
 	case "toggle":
 		r.When = s.value
@@ -1265,7 +1317,7 @@ func (f *fleetChooser) resource(s *fslot) (SpecRes, error) {
 			f.ms[i].vals[s.value] = len(es) > 0
 		}
 		f.put(SpecValue{Name: s.value, Tier: TierKnob, Type: "boolean", Default: len(s.elems[0]) > 0, Evidence: "toggle", Uses: 1,
-			Description: fmt.Sprintf("Whether the chart makes %s %s (some instances have it, some do not: %s).", s.kind, s.id, s.block)})
+			Description: fmt.Sprintf("Whether the chart makes %s %s (some instances have it, some do not: %s).", s.kind, s.id, s.block) + f.shapeNote(s.value)})
 		f.spec.Fleet.Shapes = append(f.spec.Fleet.Shapes, SpecShape{Resource: s.id, Address: s.block, Shape: "toggle", Value: s.value, Counts: counts})
 	}
 	ls, _ := md["labels"].(map[string]any)
@@ -1439,12 +1491,17 @@ func (f *fleetChooser) questions() {
 		}
 		val := f.refValue(fd)
 		switch {
+		case settled(fd) || f.covered(fd.Resource):
+			// The module's source says what it is built from, or that
+			// the module leaves it to the provider.
 		case fd.Bucket == BucketConstant && fd.Template == "" && fd.Value == "" && !strings.HasPrefix(fd.Path, "metadata.annotations.") && !strings.HasPrefix(fd.Path, "terraform."):
 			constants = append(constants, SpecQuestionField{Resource: fd.Resource, Path: fd.Path, Value: val})
 		case fd.Bucket == BucketDerived:
 			derived = append(derived, SpecQuestionField{Resource: fd.Resource, Path: fd.Path, Template: fd.Template})
 		}
-		if fd.ProviderFills && (fd.Bucket == BucketVaries || fd.Bucket == BucketReference) {
+		// With the source, a field it sets was set by the module, and
+		// one it does not set was the provider's (a finding says so).
+		if fd.ProviderFills && f.src == nil && (fd.Bucket == BucketVaries || fd.Bucket == BucketReference) {
 			fills = append(fills, SpecQuestionField{Resource: fd.Resource, Path: fd.Path, Value: val})
 		}
 	}

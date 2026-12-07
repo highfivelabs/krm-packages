@@ -11,6 +11,7 @@ same:
 | Live working set | BND-58 | resources an agent deployed piecemeal in dev |
 | Existing chart | BND-59 | a chart plus a change request |
 | **Terraform state** | **BND-62** | **what Terraform built, read from its state** |
+| **Terraform module source** | **BND-216** | **a module's HCL: beside its states, or alone** |
 
 ## Where it sits in the off-ramp
 
@@ -219,6 +220,104 @@ derived template, the computed fields, and zero diff for every instance.
 drift findings and questions. `TestFleetAllStateForms` composes one state
 in all five forms the tools write and finds nothing that varies.
 
+## Module source: what the module's authors declared
+
+A state holds resolved values. The module's HCL holds the abstraction its
+authors meant: the variables (type, default, description, validation),
+and what each argument is built from. Given with `--source DIR` (the root
+module's directory), compose reads it as evidence beside the states, or
+alone when there are none. The source is optional: without it every mode
+above works from the states alone, unchanged.
+
+**Reading.** The HCL is parsed with hashicorp/hcl, Terraform's own parser
+(`module.go`): variables, locals, outputs, module calls, resources and data
+sources, nested and `dynamic` blocks, `count` and `for_each`. Each argument
+is classified by what it reads, through locals:
+
+| Kind | Example | Means |
+| --- | --- | --- |
+| `literal` | `routing_mode = "REGIONAL"` | the module hardcodes it |
+| `variable` | `machine_type = var.machine_type` | one variable, whole |
+| `interpolated` | `name = "${var.name}-nodes"`, `upper(var.region)` | derived from variables |
+| `conditional` | `count = var.create_bucket ? 1 : 0` | chosen by a condition |
+| `reference` | `network = google_compute_network.vpc.id` | wiring |
+
+Local child modules (`./`, `../`) are read too; a registry or git module is
+not fetched (a finding names the call, and what it makes is evidence from
+the states alone). `.tf.json` files are not read yet.
+
+**Each instance's inputs, from its state** (`source.go`). States do not
+record a root module's inputs, so they are read back: an argument that is
+one variable gives it; a template is matched against the value (a
+variable not yet known is a capture, known parts and literals must match,
+anything else matches any text) and is used only when the shortest and
+longest matches agree, so `"${var.prefix}-${var.env}-db"` against
+`a-b-c-db` gives nothing rather than a guess; a conditional count gives its
+condition from whether the resource exists; a `toset(var.x)` for_each gives
+its keys; the provider block's `project = var.project_id` gives the project
+of every resource that leaves it to the provider; and a child module's
+variable, once known, is matched against what its caller passes.
+
+**Declared variables against the fleet:**
+
+| The fleet shows | In the chart |
+| --- | --- |
+| it varies | a value named for it (`machine_type` is `machineType`), with its declared type, default, description and, from a `contains([...], var.x)` validation, its allowed values (`enum`); bound to every field the source sets from it. A variable the codename or another placement value equals in every instance (`name`) is that placement value, its description naming the variable |
+| it is the same in every instance | unused flexibility: an optional value (evidence `constant`) with the declared default, and an `unused-flexibility` question: `keep-optional` (applied), `fix`, `require`. Placement variables are never asked about |
+| no state shows it | an `unobserved` question: `keep-optional`, `drop` |
+| it decides a count or for_each | the list or toggle value is named for it |
+
+A per-call chart reads its call's own module (`module.assets` → the bucket
+module's `name`, `location`, `storage_class`, `readers`), from each state's
+resources under that call.
+
+**Varies but declared nowhere.** Evaluating the source with an instance's
+recovered inputs gives what Terraform would hold. An argument the state
+holds differently is `drift`, with the instance, the argument, the state's
+value and the source's. The field stays a value, so that instance still
+renders with zero diff; reverting it is the customer's later choice (an
+open product question on BND-216). A field that varies and that the source
+does not set at all (`nodeLocations`, which the provider fills) is a
+finding too.
+
+**Derived or coincidence.** With two instances the states cannot tell a
+name built from the codename from one that matches it by chance, so fleet
+mode asks. The source settles both, however few instances there are: a
+field the source builds by interpolation is derived, and keeps the fleet's
+template; a field the source sets from one variable is that variable's
+value, even when it happens to follow another value's pattern (a network
+description equal to the codename in both instances). Each field the
+source covers records its argument in `sourceExpr`, and none of them is
+asked about: a constant the source hardcodes is fixed, one it leaves to the
+provider is the provider's, and a field it sets from a variable is a value.
+
+**The source alone** (no `--state`, no `--fleet`). There is nothing to
+prove zero diff against, so compose makes its own instances
+(`modcases.go`): a baseline (every default; a placeholder for each
+required variable, shaped by its name and type) and one case per variable
+that changes only it (a flipped bool, the next allowed value, one more list
+element), each passing the module's validations. Each case is evaluated in
+process (`modeval.go`): HCL with Terraform's functions, `count`,
+`for_each`, `dynamic` blocks and local child modules, with what only the
+cloud knows (IDs, self links, emails) filled in as `offramp synth` fills
+it. Each case becomes a synthetic instance, the fleet is composed from
+them with the source as evidence, and verify requires the chart to render
+every case exactly. `moduleSource.cases` in the ChartSpec records the
+inputs. Evaluation knows what the module sets, not the provider's defaults
+for what it leaves out; the provider fills those at apply, as it would for
+the module. `TestEvaluateMatchesTerraform` checks the evaluation against
+Terraform's own plan of the fixture module: the only differences are three
+provider defaults.
+
+`testdata/source` (its README) is a module with three instances planned by
+Terraform, a drifted copy of one, and a wrapper around a registry module.
+`TestComposeFleetWithSource` checks each case above; with two instances,
+`TestComposeFleetSourceSettlesDerived` shows the states alone asking
+about derived and constant fields and the source settling them;
+`TestComposeFleetSourceDrift`, `TestComposeFleetSourceUnreadModule` and
+`TestComposeFromSource` cover drift, an unread module and the source alone.
+The open product questions are tracked on BND-216.
+
 ## Terraform and OpenTofu
 
 Composing works the same from either tool's state, raw or `show -json`
@@ -250,6 +349,8 @@ offramp compose ... --call gke_standard          # one call
 offramp compose ... --single platform            # the whole state as one chart
 offramp compose --kcc ... --fleet fleet.yaml --provider-schema schema.json --out charts/   # a fleet (manifest)
 offramp compose --kcc ... --state a.tfstate --state b.json --state c.tfstate --out charts/  # a fleet (by fingerprint)
+offramp compose --kcc ... --fleet fleet.yaml --source ./app --out charts/    # a fleet, with the module's source as evidence
+offramp compose --kcc ... --source ./app --out charts/                       # the source alone
 ```
 
 `schema.json` is `terraform providers schema -json` (or `tofu providers
@@ -274,9 +375,9 @@ are under "Fleet mode" above.
 
 ## Next
 
-- Read the root module's HCL, when it is given, so a module's own
-  variables shape the values (the state alone cannot tell a hard-coded
-  value from a variable).
+- Fetch registry and git child modules (`terraform init` / `tofu init`, or
+  `.terraform/modules`) so they are evidence too (an open product question
+  on BND-216), and read `.tf.json`.
 - Let an agent propose further values (BND-61). The tier rules accept or
   reject them, and verify still decides.
 - Wire `compose` into `offramp state` as the fallback before freezing.
