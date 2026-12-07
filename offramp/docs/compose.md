@@ -275,8 +275,8 @@ resources under that call.
 recovered inputs gives what Terraform would hold. An argument the state
 holds differently is `drift`, with the instance, the argument, the state's
 value and the source's. The field stays a value, so that instance still
-renders with zero diff; reverting it is the customer's later choice
-(bundt `asks/bnd-216-2.md`, MS1). A field that varies and that the source
+renders with zero diff; reverting it is the customer's later choice (an
+open product question on BND-216). A field that varies and that the source
 does not set at all (`nodeLocations`, which the provider fills) is a
 finding too.
 
@@ -316,7 +316,7 @@ Terraform, a drifted copy of one, and a wrapper around a registry module.
 about derived and constant fields and the source settling them;
 `TestComposeFleetSourceDrift`, `TestComposeFleetSourceUnreadModule` and
 `TestComposeFromSource` cover drift, an unread module and the source alone.
-Open product questions are in bundt `asks/bnd-216-2.md`.
+The open product questions are tracked on BND-216.
 
 ## Terraform and OpenTofu
 
@@ -376,8 +376,8 @@ are under "Fleet mode" above.
 ## Next
 
 - Fetch registry and git child modules (`terraform init` / `tofu init`, or
-  `.terraform/modules`) so they are evidence too (bundt `asks/bnd-216-2.md`,
-  MS2), and read `.tf.json`.
+  `.terraform/modules`) so they are evidence too (an open product question
+  on BND-216), and read `.tf.json`.
 - Let an agent propose further values (BND-61). The tier rules accept or
   reject them, and verify still decides.
 - Wire `compose` into `offramp state` as the fallback before freezing.
