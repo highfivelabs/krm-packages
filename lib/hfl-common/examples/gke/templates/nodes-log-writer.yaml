@@ -1,0 +1,22 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+*/ -}}
+---
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: {{ include "hfl-common.name" (dict "root" $ "id" "nodes-log-writer" "component" "nodes-log-writer" "apiVersion" "iam.cnrm.cloud.google.com/v1beta1" "kind" "IAMPolicyMember") }}
+  {{- with include "hfl-common.labels" (dict "root" $) | fromJson }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  annotations:
+    {{- include "hfl-common.annotations" (dict "root" $ "provider" "kcc" "id" "nodes-log-writer" "apiVersion" "iam.cnrm.cloud.google.com/v1beta1" "kind" "IAMPolicyMember") | nindent 4 }}
+spec:
+  member: {{ printf "serviceAccount:%s@%s.iam.gserviceaccount.com" (include "hfl-common.name" (dict "root" $ "id" "nodes-sa" "component" "nodes" "apiVersion" "iam.cnrm.cloud.google.com/v1beta1" "kind" "IAMServiceAccount")) .Values.projectId }}
+  role: roles/logging.logWriter
+  resourceRef:
+    apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
+    kind: Project
+    external: {{ include "hfl-common.placement.require" (dict "root" $ "name" "projectId" "for" "nodes-log-writer") | printf "projects/%s" }}

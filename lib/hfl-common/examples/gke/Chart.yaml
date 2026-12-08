@@ -1,0 +1,12 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: hfl-example-gke
+description: >-
+  An example chart built only from hfl-common's helpers (BND-52): a regional GKE cluster on an existing network, its node pool and the nodes' service account.
+type: application
+version: 0.1.0
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts

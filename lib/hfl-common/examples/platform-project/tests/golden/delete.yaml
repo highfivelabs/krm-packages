@@ -1,0 +1,72 @@
+---
+# Source: hfl-example-platform-project/templates/services.yaml
+apiVersion: serviceusage.cnrm.cloud.google.com/v1beta1
+kind: Service
+metadata:
+  name: artifactregistry.googleapis.com
+  annotations:
+    cnrm.cloud.google.com/deletion-policy: "abandon"
+    cnrm.cloud.google.com/project-id: "heron-platform-dev"
+    hfl.dev/id: "service-artifactregistry"
+spec:
+  projectRef:
+    name: heron-platform-dev
+---
+# Source: hfl-example-platform-project/templates/services.yaml
+apiVersion: serviceusage.cnrm.cloud.google.com/v1beta1
+kind: Service
+metadata:
+  name: container.googleapis.com
+  annotations:
+    cnrm.cloud.google.com/deletion-policy: "abandon"
+    cnrm.cloud.google.com/project-id: "heron-platform-dev"
+    hfl.dev/id: "service-container"
+spec:
+  projectRef:
+    name: heron-platform-dev
+---
+# Source: hfl-example-platform-project/templates/deployer.yaml
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMServiceAccount
+metadata:
+  name: heron-deployer
+  labels:
+    data-class: internal
+  annotations:
+    cnrm.cloud.google.com/project-id: "heron-platform-dev"
+    hfl.dev/id: "deployer"
+spec:
+  displayName: "Deployer of heron"
+---
+# Source: hfl-example-platform-project/templates/project.yaml
+apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
+kind: Project
+metadata:
+  name: heron-platform-dev
+  labels:
+    data-class: internal
+  annotations:
+    cnrm.cloud.google.com/deletion-policy: "abandon"
+    hfl.dev/id: "project"
+spec:
+  name: heron-platform-dev
+  resourceID: heron-platform-dev
+  folderRef: {"external":"folders/123456789012"}
+  billingAccountRef: {"external":"0123AB-4567CD-89EF01"}
+---
+# Source: hfl-example-platform-project/templates/artifacts.yaml
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: heron-artifacts
+  labels:
+    data-class: internal
+  annotations:
+    cnrm.cloud.google.com/deletion-policy: "abandon"
+    cnrm.cloud.google.com/project-id: "heron-platform-dev"
+    hfl.dev/id: "artifacts"
+spec:
+  location: US
+  uniformBucketLevelAccess: true
+  versioning:
+    enabled: true

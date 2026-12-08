@@ -1,0 +1,75 @@
+---
+# Source: hfl-example-gke/templates/cluster.yaml
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerCluster
+metadata:
+  name: heron-gke
+  labels:
+    cost-center: cc-1234
+  annotations:
+    cnrm.cloud.google.com/project-id: "acme-prod-1"
+    cnrm.cloud.google.com/remove-default-node-pool: "true"
+    hfl.dev/id: "cluster"
+spec:
+  location: us-east4
+  initialNodeCount: 1
+  releaseChannel:
+    channel: REGULAR
+  networkRef: {"external":"projects/acme-prod-1/global/networks/heron-vpc"}
+  subnetworkRef: {"external":"projects/acme-prod-1/regions/us-east4/subnetworks/heron-nodes"}
+  ipAllocationPolicy:
+    clusterSecondaryRangeName: pods
+    servicesSecondaryRangeName: services
+  workloadIdentityConfig:
+    workloadPool: acme-prod-1.svc.id.goog
+---
+# Source: hfl-example-gke/templates/nodepool.yaml
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerNodePool
+metadata:
+  name: heron-gke-default
+  labels:
+    cost-center: cc-1234
+  annotations:
+    cnrm.cloud.google.com/project-id: "acme-prod-1"
+    hfl.dev/id: "nodepool"
+spec:
+  location: us-east4
+  clusterRef: {"name":"heron-gke"}
+  nodeCount: 1
+  nodeConfig:
+    machineType: e2-standard-4
+    serviceAccountRef: {"name":"heron-nodes"}
+    workloadMetadataConfig:
+      mode: GKE_METADATA
+---
+# Source: hfl-example-gke/templates/nodes-log-writer.yaml
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: heron-nodes-log-writer
+  labels:
+    cost-center: cc-1234
+  annotations:
+    cnrm.cloud.google.com/project-id: "acme-prod-1"
+    hfl.dev/id: "nodes-log-writer"
+spec:
+  member: serviceAccount:heron-nodes@acme-prod-1.iam.gserviceaccount.com
+  role: roles/logging.logWriter
+  resourceRef:
+    apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
+    kind: Project
+    external: projects/acme-prod-1
+---
+# Source: hfl-example-gke/templates/nodes-sa.yaml
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMServiceAccount
+metadata:
+  name: heron-nodes
+  labels:
+    cost-center: cc-1234
+  annotations:
+    cnrm.cloud.google.com/project-id: "acme-prod-1"
+    hfl.dev/id: "nodes-sa"
+spec:
+  displayName: "GKE nodes of heron"

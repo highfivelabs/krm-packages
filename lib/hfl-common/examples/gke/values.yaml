@@ -1,0 +1,39 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# A regional GKE cluster on the network and subnetwork the placement block
+# names (made elsewhere, often by a shared VPC StackInstance), with one node
+# pool whose nodes run as their own service account.
+
+# --- The placement block (hfl-common's placement.schema.json; Bundt fills
+# these from the StackInstance) ---
+# The project the resources live in.
+projectId: ""
+# The region; zones are the region plus their letter.
+region: ""
+# The VPC network's name: the one the chart makes, or the one it attaches to.
+network: ""
+# The subnetwork's name: the one the chart makes, or the one it attaches to.
+subnetwork: ""
+# The stack's short unique name; every name the chart makes starts with it.
+codeName: ""
+# The Environment's name.
+environment: ""
+# Labels on every labelled resource, merged under each resource's own.
+labels: {}
+
+# --- Knobs ---
+# The release channel: RAPID, REGULAR or STABLE.
+releaseChannel: REGULAR
+# The node pool's machine type.
+machineType: e2-standard-4
+# Nodes per zone.
+nodeCount: 1
+# The subnetwork's secondary ranges for pods and services.
+podsRange: pods
+servicesRange: services
+
+# --- Adoption and overrides ---
+deletionPolicy: null
+deletionPolicies: {}
+names: {}

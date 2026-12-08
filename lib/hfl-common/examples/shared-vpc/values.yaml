@@ -1,0 +1,36 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# A VPC network with one subnetwork in the placement block's region, with
+# secondary ranges for GKE's pods and services, and a Cloud Router with NAT.
+# The chart makes the network: network and subnetwork stay empty, and its
+# outputs name what it made.
+
+# --- The placement block (hfl-common's placement.schema.json; Bundt fills
+# these from the StackInstance) ---
+# The project the resources live in.
+projectId: ""
+# The region; zones are the region plus their letter.
+region: ""
+# The VPC network's name: the one the chart makes, or the one it attaches to.
+network: ""
+# The subnetwork's name: the one the chart makes, or the one it attaches to.
+subnetwork: ""
+# The stack's short unique name; every name the chart makes starts with it.
+codeName: ""
+# The Environment's name.
+environment: ""
+# Labels on every labelled resource, merged under each resource's own.
+labels: {}
+
+# --- Knobs ---
+# The subnetwork's primary range, and its secondary ranges by name.
+subnetCidr: 10.0.0.0/20
+secondaryRanges:
+  pods: 10.4.0.0/14
+  services: 10.8.0.0/20
+
+# --- Adoption and overrides ---
+deletionPolicy: null
+deletionPolicies: {}
+names: {}

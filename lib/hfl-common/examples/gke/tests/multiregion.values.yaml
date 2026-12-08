@@ -1,0 +1,11 @@
+# The stack spans regions: the service account and its grant, unique in the
+# project, take the region's code; the cluster and its pool, unique per
+# region, do not.
+projectId: acme-prod-1
+region: northamerica-northeast1
+network: heron-vpc
+subnetwork: heron-nodes-nane1
+codeName: heron
+environment: prod
+global: {bundt: {multiRegion: true}}
+nodeCount: 2

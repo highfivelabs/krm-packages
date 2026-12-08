@@ -1,0 +1,44 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# A project (projectId is the one the chart makes) under the folder and on
+# the billing account its inputs name, with its APIs, an artifacts bucket
+# that holds data (abandoned when deleted) and a deployer service account.
+# It supports Environments whose governed data-class is internal or
+# restricted.
+
+# --- The placement block (hfl-common's placement.schema.json; Bundt fills
+# these from the StackInstance) ---
+# The project the resources live in.
+projectId: ""
+# The region; zones are the region plus their letter.
+region: ""
+# The VPC network's name: the one the chart makes, or the one it attaches to.
+network: ""
+# The subnetwork's name: the one the chart makes, or the one it attaches to.
+subnetwork: ""
+# The stack's short unique name; every name the chart makes starts with it.
+codeName: ""
+# The Environment's name.
+environment: ""
+# Labels on every labelled resource, merged under each resource's own.
+labels: {}
+
+# --- Knobs ---
+# The APIs to enable.
+services:
+  - artifactregistry.googleapis.com
+  - container.googleapis.com
+# The bucket's location (a region or a multi-region).
+bucketLocation: US
+
+# --- Inputs (wired from upstream StackInstances) ---
+# The folder the project sits in (folders/123 or 123).
+folderId: ""
+# The billing account (0123AB-4567CD-89EF01).
+billingAccountId: ""
+
+# --- Adoption and overrides ---
+deletionPolicy: null
+deletionPolicies: {}
+names: {}

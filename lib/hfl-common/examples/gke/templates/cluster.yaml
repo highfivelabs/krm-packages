@@ -1,0 +1,27 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+*/ -}}
+---
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerCluster
+metadata:
+  name: {{ include "hfl-common.name" (dict "root" $ "id" "cluster" "component" "gke" "apiVersion" "container.cnrm.cloud.google.com/v1beta1" "kind" "ContainerCluster") }}
+  {{- with include "hfl-common.labels" (dict "root" $) | fromJson }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  annotations:
+    {{- include "hfl-common.annotations" (dict "root" $ "provider" "kcc" "id" "cluster" "apiVersion" "container.cnrm.cloud.google.com/v1beta1" "kind" "ContainerCluster" "own" (dict "cnrm.cloud.google.com/remove-default-node-pool" "true")) | nindent 4 }}
+spec:
+  location: {{ include "hfl-common.placement.require" (dict "root" $ "name" "region" "for" "cluster") }}
+  initialNodeCount: 1
+  releaseChannel:
+    channel: {{ .Values.releaseChannel }}
+  networkRef: {{ include "hfl-common.inputRef" (dict "root" $ "input" "network" "format" "projects/{projectId}/global/networks/{value}") }}
+  subnetworkRef: {{ include "hfl-common.inputRef" (dict "root" $ "input" "subnetwork" "format" "projects/{projectId}/regions/{region}/subnetworks/{value}") }}
+  ipAllocationPolicy:
+    clusterSecondaryRangeName: {{ .Values.podsRange }}
+    servicesSecondaryRangeName: {{ .Values.servicesRange }}
+  workloadIdentityConfig:
+    workloadPool: {{ printf "%s.svc.id.goog" .Values.projectId }}

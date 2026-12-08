@@ -1,0 +1,18 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+*/ -}}
+{{- range $api := .Values.services }}
+{{- $id := printf "service-%s" (first (splitList "." $api)) }}
+---
+apiVersion: serviceusage.cnrm.cloud.google.com/v1beta1
+kind: Service
+metadata:
+  {{- /* A Service is named for its API. */}}
+  name: {{ $api }}
+  annotations:
+    {{- include "hfl-common.annotations" (dict "root" $ "provider" "kcc" "id" $id "apiVersion" "serviceusage.cnrm.cloud.google.com/v1beta1" "kind" "Service" "keep" true) | nindent 4 }}
+spec:
+  projectRef:
+    name: {{ $.Values.projectId }}
+{{- end }}

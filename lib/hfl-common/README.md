@@ -161,6 +161,43 @@ spec:
 
 Both return JSON, which YAML reads as it is.
 
+## Publishing and the example charts
+
+The library is published as an OCI chart, `hfl-common` at
+`oci://cr.highfivelabs.dev/charts`, by factory's package job
+(`factory package library -repo krm-packages -path lib/hfl-common`) from
+a commit on `main`. Its version is `Chart.yaml`'s: a published version
+never changes, so any change to the library needs a new version
+(semver: a new helper is minor; a helper that renders differently is
+major).
+
+A chart takes it as a dependency at an exact version and bundles it when
+packaged (`helm dependency build`, then `helm package`), so a render
+needs no network:
+
+```yaml
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
+```
+
+Helm gives a dependency a key in the chart's values (`hfl-common`, with
+`global` copied into it), so a closed `values.schema.json` must allow it.
+
+`examples/` holds three charts built only from these helpers, each over
+its own test cases: `gke` (a regional cluster on an existing network, its
+node pool and the nodes' service account), `shared-vpc` (a network, a
+subnetwork with secondary ranges, a router and NAT) and `platform-project`
+(a project under a folder, its APIs, a bucket that holds data, a
+service account, for Environments whose governed `data-class` it
+supports). `hack/test-lib.sh` builds each against the published library
+(`HFL_COMMON_LOCAL=1` uses this checkout's instead, before a version is
+published), checks that its schema carries the placement block as
+`placement.schema.json` has it, renders each `tests/<case>.values.yaml`
+against `tests/golden/`, validates the objects against Config Connector's
+CRD schemas, and checks that each `tests/<case>.fail.yaml` is refused.
+
 ## Deletion policy
 
 One abstract setting says what deleting an object does to its cloud
