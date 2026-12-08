@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # The namePrefix convention (docs/design.md, "Names, labels and tags"): a
-# workspace's name and a service account's (unique in the organization)
-# carry the namePrefix. Their names are spec.name.
+# workspace's name, a service account's and a federation rule's (unique in
+# the organization) carry the namePrefix. Their names are spec.name.
 exempt:
   WorkspaceMember: a membership has no name of its own; it is a user's role in the workspace
   WorkspaceServiceAccount: a membership has no name of its own; it is an account's role in the workspace
+  SpendLimit: a spend limit has no name of its own; it is named by its scope and period
 nameFields:
   Workspace: name
   ServiceAccount: name
+  FederationRule: name

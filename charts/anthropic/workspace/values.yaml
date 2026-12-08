@@ -65,6 +65,31 @@ members: {}
 #     id: null                    # an account that exists elsewhere: add
 #                                 # it to the workspace, do not create it
 #     adoptId: null               # an account to take over (svcacct_...)
+#     federation: {}              # keyless access: rules by key, below
 # A created account is named <namePrefix>-<key> (a slug: lower-case
 # letters, digits and hyphens; unique in the organization).
+#
+# federation.<rule>: a federation rule that lets a workload exchange a token
+# from an identity provider (a CI system, a cloud's workload identity) for
+# an access token that acts as this account, in this workspace only, with
+# no API key to store:
+#   <rule>:
+#     issuerId: fdis_...             # the organization's federation issuer
+#     match:                         # at least one of
+#       subjectPrefix: repo:my-org/my-repo:ref:refs/heads/main  # `*` at the end: a prefix
+#       audience: null               # the aud claim, if not Anthropic's default
+#       claims: {}                   # exact {claim: value} pairs
+#       condition: null              # a CEL expression over claims
+#     oauthScope: workspace:inference  # or workspace:developer
+#     tokenLifetimeSeconds: null     # 60 to 86400; the API's default is 3600
+#     description: null
+#     adoptId: null                  # a rule to take over
+# The rule is named <namePrefix>-<account key>-<rule> (unique in the
+# organization).
 serviceAccounts: {}
+
+# Spend limits on the workspace, by period (daily, weekly or monthly): the
+# amount as a whole number in the minor unit of the organization's billing
+# currency (cents for USD: 50000 is $500.00). Setting workspace limits
+# through the API is in an early-access preview at Anthropic.
+spendLimits: {}

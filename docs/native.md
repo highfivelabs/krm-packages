@@ -9,7 +9,7 @@ rather than a cloud operator's.
 
 | Chart | Central resource | Controller |
 | --- | --- | --- |
-| `charts/anthropic/workspace` | a Claude Platform workspace | anthropic-krm-extensions 0.1.0 |
+| `charts/anthropic/workspace` | a Claude Platform workspace, its service accounts' federation rules and its spend limits | anthropic-krm-extensions 0.2.0 |
 | `charts/openai/project` | an OpenAI project | openai-krm-extensions 0.1.0 (first release, not yet published) |
 
 ## Why not a port
@@ -49,7 +49,9 @@ resource-centric charts):
 - **Helpers:** `lib/_krm.tpl` (`krm.` names), copied into each chart as
   `templates/_krm.tpl` by `hack/sync-lib.sh`. Objects name one another by
   `spec.fieldRefs` (a field filled from another object's `status.id` once
-  it is Ready), so the chart renders no IDs it cannot know.
+  it is Ready; a dotted key such as `scope.workspace_id` fills a nested
+  field, from krm-rest-runtime's BND-220), so the chart renders no IDs it
+  cannot know.
 - **Schemas:** the render tests validate with `kubeconform -strict`
   against the controller's CRDs, copied into `crds/<controller>`
   (each README says from which commit and release).
@@ -72,10 +74,6 @@ resources when the component is deleted.
 
 ## Not here yet
 
-- **Anthropic spend limits and federation rules.** A `SpendLimit` names
-  its workspace in `scope.workspace_id`, a `FederationRule` its service
-  account in `target.service_account_id`: nested fields, which `fieldRefs`
-  cannot fill yet (krm-rest-runtime fills top-level fields only; BND-220).
 - **Tests against the fake API.** The render tests run offline; applying
   `tests/*.values.yaml` to each controller's fake API, as
   `task test-mock-azure` does for aso-extensions, comes next. Live proof

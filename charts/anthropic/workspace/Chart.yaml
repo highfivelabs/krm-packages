@@ -3,13 +3,14 @@
 apiVersion: v2
 name: workspace
 description: >-
-  A Claude Platform workspace, its members and the service accounts its
-  workloads use, as anthropic-krm-extensions objects. A native chart: no
+  A Claude Platform workspace, its members, the service accounts its
+  workloads use with their keyless federation rules, and its spend limits,
+  as anthropic-krm-extensions objects. A native chart: no
   open-source Terraform module manages these (docs/native.md).
 type: application
-version: 0.2.0
+version: 0.3.0
 # The anthropic-krm-extensions release this chart targets.
-appVersion: "anthropic-krm-extensions-0.1.0"
+appVersion: "anthropic-krm-extensions-0.2.0"
 kubeVersion: ">=1.27.0-0"
 keywords: [anthropic, claude, krm-extensions, workspace]
 home: https://github.com/highfivelabs/catalog
@@ -18,4 +19,4 @@ sources:
 annotations:
   hfl.dev/kind: native
   hfl.dev/controller: anthropic-krm-extensions
-  hfl.dev/controller-version: "0.1.0"
+  hfl.dev/controller-version: "0.2.0"
