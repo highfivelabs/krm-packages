@@ -764,7 +764,9 @@ carries, as YAML lines for a metadata.annotations block:
   hfl.dev/id                        the object's stable key in the chart
   cnrm.cloud.google.com/project-id  for Config Connector (provider kcc),
                                     the placement block's projectId,
-                                    unless it is empty
+                                    unless it is empty or the object is
+                                    itself a Project, Folder or
+                                    Organization
   the deletion policy's annotation  hfl-common.deletionPolicy.annotations
 Arguments: hfl-common.deletionPolicy.annotationMap's (root, provider, id,
 apiVersion, kind, and optionally default and keep), plus
@@ -777,7 +779,7 @@ apiVersion, kind, and optionally default and keep), plus
 {{- define "hfl-common.annotations" -}}
 {{- $chart := .root.Chart.Name -}}
 {{- $out := dict "hfl.dev/id" (toString .id) -}}
-{{- if eq (toString .provider) "kcc" -}}
+{{- if and (eq (toString .provider) "kcc") (not (has (toString .kind) (list "Project" "Folder" "Organization"))) -}}
 {{- $project := get (include "hfl-common.placement" .root | fromJson) "projectId" -}}
 {{- if $project -}}{{- $_ := set $out "cnrm.cloud.google.com/project-id" $project -}}{{- end -}}
 {{- end -}}
