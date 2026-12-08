@@ -2,10 +2,13 @@
 Copyright 2026 High Five Labs
 SPDX-License-Identifier: Apache-2.0
 
-The workspace (Workspace), its members (WorkspaceMember) and its service
-accounts (ServiceAccount, WorkspaceServiceAccount). Members and accounts
-name the workspace, and an account's membership names the account, by
-fieldRefs: their IDs are taken from the objects once those are Ready.
+The workspace (Workspace), its members (WorkspaceMember), its service
+accounts (ServiceAccount, WorkspaceServiceAccount), the federation rules
+that let workloads act as those accounts without a key (FederationRule),
+and its spend limits (SpendLimit). Each names the workspace, and an
+account's membership and rules name the account, by fieldRefs: their IDs
+are taken from the objects once those are Ready. A dotted key fills a
+nested field (scope.workspace_id, target.service_account_id).
 */ -}}
 {{- include "krm.names" (list $ (list "workspace")) -}}
 {{- $v := .Values -}}
@@ -99,6 +102,75 @@ spec:
 {{- if not $sa.id }}
 {{- include "krm.ref" (list "service_account_id" "ServiceAccount" $saObj) | nindent 4 }}
 {{- end }}
+{{- with include "krm.connection" $ }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- range $rk := keys ($sa.federation | default dict) | sortAlpha }}
+{{- $r := index $sa.federation $rk }}
+{{- $m := $r.match | default dict }}
+{{- if not (or $m.subjectPrefix $m.audience $m.claims $m.condition) }}
+{{- fail (printf "workspace: serviceAccounts.%s.federation.%s: match needs at least one of subjectPrefix, audience, claims or condition" $key $rk) }}
+{{- end }}
+---
+apiVersion: federation.anthropic.hfl.dev/v1alpha1
+kind: FederationRule
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "federation" $key $rk)) "id" (printf "federation-%s-%s" $key $rk) "adoptId" ($r.adoptId | default "")) | nindent 2 }}
+spec:
+  name: {{ include "krm.cloudName" (list $ "federation rule" (printf "%s-%s" $key $rk) 255) | quote }}
+  issuer_id: {{ $r.issuerId | quote }}
+  oauth_scope: {{ $r.oauthScope | default "workspace:inference" | quote }}
+{{- with $r.description }}
+  description: {{ . | quote }}
+{{- end }}
+{{- with $r.tokenLifetimeSeconds }}
+  token_lifetime_seconds: {{ . | int64 }}
+{{- end }}
+  match:
+{{- with $m.subjectPrefix }}
+    subject_prefix: {{ . | quote }}
+{{- end }}
+{{- with $m.audience }}
+    audience: {{ . | quote }}
+{{- end }}
+{{- with $m.claims }}
+    claims:
+{{- range $ck := keys . | sortAlpha }}
+      {{ $ck | quote }}: {{ index $m.claims $ck | quote }}
+{{- end }}
+{{- end }}
+{{- with $m.condition }}
+    condition: {{ . | quote }}
+{{- end }}
+  target:
+    type: service_account
+{{- with $sa.id }}
+    service_account_id: {{ . | quote }}
+{{- end }}
+  fieldRefs:
+{{- include "krm.ref" (list "workspace_id" "Workspace" $ws) | nindent 4 }}
+{{- if not $sa.id }}
+{{- include "krm.ref" (list "target.service_account_id" "ServiceAccount" $saObj) | nindent 4 }}
+{{- end }}
+{{- with include "krm.connection" $ }}
+{{- . | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- range $period := keys ($v.spendLimits | default dict) | sortAlpha }}
+{{- $amount := index $v.spendLimits $period }}
+---
+apiVersion: spend.anthropic.hfl.dev/v1alpha1
+kind: SpendLimit
+metadata:
+{{- include "krm.metadata" (dict "root" $ "name" (include "krm.name" (list $.Release.Name "spend-limit" $period)) "id" (printf "spend-limit-%s" $period)) | nindent 2 }}
+spec:
+  amount: {{ $amount | int64 | toString | quote }}
+  period: {{ $period | quote }}
+  scope:
+    type: workspace
+  fieldRefs:
+{{- include "krm.ref" (list "scope.workspace_id" "Workspace" $ws) | nindent 4 }}
 {{- with include "krm.connection" $ }}
 {{- . | nindent 2 }}
 {{- end }}

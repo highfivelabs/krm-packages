@@ -1,0 +1,7 @@
+# expect: match needs at least one of subjectPrefix, audience, claims or condition
+name: x
+serviceAccounts:
+  api:
+    role: workspace_user
+    federation:
+      ci: {issuerId: fdis_01, match: {}}

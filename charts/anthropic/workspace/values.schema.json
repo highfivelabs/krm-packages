@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "anthropic/workspace values (anthropic-krm-extensions 0.1.0)",
+  "title": "anthropic/workspace values (anthropic-krm-extensions 0.2.0)",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -193,7 +193,121 @@
               "null"
             ],
             "minLength": 1
+          },
+          "federation": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "issuerId",
+                "match"
+              ],
+              "properties": {
+                "issuerId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "match": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "subjectPrefix": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "audience": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "claims": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "condition": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "oauthScope": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "workspace:inference",
+                    "workspace:developer",
+                    "workspace:inference workspace:developer",
+                    "workspace:developer workspace:inference",
+                    null
+                  ]
+                },
+                "tokenLifetimeSeconds": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 60,
+                  "maximum": 86400
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "adoptId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1
+                }
+              }
+            }
           }
+        }
+      }
+    },
+    "spendLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "daily": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "minimum": 0,
+          "pattern": "^[0-9]+$"
+        },
+        "weekly": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "minimum": 0,
+          "pattern": "^[0-9]+$"
+        },
+        "monthly": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "minimum": 0,
+          "pattern": "^[0-9]+$"
         }
       }
     }
