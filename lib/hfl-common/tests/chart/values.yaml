@@ -11,3 +11,16 @@ objects:
   - {provider: krm, apiVersion: github.krm.hfl.dev/v1alpha1, kind: Repository, id: repo}
 deletionPolicy: null
 deletionPolicies: {}
+# hfl-common's placement block (placement.values.yaml); hack/test-lib.sh
+# renders this chart with placement.schema.json as its values schema.
+projectId: ""
+region: ""
+network: ""
+subnetwork: ""
+codeName: ""
+environment: ""
+labels: {}
+# Cases that test the placement helpers set placementTest, and list in
+# require the values the test object needs.
+placementTest: false
+require: []

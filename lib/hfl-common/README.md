@@ -1,8 +1,8 @@
 # hfl-common
 
 A Helm library chart of the helpers every Bundt chart shares, whatever its
-provider (BND-52). It starts with the deletion policy; names, labels,
-common annotations and resource references follow.
+provider (BND-52): the placement block and the deletion policy; names,
+labels, common annotations and resource references follow.
 
 Every catalog chart carries a copy of `templates/_hfl-common.tpl` as its
 own `templates/_hfl-common.tpl`, beside its provider's helpers
@@ -11,6 +11,45 @@ published alone; `gtfo compose` writes the same copy into every chart
 it composes. `hack/sync-lib.sh` makes the copies and `hack/test-lib.sh`
 fails when one differs. The library is also a real `type: library` chart,
 so a chart can take it as a dependency instead (its test chart does).
+
+## Placement
+
+Every composed chart exposes the same placement block as top-level values,
+which Bundt fills from the StackInstance:
+
+```yaml
+projectId: acme-prod-1          # the project the resources live in
+region: northamerica-northeast1 # zones are the region plus their letter
+network: heron-vpc              # the VPC network the chart makes or attaches to
+subnetwork: heron-nane1         # likewise, the subnetwork
+codeName: heron                 # the stack's short unique name; names start with it
+environment: prod               # the Environment's name
+labels:                         # on every labelled resource, under its own
+  team: payments
+```
+
+`placement.schema.json` is the block's one definition: the names, their
+order, types, descriptions and checks (a project ID's shape, lowercase
+names of up to 63 characters, Kubernetes label keys and string values).
+Every value is required; an empty string means the chart does not use it.
+A chart's closed `values.schema.json` takes the fragment's properties as
+they are: `gtfo compose` writes them from its copy
+(`gtfo/internal/gtfo/hflcommon/placement.schema.json`), and
+`hack/sync-lib.sh` keeps that copy and the test chart's schema equal to
+this one.
+
+Two helpers read the block in a template:
+
+- `hfl-common.placement` (argument: the root context) returns it as a JSON
+  object. A missing value, a value of the wrong type, or labels that are
+  not a map of strings stop the render, so a chart without the schema
+  still cannot render a wrong name.
+- `hfl-common.placement.require` (`root`, `name`, `for`) returns one string
+  value and stops the render when it is empty, naming what needed it:
+  `{{ include "hfl-common.placement.require" (dict "root" $ "name" "codeName" "for" "cluster") }}`.
+
+`hfl-common.placement.names` lists the values in the fragment's order;
+`hack/test-lib.sh` checks it against the fragment.
 
 ## Deletion policy
 
@@ -100,9 +139,11 @@ in their values schema, and so do catalog charts' closed schemas (with
 ## Tests
 
 `hack/test-lib.sh` (run by `task test`) renders `tests/chart`, which takes
-the library as a dependency and renders one object per provider, stateful
-and not, for each `tests/<case>.values.yaml` against `tests/golden/`, and
-checks that each `tests/<case>.fail.yaml` is refused with its message.
+the library as a dependency, has `placement.schema.json` as its values
+schema, and renders one object per provider, stateful and not (plus the
+placement block for the `placement*` cases), for each
+`tests/<case>.values.yaml` against `tests/golden/`, and checks that each
+`tests/<case>.fail.yaml` is refused with its message.
 Every catalog chart's golden renders are unchanged by the library, and
 `gtfo`'s `TestComposedDeletionPolicy` covers the precedence on a
 composed chart.

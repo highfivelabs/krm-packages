@@ -1,0 +1,27 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+
+A ConfigMap of hfl-common.placement's result, when a case sets
+placementTest (a template comment, so other cases render nothing here).
+*/ -}}
+{{- if .Values.placementTest }}
+{{- $p := include "hfl-common.placement" $ | fromJson }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: placement
+  annotations:
+    hfl.dev/id: "placement"
+data:
+  {{- range $n := include "hfl-common.placement.names" $ | fromJsonArray }}
+  {{- if ne $n "labels" }}
+  {{ $n }}: {{ get $p $n | quote }}
+  {{- end }}
+  {{- end }}
+  labels: {{ get $p "labels" | toJson | quote }}
+  {{- range $n := .Values.require }}
+  require-{{ $n }}: {{ include "hfl-common.placement.require" (dict "root" $ "name" $n "for" "placement") | quote }}
+  {{- end }}
+{{- end }}

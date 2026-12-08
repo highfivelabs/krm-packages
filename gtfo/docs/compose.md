@@ -58,7 +58,9 @@ state ─► convert ─► normalize ─► classify ─► choose values ─�
   will read these).
 - **Choose values** is deterministic for now:
   - **Placement** (always exposed): `projectId`, `region`, `network`,
-    `subnetwork`, `codeName`, `environment`, `labels`. Their literals are
+    `subnetwork`, `codeName`, `environment`, `labels`, as hfl-common's
+    `placement.schema.json` defines them (names, order, descriptions and
+    checks, written into `values.schema.json` as they are). Their literals are
     replaced in every string at word boundaries, most specific first.
     Network and subnetwork are matched only after `networks/` and
     `subnetworks/` or as a network's own name, because a network and

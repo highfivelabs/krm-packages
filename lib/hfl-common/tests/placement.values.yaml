@@ -1,0 +1,13 @@
+# Every placement value set: hfl-common.placement returns the block as it is,
+# and hfl-common.placement.require returns a set value.
+placementTest: true
+projectId: acme-prod-1
+region: northamerica-northeast1
+network: heron-vpc
+subnetwork: heron-nane1
+codeName: heron
+environment: prod
+labels:
+  team: payments
+  hfl.dev/stack: heron
+require: [projectId, region, codeName]
