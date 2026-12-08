@@ -1,0 +1,112 @@
+---
+# Source: hfl-common-test/templates/objects.yaml
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+---
+# Source: hfl-common-test/templates/labels.yaml
+apiVersion: s3.services.k8s.aws/v1alpha1
+kind: Bucket
+metadata:
+  name: s3-bucket
+  labels:
+    cost-center: cc-1234
+    data-class: restricted
+    team.example.com/owner: payments
+  annotations:
+    hfl.dev/id: "s3-bucket"
+    services.k8s.aws/deletion-policy: "retain"
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: s3.services.k8s.aws/v1alpha1
+kind: Bucket
+metadata:
+  name: s3-bucket
+  annotations:
+    hfl.dev/id: "s3-bucket"
+    services.k8s.aws/deletion-policy: retain
+    hfl.dev/policy: abandon
+---
+# Source: hfl-common-test/templates/labels.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: network
+  labels:
+    cost-center: cc-1234
+    data-class: restricted
+    team.example.com/owner: payments
+  annotations:
+    cnrm.cloud.google.com/project-id: "acme-prod-1"
+    example.com/note: "kept"
+    hfl.dev/id: "network"
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: network
+  annotations:
+    hfl.dev/id: "network"
+    hfl.dev/policy: delete
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: github.krm.hfl.dev/v1alpha1
+kind: Repository
+metadata:
+  name: repo
+  annotations:
+    hfl.dev/id: "repo"
+    hfl.dev/policy: delete
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: storage.azure.com/v1api20230101
+kind: StorageAccount
+metadata:
+  name: storage-account
+  annotations:
+    hfl.dev/id: "storage-account"
+    serviceoperator.azure.com/reconcile-policy: detach-on-delete
+    hfl.dev/policy: abandon
+---
+# Source: hfl-common-test/templates/labels.yaml
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: bucket
+  labels:
+    cost-center: cc-9999
+    data-class: restricted
+    team.example.com/owner: payments
+    tier: hot
+  annotations:
+    cnrm.cloud.google.com/deletion-policy: "abandon"
+    cnrm.cloud.google.com/project-id: "acme-prod-1"
+    hfl.dev/id: "bucket"
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: bucket
+  annotations:
+    hfl.dev/id: "bucket"
+    cnrm.cloud.google.com/deletion-policy: abandon
+    hfl.dev/policy: abandon
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: VPC
+metadata:
+  name: vpc
+  annotations:
+    hfl.dev/id: "vpc"
+    hfl.dev/policy: delete
+---
+# Source: hfl-common-test/templates/objects.yaml
+apiVersion: network.azure.com/v1api20201101
+kind: VirtualNetwork
+metadata:
+  name: vnet
+  annotations:
+    hfl.dev/id: "vnet"
+    hfl.dev/policy: delete

@@ -659,3 +659,138 @@ hfl-common.name: the name of one object the chart makes (above).
 {{- end -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Labels and annotations (lib/hfl-common/README.md, "Labels and annotations")
+===========================================================================
+
+Bundt puts its identity labels (hfl.dev/team, hfl.dev/environment,
+hfl.dev/stack-template, hfl.dev/stack-instance, hfl.dev/component; on the
+clouds hfl-team and the rest) and the Environment's labels on every object
+after rendering (Bundt's labels.md R7 to R10), so a chart never sets them.
+What the chart sets: the placement block's labels, under each object's own.
+*/}}
+
+{{/*
+hfl-common.bundtLabelKeys: the label keys only Bundt sets, as a JSON list;
+every key starting hfl- is Bundt's too (labels.md R2, R7, R9).
+*/}}
+{{- define "hfl-common.bundtLabelKeys" -}}
+{{- list "hfl.dev/team" "hfl.dev/environment" "hfl.dev/stack-template" "hfl.dev/stack-instance" "hfl.dev/component" | toJson -}}
+{{- end -}}
+
+{{/*
+hfl-common.labels: one object's labels, as a JSON object: the placement
+block's labels, then the object's own, which win on the same key.
+  root  the chart's root context ($)
+  own   the object's own labels ({} or omitted for none)
+An unprefixed key reaches the cloud (Config Connector copies it to Google
+Cloud labels, and ACK and ASO charts map labels to tags), so it and its
+value take the narrowest cloud form, which Bundt's labels take too: a key
+starts with a lowercase letter; keys and values are at most 63 lowercase
+letters, digits, "_" and "-". A prefixed key (team.example.com/owner)
+stays in Kubernetes and takes Kubernetes' form. A key of Bundt's identity
+labels, or one starting hfl-, stops the render: Bundt sets those.
+*/}}
+{{- define "hfl-common.labels" -}}
+{{- $root := .root -}}
+{{- $chart := $root.Chart.Name -}}
+{{- $placement := get (include "hfl-common.placement" $root | fromJson) "labels" -}}
+{{- $own := .own | default dict -}}
+{{- if not (kindIs "map" $own) -}}
+{{- fail (printf "%s: hfl-common.labels: own must be a map of label key to value" $chart) -}}
+{{- end -}}
+{{- $bundt := include "hfl-common.bundtLabelKeys" . | fromJsonArray -}}
+{{- $cloudKey := "^[a-z]([a-z0-9_-]{0,61}[a-z0-9])?$" -}}
+{{- $cloudValue := "^([a-z0-9]([a-z0-9_-]{0,61}[a-z0-9])?)?$" -}}
+{{- $k8sKey := "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$" -}}
+{{- $k8sValue := "^([A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?)?$" -}}
+{{- $out := dict -}}
+{{- range $s := list (list "labels" $placement) (list "the object's labels" $own) -}}
+{{- $from := index $s 0 -}}
+{{- range $k, $raw := index $s 1 -}}
+{{- $v := ternary "" (toString $raw) (kindIs "invalid" $raw) -}}
+{{- if or (has $k $bundt) (hasPrefix "hfl-" $k) -}}
+{{- fail (printf "%s: %s %s: Bundt sets this label on every object itself" $chart $from $k) -}}
+{{- end -}}
+{{- if not (contains "/" $k) -}}
+{{- if not (and (regexMatch $cloudKey $k) (regexMatch $cloudValue $v)) -}}
+{{- fail (printf "%s: %s %s=%q: an unprefixed label reaches the cloud, so a key starts with a lowercase letter, and keys and values are at most 63 lowercase letters, digits, \"_\" or \"-\" (prefix the key, as in team.example.com/owner, to keep it in Kubernetes)" $chart $from $k $v) -}}
+{{- end -}}
+{{- else if not (and (regexMatch $k8sKey $k) (regexMatch $k8sValue $v) (le (len (splitList "/" $k | first)) 253)) -}}
+{{- fail (printf "%s: %s %s=%q is not a valid Kubernetes label" $chart $from $k $v) -}}
+{{- end -}}
+{{- $_ := set $out $k $v -}}
+{{- end -}}
+{{- end -}}
+{{- toJson $out -}}
+{{- end -}}
+
+{{/*
+hfl-common.supports: declares which values of a governed Environment label
+the chart supports, and stops the render for any other. Bundt passes the
+Environment's labels in the placement block's labels; the root OU governs
+a key with its allowed values (labels.md R6), and a StackTemplate may
+support only some of them, so an unsupported Environment is refused at
+plan time instead of deploying something it was not built for.
+  root     the chart's root context ($)
+  key      the governed label (data-class)
+  values   the values the chart supports, a list
+  require  true when the chart needs the label set; otherwise a missing
+           label passes
+Renders nothing.
+*/}}
+{{- define "hfl-common.supports" -}}
+{{- $chart := .root.Chart.Name -}}
+{{- $labels := get (include "hfl-common.placement" .root | fromJson) "labels" -}}
+{{- $key := toString .key -}}
+{{- $values := .values | default list -}}
+{{- if or (not (kindIs "slice" $values)) (eq (len $values) 0) -}}
+{{- fail (printf "%s: hfl-common.supports %s: values must list the values the chart supports" $chart $key) -}}
+{{- end -}}
+{{- if hasKey $labels $key -}}
+{{- $v := toString (get $labels $key) -}}
+{{- if not (has $v $values) -}}
+{{- fail (printf "%s: the Environment's %s is %q, and this chart supports only %s" $chart $key $v (join ", " $values)) -}}
+{{- end -}}
+{{- else if .require -}}
+{{- fail (printf "%s: the Environment sets no %s, and this chart needs one of %s" $chart $key (join ", " $values)) -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+hfl-common.annotations: the annotations every object of a composed chart
+carries, as YAML lines for a metadata.annotations block:
+  hfl.dev/id                        the object's stable key in the chart
+  cnrm.cloud.google.com/project-id  for Config Connector (provider kcc),
+                                    the placement block's projectId,
+                                    unless it is empty
+  the deletion policy's annotation  hfl-common.deletionPolicy.annotations
+Arguments: hfl-common.deletionPolicy.annotationMap's (root, provider, id,
+apiVersion, kind, and optionally default and keep), plus
+  own       the object's own annotations, a map, after these; one that
+            sets a key above to another value stops the render
+  metadata:
+    annotations:
+      {{- include "hfl-common.annotations" (dict "root" $ "provider" "kcc" "id" "bucket" "apiVersion" "storage.cnrm.cloud.google.com/v1beta1" "kind" "StorageBucket") | nindent 4 }}
+*/}}
+{{- define "hfl-common.annotations" -}}
+{{- $chart := .root.Chart.Name -}}
+{{- $out := dict "hfl.dev/id" (toString .id) -}}
+{{- if eq (toString .provider) "kcc" -}}
+{{- $project := get (include "hfl-common.placement" .root | fromJson) "projectId" -}}
+{{- if $project -}}{{- $_ := set $out "cnrm.cloud.google.com/project-id" $project -}}{{- end -}}
+{{- end -}}
+{{- $out = merge $out (include "hfl-common.deletionPolicy.annotationMap" . | fromJson) -}}
+{{- range $k, $raw := (.own | default dict) -}}
+{{- $v := toString $raw -}}
+{{- if and (hasKey $out $k) (ne (get $out $k) $v) -}}
+{{- fail (printf "%s: annotation %s of %s is %q, but hfl-common sets it to %q" $chart $k (toString $.id) $v (get $out $k)) -}}
+{{- end -}}
+{{- $_ := set $out $k $v -}}
+{{- end -}}
+{{- range $i, $k := keys $out | sortAlpha -}}
+{{- if $i }}{{ "\n" }}{{ end -}}
+{{ $k }}: {{ get $out $k | quote }}
+{{- end -}}
+{{- end -}}

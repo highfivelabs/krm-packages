@@ -1,0 +1,26 @@
+# The placement block's labels under each object's own; the project
+# annotation on Config Connector objects only; the deletion policy's
+# annotation beside it; an object's own annotations after them.
+projectId: acme-prod-1
+labels:
+  cost-center: cc-1234
+  data-class: restricted
+  team.example.com/owner: payments
+supports:
+  - {key: data-class, values: [internal, restricted], require: true}
+  - {key: residency, values: [us]}
+labelTests:
+  - provider: kcc
+    apiVersion: storage.cnrm.cloud.google.com/v1beta1
+    kind: StorageBucket
+    id: bucket
+    labels: {cost-center: cc-9999, tier: hot}
+  - provider: kcc
+    apiVersion: compute.cnrm.cloud.google.com/v1beta1
+    kind: ComputeNetwork
+    id: network
+    annotations: {example.com/note: "kept"}
+  - provider: ack
+    apiVersion: s3.services.k8s.aws/v1alpha1
+    kind: Bucket
+    id: s3-bucket
