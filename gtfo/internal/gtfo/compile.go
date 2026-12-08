@@ -207,6 +207,12 @@ func valuesSchema(spec *ChartSpec) map[string]any {
 	var required []any
 	for _, v := range spec.Values {
 		p := map[string]any{"type": v.Type, "description": v.Description}
+		if v.Tier == TierPlacement {
+			// hfl-common's placement block, as it is (placement.go).
+			if pp := placementProperty(v.Name); pp != nil {
+				p = pp
+			}
+		}
 		if v.Name == "names" {
 			var ids []any
 			for _, r := range spec.Resources {

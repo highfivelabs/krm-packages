@@ -1,0 +1,21 @@
+# A reference inside the chart is the object's name as hfl-common.name
+# builds it (names.<id> and the region code included); a reference out of
+# it is the input, alone or in its external form.
+projectId: acme-prod-1
+region: northamerica-northeast1
+codeName: heron
+global:
+  bundt:
+    multiRegion: true
+names:
+  custom-sa: acme-orders
+networkName: shared-vpc
+databaseHost: 10.1.2.3
+refTests:
+  - {id: cluster, component: gke, apiVersion: container.cnrm.cloud.google.com/v1beta1, kind: ContainerCluster}
+  - {id: bucket, component: assets, apiVersion: storage.cnrm.cloud.google.com/v1beta1, kind: StorageBucket}
+  - {id: custom-sa, component: orders, apiVersion: iam.cnrm.cloud.google.com/v1beta1, kind: IAMServiceAccount, withKind: true}
+inputRefTests:
+  - {input: networkName}
+  - {input: networkName, format: "projects/{projectId}/global/networks/{value}"}
+  - {input: databaseHost}

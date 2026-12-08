@@ -26,7 +26,7 @@
 # roles/compute.orgFirewallPolicyAdmin and orgSecurityResourceAdmin;
 # roles/orgpolicy.policyAdmin on the organization for orgpolicy.tf. The
 # live-test account holds the folder roles on the new organization's
-# live-tests folder (register item O34c, 2026-11-15) but not
+# live-tests folder (since 2026-11-15) but not
 # orgpolicy.policyAdmin, so its live runs leave orgpolicy.tf out
 # (ORG_POLICIES=false).
 

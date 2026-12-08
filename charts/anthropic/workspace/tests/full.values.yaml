@@ -1,5 +1,6 @@
 # A workspace with every value set: members, a created service account, one
-# kept elsewhere and one taken over, a Connection and labels.
+# kept elsewhere and one taken over, federation rules for a created account
+# and one kept elsewhere, spend limits, a Connection and labels.
 name: app-prd
 displayColor: "#1f6feb"
 tags:
@@ -20,9 +21,31 @@ serviceAccounts:
     role: workspace_developer
     description: The API's calls to Claude.
     organizationRole: developer
+    federation:
+      deploy:
+        issuerId: fdis_01EEEE
+        match:
+          subjectPrefix: repo:example-org/api:ref:refs/heads/main
+          audience: https://api.anthropic.com
+          claims: {repository_owner: example-org}
+        tokenLifetimeSeconds: 900
+        description: Deploys from the main branch.
+      nightly:
+        issuerId: fdis_01EEEE
+        oauthScope: workspace:developer
+        match:
+          condition: claims.environment == "prd"
+        adoptId: fdrl_01FFFF
   batch:
     role: workspace_user
     id: svcacct_01CCCC
+    federation:
+      jobs:
+        issuerId: fdis_01GGGG
+        match: {subjectPrefix: "system:serviceaccount:batch:*"}
   worker:
     role: workspace_restricted_developer
     adoptId: svcacct_01DDDD
+spendLimits:
+  monthly: 500000
+  daily: "25000"

@@ -35,6 +35,143 @@ spec:
     name: "anthropic-admin"
 ---
 # Source: workspace/templates/workspace.yaml
+apiVersion: federation.anthropic.hfl.dev/v1alpha1
+kind: FederationRule
+metadata:
+  name: full-federation-api-deploy
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "federation-api-deploy"
+spec:
+  name: "api-deploy"
+  issuer_id: "fdis_01EEEE"
+  oauth_scope: "workspace:inference"
+  description: "Deploys from the main branch."
+  token_lifetime_seconds: 900
+  match:
+    subject_prefix: "repo:example-org/api:ref:refs/heads/main"
+    audience: "https://api.anthropic.com"
+    claims:
+      "repository_owner": "example-org"
+  target:
+    type: service_account
+  fieldRefs:
+    workspace_id:
+      kind: Workspace
+      name: full-workspace
+    target.service_account_id:
+      kind: ServiceAccount
+      name: full-service-account-api
+  connectionRef:
+    name: "anthropic-admin"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: federation.anthropic.hfl.dev/v1alpha1
+kind: FederationRule
+metadata:
+  name: full-federation-api-nightly
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "federation-api-nightly"
+    krm.hfl.dev/adopt-id: "fdrl_01FFFF"
+spec:
+  name: "api-nightly"
+  issuer_id: "fdis_01EEEE"
+  oauth_scope: "workspace:developer"
+  match:
+    condition: "claims.environment == \"prd\""
+  target:
+    type: service_account
+  fieldRefs:
+    workspace_id:
+      kind: Workspace
+      name: full-workspace
+    target.service_account_id:
+      kind: ServiceAccount
+      name: full-service-account-api
+  connectionRef:
+    name: "anthropic-admin"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: federation.anthropic.hfl.dev/v1alpha1
+kind: FederationRule
+metadata:
+  name: full-federation-batch-jobs
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "federation-batch-jobs"
+spec:
+  name: "batch-jobs"
+  issuer_id: "fdis_01GGGG"
+  oauth_scope: "workspace:inference"
+  match:
+    subject_prefix: "system:serviceaccount:batch:*"
+  target:
+    type: service_account
+    service_account_id: "svcacct_01CCCC"
+  fieldRefs:
+    workspace_id:
+      kind: Workspace
+      name: full-workspace
+  connectionRef:
+    name: "anthropic-admin"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: spend.anthropic.hfl.dev/v1alpha1
+kind: SpendLimit
+metadata:
+  name: full-spend-limit-daily
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "spend-limit-daily"
+spec:
+  amount: "25000"
+  period: "daily"
+  scope:
+    type: workspace
+  fieldRefs:
+    scope.workspace_id:
+      kind: Workspace
+      name: full-workspace
+  connectionRef:
+    name: "anthropic-admin"
+---
+# Source: workspace/templates/workspace.yaml
+apiVersion: spend.anthropic.hfl.dev/v1alpha1
+kind: SpendLimit
+metadata:
+  name: full-spend-limit-monthly
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: workspace
+    hfl.dev/team: "platform"
+  annotations:
+    hfl.dev/id: "spend-limit-monthly"
+spec:
+  amount: "500000"
+  period: "monthly"
+  scope:
+    type: workspace
+  fieldRefs:
+    scope.workspace_id:
+      kind: Workspace
+      name: full-workspace
+  connectionRef:
+    name: "anthropic-admin"
+---
+# Source: workspace/templates/workspace.yaml
 apiVersion: workspace.anthropic.hfl.dev/v1alpha1
 kind: Workspace
 metadata:

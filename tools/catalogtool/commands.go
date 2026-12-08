@@ -17,6 +17,7 @@ import (
 	"github.com/highfivelabs/catalog/tools/ids"
 	"github.com/highfivelabs/catalog/tools/krmfake"
 	"github.com/highfivelabs/catalog/tools/nameprefix"
+	"github.com/highfivelabs/catalog/tools/regions"
 	"github.com/highfivelabs/catalog/tools/upstream"
 	"github.com/highfivelabs/catalog/tools/watch"
 )
@@ -148,6 +149,29 @@ var commands = map[string]func(args []string) error{
 		}
 		for _, s := range sets {
 			fmt.Println(s)
+		}
+		return nil
+	},
+	// regions [--check]: write lib/hfl-common/regions.yaml into the
+	// library template as hfl-common.regionCodes (then run
+	// hack/sync-lib.sh); --check only fails when it is out of date.
+	"regions": func(args []string) error {
+		check := len(args) == 1 && args[0] == "--check"
+		if len(args) > 1 || (len(args) == 1 && !check) {
+			return fmt.Errorf("usage: catalogtool regions [--check]")
+		}
+		root, err := repoRoot()
+		if err != nil {
+			return err
+		}
+		changed, err := regions.Write(root, check)
+		if err != nil {
+			return err
+		}
+		if changed {
+			fmt.Println("regions: wrote hfl-common.regionCodes; now run hack/sync-lib.sh")
+		} else {
+			fmt.Println("regions: up to date")
 		}
 		return nil
 	},

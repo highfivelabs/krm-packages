@@ -1,0 +1,25 @@
+# One region: {codeName}-{component}, no region code anywhere; a name past
+# the kind's limit ends in a hash; names.<id> is used as it is.
+codeName: heron
+region: us-east4
+names:
+  custom: acme-orders-db
+nameTests:
+  - {id: gke, component: gke, apiVersion: container.cnrm.cloud.google.com/v1beta1, kind: ContainerCluster}
+  - {id: bucket, component: assets, apiVersion: storage.cnrm.cloud.google.com/v1beta1, kind: StorageBucket}
+  - {id: sa-fits, component: orders-analytics-reader, apiVersion: iam.cnrm.cloud.google.com/v1beta1, kind: IAMServiceAccount}
+  - {id: sa-long, component: orders-analytics-exporter, apiVersion: iam.cnrm.cloud.google.com/v1beta1, kind: IAMServiceAccount}
+  - {id: sa-long-again, component: orders-analytics-exporter2, apiVersion: iam.cnrm.cloud.google.com/v1beta1, kind: IAMServiceAccount}
+  - {id: network, component: "", apiVersion: compute.cnrm.cloud.google.com/v1beta1, kind: ComputeNetwork}
+  - {id: custom, component: orders, apiVersion: sql.cnrm.cloud.google.com/v1beta1, kind: SQLInstance}
+  - {id: capped, component: orders, apiVersion: sql.cnrm.cloud.google.com/v1beta1, kind: SQLInstance, maxLength: 12}
+  - {id: unlisted, component: thing, apiVersion: example.hfl.dev/v1, kind: Widget}
+regionTests:
+  - {provider: gcp}
+  - {provider: gcp, region: northamerica-northeast1}
+  - {provider: gcp, region: asia-south1}
+  - {provider: aws, region: us-east-1}
+  - {provider: aws, region: us-east-1, withProvider: true}
+  - {provider: gcp, region: us-east1, withProvider: true}
+  - {provider: aws, region: us-gov-west-1}
+  - {provider: azure, region: eastus2}

@@ -1,6 +1,56 @@
 objects:
 - create:
   - body:
+      description: Deploys from the main branch.
+      issuer_id: fdis_01EEEE
+      match:
+        audience: https://api.anthropic.com
+        claims:
+          repository_owner: example-org
+        subject_prefix: repo:example-org/api:ref:refs/heads/main
+      name: api-deploy
+      oauth_scope: workspace:inference
+      target:
+        service_account_id: "270000001"
+        type: service_account
+      token_lifetime_seconds: 900
+      workspace_id: "270000003"
+    method: POST
+    path: /v1/organizations/federation_rules
+  kind: FederationRule.federation.anthropic.hfl.dev
+  name: full-federation-api-deploy
+- create:
+  - body:
+      issuer_id: fdis_01EEEE
+      match:
+        condition: claims.environment == "prd"
+      name: api-nightly
+      oauth_scope: workspace:developer
+      target:
+        service_account_id: "270000001"
+        type: service_account
+      workspace_id: "270000003"
+    method: POST
+    path: /v1/organizations/federation_rules
+  kind: FederationRule.federation.anthropic.hfl.dev
+  name: full-federation-api-nightly
+- create:
+  - body:
+      issuer_id: fdis_01GGGG
+      match:
+        subject_prefix: system:serviceaccount:batch:*
+      name: batch-jobs
+      oauth_scope: workspace:inference
+      target:
+        service_account_id: svcacct_01CCCC
+        type: service_account
+      workspace_id: "270000003"
+    method: POST
+    path: /v1/organizations/federation_rules
+  kind: FederationRule.federation.anthropic.hfl.dev
+  name: full-federation-batch-jobs
+- create:
+  - body:
       description: The API's calls to Claude.
       name: api
       organization_role: developer
@@ -15,6 +65,34 @@ objects:
     path: /v1/organizations/service_accounts
   kind: ServiceAccount.service.anthropic.hfl.dev
   name: full-service-account-worker
+- create:
+  - body:
+      amount: "25000"
+      period: daily
+      scope:
+        type: workspace
+        workspace_id: "270000003"
+    method: POST
+    path: /v1/organizations/spend_limits
+  delete:
+  - method: DELETE
+    path: /v1/organizations/spend_limits/270000007
+  kind: SpendLimit.spend.anthropic.hfl.dev
+  name: full-spend-limit-daily
+- create:
+  - body:
+      amount: "500000"
+      period: monthly
+      scope:
+        type: workspace
+        workspace_id: "270000003"
+    method: POST
+    path: /v1/organizations/spend_limits
+  delete:
+  - method: DELETE
+    path: /v1/organizations/spend_limits/270000008
+  kind: SpendLimit.spend.anthropic.hfl.dev
+  name: full-spend-limit-monthly
 - create:
   - body:
       data_residency:
