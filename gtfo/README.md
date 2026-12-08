@@ -71,18 +71,19 @@ in `.env`, see `.env.example`):
   creator `folderAdmin` and `folderEditor` on it, so the new
   organization's domain-restricted sharing (`iam.allowedPolicyMemberDomains`)
   sometimes refuses the create itself for the live-test service account,
-  whose project was made in the old organization (register item O34f; the
-  run before `ofr-11160002-a4c3` was refused so); the fixtures' own grants
+  whose project was made in the old organization (the run before
+  `ofr-11160002-a4c3` was refused so); the fixtures' own grants
   go to `GTFO_MEMBER`. Its organization policies need
   `orgpolicy.policyAdmin` (`GTFO_ORG_POLICIES=false` leaves them out).
 - platform-project: the project is created and linked to billing, then the
   provider's deletion of its default network fails before the project's
-  Compute Engine API is usable (O34e: `compute.skipDefaultNetworkCreation`
-  on the folder).
+  Compute Engine API is usable (the folder's
+  `compute.skipDefaultNetworkCreation` policy).
 
 Rerun 2026-11-18, after the grants of tf-infra #25 and #30 (Deny Admin on
 the organization, the `live-tests` folder's policy), acting as
-`live-tests@hfl-testing-8347a2` through `offload run --impersonate`:
+`GTFO_LIVE_SA` (`live-tests@` in the testing project) through
+`offload run --impersonate`:
 
 - folders (run `ofr-11181651-08f6`, organization policies left out, the
   hierarchical firewall policy in): exit 0, 14 resources applied,
@@ -95,19 +96,19 @@ the organization, the `live-tests` folder's policy), acting as
   `DependencyNotReady`. The run's artifacts were not kept, so the exact
   API error was not read; the cause is taken to be that the Cloud
   Resource Manager, Service Usage and Cloud Billing APIs are not enabled
-  in `live-tests@`'s home project (tf-infra's `hfl-testing` lists them;
+  in `live-tests@`'s home project (the testing project's Terraform lists them;
   `gcloud services list` shows only Compute Engine, IAM, IAM Credentials
   and Logging there), which a Config Connector call made as that account
   is charged to. Until they are, the earlier run stays the no-op proof.
-  Its audit-log row (15 `CreateSink` in `hfl-dev-514205`) was the
+  Its audit-log row (15 `CreateSink` in `${GCP_PROJECT}`) was the
   config-connector-extensions log-sink tests running as the same account
   at the same time, not the off-ramp.
 - platform-project (run `ofr-11181736-8aaf`): blocked at `terraform apply`
   before anything was made: 403 `Cloud Billing API has not been used in
-  project 50660598795` (the same project) when the provider checked the
-  billing account. `terraform destroy` ran clean, nothing left. The
-  folder's `compute.skipDefaultNetworkCreation` policy (O34e) is in place
-  and is untested until the APIs are on.
+  project ${PROJECT_NUMBER}` (the number of `GTFO_LIVE_SA`'s project)
+  when the provider checked the billing account. `terraform destroy` ran
+  clean, nothing left. The folder's `compute.skipDefaultNetworkCreation`
+  policy is in place and is untested until the APIs are on.
 
 gke has not run live yet. The non-live shapes are validated
 (`task gtfo-validate`) and converted offline from synthetic states.
