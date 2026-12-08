@@ -1,0 +1,16 @@
+# A stack in more than one region: the region code goes into names unique
+# across a project or the world, not into names unique per region, and not
+# where it would push the name past the kind's limit.
+codeName: heron
+region: northamerica-northeast1
+global:
+  bundt:
+    multiRegion: true
+nameTests:
+  - {id: gke, component: gke, apiVersion: container.cnrm.cloud.google.com/v1beta1, kind: ContainerCluster}
+  - {id: subnet, component: nodes, apiVersion: compute.cnrm.cloud.google.com/v1beta1, kind: ComputeSubnetwork}
+  - {id: bucket, component: assets, apiVersion: storage.cnrm.cloud.google.com/v1beta1, kind: StorageBucket}
+  - {id: topic, component: orders, apiVersion: pubsub.cnrm.cloud.google.com/v1beta1, kind: PubSubTopic}
+  - {id: sql, component: orders, apiVersion: sql.cnrm.cloud.google.com/v1beta1, kind: SQLInstance}
+  - {id: sa, component: reader, apiVersion: iam.cnrm.cloud.google.com/v1beta1, kind: IAMServiceAccount}
+  - {id: sa-no-room, component: orders-analytics-reader, apiVersion: iam.cnrm.cloud.google.com/v1beta1, kind: IAMServiceAccount}

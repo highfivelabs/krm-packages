@@ -1,8 +1,9 @@
 # hfl-common
 
 A Helm library chart of the helpers every Bundt chart shares, whatever its
-provider (BND-52): the placement block and the deletion policy; names,
-labels, common annotations and resource references follow.
+provider (BND-52): the placement block, names and region codes, and the
+deletion policy; labels, common annotations and resource references
+follow.
 
 Every catalog chart carries a copy of `templates/_hfl-common.tpl` as its
 own `templates/_hfl-common.tpl`, beside its provider's helpers
@@ -50,6 +51,59 @@ Two helpers read the block in a template:
 
 `hfl-common.placement.names` lists the values in the fragment's order;
 `hack/test-lib.sh` checks it against the fragment.
+
+## Names
+
+`hfl-common.name` names one object the chart makes:
+`{codeName}-{component}` (`heron-gke`), so two instances in one project
+never collide. It is never truncated.
+
+```yaml
+metadata:
+  name: {{ include "hfl-common.name" (dict "root" $ "id" "bucket" "component" "assets" "apiVersion" "storage.cnrm.cloud.google.com/v1beta1" "kind" "StorageBucket") }}
+```
+
+- **Region code, only where it would otherwise collide.** When the
+  stack places the chart in more than one region (Bundt sets
+  `global.bundt.multiRegion: true`) and the kind's name is unique across
+  a project or the world, the region's short code goes in:
+  `heron-nane1-assets`. A kind unique per region already (a subnet, a
+  regional GKE cluster) keeps `heron-gke`, and so does a name the code
+  would push past the kind's limit; there the verify suite's collision
+  test is the backstop.
+- **Hash, never truncation.** A name longer than the kind's limit keeps
+  its start and ends in 8 characters of its SHA-256:
+  `heron-orders-analytic-c305e732` for a 30-character service account.
+  Two long names stay apart.
+- **`names.<id>`** replaces the whole name for one object, for an
+  organization's own naming; one longer than the kind allows stops the
+  render.
+
+`hfl-common.nameRules` holds each kind's limit and uniqueness scope
+(`region`, `project` or `global`); a kind it lacks takes 63 characters
+and `project`, which is safe: the region code goes in when it could be
+needed. Until the Registry carries both for every kind (BND-53), the table
+is the source. Pass `maxLength` for a lower limit (a name other names are
+built from).
+
+## Region short codes
+
+`hfl-common.regionShort` gives a region's short code: `us-east4` is
+`use4`, `northamerica-northeast1` is `nane1`, `asia-south1` is `ass1`.
+Codes are looked up in a table, not computed in the template, so a new
+region never changes an existing code, and a region the table lacks stops
+the render. Pass `withProvider` for a name or label that spans clouds:
+AWS `us-east-1` and Google Cloud `us-east1` are both `use1`, so
+`aws-use1` and `gcp-use1`.
+
+`regions.yaml` is the table's source. A hyphenated region (Google Cloud,
+AWS) gets its code by rule: continent, direction, number. Azure's regions
+(`eastus2` is `eus2`) and AWS's `us-gov-*` and `eusc-*` have codes written
+by hand. `bin/catalogtool regions` writes it into the template as
+`hfl-common.regionCodes`; then run `hack/sync-lib.sh`. The `tools/regions`
+tests fail CI when two regions of one provider share a code or the
+template is out of date, and gtfo's `TestRegionShortMatchesLibrary`
+checks that composed charts' region codes agree with the table.
 
 ## Deletion policy
 

@@ -1,0 +1,24 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+
+A ConfigMap of hfl-common.name for each of nameTests and
+hfl-common.regionShort for each of regionTests, when a case lists any.
+*/ -}}
+{{- if or .Values.nameTests .Values.regionTests }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: names
+  annotations:
+    hfl.dev/id: "names"
+data:
+  {{- range $t := .Values.nameTests }}
+  {{- $args := merge (dict "root" $) $t }}
+  name-{{ $t.id }}: {{ include "hfl-common.name" $args | quote }}
+  {{- end }}
+  {{- range $i, $t := .Values.regionTests }}
+  region-{{ $i }}: {{ include "hfl-common.regionShort" (merge (dict "root" $) $t) | quote }}
+  {{- end }}
+{{- end }}
