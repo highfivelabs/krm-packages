@@ -2,7 +2,7 @@
 
 A Helm library chart of the helpers every Bundt chart shares, whatever its
 provider (BND-52): the placement block, names and region codes, labels
-and annotations, and the deletion policy; resource references follow.
+and annotations, resource references, and the deletion policy.
 
 Every catalog chart carries a copy of `templates/_hfl-common.tpl` as its
 own `templates/_hfl-common.tpl`, beside its provider's helpers
@@ -137,6 +137,29 @@ metadata:
   `projectId` when it is set) and the deletion policy's annotation, then
   the object's own (`own`); one that would change a key above stops the
   render.
+
+## Resource references
+
+```yaml
+spec:
+  networkRef: {{ include "hfl-common.ref" (dict "root" $ "id" "network" "component" "vpc" "apiVersion" "compute.cnrm.cloud.google.com/v1beta1" "kind" "ComputeNetwork") }}
+  sharedNetworkRef: {{ include "hfl-common.inputRef" (dict "root" $ "input" "networkName" "format" "projects/{projectId}/global/networks/{value}") }}
+```
+
+- `hfl-common.ref` refers to an object of the same chart: `{"name": ...}`,
+  built with `hfl-common.name` from the same arguments the object's own
+  name takes, so the reference follows `names.<id>`, the region code and
+  the hash. `withKind` adds `apiVersion` and `kind`, for a field that
+  refers to more than one kind.
+- `hfl-common.inputRef` refers to something outside the chart through an
+  input value, which Bundt fills from an upstream StackInstance's output
+  (`${components.db.outputs.host}`) before rendering: `{"external": ...}`,
+  the value as it is or inside `format`, where `{value}` is the input and
+  `{projectId}`, `{region}` and the other placement values are the
+  block's. An empty input, or an empty placement value the format needs,
+  stops the render, naming it.
+
+Both return JSON, which YAML reads as it is.
 
 ## Deletion policy
 

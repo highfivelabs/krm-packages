@@ -1,0 +1,4 @@
+# expect: projectId is empty, but the reference from networkName needs it
+networkName: shared-vpc
+inputRefTests:
+  - {input: networkName, format: "projects/{projectId}/global/networks/{value}"}
