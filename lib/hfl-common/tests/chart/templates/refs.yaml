@@ -1,0 +1,23 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+
+A ConfigMap of hfl-common.ref for each of refTests and hfl-common.inputRef
+for each of inputRefTests, when a case lists any.
+*/ -}}
+{{- if or .Values.refTests .Values.inputRefTests }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: refs
+  annotations:
+    hfl.dev/id: "refs"
+data:
+  {{- range $i, $t := .Values.refTests }}
+  ref-{{ $i }}: {{ include "hfl-common.ref" (merge (dict "root" $) $t) | quote }}
+  {{- end }}
+  {{- range $i, $t := .Values.inputRefTests }}
+  input-{{ $i }}: {{ include "hfl-common.inputRef" (merge (dict "root" $) $t) | quote }}
+  {{- end }}
+{{- end }}

@@ -794,3 +794,74 @@ apiVersion, kind, and optionally default and keep), plus
 {{ $k }}: {{ get $out $k | quote }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Resource references (lib/hfl-common/README.md, "Resource references")
+=====================================================================
+
+An object refers to another in the same chart by name (Config Connector's
+{name: ...}, ACK's and ASO's alike): hfl-common.ref builds that name with
+hfl-common.name, so a reference follows names.<id>, the region code and the
+hash exactly as the object it names does. An object refers to one outside
+the chart through an input value: Bundt resolves an upstream StackInstance's
+output (${components.db.outputs.host}) into the value before rendering,
+and hfl-common.inputRef turns it into {external: ...}. Both return JSON,
+which YAML reads as it is:
+  networkRef: {{ include "hfl-common.ref" (dict "root" $ "id" "network" "component" "vpc" "apiVersion" "compute.cnrm.cloud.google.com/v1beta1" "kind" "ComputeNetwork") }}
+*/}}
+
+{{/*
+hfl-common.ref: a reference to an object of this chart, {"name": ...}.
+Arguments: hfl-common.name's for the object referred to (root, id,
+component, apiVersion, kind, and optionally provider and maxLength), plus
+  withKind  true to add the object's apiVersion and kind ({"apiVersion",
+            "kind", "name"}), for a field that refers to more than one kind
+            (IAMPolicyMember's resourceRef)
+*/}}
+{{- define "hfl-common.ref" -}}
+{{- $out := dict "name" (include "hfl-common.name" .) -}}
+{{- if .withKind -}}
+{{- $_ := set $out "apiVersion" (toString .apiVersion) -}}
+{{- $_ := set $out "kind" (toString .kind) -}}
+{{- end -}}
+{{- toJson $out -}}
+{{- end -}}
+
+{{/*
+hfl-common.inputRef: a reference to something outside the chart,
+{"external": ...}, from an input value.
+  root    the chart's root context ($)
+  input   the value's name (networkName); Bundt fills it from an upstream
+          StackInstance's output
+  format  optional: the external form around the value, with {value} and
+          any placement value in braces ({projectId}, {region}):
+          "projects/{projectId}/global/networks/{value}". Without it the
+          value is the external reference as it is.
+An empty input stops the render, naming it: the reference has nothing to
+point at until the upstream StackInstance has the output. So does a
+placement value the format uses and the block leaves empty.
+*/}}
+{{- define "hfl-common.inputRef" -}}
+{{- $root := .root -}}
+{{- $chart := $root.Chart.Name -}}
+{{- $input := toString .input -}}
+{{- if not (hasKey $root.Values $input) -}}
+{{- fail (printf "%s: hfl-common.inputRef: the chart has no value %s" $chart $input) -}}
+{{- end -}}
+{{- $v := get $root.Values $input -}}
+{{- if or (kindIs "invalid" $v) (eq (toString $v) "") -}}
+{{- fail (printf "%s: %s is empty: it refers to something outside the chart (an upstream StackInstance's output), and the reference needs it" $chart $input) -}}
+{{- end -}}
+{{- if not (kindIs "string" $v) -}}
+{{- fail (printf "%s: %s must be a string" $chart $input) -}}
+{{- end -}}
+{{- $ext := $v -}}
+{{- with .format -}}
+{{- $ext = replace "{value}" $v (toString .) -}}
+{{- range $n := regexFindAll "\\{[A-Za-z]+\\}" $ext -1 -}}
+{{- $name := trimSuffix "}" (trimPrefix "{" $n) -}}
+{{- $ext = replace $n (include "hfl-common.placement.require" (dict "root" $root "name" $name "for" (printf "the reference from %s" $input))) $ext -}}
+{{- end -}}
+{{- end -}}
+{{- dict "external" $ext | toJson -}}
+{{- end -}}
