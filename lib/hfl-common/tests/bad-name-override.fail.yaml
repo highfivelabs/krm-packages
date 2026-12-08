@@ -1,0 +1,6 @@
+# expect: names.sa is 35 characters, but IAMServiceAccount names have at most 30 characters
+codeName: heron
+names:
+  sa: a-service-account-name-that-is-long
+nameTests:
+  - {id: sa, component: x, apiVersion: iam.cnrm.cloud.google.com/v1beta1, kind: IAMServiceAccount}
