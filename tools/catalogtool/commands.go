@@ -4,6 +4,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"os"
@@ -14,6 +15,7 @@ import (
 	"github.com/highfivelabs/catalog/tools/convert"
 	"github.com/highfivelabs/catalog/tools/coverage"
 	"github.com/highfivelabs/catalog/tools/ids"
+	"github.com/highfivelabs/catalog/tools/krmfake"
 	"github.com/highfivelabs/catalog/tools/nameprefix"
 	"github.com/highfivelabs/catalog/tools/regions"
 	"github.com/highfivelabs/catalog/tools/upstream"
@@ -80,6 +82,46 @@ var commands = map[string]func(args []string) error{
 	"coverage": coverageCmd,
 	"convert":  convertCmd,
 	"factory":  factoryCmd,
+	// krm-fake MCP REPO MANIFEST GOLDEN: plan a native chart's rendered
+	// objects on its controller's fake API (krmfake), fail on any object
+	// not Ready or call refused, and compare the calls with GOLDEN
+	// (UPDATE=1 rewrites it).
+	"krm-fake": func(args []string) error {
+		if len(args) != 4 {
+			return fmt.Errorf("usage: catalogtool krm-fake MCP REPO MANIFEST GOLDEN")
+		}
+		manifest, err := os.ReadFile(args[2])
+		if err != nil {
+			return err
+		}
+		if manifest, err = krmfake.StripAdopt(manifest); err != nil {
+			return err
+		}
+		run, err := krmfake.Plan(args[0], args[1], manifest)
+		if err != nil {
+			return err
+		}
+		if p := krmfake.Problems(run); len(p) > 0 {
+			return fmt.Errorf("on the fake API:\n  %s", strings.Join(p, "\n  "))
+		}
+		got, err := krmfake.Golden(run)
+		if err != nil {
+			return err
+		}
+		if os.Getenv("UPDATE") == "1" {
+			fmt.Printf("%d objects Ready and deleted; wrote %s\n", len(run.Objects), args[3])
+			return os.WriteFile(args[3], got, 0o644)
+		}
+		want, err := os.ReadFile(args[3])
+		if err != nil {
+			return fmt.Errorf("%w (UPDATE=1 writes it)", err)
+		}
+		if !bytes.Equal(got, want) {
+			return fmt.Errorf("the calls differ from %s (UPDATE=1 rewrites it); got:\n%s", args[3], got)
+		}
+		fmt.Printf("%d objects Ready and deleted; calls match %s\n", len(run.Objects), args[3])
+		return nil
+	},
 	"nameprefix": func(args []string) error {
 		var all []string
 		for _, dir := range args {

@@ -65,6 +65,13 @@ tasks:
     vars:
       CHART: '{{.CHART | default ""}}'
 
+  test-fake-krm:
+    desc: Plan each native chart's tests/*.values.yaml on its controller's in-memory fake API (cmd/mcp's plan_on_fake at hack/krm-controllers.txt's commit); every object Ready and deleted, calls equal to tests/golden/<case>.fake.yaml (CHART=anthropic/workspace for one, UPDATE=1 to rewrite)
+    cmds:
+      - hack/krm-fake.sh {{.CHART}}
+    vars:
+      CHART: '{{.CHART | default ""}}'
+
   test-update:
     desc: Accept new renders as the golden files (CHART=gcs for one)
     cmds:
@@ -179,7 +186,7 @@ tasks:
       - git config core.hooksPath hack/hooks
 
   check:
-    desc: Everything that must hold before a commit - gofmt and vet of tools/, the Go tests, the chart and example tests (helm lint, golden renders, kubeconform), coverage current, shell lint (warnings and errors) and workflow lint
+    desc: Everything that must hold before a commit - gofmt and vet of tools/, the Go tests, the chart and example tests (helm lint, golden renders, kubeconform), the native charts on their controllers' fake APIs, coverage current, shell lint (warnings and errors) and workflow lint
     cmds:
       - |
         out="$(cd tools && gofmt -l .)"
@@ -188,6 +195,7 @@ tasks:
       - task: tools-test
       - task: gtfo-test
       - task: test
+      - task: test-fake-krm
       - task: examples-test
       - task: coverage-check
       - |

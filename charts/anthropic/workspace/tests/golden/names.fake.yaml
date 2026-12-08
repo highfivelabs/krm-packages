@@ -1,0 +1,26 @@
+objects:
+- create:
+  - body:
+      name: api
+    method: POST
+    path: /v1/organizations/service_accounts
+  kind: ServiceAccount.service.anthropic.hfl.dev
+  name: names-service-account-api
+- create:
+  - body:
+      name: Platform Production
+    method: POST
+    path: /v1/organizations/workspaces
+  kind: Workspace.workspace.anthropic.hfl.dev
+  name: names-workspace
+- create:
+  - body:
+      service_account_id: "270000001"
+      workspace_role: workspace_developer
+    method: POST
+    path: /v1/organizations/workspaces/270000002/service_accounts
+  delete:
+  - method: DELETE
+    path: /v1/organizations/workspaces/270000002/service_accounts/270000001
+  kind: WorkspaceServiceAccount.workspace.anthropic.hfl.dev
+  name: names-service-account-membership-api

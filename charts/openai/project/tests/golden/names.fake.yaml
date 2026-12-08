@@ -1,0 +1,21 @@
+objects:
+- create:
+  - body:
+      name: Platform Production
+    method: POST
+    path: /organization/projects
+  delete:
+  - method: POST
+    path: /organization/projects/270000001/archive
+  kind: Project.project.openai.hfl.dev
+  name: names-project
+- create:
+  - body:
+      name: api
+    method: POST
+    path: /organization/projects/270000001/service_accounts
+  delete:
+  - method: DELETE
+    path: /organization/projects/270000001/service_accounts/270000002
+  kind: ProjectServiceAccount.project.openai.hfl.dev
+  name: names-service-account-api

@@ -5,7 +5,8 @@ Bundt's seed catalog: Helm charts that port open-source Terraform modules
 Config Connector, ACK and Azure Service Operator objects, each with its
 Bundt Package (`charts/<cloud>/<module>/`). Run `task check` before every
 commit (gofmt and vet of `tools/`, the Go tests, the chart and example
-tests, coverage current, shell and workflow lint). GitHub's `ci.yml` runs
+tests, the native charts on their controllers' fake APIs, coverage
+current, shell and workflow lint). GitHub's `ci.yml` runs
 the same on every pull request and is the merge gate; `task ci` runs it at
 CI's tool pins before a push, and the pre-push hook runs it only with
 `HFL_PREPUSH_GATE=1` (HFL-818).

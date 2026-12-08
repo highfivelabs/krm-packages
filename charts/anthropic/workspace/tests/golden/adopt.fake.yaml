@@ -1,0 +1,16 @@
+objects:
+- create:
+  - body:
+      name: app-dev
+    method: POST
+    path: /v1/organizations/workspaces
+  kind: Workspace.workspace.anthropic.hfl.dev
+  name: adopt-workspace
+- create:
+  - body:
+      user_id: user_01AAAA
+      workspace_role: workspace_admin
+    method: POST
+    path: /v1/organizations/workspaces/270000001/members
+  kind: WorkspaceMember.workspace.anthropic.hfl.dev
+  name: adopt-member-alice

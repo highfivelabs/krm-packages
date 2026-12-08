@@ -1,0 +1,166 @@
+objects:
+- create:
+  - body:
+      description: Deploys from the main branch.
+      issuer_id: fdis_01EEEE
+      match:
+        audience: https://api.anthropic.com
+        claims:
+          repository_owner: example-org
+        subject_prefix: repo:example-org/api:ref:refs/heads/main
+      name: api-deploy
+      oauth_scope: workspace:inference
+      target:
+        service_account_id: "270000001"
+        type: service_account
+      token_lifetime_seconds: 900
+      workspace_id: "270000003"
+    method: POST
+    path: /v1/organizations/federation_rules
+  kind: FederationRule.federation.anthropic.hfl.dev
+  name: full-federation-api-deploy
+- create:
+  - body:
+      issuer_id: fdis_01EEEE
+      match:
+        condition: claims.environment == "prd"
+      name: api-nightly
+      oauth_scope: workspace:developer
+      target:
+        service_account_id: "270000001"
+        type: service_account
+      workspace_id: "270000003"
+    method: POST
+    path: /v1/organizations/federation_rules
+  kind: FederationRule.federation.anthropic.hfl.dev
+  name: full-federation-api-nightly
+- create:
+  - body:
+      issuer_id: fdis_01GGGG
+      match:
+        subject_prefix: system:serviceaccount:batch:*
+      name: batch-jobs
+      oauth_scope: workspace:inference
+      target:
+        service_account_id: svcacct_01CCCC
+        type: service_account
+      workspace_id: "270000003"
+    method: POST
+    path: /v1/organizations/federation_rules
+  kind: FederationRule.federation.anthropic.hfl.dev
+  name: full-federation-batch-jobs
+- create:
+  - body:
+      description: The API's calls to Claude.
+      name: api
+      organization_role: developer
+    method: POST
+    path: /v1/organizations/service_accounts
+  kind: ServiceAccount.service.anthropic.hfl.dev
+  name: full-service-account-api
+- create:
+  - body:
+      name: worker
+    method: POST
+    path: /v1/organizations/service_accounts
+  kind: ServiceAccount.service.anthropic.hfl.dev
+  name: full-service-account-worker
+- create:
+  - body:
+      amount: "25000"
+      period: daily
+      scope:
+        type: workspace
+        workspace_id: "270000003"
+    method: POST
+    path: /v1/organizations/spend_limits
+  delete:
+  - method: DELETE
+    path: /v1/organizations/spend_limits/270000007
+  kind: SpendLimit.spend.anthropic.hfl.dev
+  name: full-spend-limit-daily
+- create:
+  - body:
+      amount: "500000"
+      period: monthly
+      scope:
+        type: workspace
+        workspace_id: "270000003"
+    method: POST
+    path: /v1/organizations/spend_limits
+  delete:
+  - method: DELETE
+    path: /v1/organizations/spend_limits/270000008
+  kind: SpendLimit.spend.anthropic.hfl.dev
+  name: full-spend-limit-monthly
+- create:
+  - body:
+      data_residency:
+        allowed_inference_geos:
+        - us
+        default_inference_geo: us
+        workspace_geo: us
+      display_color: '#1f6feb'
+      name: app-prd
+      tags:
+        env: prd
+        team: platform
+    method: POST
+    path: /v1/organizations/workspaces
+  kind: Workspace.workspace.anthropic.hfl.dev
+  name: full-workspace
+- create:
+  - body:
+      user_id: user_01AAAA
+      workspace_role: workspace_admin
+    method: POST
+    path: /v1/organizations/workspaces/270000003/members
+  delete:
+  - method: DELETE
+    path: /v1/organizations/workspaces/270000003/members/user_01AAAA
+  kind: WorkspaceMember.workspace.anthropic.hfl.dev
+  name: full-member-alice
+- create:
+  - body:
+      user_id: user_01BBBB
+      workspace_role: workspace_developer
+    method: POST
+    path: /v1/organizations/workspaces/270000003/members
+  delete:
+  - method: DELETE
+    path: /v1/organizations/workspaces/270000003/members/user_01BBBB
+  kind: WorkspaceMember.workspace.anthropic.hfl.dev
+  name: full-member-bob-example-com-ffc5c012
+- create:
+  - body:
+      service_account_id: "270000001"
+      workspace_role: workspace_developer
+    method: POST
+    path: /v1/organizations/workspaces/270000003/service_accounts
+  delete:
+  - method: DELETE
+    path: /v1/organizations/workspaces/270000003/service_accounts/270000001
+  kind: WorkspaceServiceAccount.workspace.anthropic.hfl.dev
+  name: full-service-account-membership-api
+- create:
+  - body:
+      service_account_id: svcacct_01CCCC
+      workspace_role: workspace_user
+    method: POST
+    path: /v1/organizations/workspaces/270000003/service_accounts
+  delete:
+  - method: DELETE
+    path: /v1/organizations/workspaces/270000003/service_accounts/svcacct_01CCCC
+  kind: WorkspaceServiceAccount.workspace.anthropic.hfl.dev
+  name: full-service-account-membership-batch
+- create:
+  - body:
+      service_account_id: "270000002"
+      workspace_role: workspace_restricted_developer
+    method: POST
+    path: /v1/organizations/workspaces/270000003/service_accounts
+  delete:
+  - method: DELETE
+    path: /v1/organizations/workspaces/270000003/service_accounts/270000002
+  kind: WorkspaceServiceAccount.workspace.anthropic.hfl.dev
+  name: full-service-account-membership-worker
