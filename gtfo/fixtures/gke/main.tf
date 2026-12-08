@@ -20,7 +20,7 @@
 # Needs roles/container.admin on the project and the Container API
 # enabled; with create_service_account (the module's default) also
 # roles/resourcemanager.projectIamAdmin. The live-test account holds
-# neither (register items O33, O34): this shape is validated and converted
+# neither: this shape is validated and converted
 # offline only.
 
 terraform {

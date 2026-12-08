@@ -128,7 +128,7 @@ live case is files in its `tests/` (`live.yaml` and the rest;
 `hack/live-apply.sh`, "A case can also live beside its chart"), except
 the older cases written into the script.
 
-The two runners in the live project (`hfl-dev-514205`): on 2026-11-13 the
+The two runners in the live project (`GCP_PROJECT` in `.env`): on 2026-11-13 the
 builder enabled twelve APIs (Cloud KMS, Spanner, Data Catalog, Vertex AI,
 API Gateway, BigLake, Cloud Functions, Cloud Build, Certificate Manager,
 CA Service, Service Management, Network Services) and granted 19 admin
