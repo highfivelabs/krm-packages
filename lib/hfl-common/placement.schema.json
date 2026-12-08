@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "hfl-common placement block",
+  "description": "The standard placement values every composed chart exposes, in this order (required). Bundt fills them from the StackInstance. A chart's closed values.schema.json takes these properties and required names as they are; gtfo compose writes them from this file (hack/sync-lib.sh copies it). An empty string means the chart does not use that value.",
+  "type": "object",
+  "required": [
+    "projectId",
+    "region",
+    "network",
+    "subnetwork",
+    "codeName",
+    "environment",
+    "labels"
+  ],
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "description": "The project the resources live in.",
+      "pattern": "^$|^[a-z][a-z0-9-]{4,28}[a-z0-9]$"
+    },
+    "region": {
+      "type": "string",
+      "description": "The region; zones are the region plus their letter.",
+      "pattern": "^$|^[a-z][a-z0-9-]*[a-z0-9]$"
+    },
+    "network": {
+      "type": "string",
+      "description": "The VPC network's name: the one the chart makes, or the one it attaches to.",
+      "pattern": "^$|^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$"
+    },
+    "subnetwork": {
+      "type": "string",
+      "description": "The subnetwork's name: the one the chart makes, or the one it attaches to.",
+      "pattern": "^$|^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$"
+    },
+    "codeName": {
+      "type": "string",
+      "description": "The stack's short unique name; every name the chart makes starts with it, so instances in one project do not collide. Bundt mints it per StackInstance.",
+      "pattern": "^$|^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$"
+    },
+    "environment": {
+      "type": "string",
+      "description": "The Environment's name, where it appears in names and labels.",
+      "pattern": "^$|^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$"
+    },
+    "labels": {
+      "type": "object",
+      "description": "Labels on every labelled resource, merged under each resource's own. Keys are Kubernetes label keys (an optional DNS prefix and /, then a name of up to 63 characters).",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "propertyNames": {
+        "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"
+      }
+    }
+  }
+}

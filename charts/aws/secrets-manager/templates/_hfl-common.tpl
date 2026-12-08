@@ -240,3 +240,83 @@ block:
 {{ $k }}: {{ get $m $k }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Placement (lib/hfl-common/README.md, "Placement")
+=================================================
+
+The standard placement block every composed chart exposes as top-level
+values, with the same names and shape in every chart: projectId, region,
+network, subnetwork, codeName, environment, labels. Its one definition is
+lib/hfl-common/placement.schema.json (names, order, types, descriptions,
+checks): gtfo compose writes the block into every chart's values.yaml and
+values.schema.json from it. An empty string means the chart does not use
+the value.
+*/}}
+
+{{/*
+hfl-common.placement.names: the placement values' names, as a JSON list,
+in the schema fragment's order (hack/test-lib.sh checks they match).
+*/}}
+{{- define "hfl-common.placement.names" -}}
+{{- list "projectId" "region" "network" "subnetwork" "codeName" "environment" "labels" | toJson -}}
+{{- end -}}
+
+{{/*
+hfl-common.placement: the chart's placement block as a JSON object. The
+argument is the chart's root context ($). A value the chart's values lack,
+a string value that is not a string, or labels that are not a map of
+strings stops the render: the schema fragment says the same, but a chart
+without it still fails here instead of rendering a wrong name.
+*/}}
+{{- define "hfl-common.placement" -}}
+{{- $chart := .Chart.Name -}}
+{{- $out := dict -}}
+{{- range $n := include "hfl-common.placement.names" . | fromJsonArray -}}
+{{- if not (hasKey $.Values $n) -}}
+{{- fail (printf "%s: values have no %s: a chart exposes the whole placement block (hfl-common's placement.schema.json)" $chart $n) -}}
+{{- end -}}
+{{- $v := get $.Values $n -}}
+{{- if eq $n "labels" -}}
+{{- $v = $v | default dict -}}
+{{- if not (kindIs "map" $v) -}}
+{{- fail (printf "%s: labels must be a map of label key to value" $chart) -}}
+{{- end -}}
+{{- range $k, $lv := $v -}}
+{{- if not (kindIs "string" $lv) -}}
+{{- fail (printf "%s: labels.%s must be a string" $chart $k) -}}
+{{- end -}}
+{{- end -}}
+{{- else -}}
+{{- $v = $v | default "" -}}
+{{- if not (kindIs "string" $v) -}}
+{{- fail (printf "%s: %s must be a string" $chart $n) -}}
+{{- end -}}
+{{- end -}}
+{{- $_ := set $out $n $v -}}
+{{- end -}}
+{{- $out | toJson -}}
+{{- end -}}
+
+{{/*
+hfl-common.placement.require: one placement value, which must not be
+empty: "" in the block means the chart does not use the value, so a
+template that needs it stops the render instead of making a name like
+"-gke".
+  root  the chart's root context ($)
+  name  the value: projectId, region, network, subnetwork, codeName or
+        environment
+  for   what needs it, for the message (an object's hfl.dev/id)
+*/}}
+{{- define "hfl-common.placement.require" -}}
+{{- $p := include "hfl-common.placement" .root | fromJson -}}
+{{- $n := toString .name -}}
+{{- if or (not (hasKey $p $n)) (eq $n "labels") -}}
+{{- fail (printf "%s: hfl-common.placement.require: %q is not a placement string value" .root.Chart.Name $n) -}}
+{{- end -}}
+{{- $v := get $p $n -}}
+{{- if eq $v "" -}}
+{{- fail (printf "%s: %s is empty, but %s needs it" .root.Chart.Name $n (toString .for)) -}}
+{{- end -}}
+{{- $v -}}
+{{- end -}}
