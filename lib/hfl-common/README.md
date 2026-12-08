@@ -1,8 +1,8 @@
 # hfl-common
 
 A Helm library chart of the helpers every Bundt chart shares, whatever its
-provider (BND-52). It starts with the deletion policy; names, labels,
-common annotations and resource references follow.
+provider (BND-52): the placement block, names and region codes, labels
+and annotations, resource references, and the deletion policy.
 
 Every catalog chart carries a copy of `templates/_hfl-common.tpl` as its
 own `templates/_hfl-common.tpl`, beside its provider's helpers
@@ -11,6 +11,155 @@ published alone; `gtfo compose` writes the same copy into every chart
 it composes. `hack/sync-lib.sh` makes the copies and `hack/test-lib.sh`
 fails when one differs. The library is also a real `type: library` chart,
 so a chart can take it as a dependency instead (its test chart does).
+
+## Placement
+
+Every composed chart exposes the same placement block as top-level values,
+which Bundt fills from the StackInstance:
+
+```yaml
+projectId: acme-prod-1          # the project the resources live in
+region: northamerica-northeast1 # zones are the region plus their letter
+network: heron-vpc              # the VPC network the chart makes or attaches to
+subnetwork: heron-nane1         # likewise, the subnetwork
+codeName: heron                 # the stack's short unique name; names start with it
+environment: prod               # the Environment's name
+labels:                         # on every labelled resource, under its own
+  team: payments
+```
+
+`placement.schema.json` is the block's one definition: the names, their
+order, types, descriptions and checks (a project ID's shape, lowercase
+names of up to 63 characters, Kubernetes label keys and string values).
+Every value is required; an empty string means the chart does not use it.
+A chart's closed `values.schema.json` takes the fragment's properties as
+they are: `gtfo compose` writes them from its copy
+(`gtfo/internal/gtfo/hflcommon/placement.schema.json`), and
+`hack/sync-lib.sh` keeps that copy and the test chart's schema equal to
+this one.
+
+Two helpers read the block in a template:
+
+- `hfl-common.placement` (argument: the root context) returns it as a JSON
+  object. A missing value, a value of the wrong type, or labels that are
+  not a map of strings stop the render, so a chart without the schema
+  still cannot render a wrong name.
+- `hfl-common.placement.require` (`root`, `name`, `for`) returns one string
+  value and stops the render when it is empty, naming what needed it:
+  `{{ include "hfl-common.placement.require" (dict "root" $ "name" "codeName" "for" "cluster") }}`.
+
+`hfl-common.placement.names` lists the values in the fragment's order;
+`hack/test-lib.sh` checks it against the fragment.
+
+## Names
+
+`hfl-common.name` names one object the chart makes:
+`{codeName}-{component}` (`heron-gke`), so two instances in one project
+never collide. It is never truncated.
+
+```yaml
+metadata:
+  name: {{ include "hfl-common.name" (dict "root" $ "id" "bucket" "component" "assets" "apiVersion" "storage.cnrm.cloud.google.com/v1beta1" "kind" "StorageBucket") }}
+```
+
+- **Region code, only where it would otherwise collide.** When the
+  stack places the chart in more than one region (Bundt sets
+  `global.bundt.multiRegion: true`) and the kind's name is unique across
+  a project or the world, the region's short code goes in:
+  `heron-nane1-assets`. A kind unique per region already (a subnet, a
+  regional GKE cluster) keeps `heron-gke`, and so does a name the code
+  would push past the kind's limit; there the verify suite's collision
+  test is the backstop.
+- **Hash, never truncation.** A name longer than the kind's limit keeps
+  its start and ends in 8 characters of its SHA-256:
+  `heron-orders-analytic-c305e732` for a 30-character service account.
+  Two long names stay apart.
+- **`names.<id>`** replaces the whole name for one object, for an
+  organization's own naming; one longer than the kind allows stops the
+  render.
+
+`hfl-common.nameRules` holds each kind's limit and uniqueness scope
+(`region`, `project` or `global`); a kind it lacks takes 63 characters
+and `project`, which is safe: the region code goes in when it could be
+needed. Until the Registry carries both for every kind (BND-53), the table
+is the source. Pass `maxLength` for a lower limit (a name other names are
+built from).
+
+## Region short codes
+
+`hfl-common.regionShort` gives a region's short code: `us-east4` is
+`use4`, `northamerica-northeast1` is `nane1`, `asia-south1` is `ass1`.
+Codes are looked up in a table, not computed in the template, so a new
+region never changes an existing code, and a region the table lacks stops
+the render. Pass `withProvider` for a name or label that spans clouds:
+AWS `us-east-1` and Google Cloud `us-east1` are both `use1`, so
+`aws-use1` and `gcp-use1`.
+
+`regions.yaml` is the table's source. A hyphenated region (Google Cloud,
+AWS) gets its code by rule: continent, direction, number. Azure's regions
+(`eastus2` is `eus2`) and AWS's `us-gov-*` and `eusc-*` have codes written
+by hand. `bin/catalogtool regions` writes it into the template as
+`hfl-common.regionCodes`; then run `hack/sync-lib.sh`. The `tools/regions`
+tests fail CI when two regions of one provider share a code or the
+template is out of date, and gtfo's `TestRegionShortMatchesLibrary`
+checks that composed charts' region codes agree with the table.
+
+## Labels and annotations
+
+Bundt puts its identity labels (`hfl.dev/team`, `hfl.dev/environment`,
+`hfl.dev/stack-template`, `hfl.dev/stack-instance`, `hfl.dev/component`,
+spelled `hfl-team` and so on on the clouds) and the Environment's labels on
+every object after rendering, so a chart never sets them.
+
+```yaml
+metadata:
+  {{- with include "hfl-common.labels" (dict "root" $ "own" (dict "tier" "hot")) | fromJson }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  annotations:
+    {{- include "hfl-common.annotations" (dict "root" $ "provider" "kcc" "id" "bucket" "apiVersion" "storage.cnrm.cloud.google.com/v1beta1" "kind" "StorageBucket") | nindent 4 }}
+```
+
+- `hfl-common.labels` returns the placement block's `labels` with the
+  object's own over them. An unprefixed key reaches the cloud, so it and
+  its value take the narrowest cloud form, the one Bundt's labels take
+  (lowercase letters, digits, `_` and `-`, at most 63, a key starting with
+  a letter); a prefixed key stays in Kubernetes. A key of Bundt's, or one
+  starting `hfl-`, stops the render.
+- `hfl-common.supports` declares which values of a governed Environment
+  label the chart supports
+  (`(dict "root" $ "key" "data-class" "values" (list "internal" "restricted") "require" true)`),
+  and stops the render for any other: an Environment the chart was not
+  built for is refused at plan time.
+- `hfl-common.annotations` gives `hfl.dev/id`, the project annotation
+  (`cnrm.cloud.google.com/project-id`, Config Connector only, from
+  `projectId` when it is set) and the deletion policy's annotation, then
+  the object's own (`own`); one that would change a key above stops the
+  render.
+
+## Resource references
+
+```yaml
+spec:
+  networkRef: {{ include "hfl-common.ref" (dict "root" $ "id" "network" "component" "vpc" "apiVersion" "compute.cnrm.cloud.google.com/v1beta1" "kind" "ComputeNetwork") }}
+  sharedNetworkRef: {{ include "hfl-common.inputRef" (dict "root" $ "input" "networkName" "format" "projects/{projectId}/global/networks/{value}") }}
+```
+
+- `hfl-common.ref` refers to an object of the same chart: `{"name": ...}`,
+  built with `hfl-common.name` from the same arguments the object's own
+  name takes, so the reference follows `names.<id>`, the region code and
+  the hash. `withKind` adds `apiVersion` and `kind`, for a field that
+  refers to more than one kind.
+- `hfl-common.inputRef` refers to something outside the chart through an
+  input value, which Bundt fills from an upstream StackInstance's output
+  (`${components.db.outputs.host}`) before rendering: `{"external": ...}`,
+  the value as it is or inside `format`, where `{value}` is the input and
+  `{projectId}`, `{region}` and the other placement values are the
+  block's. An empty input, or an empty placement value the format needs,
+  stops the render, naming it.
+
+Both return JSON, which YAML reads as it is.
 
 ## Deletion policy
 
@@ -100,9 +249,11 @@ in their values schema, and so do catalog charts' closed schemas (with
 ## Tests
 
 `hack/test-lib.sh` (run by `task test`) renders `tests/chart`, which takes
-the library as a dependency and renders one object per provider, stateful
-and not, for each `tests/<case>.values.yaml` against `tests/golden/`, and
-checks that each `tests/<case>.fail.yaml` is refused with its message.
+the library as a dependency, has `placement.schema.json` as its values
+schema, and renders one object per provider, stateful and not (plus the
+placement block for the `placement*` cases), for each
+`tests/<case>.values.yaml` against `tests/golden/`, and checks that each
+`tests/<case>.fail.yaml` is refused with its message.
 Every catalog chart's golden renders are unchanged by the library, and
 `gtfo`'s `TestComposedDeletionPolicy` covers the precedence on a
 composed chart.

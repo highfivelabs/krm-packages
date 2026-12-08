@@ -7,7 +7,10 @@
 # lib/_aso.tpl into the Azure charts (Azure Service Operator), lib/_krm.tpl
 # into the native charts (anthropic, openai: docs/native.md), and the
 # provider-neutral library lib/hfl-common/templates/_hfl-common.tpl into every
-# chart and into gtfo, which writes it into every composed chart.
+# chart and into gtfo, which writes it into every composed chart. The
+# placement block's schema fragment (lib/hfl-common/placement.schema.json)
+# goes into gtfo, which writes the block into every composed chart, and is
+# the library's test chart's values.schema.json.
 # hack/test.sh and hack/test-lib.sh fail when a copy differs.
 set -o errexit -o nounset -o pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -22,3 +25,5 @@ for c in "${ROOT}"/charts/*/*/Chart.yaml; do
 done
 mkdir -p "${ROOT}/gtfo/internal/gtfo/hflcommon"
 cp "${ROOT}/lib/hfl-common/templates/_hfl-common.tpl" "${ROOT}/gtfo/internal/gtfo/hflcommon/_hfl-common.tpl"
+cp "${ROOT}/lib/hfl-common/placement.schema.json" "${ROOT}/gtfo/internal/gtfo/hflcommon/placement.schema.json"
+cp "${ROOT}/lib/hfl-common/placement.schema.json" "${ROOT}/lib/hfl-common/tests/chart/values.schema.json"

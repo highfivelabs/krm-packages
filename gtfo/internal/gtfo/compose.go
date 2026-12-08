@@ -275,20 +275,12 @@ func Compose(objs []*Object, opt ComposeOptions) (*ChartSpec, error) {
 		codeName = deriveCodeName(res, project)
 	}
 
-	c.add(SpecValue{Name: "projectId", Tier: TierPlacement, Type: "string", Default: project, Identity: true,
-		Description: "The project the resources live in."})
-	c.add(SpecValue{Name: "region", Tier: TierPlacement, Type: "string", Default: region, Identity: true,
-		Description: "The region; zones are the region plus their letter."})
-	c.add(SpecValue{Name: "network", Tier: TierPlacement, Type: "string", Default: network, Identity: true,
-		Description: "The VPC network's name: the one the chart makes, or the one it attaches to."})
-	c.add(SpecValue{Name: "subnetwork", Tier: TierPlacement, Type: "string", Default: subnet, Identity: true,
-		Description: "The subnetwork's name: the one the chart makes, or the one it attaches to."})
-	c.add(SpecValue{Name: "codeName", Tier: TierPlacement, Type: "string", Default: codeName, Identity: true,
-		Description: "The stack's short unique name; every name the chart makes starts with it, so instances in one project do not collide. Bundt mints it per StackInstance."})
-	c.add(SpecValue{Name: "environment", Tier: TierPlacement, Type: "string", Default: opt.Environment,
-		Description: "The Environment's name, where it appears in names and labels."})
-	c.add(SpecValue{Name: "labels", Tier: TierPlacement, Type: "object", Default: commonLabels(res),
-		Description: "Labels on every labelled resource, merged under each resource's own."})
+	// The standard placement block, from hfl-common (placement.go).
+	defaults := map[string]any{"projectId": project, "region": region, "network": network, "subnetwork": subnet,
+		"codeName": codeName, "environment": opt.Environment, "labels": commonLabels(res)}
+	for _, p := range placementBlock {
+		c.add(placementSpecValue(p, defaults[p.Name]))
+	}
 	c.add(SpecValue{Name: "deletionPolicy", Tier: TierAdoption, Type: "string", Default: importedPolicy(objs),
 		Description: "What deleting a resource does to it: abandon keeps it, delete deletes it. For every resource deletionPolicies does not name; null leaves the resources that hold data abandoned and the rest deleted."})
 	c.add(SpecValue{Name: "deletionPolicies", Tier: TierAdoption, Type: "object", Default: statefulKept(res, objs),

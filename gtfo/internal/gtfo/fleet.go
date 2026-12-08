@@ -555,16 +555,12 @@ func composeFlavor(name string, fl *fleetFlavor, opt FleetOptions) (*ChartSpec, 
 		return map[string]string{"projectId": m.place.project, "region": m.place.region, "network": m.place.network,
 			"subnetwork": m.place.subnet, "codeName": m.place.codeName, "environment": m.place.env}
 	}
-	for _, v := range []SpecValue{
-		{Name: "projectId", Identity: true, Description: "The project the resources live in."},
-		{Name: "region", Identity: true, Description: "The region; zones are the region plus their letter."},
-		{Name: "network", Identity: true, Description: "The VPC network's name: the one the chart makes, or the one it attaches to."},
-		{Name: "subnetwork", Identity: true, Description: "The subnetwork's name: the one the chart makes, or the one it attaches to."},
-		{Name: "codeName", Identity: true, Description: "The stack's short unique name; every name the chart makes starts with it, so instances in one project do not collide. Bundt mints it per StackInstance."},
-		{Name: "environment", Description: "The Environment's name, where it appears in names and labels."},
-	} {
-		v.Tier, v.Type, v.Evidence = TierPlacement, "string", "house-rule"
-		v.Default = pl(ms[0])[v.Name]
+	for _, p := range placementBlock {
+		if p.Name == "labels" {
+			continue
+		}
+		v := placementSpecValue(p, pl(ms[0])[p.Name])
+		v.Evidence = "house-rule"
 		distinct := map[string]bool{}
 		for _, m := range ms {
 			m.vals[v.Name] = pl(m)[v.Name]
@@ -578,8 +574,9 @@ func composeFlavor(name string, fl *fleetFlavor, opt FleetOptions) (*ChartSpec, 
 		f.fields = append(f.fields, SpecField{Path: "values." + v.Name, Bucket: b, Value: v.Name, Distinct: len(distinct), Note: "placement: always a value (house rule)"})
 	}
 	f.placementDerivations(pl)
-	f.put(SpecValue{Name: "labels", Tier: TierPlacement, Type: "object", Default: ms[0].place.labels, Evidence: "house-rule",
-		Description: "Labels on every labelled resource, merged under each resource's own."})
+	lv := placementSpecValue(placementValueNamed("labels"), ms[0].place.labels)
+	lv.Evidence = "house-rule"
+	f.put(lv)
 	for _, m := range ms {
 		m.vals["labels"] = m.place.labels
 	}

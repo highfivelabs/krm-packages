@@ -1,0 +1,3 @@
+# expect: annotation hfl.dev/id of network is "other", but hfl-common sets it to "network"
+labelTests:
+  - {provider: kcc, apiVersion: compute.cnrm.cloud.google.com/v1beta1, kind: ComputeNetwork, id: network, annotations: {hfl.dev/id: other}}

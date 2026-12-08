@@ -10,8 +10,8 @@ Terraform's own; only what the cloud assigns (folder numbers, a policy's
 ID, self links, a project number) is made up, deterministically. Fields the
 cloud fills with server-side defaults are absent, unlike in a real state.
 
-The shapes whose permissions are missing (folders, platform-project, gke:
-register items O33 and O34) are tested against these. shared-vpc is also
+The shapes whose permissions are missing (folders, platform-project,
+gke) are tested against these. shared-vpc is also
 tested against a real state, `../live/shared-vpc-modules/`.
 
 Regenerate one with:

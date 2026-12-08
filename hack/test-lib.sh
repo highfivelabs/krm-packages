@@ -29,6 +29,18 @@ for c in charts/*/*/Chart.yaml; do
   if cmp -s "${LIB}" "${d}/templates/_hfl-common.tpl"; then ok; else bad "${d}: templates/_hfl-common.tpl differs from ${LIB} (run hack/sync-lib.sh)"; fi
 done
 if cmp -s "${LIB}" gtfo/internal/gtfo/hflcommon/_hfl-common.tpl; then ok; else bad "gtfo/internal/gtfo/hflcommon/_hfl-common.tpl differs from ${LIB} (run hack/sync-lib.sh)"; fi
+# The placement block's schema fragment: gtfo's copy, and the test chart's
+# values.schema.json (so the cases below check the fragment too).
+PLACEMENT=lib/hfl-common/placement.schema.json
+for copy in gtfo/internal/gtfo/hflcommon/placement.schema.json "${TESTS}/chart/values.schema.json"; do
+  if cmp -s "${PLACEMENT}" "${copy}"; then ok; else bad "${copy} differs from ${PLACEMENT} (run hack/sync-lib.sh)"; fi
+done
+
+# hfl-common.placement.names lists the fragment's values, in its order (a
+# library template cannot read the library's files).
+want="$(jq -c .required "${PLACEMENT}")"
+got="$(sed -n '/define "hfl-common.placement.names"/,/end/{s/.*list \(.*\) | toJson.*/\1/p;}' "${LIB}" | tr -d '"' | jq -Rc 'split(" ")')"
+if [[ "${want}" == "${got}" ]]; then ok; else bad "${LIB}: hfl-common.placement.names is ${got}, but ${PLACEMENT} requires ${want}"; fi
 
 if out="$(helm lint lib/hfl-common 2>&1)"; then ok; else bad "hfl-common: helm lint"; echo "${out}"; fi
 if out="$(helm dependency build "${TESTS}/chart" 2>&1)"; then ok; else bad "hfl-common: helm dependency build"; echo "${out}"; fi

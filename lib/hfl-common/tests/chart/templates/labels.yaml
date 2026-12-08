@@ -1,0 +1,23 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+
+One object for each of labelTests, labelled with hfl-common.labels and
+annotated with hfl-common.annotations, after each of supports passes.
+*/ -}}
+{{- range $s := .Values.supports }}
+{{- include "hfl-common.supports" (merge (dict "root" $) $s) }}
+{{- end }}
+{{- range $t := .Values.labelTests }}
+---
+apiVersion: {{ $t.apiVersion }}
+kind: {{ $t.kind }}
+metadata:
+  name: {{ $t.id }}
+  {{- with include "hfl-common.labels" (dict "root" $ "own" $t.labels) | fromJson }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  annotations:
+    {{- include "hfl-common.annotations" (dict "root" $ "provider" $t.provider "id" $t.id "apiVersion" $t.apiVersion "kind" $t.kind "own" $t.annotations) | nindent 4 }}
+{{- end }}

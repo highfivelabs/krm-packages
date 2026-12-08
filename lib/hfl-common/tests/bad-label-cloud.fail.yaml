@@ -1,0 +1,4 @@
+# expect: labels cost-center="CC-1234": an unprefixed label reaches the cloud
+labels: {cost-center: CC-1234}
+labelTests:
+  - {provider: kcc, apiVersion: compute.cnrm.cloud.google.com/v1beta1, kind: ComputeNetwork, id: network}
