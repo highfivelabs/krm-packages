@@ -3,8 +3,10 @@
 #
 # `task check` on every pull request and on main: gofmt and vet of tools/,
 # the Go tests, the chart and example render tests (helm lint, golden
-# files, kubeconform against Config Connector's CRDs), coverage current,
-# shellcheck and actionlint. Nothing here reaches a cloud: the fake-cloud
+# files, kubeconform against Config Connector's CRDs), the native charts on
+# their controllers' in-memory fake APIs (task test-fake-krm, which fetches
+# each controller from GitHub at its pin), coverage current, shellcheck and
+# actionlint. Nothing here reaches a cloud: the fake-cloud
 # and live applies (task test-mock, task test-live) run on offload VMs.
 #
 # helm and kubeconform are the versions the golden files were rendered

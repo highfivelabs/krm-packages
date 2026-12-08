@@ -1,0 +1,17 @@
+objects:
+- create:
+  - body:
+      name: app-dev
+    method: POST
+    path: /organization/projects
+  kind: Project.project.openai.hfl.dev
+  name: adopt-project
+- create:
+  - method: GET
+    path: /organization/projects/270000001/data_retention
+  - body:
+      retention_type: organization_default
+    method: POST
+    path: /organization/projects/270000001/data_retention
+  kind: ProjectDataRetention.project.openai.hfl.dev
+  name: adopt-data-retention

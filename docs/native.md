@@ -62,6 +62,22 @@ workspaces, projects and their members are organization resources, which
 an ordinary API key cannot manage. Keyless controller credentials
 (workload identity federation) are BND-180.
 
+## Fake API
+
+`task test-fake-krm` (in `task check`, so in CI) runs each native chart's
+`tests/*.values.yaml` through its controller, against the controller's
+in-memory fake of the vendor's API: the `plan_on_fake` tool of the
+controller repository's `cmd/mcp` (krm-rest-runtime's
+`kindtest.RunManifest`), built at the commit in
+`hack/krm-controllers.txt`. No cluster, no VM, no credentials. Every
+object must become Ready and then delete cleanly. The calls each case makes
+(method, path, query, body) must equal `tests/golden/<case>.fake.yaml`
+(`UPDATE=1` rewrites them). The fake answers any body it is sent, so
+reviewing that file is what shows a chart sends the right fields.
+`krm.hfl.dev/adopt-id` and `reconcile-policy` are dropped first, because
+the fake has nothing to adopt or observe; those objects are created
+instead. Move a controller's pin with the charts' `hfl.dev/controller-version`.
+
 ## Adopting
 
 A workspace or project made by hand before the team adopted Bundt is taken
@@ -76,7 +92,4 @@ resources when the component is deleted.
   its workspace in `scope.workspace_id`, a `FederationRule` its service
   account in `target.service_account_id`: nested fields, which `fieldRefs`
   cannot fill yet (krm-rest-runtime fills top-level fields only; BND-220).
-- **Tests against the fake API.** The render tests run offline; applying
-  `tests/*.values.yaml` to each controller's fake API, as
-  `task test-mock-azure` does for aso-extensions, comes next. Live proof
-  needs an organization with an Admin key for each vendor.
+- **Live proof** needs an organization with an Admin key for each vendor.

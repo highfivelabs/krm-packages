@@ -1,0 +1,173 @@
+objects:
+- create:
+  - body:
+      external_key_id: ekey_01AAAA
+      geography: US
+      name: app-prd
+    method: POST
+    path: /organization/projects
+  delete:
+  - method: POST
+    path: /organization/projects/270000001/archive
+  kind: Project.project.openai.hfl.dev
+  name: full-project
+- create:
+  - method: GET
+    path: /organization/projects/270000001/data_retention
+  - body:
+      retention_type: zero_data_retention
+    method: POST
+    path: /organization/projects/270000001/data_retention
+  kind: ProjectDataRetention.project.openai.hfl.dev
+  name: full-data-retention
+- create:
+  - body:
+      group_id: group_01BBBB
+      role: role_01CCCC
+    method: POST
+    path: /organization/projects/270000001/groups
+  delete:
+  - method: DELETE
+    path: /organization/projects/270000001/groups/group_01BBBB
+  kind: ProjectGroup.project.openai.hfl.dev
+  name: full-group-platform
+- create:
+  - method: GET
+    path: /organization/projects/270000001/hosted_tool_permissions
+  - body:
+      code_interpreter:
+        enabled: false
+      web_search:
+        enabled: true
+    method: POST
+    path: /organization/projects/270000001/hosted_tool_permissions
+  kind: ProjectHostedToolPermissions.project.openai.hfl.dev
+  name: full-hosted-tool-permissions
+- create:
+  - method: GET
+    path: /organization/projects/270000001/model_permissions
+  - body:
+      mode: allow_list
+      model_ids:
+      - gpt-5
+      - gpt-5-mini
+    method: POST
+    path: /organization/projects/270000001/model_permissions
+  delete:
+  - method: DELETE
+    path: /organization/projects/270000001/model_permissions
+  kind: ProjectModelPermissions.project.openai.hfl.dev
+  name: full-model-permissions
+- create:
+  - method: GET
+    path: /organization/projects/270000001/rate_limits
+  - body:
+      max_requests_per_1_minute: 500
+      max_tokens_per_1_minute: 200000
+    method: POST
+    path: /organization/projects/270000001/rate_limits/rl-gpt-5
+  kind: ProjectRateLimit.project.openai.hfl.dev
+  name: full-rate-limit-rl-gpt-5
+- create:
+  - body:
+      expires_in_seconds: 7776000
+      name: api
+      spend_limit:
+        currency: USD
+        interval: month
+        threshold_amount: 50000
+    method: POST
+    path: /organization/projects/270000001/service_accounts
+  delete:
+  - method: DELETE
+    path: /organization/projects/270000001/service_accounts/270000002
+  kind: ProjectServiceAccount.project.openai.hfl.dev
+  name: full-service-account-api
+- create:
+  - body:
+      create_service_account_only: true
+      name: audit
+    method: POST
+    path: /organization/projects/270000001/service_accounts
+  delete:
+  - method: DELETE
+    path: /organization/projects/270000001/service_accounts/270000003
+  kind: ProjectServiceAccount.project.openai.hfl.dev
+  name: full-service-account-audit
+- create:
+  - body:
+      name: ci
+    method: POST
+    path: /organization/projects/270000001/service_accounts
+  delete:
+  - method: DELETE
+    path: /organization/projects/270000001/service_accounts/270000004
+  kind: ProjectServiceAccount.project.openai.hfl.dev
+  name: full-service-account-ci
+- create:
+  - body:
+      name: old
+    method: POST
+    path: /organization/projects/270000001/service_accounts
+  delete:
+  - method: DELETE
+    path: /organization/projects/270000001/service_accounts/270000005
+  kind: ProjectServiceAccount.project.openai.hfl.dev
+  name: full-service-account-old
+- create:
+  - body:
+      currency: USD
+      interval: month
+      notification_channel:
+        recipients:
+        - billing@example.com
+        subject_prefix: '[openai]'
+        type: email
+      threshold_amount: 50000
+    method: POST
+    path: /organization/projects/270000001/spend_alerts
+  delete:
+  - method: DELETE
+    path: /organization/projects/270000001/spend_alerts/270000006
+  kind: ProjectSpendAlert.project.openai.hfl.dev
+  name: full-spend-alert-half
+- create:
+  - method: GET
+    path: /organization/projects/270000001/spend_limit
+  - body:
+      currency: USD
+      interval: month
+      notification_channel:
+        recipients:
+        - billing@example.com
+        type: email
+      threshold_amount: 100000
+    method: POST
+    path: /organization/projects/270000001/spend_limit
+  delete:
+  - method: DELETE
+    path: /organization/projects/270000001/spend_limit
+  kind: ProjectSpendLimit.project.openai.hfl.dev
+  name: full-spend-limit
+- create:
+  - body:
+      role: owner
+      user_id: user-01AAAA
+    method: POST
+    path: /organization/projects/270000001/users
+  delete:
+  - method: DELETE
+    path: /organization/projects/270000001/users/user-01AAAA
+  kind: ProjectUser.project.openai.hfl.dev
+  name: full-user-alice
+- create:
+  - body:
+      email: bob@example.com
+      role: member
+    method: POST
+    path: /organization/projects/270000001/users
+  delete:
+  - method: DELETE
+    path: /organization/projects/270000001/users/270000007
+  kind: ProjectUser.project.openai.hfl.dev
+  name: full-user-bob
