@@ -1,9 +1,8 @@
 # hfl-common
 
 A Helm library chart of the helpers every Bundt chart shares, whatever its
-provider (BND-52): the placement block, names and region codes, and the
-deletion policy; labels, common annotations and resource references
-follow.
+provider (BND-52): the placement block, names and region codes, labels
+and annotations, and the deletion policy; resource references follow.
 
 Every catalog chart carries a copy of `templates/_hfl-common.tpl` as its
 own `templates/_hfl-common.tpl`, beside its provider's helpers
@@ -104,6 +103,40 @@ by hand. `bin/catalogtool regions` writes it into the template as
 tests fail CI when two regions of one provider share a code or the
 template is out of date, and gtfo's `TestRegionShortMatchesLibrary`
 checks that composed charts' region codes agree with the table.
+
+## Labels and annotations
+
+Bundt puts its identity labels (`hfl.dev/team`, `hfl.dev/environment`,
+`hfl.dev/stack-template`, `hfl.dev/stack-instance`, `hfl.dev/component`,
+spelled `hfl-team` and so on on the clouds) and the Environment's labels on
+every object after rendering, so a chart never sets them.
+
+```yaml
+metadata:
+  {{- with include "hfl-common.labels" (dict "root" $ "own" (dict "tier" "hot")) | fromJson }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  annotations:
+    {{- include "hfl-common.annotations" (dict "root" $ "provider" "kcc" "id" "bucket" "apiVersion" "storage.cnrm.cloud.google.com/v1beta1" "kind" "StorageBucket") | nindent 4 }}
+```
+
+- `hfl-common.labels` returns the placement block's `labels` with the
+  object's own over them. An unprefixed key reaches the cloud, so it and
+  its value take the narrowest cloud form, the one Bundt's labels take
+  (lowercase letters, digits, `_` and `-`, at most 63, a key starting with
+  a letter); a prefixed key stays in Kubernetes. A key of Bundt's, or one
+  starting `hfl-`, stops the render.
+- `hfl-common.supports` declares which values of a governed Environment
+  label the chart supports
+  (`(dict "root" $ "key" "data-class" "values" (list "internal" "restricted") "require" true)`),
+  and stops the render for any other: an Environment the chart was not
+  built for is refused at plan time.
+- `hfl-common.annotations` gives `hfl.dev/id`, the project annotation
+  (`cnrm.cloud.google.com/project-id`, Config Connector only, from
+  `projectId` when it is set) and the deletion policy's annotation, then
+  the object's own (`own`); one that would change a key above stops the
+  render.
 
 ## Deletion policy
 
