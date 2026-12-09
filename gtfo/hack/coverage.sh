@@ -17,7 +17,7 @@ trap 'rm -rf "$work"' EXIT
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64) arch=amd64 sum=a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44 ;;
   Linux-aarch64) arch=arm64 sum=f161e2190a1b1c743748bc73acb2a0d9f139e01334d10fbf5213ced0cf7484aa ;;
-  *) arch= sum= ;;
+  *) arch='' sum='' ;;
 esac
 tofu="${TOFU:-}"
 if [ -z "$tofu" ] && [ -n "$arch" ]; then
