@@ -168,10 +168,15 @@ The output (`--out`) holds:
 - `packages/<package>/manifests/`: the frozen Packages.
 - `graduation/<component>/`: the values, the render, the state's objects and
   their differences.
-- `bundt/prereqs.yaml`, `bundt/catalog.yaml` and `bundt/record.yaml`. A
-  graduated call is a Template component naming the chart's Package, with
-  the call's literal arguments as inputs. Its per-environment arguments are
-  the Instance's `spec.components.<c>.values`.
+- `bundt/prereqs.yaml` (a Team and a Cluster), `bundt/catalog.yaml` (the
+  Packages and the StackTemplate) and `bundt/record.yaml` (the Environment
+  and the StackInstance), as Bundt's `bundt.hfl.dev/v1beta1` documents. The
+  StackInstance carries `adopt: true` and `cloudResources: keep`. A
+  graduated call is a StackTemplate component naming the chart's Package,
+  with the call's literal arguments as inputs; its per-environment arguments
+  are the StackInstance's `spec.components.<c>.inputs`. A frozen Package
+  has no `spec.source` yet: publish its manifests and name the digest before
+  the plan.
 - `report.md`: what became what, the "Module calls and catalog charts"
   table, and every finding.
 

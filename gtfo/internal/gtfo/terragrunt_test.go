@@ -289,22 +289,19 @@ func checkNetworkWiring(t *testing.T, e *Estate, b *Bundle) {
 	}
 	var tmpl map[string]any
 	for _, d := range b.Catalog {
-		if d["kind"] == "Template" {
+		if d["kind"] == "StackTemplate" {
 			tmpl = d
 		}
 	}
 	found := false
-	for _, c := range dig(tmpl, "spec", "components").([]any) {
-		cm := c.(map[string]any)
-		if cm["name"] == "network-firewall-policy" {
-			found = true
-			if v := dig(cm, "inputs", "target_vpcs_map", "shared"); v != "${components.vpc.outputs.id}" {
-				t.Errorf("network-firewall-policy's target_vpcs_map.shared = %v", v)
-			}
+	if cm, ok := dig(tmpl, "spec", "components", "network-firewall-policy").(map[string]any); ok {
+		found = true
+		if v := dig(cm, "inputs", "target_vpcs_map", "shared"); v != "${components.vpc.outputs.id}" {
+			t.Errorf("network-firewall-policy's target_vpcs_map.shared = %v", v)
 		}
 	}
 	if !found {
-		t.Error("no network-firewall-policy component in the Template")
+		t.Error("no network-firewall-policy component in the StackTemplate")
 	}
 }
 

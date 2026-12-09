@@ -15,13 +15,13 @@ import (
 // design's draft (drafts/tf-offramp/README.md in Bundt, "Output shape"):
 // documents as apps/bundt/spec defines them, with no field the specs lack.
 type BundtOptions struct {
-	// Name is the Template's, the Stack's and the Instance's name: the
+	// Name is the StackTemplate's and the StackInstance's name: the
 	// Terraform root module's (its directory).
 	Name    string
 	Team    string
 	Env     string
 	Target  string
-	Version string // the Packages' and the Template's version
+	Version string // the Packages' and the StackTemplate's version
 	// Namespace is the Environment's namespace on its Target.
 	Namespace string
 	// KCCVersion is the Config Connector provider version the
@@ -35,7 +35,7 @@ type BundtOptions struct {
 	// Registry is where the Packages' manifests artifacts are pushed
 	// (`<Registry>/<package>`); their digests are known only after the push.
 	Registry string
-	// Graduation, when set, says which calls graduate to an Instance of a
+	// Graduation, when set, says which calls graduate to an input set of a
 	// catalog chart (Graduate); the rest keep frozen Packages.
 	Graduation *Graduation
 	// DependsOn adds dependencies the state does not record, by component:
@@ -44,7 +44,7 @@ type BundtOptions struct {
 	DependsOn map[string][]string
 }
 
-// Component is one Template component: the objects of one root module
+// Component is one StackTemplate component: the objects of one root module
 // call, or of the root module itself.
 type Component struct {
 	Name      string
@@ -52,16 +52,16 @@ type Component struct {
 	Objects   []*Object
 	DependsOn []string
 	// Graduated is set when the call graduates to a catalog chart: the
-	// component is an Instance of that chart, not a frozen Package.
+	// component names that chart's Package, not a frozen one.
 	Graduated *Graduated
 }
 
 // Bundle is what the converter writes for Bundt.
 type Bundle struct {
 	Components []*Component
-	// Catalog holds the Packages and the Template (published by one plan).
+	// Catalog holds the Packages and the StackTemplate (published by one plan).
 	Catalog []map[string]any
-	// Record holds the Environment, the Stack and the Instance (a second
+	// Record holds the Environment and the StackInstance (a second
 	// plan, once the catalog is published).
 	Record []map[string]any
 	// Prereqs are the Team and the Target the record names, for a Bundt
@@ -74,7 +74,7 @@ type Bundle struct {
 
 // Group puts objects into components: one per root module call (its
 // name), and `root` for what the root module declares itself. The
-// Template's dependsOn follows Terraform's dependencies between calls.
+// StackTemplate's dependsOn follows Terraform's dependencies between calls.
 func Group(objs []*Object, opt BundtOptions) *Bundle {
 	byCall := map[string]*Component{}
 	var order []string
@@ -216,9 +216,12 @@ func cycle(cs []*Component) []string {
 	return nil
 }
 
+// bundtAPI is the apiVersion of the Bundt documents the converter writes.
+const bundtAPI = "bundt.hfl.dev/v1beta1"
+
 func (b *Bundle) build(opt BundtOptions) {
 	kccVersion := opt.KCCVersion
-	var tcomps []any
+	tcomps := map[string]any{}
 	instValues := map[string]any{}
 	graduated := map[string]bool{}
 	for _, c := range b.Components {
@@ -239,7 +242,6 @@ func (b *Bundle) build(opt BundtOptions) {
 				inputs[p.Key] = literalIfFrozen(p, g, graduated)
 			}
 			tc := map[string]any{
-				"name":    c.Name,
 				"package": map[string]any{"name": g.Chart.Package, "version": g.Chart.Version},
 				"inputs":  inputs,
 			}
@@ -250,18 +252,18 @@ func (b *Bundle) build(opt BundtOptions) {
 				}
 				tc["dependsOn"] = d
 			}
-			tcomps = append(tcomps, tc)
+			tcomps[c.Name] = tc
 			if len(g.Values) > 0 {
 				vals := map[string]any{}
 				for _, p := range g.Values {
 					vals[p.Key] = literalIfFrozen(p, g, graduated)
 				}
-				instValues[c.Name] = map[string]any{"values": vals}
+				instValues[c.Name] = map[string]any{"inputs": vals}
 			}
 			continue
 		}
 		pkg := map[string]any{
-			"apiVersion": "hfl.dev/v1",
+			"apiVersion": bundtAPI,
 			"kind":       "Package",
 			"metadata": map[string]any{
 				"name":        c.Package,
@@ -279,7 +281,6 @@ func (b *Bundle) build(opt BundtOptions) {
 		}
 		b.Catalog = append(b.Catalog, pkg)
 		tc := map[string]any{
-			"name":    c.Name,
 			"package": map[string]any{"name": c.Package, "version": opt.Version},
 			"inputs":  map[string]any{},
 		}
@@ -290,11 +291,11 @@ func (b *Bundle) build(opt BundtOptions) {
 			}
 			tc["dependsOn"] = d
 		}
-		tcomps = append(tcomps, tc)
+		tcomps[c.Name] = tc
 	}
 	b.Catalog = append(b.Catalog, map[string]any{
-		"apiVersion": "hfl.dev/v1",
-		"kind":       "Template",
+		"apiVersion": bundtAPI,
+		"kind":       "StackTemplate",
 		"metadata":   map[string]any{"name": opt.Name},
 		"spec":       map[string]any{"version": opt.Version, "components": tcomps},
 	})
@@ -322,25 +323,30 @@ func (b *Bundle) build(opt BundtOptions) {
 		}
 	}
 	env := map[string]any{
-		"target":     opt.Target,
+		"cluster":    opt.Target,
 		"namespaces": []any{opt.Namespace},
 		"providers":  pins,
 	}
 	if project != "" {
 		env["cloud"] = map[string]any{"gcp": map[string]any{"project": project}}
 	}
-	b.Record = []map[string]any{
-		{"apiVersion": "hfl.dev/v1", "kind": "Environment", "metadata": map[string]any{"name": opt.Env, "scope": opt.Team}, "spec": env},
-		{"apiVersion": "hfl.dev/v1", "kind": "Stack", "metadata": map[string]any{"name": opt.Name, "scope": opt.Team}, "spec": map[string]any{"template": opt.Name}},
-		{"apiVersion": "hfl.dev/v1", "kind": "Instance", "metadata": map[string]any{"name": opt.Name, "scope": opt.Team + "/" + opt.Env},
-			"spec": map[string]any{"stack": opt.Name, "version": opt.Version, "cloudResources": "keep"}},
+	// The import's StackInstance adopts: it takes over what it meets and
+	// keeps every cloud resource when something is deleted.
+	instance := map[string]any{
+		"stackTemplate":  map[string]any{"name": opt.Name, "version": opt.Version},
+		"adopt":          true,
+		"cloudResources": "keep",
 	}
 	if len(instValues) > 0 {
-		b.Record[2]["spec"].(map[string]any)["components"] = instValues
+		instance["components"] = instValues
+	}
+	b.Record = []map[string]any{
+		{"apiVersion": bundtAPI, "kind": "Environment", "metadata": map[string]any{"name": opt.Env, "scope": opt.Team}, "spec": env},
+		{"apiVersion": bundtAPI, "kind": "StackInstance", "metadata": map[string]any{"name": opt.Name, "scope": opt.Team + "/" + opt.Env}, "spec": instance},
 	}
 	b.Prereqs = []map[string]any{
-		{"apiVersion": "hfl.dev/v1", "kind": "Team", "metadata": map[string]any{"name": opt.Team}, "spec": map[string]any{"displayName": opt.Team}},
-		{"apiVersion": "hfl.dev/v1", "kind": "Target", "metadata": map[string]any{"name": opt.Target}, "spec": map[string]any{"type": "cluster", "class": "infra"}},
+		{"apiVersion": bundtAPI, "kind": "Team", "metadata": map[string]any{"name": opt.Team, "displayName": opt.Team}, "spec": map[string]any{}},
+		{"apiVersion": bundtAPI, "kind": "Cluster", "metadata": map[string]any{"name": opt.Target}, "spec": map[string]any{"type": "cluster"}},
 	}
 }
 

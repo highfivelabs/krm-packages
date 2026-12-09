@@ -94,12 +94,12 @@ type bundtFlags struct {
 
 func (b *bundtFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&b.out, "out", "", "output directory")
-	fs.StringVar(&b.opt.Name, "name", "", "the Template's, Stack's and Instance's name (default: the state file's directory)")
-	fs.StringVar(&b.opt.Team, "team", "platform", "the Team that owns the Stack and the Environment")
+	fs.StringVar(&b.opt.Name, "name", "", "the StackTemplate's and StackInstance's name (default: the state file's directory)")
+	fs.StringVar(&b.opt.Team, "team", "platform", "the Team that owns the StackInstance and the Environment")
 	fs.StringVar(&b.opt.Env, "env", "imported", "the Environment")
 	fs.StringVar(&b.opt.Target, "target", "infra", "the Environment's Target, the cluster running Config Connector")
 	fs.StringVar(&b.opt.Namespace, "namespace", "", "the Environment's namespace (default: <team>-<env>)")
-	fs.StringVar(&b.opt.Version, "version", "0.1.0", "the Packages' and the Template's version")
+	fs.StringVar(&b.opt.Version, "version", "0.1.0", "the Packages' and the StackTemplate's version")
 	fs.StringVar(&b.opt.KCCVersion, "kcc-version", "1.160.0", "the Config Connector version the Environment pins")
 	fs.Var(&b.providers, "provider", "NAME=VERSION: another provider the Environment pins, by Bundt's name (hfl.kcc-extensions, aws.ack-organizations, hfl.ack-extensions; repeatable)")
 	fs.BoolVar(&b.abandon, "abandon", true, "write deletion-policy abandon on every object")

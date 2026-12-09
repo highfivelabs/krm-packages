@@ -25,7 +25,7 @@ import (
 // unchanged (catalogtool convert reads them from the root module's HCL).
 // The chart is rendered with them, and the render is compared, resource by
 // resource, with the Config Connector objects converted from the state.
-// Only a call whose render matches graduates to an Instance of the chart;
+// Only a call whose render matches graduates to the chart's Package;
 // any other call keeps its frozen Package (the design, "Day two").
 
 // GraduateOptions say where the root module and the catalog are.
@@ -48,8 +48,8 @@ type Graduated struct {
 	Call      string // the Terraform label
 	Component string // the Bundt component name
 	Chart     *convert.Chart
-	// Inputs and Values are catalogtool convert's (the Template component's
-	// inputs and the Instance's values); Import is what the import adds.
+	// Inputs and Values are catalogtool convert's (the StackTemplate component's
+	// inputs and the StackInstance's); Import is what the import adds.
 	Inputs, Values convert.Ordered
 	Import         convert.Ordered
 	// Effective are the values the chart was rendered with, every
