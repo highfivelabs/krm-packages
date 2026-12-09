@@ -19,6 +19,44 @@ func ghResource(typ, name string, attrs map[string]any) StateResource {
 	}
 }
 
+// githubState: an organization's settings, its Actions permissions, and
+// two repositories (one public with a homepage and topics, one private),
+// in the shapes integrations/github keeps them.
+func githubState() *State {
+	return &State{Version: 4, Resources: []StateResource{
+		ghResource("github_organization_settings", "org", map[string]any{
+			"id": "1", "name": "Acme", "description": "Things", "location": "Earth", "blog": "https://acme.example",
+			"billing_email": "billing@acme.example", "default_repository_permission": "read",
+			"members_can_create_public_repositories": true, "members_can_create_private_repositories": false,
+			"members_can_create_internal_repositories": false, "members_can_create_pages": true,
+			"members_can_fork_private_repositories": false, "has_organization_projects": true,
+		}),
+		ghResource("github_actions_organization_permissions", "actions", map[string]any{
+			"id": "acme", "enabled_repositories": "all", "allowed_actions": "selected", "sha_pinning_required": false,
+			"allowed_actions_config": []any{map[string]any{"github_owned_allowed": true, "verified_allowed": false, "patterns_allowed": []any{"acme/*"}}},
+		}),
+		ghResource("github_actions_organization_workflow_permissions", "wf", map[string]any{
+			"id": "acme", "organization_slug": "acme", "default_workflow_permissions": "read", "can_approve_pull_request_reviews": false,
+		}),
+		ghResource("github_repository", "site", map[string]any{
+			"name": "site", "full_name": "acme/site", "visibility": "public", "description": "The site",
+			"homepage_url": "https://acme.example", "topics": []any{"web", "docs"},
+			"has_issues": false, "has_projects": false, "has_wiki": false, "has_downloads": false,
+			"is_template": false, "archived": false, "delete_branch_on_merge": false,
+			"allow_merge_commit": true, "allow_squash_merge": true, "allow_rebase_merge": false,
+			"merge_commit_title": "MERGE_MESSAGE", "merge_commit_message": "PR_TITLE",
+			"squash_merge_commit_title": "COMMIT_OR_PR_TITLE", "squash_merge_commit_message": "COMMIT_MESSAGES",
+			"vulnerability_alerts": true, "default_branch": "main",
+		}),
+		ghResource("github_branch_default", "site", map[string]any{"repository": "site", "branch": "trunk"}),
+		ghResource("github_repository", "api", map[string]any{
+			"name": "api", "full_name": "acme/api", "visibility": "private", "homepage_url": "acme.example",
+			"has_issues": true, "allow_merge_commit": false, "allow_squash_merge": true, "allow_rebase_merge": false,
+			"allow_auto_merge": true, "default_branch": "main",
+		}),
+	}}
+}
+
 // TestGitHubRepositoryConfiguration converts a repository's configuration
 // in the shapes Terraform's integrations/github provider keeps it: every
 // object is abandoned on delete, a CRUD kind adopts by the ID status.id
@@ -41,14 +79,6 @@ func TestGitHubRepositoryConfiguration(t *testing.T) {
 	got := map[string]map[string]any{}
 	for _, o := range res.Objects {
 		got[o.Kind] = o.Obj
-		if isGitHubby(str(o.Obj["apiVersion"])) {
-			for _, a := range []string{AnnRESTDeletionPolicy, AnnDeletionPolicy, AnnStateIntoSpec} {
-				if dig(o.Obj, "metadata", "annotations", a) != nil {
-					t.Errorf("%s: %s on a git-hubby object, which has no per-object deletion policy", o.Kind, a)
-				}
-			}
-			continue
-		}
 		if dig(o.Obj, "metadata", "annotations", AnnRESTDeletionPolicy) != "abandon" {
 			t.Errorf("%s: not abandoned on delete", o.Kind)
 		}
@@ -136,7 +166,7 @@ func TestGitHubObjectsMatchTheCRDs(t *testing.T) {
 		}
 		crds[c.APIVersion()+"/"+c.Kind] = c
 	}
-	res := ConvertState(githubbyState(), &KCC{}, Options{})
+	res := ConvertState(githubState(), &KCC{}, Options{})
 	if g := findingsOf(res, "gap"); len(g) != 0 {
 		t.Errorf("gaps: %v", g)
 	}

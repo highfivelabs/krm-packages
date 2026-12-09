@@ -253,7 +253,7 @@ The Environment pins the providers the objects need, by Bundt's names
 versions with `--provider NAME=VERSION` (repeatable); one left unpinned is
 a note in the report, not a guess.
 
-## GitHub: github-krm-extensions (git-hubby opt-in)
+## GitHub: github-krm-extensions
 
 A state's `github` resources (the `integrations/github` provider) convert to
 github-krm-extensions' kinds (`internal/gtfo/github.go`). Their spec
@@ -290,24 +290,6 @@ gap. A file's text is written base64-encoded, as the contents API takes
 it. `BranchProtection` takes node IDs for actors; an actor Terraform gives
 by name (`/octocat`, `org/team`) gets a note. A test checks every object
 field by field against the kinds' CRDs (`crds/github-krm-extensions`).
-
-**git-hubby** (`--github-operator git-hubby`, `internal/gtfo/githubby.go`,
-Bundt provider `interhyp.git-hubby`) is the opt-in alternative for the
-repository and the organization. It is young (v0.13, API `v1alpha1`) and
-mostly one maintainer's work, and its objects reset or remove whatever
-their spec leaves out. With it:
-- `github_repository` becomes its `Repository`, and `github_branch_default`
-  folds into that `Repository`'s `defaultBranch`.
-- `github_organization_settings` becomes its `Organization`, and the
-  organization's Actions and workflow permissions fold into its
-  `actionsSettings`.
-- The `Organization` needs `--github-plan` and `--github-app-installation`,
-  which no state holds.
-- Every setting is written from the state, the false ones too.
-- Settings Terraform did not manage (artifact retention, runner groups) are
-  written as GitHub's defaults, with notes to compare them before applying.
-- `REPOSITORY_FINALIZER_MODE`, set once for the whole operator, decides
-  what deleting a `Repository` does.
 
 ## Azure: ASO and aso-extensions
 

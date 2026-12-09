@@ -120,7 +120,7 @@ type SpecRes struct {
 	// renders it with hfl-common.deletionPolicy.annotationMap, from the
 	// deletionPolicy and deletionPolicies values, Bundt's overlay and the
 	// kind default. Empty: the object's deletion is not a per-object
-	// annotation (git-hubby), or it keeps the one it was imported with.
+	// annotation, or it keeps the one it was imported with.
 	Provider       string   `json:"provider,omitempty"`
 	IdentityFields []string `json:"identityFields,omitempty"`
 	// NameDefault is the resource's name when the names value does not
@@ -868,16 +868,13 @@ func (c *chooser) deletion(r *SpecRes) {
 
 // deletionAnnotation names an object's hfl-common provider, the annotation
 // that holds its deletion policy and the value that keeps the resource, or
-// "" when its deletion is not a per-object annotation (git-hubby's is
-// operator-wide).
+// "" when its deletion is not a per-object annotation.
 func deletionAnnotation(apiVersion string) (provider, key, keep string) {
 	switch {
 	case isACK(apiVersion):
 		return "ack", AnnACKDeletionPolicy, "retain"
 	case isASO(apiVersion):
 		return "aso", AnnASOReconcilePolicy, "detach-on-delete"
-	case isGitHubby(apiVersion):
-		return "", "", ""
 	case isREST(apiVersion):
 		return "krm", AnnRESTDeletionPolicy, "abandon"
 	}
