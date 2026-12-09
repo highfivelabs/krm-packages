@@ -35,33 +35,11 @@ func isREST(apiVersion string) bool {
 // repository's full_name, or an organization-level resource's ID.
 type githubContext struct {
 	owner string
-	// From the rest of the state, folded into git-hubby's objects
-	// (githubby.go): each repository's default branch, and the
-	// organization's Actions permissions when its settings are here too.
-	defaultBranch           map[string]string
-	orgActions, orgWorkflow map[string]any
-	hasOrg, hasRepo         map[string]bool
-	// From Options: whether git-hubby takes the repository and the
-	// organization's settings, and what its Organization needs that no
-	// state holds.
-	githubby     bool
-	plan         string
-	installation int64
 }
 
-func newGitHubContext(rs []*TFResource, opt Options) *githubContext {
-	c := &githubContext{defaultBranch: map[string]string{}, hasOrg: map[string]bool{}, hasRepo: map[string]bool{},
-		githubby: opt.GitHubOperator == "git-hubby", plan: opt.GitHubPlan, installation: opt.GitHubAppInstallation}
+func newGitHubContext(rs []*TFResource) *githubContext {
+	c := &githubContext{}
 	for _, r := range rs {
-		switch r.Type {
-		case "github_organization_settings":
-			c.hasOrg["settings"] = true
-		case "github_branch_default":
-			c.defaultBranch[str(r.Attrs["repository"])] = str(r.Attrs["branch"])
-		}
-		if r.Type == "github_repository" {
-			c.hasRepo[str(r.Attrs["name"])] = true
-		}
 		switch r.Type {
 		case "github_repository":
 			if o, _, ok := strings.Cut(str(r.Attrs["full_name"]), "/"); ok && c.owner == "" {
@@ -70,11 +48,6 @@ func newGitHubContext(rs []*TFResource, opt Options) *githubContext {
 		case "github_actions_organization_permissions", "github_actions_organization_workflow_permissions":
 			if c.owner == "" {
 				c.owner = str(r.Attrs["id"])
-			}
-			if r.Type == "github_actions_organization_permissions" {
-				c.orgActions = r.Attrs
-			} else {
-				c.orgWorkflow = r.Attrs
 			}
 		}
 	}
@@ -92,44 +65,11 @@ var githubConverters = map[string]githubConverter{
 	"github_branch_default":                            convertGHBranchDefault,
 	"github_branch_protection":                         convertGHBranchProtection,
 	"github_repository_file":                           convertGHRepositoryFile,
-	"github_repository":                                byOperator(convertGHRepositoryREST, convertGHRepository),
-	"github_organization_settings":                     byOperator(convertGHOrgSettings, convertGHOrganization),
-}
-
-// byOperator: github-krm-extensions' converter, or git-hubby's with
-// --github-operator git-hubby.
-func byOperator(ext, hubby githubConverter) githubConverter {
-	return func(r *TFResource, c *githubContext) ([]*Object, []Finding) {
-		if c.githubby {
-			return hubby(r, c)
-		}
-		return ext(r, c)
-	}
-}
-
-// githubbyFolds: our kinds whose fields git-hubby's objects carry when the
-// object they fold into is in the same state.
-func githubbyFolds(r *TFResource, c *githubContext) githubConverter {
-	if !c.githubby {
-		return nil
-	}
-	switch r.Type {
-	case "github_branch_default":
-		if c.hasRepo[str(r.Attrs["repository"])] {
-			return githubbyFolded("Repository (defaultBranch)")
-		}
-	case "github_actions_organization_permissions", "github_actions_organization_workflow_permissions":
-		if c.hasOrg["settings"] {
-			return githubbyFolded("Organization (actionsSettings)")
-		}
-	}
-	return nil
+	"github_repository":                                convertGHRepositoryREST,
+	"github_organization_settings":                     convertGHOrgSettings,
 }
 
 func convertGitHub(r *TFResource, c *githubContext) ([]*Object, []Finding) {
-	if fold := githubbyFolds(r, c); fold != nil {
-		return fold(r, c)
-	}
 	f, ok := githubConverters[r.Type]
 	if !ok {
 		return nil, []Finding{{r.Address, r.Type, "gap", "no GitHub mapping in the converter yet (github-krm-extensions' README names the kind): keep it in Terraform, or add it to github.go"}}
