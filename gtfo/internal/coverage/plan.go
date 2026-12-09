@@ -77,6 +77,9 @@ func newer(a, b string) bool {
 // mockData is what a mocked data source returns where a made-up value would
 // stop a module's own expressions.
 var mockData = map[string]map[string]string{
+	"external": {
+		"external": `result = { filename = "bench.zip", build_plan = "[]", build_plan_filename = "bench.plan.json", timestamp = "0", was_missing = "false" }`,
+	},
 	"aws": {
 		"aws_availability_zones":  `names = ["us-east-1a", "us-east-1b", "us-east-1c", "us-east-1d"]` + "\n      " + `zone_ids = ["use1-az1", "use1-az2", "use1-az3", "use1-az4"]`,
 		"aws_partition":           `partition = "aws"` + "\n      " + `dns_suffix = "amazonaws.com"` + "\n      " + `reverse_dns_prefix = "com.amazonaws"`,
@@ -149,9 +152,10 @@ var mockResources = func() map[string]map[string]string {
 	} {
 		azurerm[typ] = `id = "` + group + path + `"`
 	}
-	azapi := map[string]string{"azapi_resource": `id = "` + group + `/providers/Microsoft.Network/virtualNetworks/bench"`}
+	azapi := map[string]string{"azapi_resource": `id = "` + group + `"`}
 	const account = "bench@bench-project.iam.gserviceaccount.com"
 	google := map[string]string{
+		"google_compute_subnetwork":  `ip_cidr_range = "10.0.0.0/16"`,
 		"google_service_account":     `email = "` + account + `"` + "\n      " + `member = "serviceAccount:` + account + `"` + "\n      " + `name = "projects/bench-project/serviceAccounts/` + account + `"`,
 		"google_service_account_key": `private_key = "e30="` + "\n      " + `public_key = "e30="`,
 	}
@@ -162,6 +166,11 @@ var (
 	providerBlock = regexp.MustCompile(`(?ms)^provider\s+"([^"]+)"\s*\{(.*?)^\}`)
 	aliasLine     = regexp.MustCompile(`(?m)^\s*alias\s*=\s*"([^"]+)"`)
 )
+
+// local is the providers that compute on this machine and reach nothing, so
+// a plan runs them as they are: mocked, their made-up values would fail a
+// module's own checks. external is not one: it runs a module's program.
+var local = map[string]bool{"archive": true, "cloudinit": true, "local": true, "null": true, "random": true, "time": true, "tls": true}
 
 // testFile is the test that plans a root module with every provider mocked:
 // names are the providers', sources the root's .tf files, whose aliased
@@ -175,6 +184,9 @@ func testFile(names []string, sources []byte) string {
 	}
 	var b strings.Builder
 	for _, name := range names {
+		if local[name] {
+			continue
+		}
 		for _, alias := range append([]string{""}, aliases[name]...) {
 			fmt.Fprintf(&b, "mock_provider %q {\n", name)
 			if alias != "" {
