@@ -188,14 +188,16 @@ func unmapped(reason string) bool {
 		}
 	}
 	// azapi's names the ARM type.
-	return strings.HasPrefix(reason, "no ASO mapping")
+	return strings.HasPrefix(reason, noASOMapping)
 }
 
 const (
 	noAWSMapping    = "no kind for this aws type in krm-registry's terraform-kinds.json: keep it in Terraform, or add the kind to ack-extensions"
 	noGitHubMapping = "no kind for this GitHub type in krm-registry's terraform-kinds.json: keep it in Terraform, or add the kind to github-krm-extensions"
 	noAzureMapping  = "no kind for this Azure type in krm-registry's terraform-kinds.json: keep it in Terraform, or add the kind to aso-extensions"
-	noKCCKind       = "no Config Connector kind: keep it in Terraform, or close the gap in config-connector-extensions"
+	// noASOMapping starts azapi's, which goes on to name the ARM type.
+	noASOMapping = "no ASO mapping for "
+	noKCCKind    = "no Config Connector kind: keep it in Terraform, or close the gap in config-connector-extensions"
 )
 
 func convertResource(r *TFResource, k *KCC) ([]*Object, []Finding) {

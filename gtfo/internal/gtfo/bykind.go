@@ -346,6 +346,9 @@ func byKind(r *TFResource, k *KCC) (objs []*Object, findings []Finding, folded *
 	}
 	props := ks.Spec.Properties
 	aws := strings.HasSuffix(ref.Group, ".k8s.aws") || strings.HasSuffix(ref.Group, ".aws.hfl.dev")
+	if all, ok := attrs["tags_all"].(map[string]any); ok && aws && len(all) > 0 {
+		attrs["tags"] = all
+	}
 	azure := strings.HasSuffix(ref.Group, ".azure.com") || strings.HasSuffix(ref.Group, ".azure.hfl.dev")
 	if region := str(r.Attrs["region"]); aws && region != "" && props["region"] == nil {
 		ann[AnnACKRegion] = region
@@ -378,17 +381,17 @@ func byKind(r *TFResource, k *KCC) (objs []*Object, findings []Finding, folded *
 			missing = append(missing, req)
 		}
 	}
+	adoptable := true
 	switch {
-	case strings.HasSuffix(ref.Group, ".services.k8s.aws"):
-		fields := map[string]string{}
-		if props["name"] != nil && name != "" {
-			fields["name"] = name
-		} else if id != "" {
-			fields[strings.ToLower(ref.Kind[:1])+ref.Kind[1:]+"ID"] = id
+	case isACK(ref.Group):
+		var fields map[string]string
+		if fields, adoptable = ackAdoption(ref, ks, name, id); adoptable {
+			b, _ := json.Marshal(fields)
+			ann[AnnACKAdoptionPolicy], ann[AnnACKAdoptionFields] = "adopt", string(b)
 		}
-		b, _ := json.Marshal(fields)
-		ann[AnnACKAdoptionPolicy], ann[AnnACKAdoptionFields] = "adopt", string(b)
-	case strings.HasSuffix(ref.Group, ".hfl.dev") && !strings.HasSuffix(ref.Group, ".gcp.hfl.dev") && id != "":
+	case strings.HasSuffix(ref.Group, ".hfl.dev") && !strings.HasSuffix(ref.Group, ".gcp.hfl.dev") && !isASO(ref.Group) && id != "":
+		ann[AnnRESTAdoptID] = id
+	case strings.HasSuffix(ref.Group, ".azure.hfl.dev") && id != "":
 		ann[AnnRESTAdoptID] = id
 	}
 	if azure && subscription != "" {
@@ -417,6 +420,8 @@ func byKind(r *TFResource, k *KCC) (objs []*Object, findings []Finding, folded *
 		return nil, gapOf(r, "%s: required %s not set from %s", ref.Kind, strings.Join(missing, ", "), left(t.unmapped)), nil, true
 	case len(t.unmapped) > 0:
 		findings = gapOf(r, "%s: not carried: %s", ref.Kind, left(t.unmapped))
+	case !adoptable:
+		return nil, gapOf(r, "%s: gtfo does not know what ACK adopts one by", ref.Kind), nil, true
 	}
 	return []*Object{o}, findings, nil, true
 }
@@ -429,6 +434,29 @@ func left(names []string) string {
 		return strings.Join(names[:6], ", ") + fmt.Sprintf(" and %d more", len(names)-6)
 	}
 	return strings.Join(names, ", ")
+}
+
+// ackAdoption is the identifier ACK and ack-extensions adopt a resource by:
+// Cloud Control's primary identifier for its kinds, the ID for ack-extensions'
+// others, and for ACK's the name, or the field the kind calls its ID, spelled
+// as the kind spells it (vpcID, natGatewayID).
+func ackAdoption(ref KindRef, ks *kindSchema, name, id string) (map[string]string, bool) {
+	one := func(k, v string) (map[string]string, bool) { return map[string]string{k: v}, v != "" }
+	switch {
+	case strings.HasSuffix(ref.Group, ".cloudcontrol.aws.hfl.dev"):
+		return one("identifier", id)
+	case strings.HasSuffix(ref.Group, ".aws.hfl.dev"):
+		return one("id", id)
+	case ks.Spec.Properties["name"] != nil && name != "":
+		return one("name", name)
+	}
+	fields := slices.Concat(ks.Status, sortedKeys(ks.Spec.Properties))
+	for _, f := range fields {
+		if flat(f) == flat(ref.Kind)+"id" {
+			return one(f, id)
+		}
+	}
+	return nil, false
 }
 
 // applyFolds merges each fold into the object of the resource it is part of: the
@@ -508,18 +536,34 @@ func applyFolds(k *KCC, folds []*fold, all []*TFResource, objs []*Object) []Find
 	return out
 }
 
+// parentOf is the object a part belongs to, and the attribute that says so:
+// one named for the parent (role, bucket, vpc_id, network_acl_id,
+// function_name) holding its ID, name or ARN. Two different parents are none.
 func parentOf(part *TFResource, kind string, bySource map[string]*TFResource, objs []*Object) (*Object, string) {
+	var found *Object
+	link := ""
 	for _, o := range objs {
 		p := bySource[o.Source]
 		if o.Kind != kind || p == nil {
 			continue
 		}
+		_, parentType, _ := strings.Cut(p.Type, "_")
 		for _, key := range sortedKeys(part.Attrs) {
+			stem := key
+			for _, suffix := range []string{"_id", "_arn", "_name"} {
+				stem = strings.TrimSuffix(stem, suffix)
+			}
+			if !strings.HasSuffix(flat(kind), flat(stem)) && !strings.HasSuffix(flat(parentType), flat(stem)) {
+				continue
+			}
 			v := str(part.Attrs[key])
-			if v != "" && key != "region" && (v == str(p.Attrs["id"]) || v == str(p.Attrs["name"]) || v == str(p.Attrs["arn"])) {
-				return o, key
+			if v != "" && (v == str(p.Attrs["id"]) || v == str(p.Attrs["name"]) || v == str(p.Attrs["arn"])) {
+				if found != nil && found != o {
+					return nil, ""
+				}
+				found, link = o, key
 			}
 		}
 	}
-	return nil, ""
+	return found, link
 }
