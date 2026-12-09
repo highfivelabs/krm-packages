@@ -113,3 +113,17 @@ variable "labels" {
 		t.Fatal(got)
 	}
 }
+
+// HasMapping answers false for azurerm and kubernetes without asking the
+// converter: the day it converts one, this fails and HasMapping must learn it.
+func TestUnconvertedProvidersStayUnmapped(t *testing.T) {
+	for provider, typ := range map[string]string{"azurerm": "azurerm_resource_group", "kubernetes": "kubernetes_namespace"} {
+		st := &gtfo.State{Version: 4, Resources: []gtfo.StateResource{{
+			Mode: "managed", Type: typ, Name: "this", Provider: `provider["registry.opentofu.org/hashicorp/` + provider + `"]`,
+			Instances: []gtfo.StateInstance{{Attributes: map[string]any{"name": "x"}}},
+		}}}
+		if n := len(gtfo.ConvertState(st, &gtfo.KCC{}, gtfo.Options{}).Objects); n != 0 || gtfo.HasMapping(&gtfo.KCC{}, provider, typ) {
+			t.Errorf("%s: %d objects", provider, n)
+		}
+	}
+}

@@ -29,7 +29,9 @@ fi
 
 git clone -q --depth 1 --branch "$KCC_REF" https://github.com/GoogleCloudPlatform/k8s-config-connector.git "$work/kcc" 2>/dev/null
 
-before="$(jq -r .headlinePercent coverage/report.json 2>/dev/null || echo 0)"
+# What the committed report measured, before this run writes over it.
+before=0
+cp coverage/report.json "$work/before.json" 2>/dev/null && before="$(jq -r .headlinePercent "$work/before.json")"
 go run ./cmd/coverage --kcc "$work/kcc" --tofu "${tofu:-tofu}" --work "$work/run" --min-planned 60 "$@"
 after="$(jq -r .headlinePercent coverage/report.json)"
 
@@ -42,6 +44,18 @@ if [ -n "${COVERAGE_PRINT:-}" ]; then
 fi
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   cat coverage/report.md >>"$GITHUB_STEP_SUMMARY"
+fi
+# A module that plans fewer of its examples than before is a broken run, and
+# would move the number for no change in the converter.
+if [ -f "$work/before.json" ]; then
+  lost="$(jq -r --slurpfile old "$work/before.json" '
+    ($old[0].modules | map({(.module): .examplesPlanned}) | add) as $was
+    | .modules[] | select(.examplesPlanned < ($was[.module] // 0))
+    | "\(.module): \(.examplesPlanned) examples planned, was \($was[.module])"' coverage/report.json)"
+  if [ -n "$lost" ]; then
+    echo "$lost" >&2
+    exit 1
+  fi
 fi
 # The converter must not lose ground the committed report holds.
 if awk -v a="$after" -v b="$before" 'BEGIN { exit !(a < b - 0.5) }'; then

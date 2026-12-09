@@ -56,7 +56,9 @@ func Outcomes(st *State, res *Result) []Outcome {
 
 // HasMapping reports whether the converter maps a resource type of a
 // provider at all, whatever one resource's values make of it. k is read for
-// the google providers alone.
+// the google providers alone. It answers for the providers types.json lists;
+// azurerm and kubernetes have no converter (a test holds that), and azapi's
+// resources are told apart by their ARM type, not by this one.
 func HasMapping(k *KCC, provider, typ string) bool {
 	switch provider {
 	case "aws":

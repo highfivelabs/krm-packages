@@ -314,7 +314,14 @@ func overrideProviders(dir string, entries []string) error {
 // every provider is a mock.
 func (p Planner) Plan(ctx context.Context, dir string) ([]byte, error) {
 	initArgs := []string{"init", "-backend=false", "-input=false", "-no-color", "-test-directory=" + benchDir}
-	if out, err := p.run(ctx, dir, initArgs...); err != nil {
+	out, err := p.run(ctx, dir, initArgs...)
+	// A registry that does not answer is tried again; a module's own fault
+	// fails the same way each time.
+	for try := 1; err != nil && try < 3 && strings.Contains(string(out), "request"); try++ {
+		time.Sleep(time.Duration(try) * 10 * time.Second)
+		out, err = p.run(ctx, dir, initArgs...)
+	}
+	if err != nil {
 		return nil, fmt.Errorf("init: %s", firstError(out, err))
 	}
 	lock, err := os.ReadFile(filepath.Join(dir, ".terraform.lock.hcl"))

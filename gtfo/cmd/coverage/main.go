@@ -168,6 +168,22 @@ func rewrite(dir string) error {
 	return os.WriteFile(filepath.Join(dir, "report.md"), []byte(r.Markdown()), 0o644)
 }
 
+// clone fetches a module at its tag, trying again: a lost clone would drop
+// the module from the number.
+func clone(m coverage.Module, dir string) error {
+	var err error
+	for try := range 3 {
+		time.Sleep(time.Duration(try) * 10 * time.Second)
+		os.RemoveAll(dir)
+		var out []byte
+		if out, err = exec.Command("git", "clone", "-q", "--depth", "1", "--branch", m.Tag, m.Repo, dir).CombinedOutput(); err == nil {
+			return nil
+		}
+		err = fmt.Errorf("clone: %v: %s", err, out)
+	}
+	return err
+}
+
 // measure clones one module at its pinned tag, then plans and converts each
 // of its examples.
 func measure(p coverage.Planner, k *gtfo.KCC, convert *sync.Mutex, m coverage.Module, dir string) []coverage.Example {
@@ -179,8 +195,8 @@ func measure(p coverage.Planner, k *gtfo.KCC, convert *sync.Mutex, m coverage.Mo
 	if err := os.MkdirAll(p.Cache, 0o755); err != nil {
 		return []coverage.Example{failed("", err)}
 	}
-	if out, err := exec.Command("git", "clone", "-q", "--depth", "1", "--branch", m.Tag, m.Repo, dir).CombinedOutput(); err != nil {
-		return []coverage.Example{failed("", fmt.Errorf("clone: %v: %s", err, out))}
+	if err := clone(m, dir); err != nil {
+		return []coverage.Example{failed("", err)}
 	}
 	defer os.RemoveAll(dir)
 	dirs, err := filepath.Glob(filepath.Join(dir, "examples", "*"))
