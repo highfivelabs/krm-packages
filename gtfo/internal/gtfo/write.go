@@ -36,8 +36,8 @@ func MarshalDocs(docs []map[string]any) ([]byte, error) {
 //	packages/<package>/manifests/  each component's objects, one file per object: the
 //	                               files of its Package's manifests artifact
 //	bundt/prereqs.yaml             the Team and the Target the record names
-//	bundt/catalog.yaml             the Packages and the Template (one plan)
-//	bundt/record.yaml              the Environment, the Stack and the Instance (a second plan)
+//	bundt/catalog.yaml             the Packages and the StackTemplate (one plan)
+//	bundt/record.yaml              the Environment and the StackInstance, which adopts (a second plan)
 //	report.md                      what became what, and what was not carried
 func Write(dir string, res *Result, b *Bundle, header string) error {
 	for _, d := range []string{"krm", "bundt", "packages"} {
@@ -77,7 +77,7 @@ func Write(dir string, res *Result, b *Bundle, header string) error {
 
 // Adopt gives what Bundt delivers on the import: for a graduated
 // component its chart's render, for any other its frozen objects. Every
-// object carries what the import adds after rendering (Instance
+// object carries what the import adds after rendering (StackInstance
 // cloudResources: keep as deletion-policy abandon, and state-into-spec
 // absent, so Config Connector leaves unset fields alone).
 func Adopt(b *Bundle) []map[string]any {

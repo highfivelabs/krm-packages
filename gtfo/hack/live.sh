@@ -33,7 +33,7 @@
 # terraform-offramp-demo repository).
 #
 # Every resource of a fixture comes from a published module call. Step 3
-# converts each call to an Instance of the catalog chart that ports its
+# converts each call to a component of the catalog chart that ports its
 # module (the call's arguments as the chart's values), renders the chart,
 # and checks the render against the objects converted from the state;
 # steps 4 to 9 adopt what Bundt would deliver: each graduated call's chart

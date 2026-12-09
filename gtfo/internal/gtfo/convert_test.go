@@ -282,13 +282,24 @@ func TestGroup(t *testing.T) {
 	for _, d := range b.Catalog {
 		kinds = append(kinds, d["kind"].(string))
 	}
-	if kinds[len(kinds)-1] != "Template" || len(kinds) != len(b.Components)+1 {
+	if kinds[len(kinds)-1] != "StackTemplate" || len(kinds) != len(b.Components)+1 {
 		t.Errorf("catalog kinds %v", kinds)
 	}
-	inst := b.Record[2]
-	jsonEq(t, "instance", inst, `{"apiVersion": "hfl.dev/v1", "kind": "Instance",
+	inst := b.Record[1]
+	jsonEq(t, "instance", inst, `{"apiVersion": "bundt.hfl.dev/v1beta1", "kind": "StackInstance",
 		"metadata": {"name": "shared-vpc", "scope": "platform/prod"},
-		"spec": {"stack": "shared-vpc", "version": "0.1.0", "cloudResources": "keep"}}`)
+		"spec": {"stackTemplate": {"name": "shared-vpc", "version": "0.1.0"}, "adopt": true, "cloudResources": "keep"}}`)
+	// Components are a map by name (stack-templates.md R30).
+	if _, ok := dig(b.Catalog[len(b.Catalog)-1], "spec", "components").(map[string]any); !ok {
+		t.Error("the StackTemplate's components are not a map")
+	}
+	for _, d := range append(append(append([]map[string]any{}, b.Prereqs...), b.Catalog...), b.Record...) {
+		if d["apiVersion"] != "bundt.hfl.dev/v1beta1" {
+			t.Errorf("%v has apiVersion %v", d["kind"], d["apiVersion"])
+		}
+	}
+	jsonEq(t, "cluster", b.Prereqs[1], `{"apiVersion": "bundt.hfl.dev/v1beta1", "kind": "Cluster",
+		"metadata": {"name": "infra"}, "spec": {"type": "cluster"}}`)
 	if p := dig(b.Record[0], "spec", "cloud", "gcp", "project"); p != "demo-project" {
 		t.Errorf("environment project %v", p)
 	}

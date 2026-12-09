@@ -19,7 +19,7 @@ The off-ramp (`gtfo state`) already adopts a Terraform estate with no
 change to the cloud. Each module call gets one of two outcomes:
 
 1. **Graduated:** a catalog chart ports the call's module, and its render
-   matches the state. The call becomes an Instance of that chart.
+   matches the state. The call becomes a component naming that chart.
 2. **Frozen:** otherwise the call becomes a frozen Package. It is
    correct and adoptable, but it is a snapshot, not a chart anyone can
    reuse or change through values.
