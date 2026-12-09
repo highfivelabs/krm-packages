@@ -353,3 +353,13 @@ func TestAzureOrderFollowsReferences(t *testing.T) {
 		}
 	}
 }
+
+// A planned resource group whose name is not yet known has an empty spec,
+// not a crash.
+func TestAzureEmptySpec(t *testing.T) {
+	st := &State{Version: 4, Resources: []StateResource{{
+		Mode: "managed", Type: "azapi_resource", Name: "this", Provider: `provider["registry.opentofu.org/azure/azapi"]`,
+		Instances: []StateInstance{{Attributes: map[string]any{"type": "Microsoft.Resources/resourceGroups@2024-03-01"}}},
+	}}}
+	ConvertState(st, &KCC{}, Options{})
+}

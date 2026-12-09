@@ -302,7 +302,9 @@ func convertAzureGeneric(r *TFResource, c *azureContext, k asoKind) ([]*Object, 
 	if k.Owned {
 		spec["owner"] = c.owner(parent, k.OwnerGK)
 	}
-	spec = asoValue(spec, "").(map[string]any)
+	// asoValue drops what is empty, and a resource with nothing left to say
+	// (a planned one whose name is not yet known) leaves no map at all.
+	spec, _ = asoValue(spec, "").(map[string]any)
 	if spec == nil {
 		spec = map[string]any{}
 	}
