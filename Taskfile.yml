@@ -261,6 +261,11 @@ tasks:
       - go vet ./...
       - GTFO_FIXTURES={{.ROOT_DIR}}/{{.FIXTURES}} go test ./...
 
+  gtfo-coverage:
+    desc: "Regenerate gtfo's coverage benchmark (gtfo/coverage/) on an offload VM: plans public modules' examples with every provider mocked, applies nothing, and prints the report"
+    cmds:
+      - "{{.OFFLOAD}} run --machine e2-standard-8 --hours 3 --disk 100 -- env COVERAGE_PRINT=1 gtfo/hack/coverage.sh"
+
   gtfo-validate:
     desc: terraform fmt, init and validate of gtfo's four fixtures (no credentials), on an offload VM
     cmds:
