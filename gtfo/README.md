@@ -224,9 +224,10 @@ live shared-vpc state, and against synthetic states for all four shapes.
 ## AWS: ACK and ack-extensions
 
 A state's `aws` resources convert to AWS Controllers for Kubernetes (ACK)
-objects, and to ack-extensions' kinds where ACK has none (`docs/aws.md`
-maps the modules; `internal/gtfo/aws.go` maps the types, one function
-each). Each object adopts the resource with ACK's own annotations
+objects, and to ack-extensions' kinds where ACK has none. Which kind exists
+for a type is [krm-registry](https://github.com/highfivelabs/krm-registry)'s
+`terraform-kinds.json` to say; `internal/gtfo/aws.go` holds only the shapes
+that need code. Each object adopts the resource with ACK's own annotations
 (ack-extensions `docs/slot-moves.md`):
 
 - `services.k8s.aws/adoption-policy: adopt` and `adoption-fields` naming
@@ -244,7 +245,7 @@ What Terraform keeps apart and the kind holds inline is folded:
 `aws_ssoadmin_managed_policy_attachment`, `_permission_set_inline_policy`
 and `_customer_managed_policy_attachment` are fields of their
 `PermissionSet`; one on a permission set outside the state is a gap. A type
-with no function in `aws.go` is a gap that says so.
+with no kind is a gap that says so.
 
 Mapped so far (tf-infra's organization and Identity Center, 2026-11-26):
 `aws_organizations_account` (ACK `Account`, plus ack-extensions'

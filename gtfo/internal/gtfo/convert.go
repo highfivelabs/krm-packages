@@ -192,9 +192,9 @@ func unmapped(reason string) bool {
 }
 
 const (
-	noAWSMapping    = "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-	noGitHubMapping = "no GitHub mapping in the converter yet (github-krm-extensions' README names the kind): keep it in Terraform, or add it to github.go"
-	noAzureMapping  = "no Azure mapping in the converter yet (azurerm and other azapi resources): keep it in Terraform, or add it to azure.go"
+	noAWSMapping    = "no kind for this aws type in krm-registry's terraform-kinds.json: keep it in Terraform, or add the kind to ack-extensions"
+	noGitHubMapping = "no kind for this GitHub type in krm-registry's terraform-kinds.json: keep it in Terraform, or add the kind to github-krm-extensions"
+	noAzureMapping  = "no kind for this Azure type in krm-registry's terraform-kinds.json: keep it in Terraform, or add the kind to aso-extensions"
 	noKCCKind       = "no Config Connector kind: keep it in Terraform, or close the gap in config-connector-extensions"
 )
 
