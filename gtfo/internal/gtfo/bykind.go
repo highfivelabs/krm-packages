@@ -451,7 +451,7 @@ func applyFolds(k *KCC, folds []*fold, all []*TFResource, objs []*Object) []Find
 			}
 			parent, link := parentOf(f.r, ref.Kind, bySource, objs)
 			if parent == nil {
-				why = fmt.Sprintf("it is %s of a %s that is not in the state", ref.Field, ref.Kind)
+				why = fmt.Sprintf("it is %s of a %s that gtfo did not make, or that is not in the state", ref.Field, ref.Kind)
 				continue
 			}
 			var s *Schema

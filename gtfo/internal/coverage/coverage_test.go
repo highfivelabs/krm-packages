@@ -4,6 +4,7 @@
 package coverage
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -128,18 +129,30 @@ variable "labels" {
 	}
 }
 
-// What differs between two plans, a mock made up; what refers to a resource
-// stays.
+// The strings are OpenTofu 1.13's for these types; a plan drops them, and
+// keeps what a configuration wrote and what refers to a resource.
 func TestMockedValuesAreDropped(t *testing.T) {
-	plan := func(mock, id string) []byte {
-		return []byte(`{"format_version":"1.2","values":{"root_module":{"child_modules":[{"resources":[{"address":"module.m.aws_s3_bucket.b","values":{"id":"` + id + `","bucket":"logs-eu","region":"` + mock + `","v":[{"status":"Enabled","mfa":"` + mock + `"}]}},{"address":"module.m.aws_s3_bucket_versioning.v","values":{"bucket":"` + id + `"}}]}]}}}`)
+	for tfType, seen := range map[string]string{"aws_s3_bucket": "fJGD6H8mi9Tig", "aws_iam_role": "zBCL1RRid0rp0Gq"} {
+		if !slices.Contains(mockStrings(tfType), seen) {
+			t.Errorf("%s: OpenTofu's mock gave %s, which mockStrings does not", tfType, seen)
+		}
 	}
-	got, err := stable(plan("Aq1x", "Zz9"), plan("Pp0y", "Kk3"))
+	state := []byte(`{"format_version":"1.2","values":{"root_module":{"child_modules":[{"resources":[
+		{"address":"module.m.aws_s3_bucket.b","type":"aws_s3_bucket","values":{"id":"jAxR3MVOsZ0B1","bucket":"logs-eu","acceleration_status":"fJGD6H8mi9Tig","grant":[{"type":"Group","id":"NrZ1Bo"}]}},
+		{"address":"module.m.aws_s3_bucket_versioning.v","type":"aws_s3_bucket_versioning","values":{"bucket":"jAxR3MVOsZ0B1","versioning_configuration":[{"status":"Enabled"}]}}]}]}}}`)
+	got, err := written(state)
 	if err != nil {
 		t.Fatal(err)
 	}
 	s := string(got)
-	if strings.Contains(s, "Aq1x") || !strings.Contains(s, `"status":"Enabled"`) || !strings.Contains(s, `"bucket":"logs-eu"`) || !strings.Contains(s, `"bucket":"Zz9"`) {
-		t.Fatal(s)
+	for _, gone := range []string{"fJGD6H8mi9Tig", "NrZ1Bo"} {
+		if strings.Contains(s, gone) {
+			t.Errorf("%s stayed: %s", gone, s)
+		}
+	}
+	for _, kept := range []string{`"bucket":"logs-eu"`, `"bucket":"jAxR3MVOsZ0B1"`, `"status":"Enabled"`, `"type":"Group"`} {
+		if !strings.Contains(s, kept) {
+			t.Errorf("%s is gone: %s", kept, s)
+		}
 	}
 }

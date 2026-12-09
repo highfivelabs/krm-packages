@@ -14,6 +14,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/fnv"
+	"math/rand"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -257,64 +259,87 @@ func planState(out []byte) ([]byte, error) {
 // count as configuration the converter left behind. A value that differs
 // between two plans of the same example is one.
 
-var mockText = regexp.MustCompile(`^[A-Za-z0-9]+$`)
-
-// stable is the first plan's state without the values a mock made up. IDs,
-// ARNs and names stay, and so does any value that is one of them: it is how
-// one resource refers to another.
-func stable(first, second []byte) ([]byte, error) {
-	var a, b map[string]any
-	if err := json.Unmarshal(first, &a); err != nil {
-		return nil, err
-	}
-	if err := json.Unmarshal(second, &b); err != nil {
-		return nil, err
-	}
-	other := map[string]map[string]any{}
-	named := map[string]bool{}
-	eachResource(b, func(address string, attrs map[string]any) { other[address] = attrs })
-	eachResource(a, func(_ string, attrs map[string]any) {
-		for _, k := range []string{"id", "arn", "name"} {
-			if v, ok := attrs[k].(string); ok {
-				named[v] = true
-			}
+// mockStrings are the strings OpenTofu's mocks give a resource type, in the
+// order they are drawn: each type's generator is seeded with the FNV-32 hash
+// of its name (internal/tofu/provider_for_test_framework.go,
+// internal/configs/hcl2shim/mock_value_composer.go, MPL-2.0; the algorithm
+// restated here). A resource takes one for each string it leaves unset.
+func mockStrings(tfType string) []string {
+	const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"
+	h := fnv.New32()
+	h.Write([]byte(tfType))
+	r := rand.New(rand.NewSource(int64(h.Sum32())))
+	out := make([]string, 1000)
+	for i := range out {
+		b := make([]byte, r.Intn(12)+4)
+		for j := range b {
+			b[j] = chars[r.Intn(len(chars))]
 		}
-	})
-	eachResource(a, func(address string, attrs map[string]any) {
-		again := other[address]
-		for k, v := range attrs {
-			if k != "id" && k != "arn" && k != "name" {
-				attrs[k] = settled(v, again[k], named)
-			}
-		}
-	})
-	return json.Marshal(a)
+		out[i] = string(b)
+	}
+	return out
 }
 
-func settled(v, again any, named map[string]bool) any {
+// identity says an attribute names its resource. Every real state holds such a
+// value, so a mocked one stands for it: a bucket's "bucket", a function's
+// "function_name".
+func identity(tfType, attr string) bool {
+	return attr == "id" || attr == "arn" || attr == "name" || attr == "identifier" ||
+		strings.HasSuffix(attr, "_name") || strings.HasSuffix(tfType, "_"+attr)
+}
+
+// written is a planned state without the values the mocks made up, wherever
+// they were carried to. What identifies a resource stays, and so does any
+// value that is one of those: it is how one resource refers to another.
+func written(state []byte) ([]byte, error) {
+	var st map[string]any
+	if err := json.Unmarshal(state, &st); err != nil {
+		return nil, err
+	}
+	made, types, named := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	eachResource(st, func(_, tfType string, attrs map[string]any) {
+		if !types[tfType] {
+			types[tfType] = true
+			for _, s := range mockStrings(tfType) {
+				made[s] = true
+			}
+		}
+		for k, v := range attrs {
+			if s, ok := v.(string); ok && identity(tfType, k) {
+				named[s] = true
+			}
+		}
+	})
+	eachResource(st, func(_, tfType string, attrs map[string]any) {
+		for k, v := range attrs {
+			if !identity(tfType, k) {
+				attrs[k] = unmocked(v, made, named)
+			}
+		}
+	})
+	return json.Marshal(st)
+}
+
+func unmocked(v any, made, named map[string]bool) any {
 	switch x := v.(type) {
 	case string:
-		if y, ok := again.(string); ok && x != y && !named[x] && mockText.MatchString(x) {
+		if made[x] && !named[x] {
 			return nil
 		}
 	case map[string]any:
-		y, _ := again.(map[string]any)
 		for k := range x {
-			x[k] = settled(x[k], y[k], named)
+			x[k] = unmocked(x[k], made, named)
 		}
 	case []any:
-		y, _ := again.([]any)
 		for i := range x {
-			if i < len(y) {
-				x[i] = settled(x[i], y[i], named)
-			}
+			x[i] = unmocked(x[i], made, named)
 		}
 	}
 	return v
 }
 
 // eachResource visits every resource of a state's modules.
-func eachResource(state map[string]any, f func(address string, attrs map[string]any)) {
+func eachResource(state map[string]any, f func(address, tfType string, attrs map[string]any)) {
 	var walk func(module any)
 	walk = func(module any) {
 		m, _ := module.(map[string]any)
@@ -322,8 +347,9 @@ func eachResource(state map[string]any, f func(address string, attrs map[string]
 		for _, r := range resources {
 			res, _ := r.(map[string]any)
 			address, _ := res["address"].(string)
+			tfType, _ := res["type"].(string)
 			if attrs, ok := res["values"].(map[string]any); ok {
-				f(address, attrs)
+				f(address, tfType, attrs)
 			}
 		}
 		children, _ := m["child_modules"].([]any)
@@ -471,13 +497,7 @@ func (p Planner) Plan(ctx context.Context, dir string) ([]byte, error) {
 		}
 		return nil, err
 	}
-	// Planned again, to tell what the mocks made up.
-	out, _ = p.run(ctx, dir, "test", "-json", "-verbose", "-test-directory="+benchDir)
-	again, err := planState(out)
-	if err != nil {
-		return nil, fmt.Errorf("second plan: %w", err)
-	}
-	return stable(st, again)
+	return written(st)
 }
 
 // firstError is the line of a command's output that says what went wrong.

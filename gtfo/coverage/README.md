@@ -14,7 +14,10 @@ and on changes to the converter, and fails when the number falls.
    snapshot date.
 2. Every directory under each module's `examples/` is planned with OpenTofu's
    test command and **every provider mocked**: no credentials, no cloud, and
-   nothing is ever applied. Variables with no default get made-up values.
+   nothing is ever applied. Variables with no default get made-up values. A
+   mock also fills the arguments an example leaves unset; OpenTofu draws
+   those strings from a fixed sequence per resource type, and they are
+   dropped.
 3. `gtfo` converts the planned resources. A resource converts when the
    converter makes an object for it that carries every configured attribute.
    Providers that make nothing in a cloud (`random`, `null`, `time`, ...) and
@@ -43,6 +46,9 @@ type, so the list is chosen by hand and is apart from the number.
   ([../README.md](../README.md)). For types converted by their kind's schema
   rather than a hand-written mapping, the adoption identity is by convention
   and no live run has checked it.
+- **Instances of one type share their mocked ID**, so a part (a bucket's
+  versioning, a role's policy) can be counted into another bucket or role of
+  the same module than the one it names.
 - **Examples that do not plan** are counted and left out of the number: a
   mocked value fails a module's own check, or OpenTofu refuses something the
   module does (an `import` block in a child module).
