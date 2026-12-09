@@ -109,7 +109,7 @@ var mockResources = func() map[string]map[string]string {
 	aws := map[string]string{
 		"aws_vpc_ipam_preview_next_cidr": `cidr = "10.0.0.0/16"`,
 		"aws_vpc_ipam_pool_cidr":         `cidr = "10.0.0.0/16"`,
-		"aws_vpc":                        `cidr_block = "10.0.0.0/16"` + "\n      " + `arn = "arn:aws:ec2:us-east-1:123456789012:vpc/vpc-0123456789abcdef0"`,
+		"aws_vpc":                        `arn = "arn:aws:ec2:us-east-1:123456789012:vpc/vpc-0123456789abcdef0"`,
 	}
 	for typ, arn := range map[string]string{
 		"aws_acm_certificate":             "acm:us-east-1:123456789012:certificate/bench",
@@ -128,7 +128,34 @@ var mockResources = func() map[string]map[string]string {
 	} {
 		aws[typ] = `arn = "arn:aws:` + arn + `"`
 	}
-	return map[string]map[string]string{"aws": aws}
+	const group = "/subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/bench"
+	azurerm := map[string]string{}
+	for typ, path := range map[string]string{
+		"azurerm_resource_group":          "",
+		"azurerm_virtual_network":         "/providers/Microsoft.Network/virtualNetworks/bench",
+		"azurerm_subnet":                  "/providers/Microsoft.Network/virtualNetworks/bench/subnets/bench",
+		"azurerm_network_security_group":  "/providers/Microsoft.Network/networkSecurityGroups/bench",
+		"azurerm_public_ip":               "/providers/Microsoft.Network/publicIPAddresses/bench",
+		"azurerm_network_interface":       "/providers/Microsoft.Network/networkInterfaces/bench",
+		"azurerm_private_dns_zone":        "/providers/Microsoft.Network/privateDnsZones/bench",
+		"azurerm_storage_account":         "/providers/Microsoft.Storage/storageAccounts/bench",
+		"azurerm_key_vault":               "/providers/Microsoft.KeyVault/vaults/bench",
+		"azurerm_user_assigned_identity":  "/providers/Microsoft.ManagedIdentity/userAssignedIdentities/bench",
+		"azurerm_log_analytics_workspace": "/providers/Microsoft.OperationalInsights/workspaces/bench",
+		"azurerm_recovery_services_vault": "/providers/Microsoft.RecoveryServices/vaults/bench",
+		"azurerm_service_plan":            "/providers/Microsoft.Web/serverFarms/bench",
+		"azurerm_application_insights":    "/providers/Microsoft.Insights/components/bench",
+		"azurerm_container_registry":      "/providers/Microsoft.ContainerRegistry/registries/bench",
+	} {
+		azurerm[typ] = `id = "` + group + path + `"`
+	}
+	azapi := map[string]string{"azapi_resource": `id = "` + group + `/providers/Microsoft.Network/virtualNetworks/bench"`}
+	const account = "bench@bench-project.iam.gserviceaccount.com"
+	google := map[string]string{
+		"google_service_account":     `email = "` + account + `"` + "\n      " + `member = "serviceAccount:` + account + `"` + "\n      " + `name = "projects/bench-project/serviceAccounts/` + account + `"`,
+		"google_service_account_key": `private_key = "e30="` + "\n      " + `public_key = "e30="`,
+	}
+	return map[string]map[string]string{"aws": aws, "azurerm": azurerm, "azapi": azapi, "google": google}
 }()
 
 var (
@@ -170,6 +197,7 @@ func testFile(names []string, sources []byte) string {
 			b.WriteString("}\n")
 		}
 	}
+	b.WriteString(inputs(sources))
 	b.WriteString("run \"bench\" {\n  command = plan\n}\n")
 	return b.String()
 }
@@ -243,6 +271,32 @@ const (
 	override = "gtfo_bench_override.tf"
 )
 
+// undeclared is the required_providers entries a test needs for providers a
+// lock file holds that the root module's own sources do not name: a mock of
+// an unnamed provider would be taken for hashicorp's.
+func undeclared(lock map[string]string, sources []byte) []string {
+	var out []string
+	lower := bytes.ToLower(sources)
+	for src := range lock {
+		parts := strings.Split(src, "/")
+		if len(parts) < 2 || parts[len(parts)-2] == "hashicorp" {
+			continue
+		}
+		ns, name := parts[len(parts)-2], parts[len(parts)-1]
+		if !bytes.Contains(lower, []byte(strings.ToLower(ns+"/"+name+`"`))) {
+			out = append(out, fmt.Sprintf("    %s = {\n      source = \"%s/%s\"\n    }\n", name, ns, name))
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// override writes the required_providers entries a plan adds to the root.
+func overrideProviders(dir string, entries []string) error {
+	content := "terraform {\n  required_providers {\n" + strings.Join(entries, "") + "  }\n}\n"
+	return os.WriteFile(filepath.Join(dir, override), []byte(content), 0o644)
+}
+
 // Plan plans the root module in dir and returns its planned resources as a
 // show -json state. It never applies: the test's one run only plans, and
 // every provider is a mock.
@@ -257,21 +311,35 @@ func (p Planner) Plan(ctx context.Context, dir string) ([]byte, error) {
 	}
 	// init only downloads: nothing of a provider has run yet. One above its
 	// ceiling is held to it, and nothing is planned until all are under.
-	if over := p.Ceilings.over(locked(lock)); len(over) > 0 {
-		var b strings.Builder
-		b.WriteString("terraform {\n  required_providers {\n")
-		for name, max := range over {
-			if max == "" {
-				return nil, fmt.Errorf("hashicorp/%s has no ceiling: not planned", name)
-			}
-			fmt.Fprintf(&b, "    %s = {\n      source  = \"hashicorp/%s\"\n      version = \"<= %s\"\n    }\n", name, name, max)
+	files, err := filepath.Glob(filepath.Join(dir, "*.tf"))
+	if err != nil {
+		return nil, err
+	}
+	var sources []byte
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			return nil, err
 		}
-		b.WriteString("  }\n}\n")
-		if err := os.WriteFile(filepath.Join(dir, override), []byte(b.String()), 0o644); err != nil {
+		sources = append(sources, b...)
+		sources = append(sources, '\n')
+	}
+	entries := undeclared(locked(lock), sources)
+	over := p.Ceilings.over(locked(lock))
+	var capped []string
+	for name, max := range over {
+		if max == "" {
+			return nil, fmt.Errorf("hashicorp/%s has no ceiling: not planned", name)
+		}
+		capped = append(capped, fmt.Sprintf("    %s = {\n      source  = \"hashicorp/%s\"\n      version = \"<= %s\"\n    }\n", name, name, max))
+	}
+	sort.Strings(capped)
+	if entries = append(entries, capped...); len(entries) > 0 {
+		if err := overrideProviders(dir, entries); err != nil {
 			return nil, err
 		}
 		if out, err := p.run(ctx, dir, append(initArgs, "-upgrade")...); err != nil {
-			return nil, fmt.Errorf("init at the provider ceilings: %s", firstError(out, err))
+			return nil, fmt.Errorf("init with the plan's providers: %s", firstError(out, err))
 		}
 		if lock, err = os.ReadFile(filepath.Join(dir, ".terraform.lock.hcl")); err != nil {
 			return nil, err
@@ -286,19 +354,6 @@ func (p Planner) Plan(ctx context.Context, dir string) ([]byte, error) {
 		names = append(names, parts[len(parts)-1])
 	}
 	sort.Strings(names)
-	files, err := filepath.Glob(filepath.Join(dir, "*.tf"))
-	if err != nil {
-		return nil, err
-	}
-	var sources []byte
-	for _, f := range files {
-		b, err := os.ReadFile(f)
-		if err != nil {
-			return nil, err
-		}
-		sources = append(sources, b...)
-		sources = append(sources, '\n')
-	}
 	if err := os.MkdirAll(filepath.Join(dir, benchDir), 0o755); err != nil {
 		return nil, err
 	}

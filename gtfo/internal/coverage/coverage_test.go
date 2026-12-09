@@ -88,3 +88,28 @@ func TestMeasure(t *testing.T) {
 		t.Fatal(r.Markdown())
 	}
 }
+
+func TestUndeclaredProvidersAreNamed(t *testing.T) {
+	lock := map[string]string{"registry.opentofu.org/azure/azapi": "2.9.0", "registry.opentofu.org/hashicorp/aws": "6.0.0", "registry.opentofu.org/azure/modtm": "0.3.0"}
+	got := undeclared(lock, []byte(`modtm = { source = "Azure/modtm" }`))
+	if len(got) != 1 || !strings.Contains(got[0], `source = "azure/azapi"`) {
+		t.Fatalf("%q", got)
+	}
+}
+
+func TestRequiredVariablesGetValues(t *testing.T) {
+	got := inputs([]byte(`variable "project_id" {
+  type = string
+}
+variable "zones" {
+  type = list(string)
+}
+variable "labels" {
+  type    = map(string)
+  default = {}
+}
+`))
+	if got != "variables {\n  project_id = \"bench-project\"\n  zones = [\"us-central1-a\"]\n}\n" {
+		t.Fatal(got)
+	}
+}
