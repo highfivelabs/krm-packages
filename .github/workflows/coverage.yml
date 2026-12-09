@@ -1,0 +1,46 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# gtfo's coverage benchmark: how much of the most used public Terraform
+# converts. It plans the modules' examples with every provider mocked, so it
+# holds no credentials and applies nothing. It runs weekly and when the
+# converter or the corpus changes.
+name: coverage
+
+on:
+  pull_request:
+    paths:
+      - gtfo/cmd/coverage/**
+      - gtfo/coverage/**
+      - gtfo/internal/**
+      - gtfo/hack/coverage.sh
+      - .github/workflows/coverage.yml
+  schedule:
+    - cron: "23 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: gtfo/go.mod
+          cache-dependency-path: gtfo/go.sum
+      - run: gtfo/hack/coverage.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: coverage
+          path: gtfo/coverage/report.*
