@@ -33,6 +33,7 @@ func main() {
 func run() error {
 	var kccDir, dir, out, work, only, crds string
 	var jobs, minPlanned int
+	var render bool
 	p := coverage.Planner{}
 	flag.StringVar(&kccDir, "kcc", "", "a Config Connector checkout (config/crds/resources and config/servicemappings)")
 	flag.StringVar(&crds, "crds", "../crds/config-connector-extensions", "config-connector-extensions' CRDs")
@@ -44,7 +45,11 @@ func run() error {
 	flag.IntVar(&jobs, "jobs", 4, "modules measured at once")
 	flag.IntVar(&minPlanned, "min-planned", 0, "fail when fewer examples than this planned")
 	flag.DurationVar(&p.Timeout, "timeout", 10*time.Minute, "the limit for one tofu command")
+	flag.BoolVar(&render, "render", false, "only rewrite report.md from the report.json in --out")
 	flag.Parse()
+	if render {
+		return rewrite(out)
+	}
 	if kccDir == "" {
 		return fmt.Errorf("--kcc is required")
 	}
@@ -147,6 +152,20 @@ func run() error {
 		return fmt.Errorf("%d examples planned, fewer than %d", report.ExamplesPlanned, minPlanned)
 	}
 	return nil
+}
+
+// rewrite writes report.md again from report.json, for a report measured on
+// another machine.
+func rewrite(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, "report.json"))
+	if err != nil {
+		return err
+	}
+	var r coverage.Report
+	if err := json.Unmarshal(b, &r); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, "report.md"), []byte(r.Markdown()), 0o644)
 }
 
 // measure clones one module at its pinned tag, then plans and converts each
