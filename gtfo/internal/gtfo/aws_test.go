@@ -124,9 +124,16 @@ func TestAWSOrganizationsAndSSO(t *testing.T) {
 // TestAWSUnmappedIsAGap: an aws type the converter has no mapping for is a
 // gap that says where to add it, not a provider-wide refusal.
 func TestAWSUnmappedIsAGap(t *testing.T) {
-	st := &State{Version: 4, Resources: []StateResource{awsResource("aws_vpc", "v", map[string]any{"id": "vpc-1"})}}
+	st := &State{Version: 4, Resources: []StateResource{awsResource("aws_made_up_thing", "v", map[string]any{"id": "x-1"})}}
 	res := ConvertState(st, &KCC{}, Options{})
 	if len(res.Objects) != 0 || len(res.Findings) != 1 || res.Findings[0].Class != "gap" || !strings.Contains(res.Findings[0].Reason, "aws.go") {
+		t.Errorf("objects %d, findings %+v", len(res.Objects), res.Findings)
+	}
+	// A type with a kind and no mapping goes by the kind: a gap while the
+	// kind's required fields are not all there.
+	st = &State{Version: 4, Resources: []StateResource{awsResource("aws_vpc", "v", map[string]any{"id": "vpc-1"})}}
+	res = ConvertState(st, &KCC{}, Options{})
+	if len(res.Objects) != 0 || len(res.Findings) != 1 || !strings.Contains(res.Findings[0].Reason, "cidrBlocks") {
 		t.Errorf("objects %d, findings %+v", len(res.Objects), res.Findings)
 	}
 }

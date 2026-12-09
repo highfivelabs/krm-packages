@@ -27,7 +27,8 @@ const (
 // isREST says whether an apiVersion is a krm-rest-runtime vendor's.
 func isREST(apiVersion string) bool {
 	g, _, _ := strings.Cut(apiVersion, "/")
-	return strings.HasSuffix(g, ".github.hfl.dev")
+	// Every vendor's own group: the clouds' are told apart by theirs.
+	return strings.HasSuffix(g, ".hfl.dev") && !strings.HasSuffix(g, ".gcp.hfl.dev") && !isACK(apiVersion) && !isASO(apiVersion)
 }
 
 // githubContext is what the GitHub converters need from the whole state:
@@ -72,7 +73,7 @@ var githubConverters = map[string]githubConverter{
 func convertGitHub(r *TFResource, c *githubContext) ([]*Object, []Finding) {
 	f, ok := githubConverters[r.Type]
 	if !ok {
-		return nil, []Finding{{r.Address, r.Type, "gap", "no GitHub mapping in the converter yet (github-krm-extensions' README names the kind): keep it in Terraform, or add it to github.go"}}
+		return nil, []Finding{{r.Address, r.Type, "gap", noGitHubMapping}}
 	}
 	if c.owner == "" && needsOwner[r.Type] {
 		return nil, []Finding{{r.Address, r.Type, "gap", "the repository's owner is the provider's and the state names none (no github_repository full_name): convert it with the owner set by hand"}}

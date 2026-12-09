@@ -74,18 +74,32 @@ func TestMeasure(t *testing.T) {
 	gap := gtfo.Outcome{Provider: "aws", Type: "aws_vpc", Class: gtfo.ClassGap}
 	skip := gtfo.Outcome{Class: gtfo.ClassTerraformOnly}
 	r := Measure(c, []Example{
-		{Module: "a", Name: "one", Outcomes: []gtfo.Outcome{gap, skip}},
+		{Module: "a", Name: "one", Outcomes: []gtfo.Outcome{gap, {Provider: "aws", Type: "aws_nonesuch", Class: gtfo.ClassTerraformOnly}, skip}},
 		{Module: "a", Name: "two", Error: "no"},
 		{Module: "g", Name: "one", Outcomes: []gtfo.Outcome{ok, ok}},
 	})
 	if r.Headline != 25 || r.Clouds["google"] != 100 || r.ExamplesGapFree != 1 || r.ExamplesFailed != 1 || r.All != (Share{Converted: 2, Total: 3}) {
 		t.Fatalf("%+v", r)
 	}
-	if len(r.Gaps) != 1 || r.Gaps[0].Weight != 3 {
-		t.Fatalf("%+v", r.Gaps)
+	// A kind exists for a VPC, so it is gtfo's to carry.
+	if len(r.Gtfo) != 1 || r.Gtfo[0].Weight != 3 || len(r.Gtfo[0].Kinds) == 0 || len(r.Extensions) != 0 {
+		t.Fatalf("%+v %+v", r.Gtfo, r.Extensions)
 	}
-	if !strings.Contains(r.Markdown(), "25.0% of the cloud resources") {
+	if !strings.Contains(r.Markdown(), "gtfo converts 25.0%") {
 		t.Fatal(r.Markdown())
+	}
+}
+
+// A type with no kind is the extensions'; an azapi resource goes by its ARM
+// type.
+func TestMeasureBacklogs(t *testing.T) {
+	c := Corpus{Modules: []Module{{Module: "a", Cloud: "azure", Downloads: 1}}}
+	r := Measure(c, []Example{{Module: "a", Name: "one", Outcomes: []gtfo.Outcome{
+		{Provider: "aws", Type: "aws_nonesuch", Class: gtfo.ClassGap},
+		{Provider: "azapi", Type: "azapi_resource", ARM: "Microsoft.Network/virtualNetworks", Class: gtfo.ClassGap},
+	}}})
+	if len(r.Extensions) != 1 || len(r.Gtfo) != 1 || r.Gtfo[0].Type != "azapi_resource Microsoft.Network/virtualNetworks" {
+		t.Fatalf("%+v %+v", r.Gtfo, r.Extensions)
 	}
 }
 
@@ -114,16 +128,18 @@ variable "labels" {
 	}
 }
 
-// HasMapping answers false for azurerm and kubernetes without asking the
-// converter: the day it converts one, this fails and HasMapping must learn it.
-func TestUnconvertedProvidersStayUnmapped(t *testing.T) {
-	for provider, typ := range map[string]string{"azurerm": "azurerm_resource_group", "kubernetes": "kubernetes_namespace"} {
-		st := &gtfo.State{Version: 4, Resources: []gtfo.StateResource{{
-			Mode: "managed", Type: typ, Name: "this", Provider: `provider["registry.opentofu.org/hashicorp/` + provider + `"]`,
-			Instances: []gtfo.StateInstance{{Attributes: map[string]any{"name": "x"}}},
-		}}}
-		if n := len(gtfo.ConvertState(st, &gtfo.KCC{}, gtfo.Options{}).Objects); n != 0 || gtfo.HasMapping(&gtfo.KCC{}, provider, typ) {
-			t.Errorf("%s: %d objects", provider, n)
-		}
+// What differs between two plans, a mock made up; what refers to a resource
+// stays.
+func TestMockedValuesAreDropped(t *testing.T) {
+	plan := func(mock, id string) []byte {
+		return []byte(`{"format_version":"1.2","values":{"root_module":{"child_modules":[{"resources":[{"address":"module.m.aws_s3_bucket.b","values":{"id":"` + id + `","bucket":"logs-eu","region":"` + mock + `","v":[{"status":"Enabled","mfa":"` + mock + `"}]}},{"address":"module.m.aws_s3_bucket_versioning.v","values":{"bucket":"` + id + `"}}]}]}}}`)
+	}
+	got, err := stable(plan("Aq1x", "Zz9"), plan("Pp0y", "Kk3"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(got)
+	if strings.Contains(s, "Aq1x") || !strings.Contains(s, `"status":"Enabled"`) || !strings.Contains(s, `"bucket":"logs-eu"`) || !strings.Contains(s, `"bucket":"Zz9"`) {
+		t.Fatal(s)
 	}
 }

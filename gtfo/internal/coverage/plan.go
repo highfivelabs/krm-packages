@@ -253,6 +253,88 @@ func planState(out []byte) ([]byte, error) {
 	return nil, errors.New("no plan in the test's output")
 }
 
+// A mock fills what a provider would compute with random text, which would
+// count as configuration the converter left behind. A value that differs
+// between two plans of the same example is one.
+
+var mockText = regexp.MustCompile(`^[A-Za-z0-9]+$`)
+
+// stable is the first plan's state without the values a mock made up. IDs,
+// ARNs and names stay, and so does any value that is one of them: it is how
+// one resource refers to another.
+func stable(first, second []byte) ([]byte, error) {
+	var a, b map[string]any
+	if err := json.Unmarshal(first, &a); err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(second, &b); err != nil {
+		return nil, err
+	}
+	other := map[string]map[string]any{}
+	named := map[string]bool{}
+	eachResource(b, func(address string, attrs map[string]any) { other[address] = attrs })
+	eachResource(a, func(_ string, attrs map[string]any) {
+		for _, k := range []string{"id", "arn", "name"} {
+			if v, ok := attrs[k].(string); ok {
+				named[v] = true
+			}
+		}
+	})
+	eachResource(a, func(address string, attrs map[string]any) {
+		again := other[address]
+		for k, v := range attrs {
+			if k != "id" && k != "arn" && k != "name" {
+				attrs[k] = settled(v, again[k], named)
+			}
+		}
+	})
+	return json.Marshal(a)
+}
+
+func settled(v, again any, named map[string]bool) any {
+	switch x := v.(type) {
+	case string:
+		if y, ok := again.(string); ok && x != y && !named[x] && mockText.MatchString(x) {
+			return nil
+		}
+	case map[string]any:
+		y, _ := again.(map[string]any)
+		for k := range x {
+			x[k] = settled(x[k], y[k], named)
+		}
+	case []any:
+		y, _ := again.([]any)
+		for i := range x {
+			if i < len(y) {
+				x[i] = settled(x[i], y[i], named)
+			}
+		}
+	}
+	return v
+}
+
+// eachResource visits every resource of a state's modules.
+func eachResource(state map[string]any, f func(address string, attrs map[string]any)) {
+	var walk func(module any)
+	walk = func(module any) {
+		m, _ := module.(map[string]any)
+		resources, _ := m["resources"].([]any)
+		for _, r := range resources {
+			res, _ := r.(map[string]any)
+			address, _ := res["address"].(string)
+			if attrs, ok := res["values"].(map[string]any); ok {
+				f(address, attrs)
+			}
+		}
+		children, _ := m["child_modules"].([]any)
+		for _, c := range children {
+			walk(c)
+		}
+	}
+	values, _ := state["values"].(map[string]any)
+	walk(values["root_module"])
+}
+
 // Planner plans examples.
 type Planner struct {
 	Tofu     string
@@ -383,10 +465,19 @@ func (p Planner) Plan(ctx context.Context, dir string) ([]byte, error) {
 	// in a diagnostic.
 	out, runErr := p.run(ctx, dir, "test", "-json", "-verbose", "-test-directory="+benchDir)
 	st, err := planState(out)
-	if err != nil && runErr != nil {
-		err = fmt.Errorf("%w (%v)", err, runErr)
+	if err != nil {
+		if runErr != nil {
+			err = fmt.Errorf("%w (%v)", err, runErr)
+		}
+		return nil, err
 	}
-	return st, err
+	// Planned again, to tell what the mocks made up.
+	out, _ = p.run(ctx, dir, "test", "-json", "-verbose", "-test-directory="+benchDir)
+	again, err := planState(out)
+	if err != nil {
+		return nil, fmt.Errorf("second plan: %w", err)
+	}
+	return stable(st, again)
 }
 
 // firstError is the line of a command's output that says what went wrong.

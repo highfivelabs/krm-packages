@@ -98,11 +98,31 @@ func ConvertState(st *State, k *KCC, opt Options) *Result {
 			azCtx = newAzureContext(all)
 		}
 	}
+	var folds []*fold
+	// other converts what no mapping of its own covers, by the kinds that
+	// exist for it; without one, it is the gap given.
+	other := func(r *TFResource, without []Finding) {
+		objs, f, part, ok := byKind(r, k)
+		if !ok {
+			f = without
+		}
+		if part != nil {
+			folds = append(folds, part)
+		}
+		res.Findings = append(res.Findings, f...)
+		for _, o := range objs {
+			finish(o, opt)
+			res.Objects = append(res.Objects, o)
+		}
+	}
 	for _, r := range all {
 		prov := ProviderName(r.Provider)
 		switch {
 		case r.Mode == "data":
 			res.Findings = append(res.Findings, Finding{r.Address, r.Type, "terraform-only", "a data source reads; there is nothing to adopt"})
+			continue
+		case NotAResource(r.Type):
+			res.Findings = append(res.Findings, Finding{r.Address, r.Type, "terraform-only", "no cloud resource: it only waits for or validates another"})
 			continue
 		case terraformOnly[prov] || r.Type == "terraform_data":
 			res.Findings = append(res.Findings, Finding{r.Address, r.Type, "terraform-only", "no cloud resource (" + prov + ")"})
@@ -121,26 +141,34 @@ func ConvertState(st *State, k *KCC, opt Options) *Result {
 			default:
 				objs, f = convertAzure(r, azCtx)
 			}
+			// A mapping's own gap is its decision; only the absence of one
+			// goes to the kinds.
+			if len(objs) == 0 && len(f) == 1 && unmapped(f[0].Reason) {
+				other(r, f)
+				continue
+			}
 			res.Findings = append(res.Findings, f...)
 			for _, o := range objs {
 				finish(o, opt)
 				res.Objects = append(res.Objects, o)
 			}
 			continue
-		case prov == "azurerm":
-			res.Findings = append(res.Findings, Finding{r.Address, r.Type, "gap", "azurerm is not converted (azapi is: azure.go); keep it in Terraform"})
-			continue
 		case prov != "google" && prov != "google-beta":
-			res.Findings = append(res.Findings, Finding{r.Address, r.Type, "gap", "provider " + prov + " is not converted"})
+			other(r, gapOf(r, "no kind exists for it: keep it in Terraform, or add the kind to the %s extensions", prov))
 			continue
 		}
 		objs, f := convertResource(r, k)
+		if len(objs) == 0 && len(f) == 1 && unmapped(f[0].Reason) {
+			other(r, f)
+			continue
+		}
 		res.Findings = append(res.Findings, f...)
 		for _, o := range objs {
 			finish(o, opt)
 			res.Objects = append(res.Objects, o)
 		}
 	}
+	res.Findings = append(res.Findings, applyFolds(k, folds, all, res.Objects)...)
 	res.Findings = append(res.Findings, azureSubscriptionNote(res.Objects)...)
 	for _, a := range st.DeposedAddresses() {
 		res.Findings = append(res.Findings, Finding{a, "", "note", "a deposed instance (create_before_destroy replaced it; Terraform or OpenTofu destroys it on the next apply): not adopted"})
@@ -151,6 +179,24 @@ func ConvertState(st *State, k *KCC, opt Options) *Result {
 	uniqueNames(res.Objects)
 	return res
 }
+
+// unmapped says that a gap is a converter having no mapping for the type.
+func unmapped(reason string) bool {
+	for _, p := range []string{noAWSMapping, noGitHubMapping, noAzureMapping, noKCCKind} {
+		if reason == p {
+			return true
+		}
+	}
+	// azapi's names the ARM type.
+	return strings.HasPrefix(reason, "no ASO mapping")
+}
+
+const (
+	noAWSMapping    = "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+	noGitHubMapping = "no GitHub mapping in the converter yet (github-krm-extensions' README names the kind): keep it in Terraform, or add it to github.go"
+	noAzureMapping  = "no Azure mapping in the converter yet (azurerm and other azapi resources): keep it in Terraform, or add it to azure.go"
+	noKCCKind       = "no Config Connector kind: keep it in Terraform, or close the gap in config-connector-extensions"
+)
 
 func convertResource(r *TFResource, k *KCC) ([]*Object, []Finding) {
 	t := r.Type
@@ -180,7 +226,7 @@ func convertResource(r *TFResource, k *KCC) ([]*Object, []Finding) {
 		crd = k.GuessKind(t)
 	}
 	if crd == nil {
-		return nil, []Finding{{r.Address, t, "gap", "no Config Connector kind: keep it in Terraform, or close the gap in config-connector-extensions"}}
+		return nil, []Finding{{r.Address, t, "gap", noKCCKind}}
 	}
 	o, f := generic(r, k, sm, crd)
 	return []*Object{o}, f

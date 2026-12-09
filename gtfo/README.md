@@ -17,7 +17,7 @@ The design, the live results and the questions for the builder are in Bundt,
 
 | Path | What |
 | --- | --- |
-| `coverage/` | the benchmark: how much of the most used public Terraform converts, with the gaps ranked ([report](coverage/report.md)) |
+| `coverage/` | the benchmark: how much of the most used public Terraform `gtfo` converts, with its backlog and the extensions' ([report](coverage/report.md)) |
 | `fixtures/` | four Terraform root modules built only from published modules pinned to exact releases (below); they may move to the `terraform-offramp-demo` repository, so every task takes `FIXTURES` |
 | `fixtures-terragrunt/` | a Terragrunt estate: units whose source is an open-source module, and units whose source is the team's own wrapper module (below) |
 | `cmd/gtfo`, `internal/gtfo` | the converter, the graduation to charts, `gtfo compose` (charts authored from a state), `gtfo synth`, the Terragrunt reader |
@@ -480,3 +480,11 @@ The others are synthetic (`internal/gtfo/testdata/terragrunt/README.md`).
 
 Each takes `FIXTURES`, the directory of root modules relative to the
 repository (default `gtfo/fixtures`).
+
+## Types with no hand-written mapping
+
+A type that has a KRM kind and no mapping of its own is converted by the
+kind's CRD schema (`internal/gtfo/bykind.go`): each configured attribute goes to
+the field named for it, and what has no field is reported as a gap. Which kind a
+type has comes from krm-registry's `terraform-kinds.json`. Both are embedded;
+`hack/kinds.sh` refreshes them.

@@ -241,7 +241,7 @@ func convertAzureResource(r *TFResource, c *azureContext) ([]*Object, []Finding)
 		}
 		return nil, []Finding{{r.Address, r.Type, "gap", "an update of " + str(r.Attrs["type"]) + " on a resource Terraform does not create: no ASO kind patches part of a resource"}}
 	}
-	return nil, []Finding{{r.Address, r.Type, "gap", "no Azure mapping in the converter yet (azurerm and other azapi resources): keep it in Terraform, or add it to azure.go"}}
+	return nil, []Finding{{r.Address, r.Type, "gap", noAzureMapping}}
 }
 
 // asoObject is one ASO object with the subscription it lives in.
