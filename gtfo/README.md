@@ -8,7 +8,7 @@ A prototype of a no-op, day-one import from Terraform into Bundt on Google
 Cloud. It starts from a Terraform state, or from a scan of a folder or
 organization. It produces Config Connector objects that adopt each resource
 as it is, and the Bundt documents that hold them. Where a module call's
-module has a catalog chart, the call becomes an Instance of that chart, with
+module has a catalog chart, the call becomes a StackTemplate component naming that chart, with
 the call's arguments as its values unchanged. It does so only after the
 chart's render is checked against the state.
 
