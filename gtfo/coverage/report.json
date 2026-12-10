@@ -1,13 +1,13 @@
 {
   "corpusSnapshot": "2026-12-09",
-  "headlinePercent": 71.1,
+  "headlinePercent": 70.5,
   "cloudPercent": {
-    "aws": 67.5,
+    "aws": 66.8,
     "azure": 25.9,
     "google": 87.9
   },
   "resources": {
-    "converted": 1385,
+    "converted": 1375,
     "total": 2027
   },
   "examplesPlanned": 133,
@@ -37,7 +37,7 @@
       "examplesNotPlanned": 3,
       "examplesGapFree": 0,
       "examples": 12,
-      "converted": 112,
+      "converted": 107,
       "total": 161
     },
     {
@@ -89,7 +89,7 @@
       "examplesNotPlanned": 6,
       "examplesGapFree": 0,
       "examples": 17,
-      "converted": 50,
+      "converted": 47,
       "total": 201
     },
     {
@@ -115,7 +115,7 @@
       "examplesNotPlanned": 4,
       "examplesGapFree": 0,
       "examples": 9,
-      "converted": 182,
+      "converted": 180,
       "total": 241
     },
     {
@@ -475,9 +475,9 @@
       "weight": 916161303,
       "modules": 6,
       "resources": 34,
-      "reason": "it is spec.adopted of a SecurityGroup that gtfo did not make, or that is not in the state",
+      "reason": "SecurityGroup: required description, name not set from the resource",
       "kinds": [
-        "SecurityGroup spec.adopted (ack)"
+        "SecurityGroup (ack)"
       ]
     },
     {
@@ -599,6 +599,17 @@
       "reason": "Object: not carried: acl, bucket",
       "kinds": [
         "Object (ack-extensions)"
+      ]
+    },
+    {
+      "type": "aws_sqs_queue",
+      "provider": "aws",
+      "weight": 424327483,
+      "modules": 2,
+      "resources": 7,
+      "reason": "Queue: gtfo does not know what ACK adopts one by",
+      "kinds": [
+        "Queue (ack)"
       ]
     },
     {
@@ -735,6 +746,17 @@
       ]
     },
     {
+      "type": "aws_sns_topic_policy",
+      "provider": "aws",
+      "weight": 262188133,
+      "modules": 1,
+      "resources": 2,
+      "reason": "it is spec.policy of a Topic that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Topic spec.policy (ack)"
+      ]
+    },
+    {
       "type": "aws_iam_policy_attachment",
       "provider": "aws",
       "weight": 262188133,
@@ -812,6 +834,17 @@
       ]
     },
     {
+      "type": "aws_sqs_queue_policy",
+      "provider": "aws",
+      "weight": 262188133,
+      "modules": 1,
+      "resources": 1,
+      "reason": "it is spec.policy of a Queue that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Queue spec.policy (ack)"
+      ]
+    },
+    {
       "type": "aws_network_acl_rule",
       "provider": "aws",
       "weight": 241171862,
@@ -872,9 +905,9 @@
       "weight": 241171862,
       "modules": 1,
       "resources": 1,
-      "reason": "it is spec.adopted of a VPC that gtfo did not make, or that is not in the state",
+      "reason": "VPC: required cidrBlocks not set from the resource",
       "kinds": [
-        "VPC spec.adopted (ack)"
+        "VPC (ack)"
       ]
     },
     {
@@ -1010,17 +1043,6 @@
       ]
     },
     {
-      "type": "aws_sqs_queue",
-      "provider": "aws",
-      "weight": 162139350,
-      "modules": 1,
-      "resources": 4,
-      "reason": "Queue: required queueName not set from max_message_size, message_retention_seconds, visibility_timeout_seconds",
-      "kinds": [
-        "Queue (ack)"
-      ]
-    },
-    {
       "type": "aws_ecr_repository",
       "provider": "aws",
       "weight": 162139350,
@@ -1029,6 +1051,17 @@
       "reason": "Repository: required name not set from the resource",
       "kinds": [
         "Repository (ack)"
+      ]
+    },
+    {
+      "type": "aws_lambda_event_source_mapping",
+      "provider": "aws",
+      "weight": 162139350,
+      "modules": 1,
+      "resources": 2,
+      "reason": "EventSourceMapping: gtfo does not know what ACK adopts one by",
+      "kinds": [
+        "EventSourceMapping (ack)"
       ]
     },
     {
@@ -1131,6 +1164,28 @@
       ]
     },
     {
+      "type": "aws_rds_global_cluster",
+      "provider": "aws",
+      "weight": 93450677,
+      "modules": 1,
+      "resources": 1,
+      "reason": "GlobalCluster: gtfo does not know what ACK adopts one by",
+      "kinds": [
+        "GlobalCluster (ack)"
+      ]
+    },
+    {
+      "type": "aws_rds_shard_group",
+      "provider": "aws",
+      "weight": 93450677,
+      "modules": 1,
+      "resources": 1,
+      "reason": "DBShardGroup: gtfo does not know what ACK adopts one by",
+      "kinds": [
+        "DBShardGroup (ack-extensions)"
+      ]
+    },
+    {
       "type": "aws_db_instance",
       "provider": "aws",
       "weight": 92583569,
@@ -1172,6 +1227,17 @@
       "reason": "BillingBudgetsBudget: not carried: budget_filter.projects",
       "kinds": [
         "BillingBudgetsBudget (config-connector)"
+      ]
+    },
+    {
+      "type": "aws_acm_certificate",
+      "provider": "aws",
+      "weight": 76753404,
+      "modules": 1,
+      "resources": 2,
+      "reason": "Certificate: not carried: validation_method",
+      "kinds": [
+        "Certificate (ack)"
       ]
     },
     {
@@ -1352,14 +1418,6 @@
       "modules": 1,
       "resources": 1,
       "reason": "no kind exists for it: keep it in Terraform, or add the kind to the gsuite extensions"
-    },
-    {
-      "type": "aws_acm_certificate",
-      "provider": "aws",
-      "weight": 76753404,
-      "modules": 1,
-      "resources": 2,
-      "reason": "no kind for this aws type in krm-registry's terraform-kinds.json: keep it in Terraform, or add the kind to ack-extensions"
     },
     {
       "type": "google_compute_region_network_firewall_policy_association",
