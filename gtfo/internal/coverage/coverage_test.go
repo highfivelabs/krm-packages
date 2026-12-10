@@ -4,6 +4,7 @@
 package coverage
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -74,18 +75,32 @@ func TestMeasure(t *testing.T) {
 	gap := gtfo.Outcome{Provider: "aws", Type: "aws_vpc", Class: gtfo.ClassGap}
 	skip := gtfo.Outcome{Class: gtfo.ClassTerraformOnly}
 	r := Measure(c, []Example{
-		{Module: "a", Name: "one", Outcomes: []gtfo.Outcome{gap, skip}},
+		{Module: "a", Name: "one", Outcomes: []gtfo.Outcome{gap, {Provider: "aws", Type: "aws_nonesuch", Class: gtfo.ClassTerraformOnly}, skip}},
 		{Module: "a", Name: "two", Error: "no"},
 		{Module: "g", Name: "one", Outcomes: []gtfo.Outcome{ok, ok}},
 	})
 	if r.Headline != 25 || r.Clouds["google"] != 100 || r.ExamplesGapFree != 1 || r.ExamplesFailed != 1 || r.All != (Share{Converted: 2, Total: 3}) {
 		t.Fatalf("%+v", r)
 	}
-	if len(r.Gaps) != 1 || r.Gaps[0].Weight != 3 {
-		t.Fatalf("%+v", r.Gaps)
+	// A kind exists for a VPC, so it is gtfo's to carry.
+	if len(r.Gtfo) != 1 || r.Gtfo[0].Weight != 3 || len(r.Gtfo[0].Kinds) == 0 || len(r.Extensions) != 0 {
+		t.Fatalf("%+v %+v", r.Gtfo, r.Extensions)
 	}
-	if !strings.Contains(r.Markdown(), "25.0% of the cloud resources") {
+	if !strings.Contains(r.Markdown(), "gtfo converts 25.0%") {
 		t.Fatal(r.Markdown())
+	}
+}
+
+// A type with no kind is the extensions'; an azapi resource goes by its ARM
+// type.
+func TestMeasureBacklogs(t *testing.T) {
+	c := Corpus{Modules: []Module{{Module: "a", Cloud: "azure", Downloads: 1}}}
+	r := Measure(c, []Example{{Module: "a", Name: "one", Outcomes: []gtfo.Outcome{
+		{Provider: "aws", Type: "aws_nonesuch", Class: gtfo.ClassGap},
+		{Provider: "azapi", Type: "azapi_resource", ARM: "Microsoft.Network/virtualNetworks", Class: gtfo.ClassGap},
+	}}})
+	if len(r.Extensions) != 1 || len(r.Gtfo) != 1 || r.Gtfo[0].Type != "azapi_resource Microsoft.Network/virtualNetworks" {
+		t.Fatalf("%+v %+v", r.Gtfo, r.Extensions)
 	}
 }
 
@@ -114,16 +129,31 @@ variable "labels" {
 	}
 }
 
-// HasMapping answers false for azurerm and kubernetes without asking the
-// converter: the day it converts one, this fails and HasMapping must learn it.
-func TestUnconvertedProvidersStayUnmapped(t *testing.T) {
-	for provider, typ := range map[string]string{"azurerm": "azurerm_resource_group", "kubernetes": "kubernetes_namespace"} {
-		st := &gtfo.State{Version: 4, Resources: []gtfo.StateResource{{
-			Mode: "managed", Type: typ, Name: "this", Provider: `provider["registry.opentofu.org/hashicorp/` + provider + `"]`,
-			Instances: []gtfo.StateInstance{{Attributes: map[string]any{"name": "x"}}},
-		}}}
-		if n := len(gtfo.ConvertState(st, &gtfo.KCC{}, gtfo.Options{}).Objects); n != 0 || gtfo.HasMapping(&gtfo.KCC{}, provider, typ) {
-			t.Errorf("%s: %d objects", provider, n)
+// The strings are OpenTofu 1.13's for these types; a plan drops them, and
+// keeps what a configuration wrote and what refers to a resource.
+func TestMockedValuesAreDropped(t *testing.T) {
+	for tfType, seen := range map[string]string{"aws_s3_bucket": "fJGD6H8mi9Tig", "aws_iam_role": "zBCL1RRid0rp0Gq"} {
+		if !slices.Contains(mockStrings(tfType), seen) {
+			t.Errorf("%s: OpenTofu's mock gave %s, which mockStrings does not", tfType, seen)
+		}
+	}
+	state := []byte(`{"format_version":"1.2","values":{"root_module":{"child_modules":[{"resources":[
+		{"address":"module.m.aws_s3_bucket.b","type":"aws_s3_bucket","values":{"id":"jAxR3MVOsZ0B1","bucket":"logs-eu","acceleration_status":"fJGD6H8mi9Tig","grant":[{"type":"Group","id":"NrZ1Bo"}]}},
+		{"address":"aws_iam_role.r","type":"aws_iam_role","values":{"id":"r1"}},
+		{"address":"module.m.aws_s3_bucket_versioning.v","type":"aws_s3_bucket_versioning","values":{"bucket":"jAxR3MVOsZ0B1","versioning_configuration":[{"status":"Enabled"}]}}]}]}}}`)
+	got, err := written(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(got)
+	for _, gone := range []string{"fJGD6H8mi9Tig", "NrZ1Bo"} {
+		if strings.Contains(s, gone) {
+			t.Errorf("%s stayed: %s", gone, s)
+		}
+	}
+	for _, kept := range []string{`"bucket":"logs-eu"`, `"bucket":"jAxR3MVOsZ0B1"`, `"status":"Enabled"`, `"type":"Group"`, `"name":"planned-1"`} {
+		if !strings.Contains(s, kept) {
+			t.Errorf("%s is gone: %s", kept, s)
 		}
 	}
 }

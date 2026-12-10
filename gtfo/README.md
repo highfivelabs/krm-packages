@@ -17,7 +17,7 @@ The design, the live results and the questions for the builder are in Bundt,
 
 | Path | What |
 | --- | --- |
-| `coverage/` | the benchmark: how much of the most used public Terraform converts, with the gaps ranked ([report](coverage/report.md)) |
+| `coverage/` | the benchmark: how much of the most used public Terraform `gtfo` converts, with its backlog and the extensions' ([report](coverage/report.md)) |
 | `fixtures/` | four Terraform root modules built only from published modules pinned to exact releases (below); they may move to the `terraform-offramp-demo` repository, so every task takes `FIXTURES` |
 | `fixtures-terragrunt/` | a Terragrunt estate: units whose source is an open-source module, and units whose source is the team's own wrapper module (below) |
 | `cmd/gtfo`, `internal/gtfo` | the converter, the graduation to charts, `gtfo compose` (charts authored from a state), `gtfo synth`, the Terragrunt reader |
@@ -224,9 +224,10 @@ live shared-vpc state, and against synthetic states for all four shapes.
 ## AWS: ACK and ack-extensions
 
 A state's `aws` resources convert to AWS Controllers for Kubernetes (ACK)
-objects, and to ack-extensions' kinds where ACK has none (`docs/aws.md`
-maps the modules; `internal/gtfo/aws.go` maps the types, one function
-each). Each object adopts the resource with ACK's own annotations
+objects, and to ack-extensions' kinds where ACK has none. Which kind exists
+for a type is [krm-registry](https://github.com/highfivelabs/krm-registry)'s
+`terraform-kinds.json` to say; `internal/gtfo/aws.go` holds only the shapes
+that need code. Each object adopts the resource with ACK's own annotations
 (ack-extensions `docs/slot-moves.md`):
 
 - `services.k8s.aws/adoption-policy: adopt` and `adoption-fields` naming
@@ -244,7 +245,7 @@ What Terraform keeps apart and the kind holds inline is folded:
 `aws_ssoadmin_managed_policy_attachment`, `_permission_set_inline_policy`
 and `_customer_managed_policy_attachment` are fields of their
 `PermissionSet`; one on a permission set outside the state is a gap. A type
-with no function in `aws.go` is a gap that says so.
+with no kind is a gap that says so.
 
 Mapped so far (tf-infra's organization and Identity Center, 2026-11-26):
 `aws_organizations_account` (ACK `Account`, plus ack-extensions'
@@ -480,3 +481,11 @@ The others are synthetic (`internal/gtfo/testdata/terragrunt/README.md`).
 
 Each takes `FIXTURES`, the directory of root modules relative to the
 repository (default `gtfo/fixtures`).
+
+## Types with no hand-written mapping
+
+A type that has a KRM kind and no mapping of its own is converted by the
+kind's CRD schema (`internal/gtfo/bykind.go`): each configured attribute goes to
+the field named for it, and what has no field is reported as a gap. Which kind a
+type has comes from krm-registry's `terraform-kinds.json`. Both are embedded;
+`hack/kinds.sh` refreshes them.

@@ -14,6 +14,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/fnv"
+	"math/rand"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -22,6 +24,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/highfivelabs/catalog/gtfo/internal/gtfo"
 )
 
 // Ceilings is the newest release of each hashicorp provider a plan may run.
@@ -253,6 +257,119 @@ func planState(out []byte) ([]byte, error) {
 	return nil, errors.New("no plan in the test's output")
 }
 
+// A mock fills what a provider would compute with random text, which would
+// count as configuration the converter left behind. A value that differs
+// between two plans of the same example is one.
+
+// mockStrings are the strings OpenTofu's mocks give a resource type, in the
+// order they are drawn: each type's generator is seeded with the FNV-32 hash
+// of its name (internal/tofu/provider_for_test_framework.go,
+// internal/configs/hcl2shim/mock_value_composer.go, MPL-2.0; the algorithm
+// restated here). A resource takes one for each string it leaves unset.
+func mockStrings(tfType string) []string {
+	const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"
+	h := fnv.New32()
+	h.Write([]byte(tfType))
+	r := rand.New(rand.NewSource(int64(h.Sum32())))
+	out := make([]string, 1000)
+	for i := range out {
+		b := make([]byte, r.Intn(12)+4)
+		for j := range b {
+			b[j] = chars[r.Intn(len(chars))]
+		}
+		out[i] = string(b)
+	}
+	return out
+}
+
+// identity says an attribute names its resource. Every real state holds such a
+// value, so a mocked one stands for it: a bucket's "bucket", a function's
+// "function_name".
+func identity(tfType, attr string) bool {
+	return attr == "id" || attr == "arn" || attr == "name" || attr == "identifier" ||
+		strings.HasSuffix(attr, "_name") || strings.HasSuffix(tfType, "_"+attr)
+}
+
+// written is a planned state without the values the mocks made up, wherever
+// they were carried to. What identifies a resource stays, and so does any
+// value that is one of those: it is how one resource refers to another.
+func written(state []byte) ([]byte, error) {
+	var st map[string]any
+	if err := json.Unmarshal(state, &st); err != nil {
+		return nil, err
+	}
+	made, types, named := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	eachResource(st, func(_, tfType string, attrs map[string]any) {
+		if !types[tfType] {
+			types[tfType] = true
+			for _, s := range mockStrings(tfType) {
+				made[s] = true
+			}
+		}
+		for k, v := range attrs {
+			if s, ok := v.(string); ok && identity(tfType, k) {
+				named[s] = true
+			}
+		}
+	})
+	// A name a module builds from a value no plan knows is absent; a state
+	// always holds one, so one stands in.
+	unnamed := 0
+	eachResource(st, func(_, tfType string, attrs map[string]any) {
+		if gtfo.Named(tfType) && (attrs["name"] == nil || attrs["name"] == "") {
+			unnamed++
+			attrs["name"] = fmt.Sprintf("planned-%d", unnamed)
+		}
+		for k, v := range attrs {
+			if !identity(tfType, k) {
+				attrs[k] = unmocked(v, made, named)
+			}
+		}
+	})
+	return json.Marshal(st)
+}
+
+func unmocked(v any, made, named map[string]bool) any {
+	switch x := v.(type) {
+	case string:
+		if made[x] && !named[x] {
+			return nil
+		}
+	case map[string]any:
+		for k := range x {
+			x[k] = unmocked(x[k], made, named)
+		}
+	case []any:
+		for i := range x {
+			x[i] = unmocked(x[i], made, named)
+		}
+	}
+	return v
+}
+
+// eachResource visits every resource of a state's modules.
+func eachResource(state map[string]any, f func(address, tfType string, attrs map[string]any)) {
+	var walk func(module any)
+	walk = func(module any) {
+		m, _ := module.(map[string]any)
+		resources, _ := m["resources"].([]any)
+		for _, r := range resources {
+			res, _ := r.(map[string]any)
+			address, _ := res["address"].(string)
+			tfType, _ := res["type"].(string)
+			if attrs, ok := res["values"].(map[string]any); ok {
+				f(address, tfType, attrs)
+			}
+		}
+		children, _ := m["child_modules"].([]any)
+		for _, c := range children {
+			walk(c)
+		}
+	}
+	values, _ := state["values"].(map[string]any)
+	walk(values["root_module"])
+}
+
 // Planner plans examples.
 type Planner struct {
 	Tofu     string
@@ -383,10 +500,13 @@ func (p Planner) Plan(ctx context.Context, dir string) ([]byte, error) {
 	// in a diagnostic.
 	out, runErr := p.run(ctx, dir, "test", "-json", "-verbose", "-test-directory="+benchDir)
 	st, err := planState(out)
-	if err != nil && runErr != nil {
-		err = fmt.Errorf("%w (%v)", err, runErr)
+	if err != nil {
+		if runErr != nil {
+			err = fmt.Errorf("%w (%v)", err, runErr)
+		}
+		return nil, err
 	}
-	return st, err
+	return written(st)
 }
 
 // firstError is the line of a command's output that says what went wrong.

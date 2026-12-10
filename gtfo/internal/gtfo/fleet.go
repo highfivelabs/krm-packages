@@ -536,7 +536,7 @@ func composeFlavor(name string, fl *fleetFlavor, opt FleetOptions) (*ChartSpec, 
 			obj := deepCopy(o.Obj).(map[string]any)
 			ann, _ := obj["metadata"].(map[string]any)["annotations"].(map[string]any)
 			delete(ann, AnnAddress)
-			m.res = append(m.res, SpecRes{ID: str(ann[AnnID]), Kind: o.Kind, Stateful: statefulKinds[o.Kind], Object: obj})
+			m.res = append(m.res, SpecRes{ID: str(ann[AnnID]), Kind: o.Kind, Stateful: holdsData(o), Object: obj})
 		}
 		internalRefs(m.res, true)
 		m.place = placementOf(m.res, m.inst, opt.Environment)
@@ -765,7 +765,7 @@ func (f *fleetChooser) slotsOf() {
 				if n > 0 {
 					id = fmt.Sprintf("%s-%d", id, n+1)
 				}
-				s = &fslot{id: id, kind: o.Kind, block: block, tfType: o.TFType, tfName: tfName, stateful: statefulKinds[o.Kind], elems: make([][]*felem, len(f.ms))}
+				s = &fslot{id: id, kind: o.Kind, block: block, tfType: o.TFType, tfName: tfName, stateful: holdsData(o), elems: make([][]*felem, len(f.ms))}
 				byKey[sk] = s
 				f.bySlot[s] = len(f.slots)
 				f.slots = append(f.slots, s)

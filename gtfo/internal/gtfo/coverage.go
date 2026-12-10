@@ -3,6 +3,8 @@
 
 package gtfo
 
+import "strings"
+
 // What the coverage benchmark (internal/coverage) asks of the converter.
 
 // The classes a resource instance ends in.
@@ -21,6 +23,8 @@ type Outcome struct {
 	Provider string `json:"provider"`
 	Class    string `json:"class"`
 	Reason   string `json:"reason,omitempty"`
+	// ARM is the ARM type an azapi resource names, which is what it is.
+	ARM string `json:"armType,omitempty"`
 }
 
 // Outcomes classes every managed resource instance of a state by what
@@ -44,6 +48,9 @@ func Outcomes(st *State, res *Result) []Outcome {
 			continue
 		}
 		o := Outcome{Address: r.Address, Type: r.Type, Provider: ProviderName(r.Provider), Class: ClassConverted}
+		if r.Type == "azapi_resource" {
+			o.ARM, _, _ = strings.Cut(str(r.Attrs["type"]), "@")
+		}
 		// A resource that made an object and left part of itself out is a
 		// gap all the same: the estate does not carry over whole.
 		if f, ok := found[r.Address]; ok && (f.Class != ClassTerraformOnly || !made[r.Address]) {
@@ -52,28 +59,4 @@ func Outcomes(st *State, res *Result) []Outcome {
 		out = append(out, o)
 	}
 	return out
-}
-
-// HasMapping reports whether the converter maps a resource type of a
-// provider at all, whatever one resource's values make of it. k is read for
-// the google providers alone. It answers for the providers types.json lists;
-// azurerm and kubernetes have no converter (a test holds that), and azapi's
-// resources are told apart by their ARM type, not by this one.
-func HasMapping(k *KCC, provider, typ string) bool {
-	switch provider {
-	case "aws":
-		_, ok := awsConverters[typ]
-		return ok
-	case "github":
-		_, ok := githubConverters[typ]
-		return ok
-	case "google", "google-beta":
-		st := &State{Version: 4, Resources: []StateResource{{
-			Mode: "managed", Type: typ, Name: "this", Provider: `provider["registry.opentofu.org/hashicorp/google"]`,
-			Instances: []StateInstance{{Attributes: map[string]any{"name": "x", "project": "p", "role": "roles/viewer", "member": "user:a@example.com"}}},
-		}}}
-		res := ConvertState(st, k, Options{DeletionPolicy: "abandon"})
-		return len(res.Objects) > 0
-	}
-	return false
 }

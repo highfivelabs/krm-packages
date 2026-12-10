@@ -1,18 +1,18 @@
 {
   "corpusSnapshot": "2026-12-09",
-  "headlinePercent": 18.4,
+  "headlinePercent": 72.6,
   "cloudPercent": {
-    "aws": 0,
-    "azure": 11.9,
-    "google": 87.1
+    "aws": 69.5,
+    "azure": 25.9,
+    "google": 87.9
   },
   "resources": {
-    "converted": 299,
-    "total": 2028
+    "converted": 1427,
+    "total": 2027
   },
   "examplesPlanned": 133,
   "examplesNotPlanned": 179,
-  "examplesGapFree": 42,
+  "examplesGapFree": 46,
   "modules": [
     {
       "module": "terraform-aws-modules/iam/aws",
@@ -22,9 +22,9 @@
       "downloads": 456749025,
       "examplesPlanned": 7,
       "examplesNotPlanned": 1,
-      "examplesGapFree": 0,
+      "examplesGapFree": 4,
       "examples": 8,
-      "converted": 0,
+      "converted": 38,
       "total": 45
     },
     {
@@ -37,7 +37,7 @@
       "examplesNotPlanned": 3,
       "examplesGapFree": 0,
       "examples": 12,
-      "converted": 0,
+      "converted": 109,
       "total": 161
     },
     {
@@ -50,7 +50,7 @@
       "examplesNotPlanned": 4,
       "examplesGapFree": 0,
       "examples": 13,
-      "converted": 0,
+      "converted": 340,
       "total": 449
     },
     {
@@ -89,7 +89,7 @@
       "examplesNotPlanned": 6,
       "examplesGapFree": 0,
       "examples": 17,
-      "converted": 0,
+      "converted": 96,
       "total": 201
     },
     {
@@ -102,7 +102,7 @@
       "examplesNotPlanned": 0,
       "examplesGapFree": 0,
       "examples": 1,
-      "converted": 0,
+      "converted": 27,
       "total": 68
     },
     {
@@ -115,7 +115,7 @@
       "examplesNotPlanned": 4,
       "examplesGapFree": 0,
       "examples": 9,
-      "converted": 0,
+      "converted": 181,
       "total": 241
     },
     {
@@ -128,7 +128,7 @@
       "examplesNotPlanned": 3,
       "examplesGapFree": 0,
       "examples": 12,
-      "converted": 0,
+      "converted": 284,
       "total": 353
     },
     {
@@ -141,8 +141,8 @@
       "examplesNotPlanned": 2,
       "examplesGapFree": 0,
       "examples": 4,
-      "converted": 0,
-      "total": 5
+      "converted": 2,
+      "total": 4
     },
     {
       "module": "terraform-aws-modules/route53/aws",
@@ -154,7 +154,7 @@
       "examplesNotPlanned": 1,
       "examplesGapFree": 0,
       "examples": 2,
-      "converted": 0,
+      "converted": 33,
       "total": 44
     },
     {
@@ -193,7 +193,7 @@
       "examplesNotPlanned": 23,
       "examplesGapFree": 8,
       "examples": 34,
-      "converted": 66,
+      "converted": 68,
       "total": 78
     },
     {
@@ -323,7 +323,7 @@
       "examplesNotPlanned": 2,
       "examplesGapFree": 0,
       "examples": 3,
-      "converted": 8,
+      "converted": 9,
       "total": 10
     },
     {
@@ -336,7 +336,7 @@
       "examplesNotPlanned": 11,
       "examplesGapFree": 0,
       "examples": 15,
-      "converted": 3,
+      "converted": 7,
       "total": 28
     },
     {
@@ -349,7 +349,7 @@
       "examplesNotPlanned": 11,
       "examplesGapFree": 0,
       "examples": 15,
-      "converted": 4,
+      "converted": 7,
       "total": 50
     },
     {
@@ -375,7 +375,7 @@
       "examplesNotPlanned": 1,
       "examplesGapFree": 0,
       "examples": 3,
-      "converted": 2,
+      "converted": 6,
       "total": 16
     },
     {
@@ -414,7 +414,7 @@
       "examplesNotPlanned": 0,
       "examplesGapFree": 0,
       "examples": 3,
-      "converted": 0,
+      "converted": 1,
       "total": 11
     },
     {
@@ -427,7 +427,7 @@
       "examplesNotPlanned": 4,
       "examplesGapFree": 0,
       "examples": 5,
-      "converted": 0,
+      "converted": 2,
       "total": 5
     },
     {
@@ -453,82 +453,21 @@
       "examplesNotPlanned": 1,
       "examplesGapFree": 0,
       "examples": 2,
-      "converted": 1,
+      "converted": 2,
       "total": 4
     }
   ],
-  "gaps": [
-    {
-      "type": "aws_iam_role",
-      "provider": "aws",
-      "weight": 1308282616,
-      "modules": 6,
-      "resources": 62,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_iam_role_policy",
-      "provider": "aws",
-      "weight": 1308282616,
-      "modules": 6,
-      "resources": 46,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_iam_policy",
-      "provider": "aws",
-      "weight": 1214831939,
-      "modules": 5,
-      "resources": 13,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_iam_role_policy_attachment",
-      "provider": "aws",
-      "weight": 1046094483,
-      "modules": 5,
-      "resources": 29,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_subnet",
-      "provider": "aws",
-      "weight": 916161303,
-      "modules": 6,
-      "resources": 260,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_route_table_association",
-      "provider": "aws",
-      "weight": 916161303,
-      "modules": 6,
-      "resources": 255,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_route_table",
-      "provider": "aws",
-      "weight": 916161303,
-      "modules": 6,
-      "resources": 126,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
+  "gtfoBacklog": [
     {
       "type": "aws_default_network_acl",
       "provider": "aws",
       "weight": 916161303,
       "modules": 6,
       "resources": 34,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_default_route_table",
-      "provider": "aws",
-      "weight": 916161303,
-      "modules": 6,
-      "resources": 34,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "NetworkACL: not carried: egress, ingress",
+      "kinds": [
+        "NetworkACL (ack)"
+      ]
     },
     {
       "type": "aws_default_security_group",
@@ -536,47 +475,10 @@
       "weight": 916161303,
       "modules": 6,
       "resources": 34,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_vpc",
-      "provider": "aws",
-      "weight": 916161303,
-      "modules": 6,
-      "resources": 34,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_cloudwatch_log_group",
-      "provider": "aws",
-      "weight": 851533591,
-      "modules": 5,
-      "resources": 40,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_s3_bucket",
-      "provider": "aws",
-      "weight": 851533591,
-      "modules": 5,
-      "resources": 23,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_s3_bucket_public_access_block",
-      "provider": "aws",
-      "weight": 851533591,
-      "modules": 5,
-      "resources": 23,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_security_group",
-      "provider": "aws",
-      "weight": 849945303,
-      "modules": 5,
-      "resources": 28,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "SecurityGroup: required description, name not set from the resource",
+      "kinds": [
+        "SecurityGroup (ack)"
+      ]
     },
     {
       "type": "aws_vpc_security_group_ingress_rule",
@@ -584,7 +486,10 @@
       "weight": 757361734,
       "modules": 4,
       "resources": 56,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "SecurityGroupIngress: not carried: referenced_security_group_id, security_group_id, tags",
+      "kinds": [
+        "SecurityGroupIngress (ack-extensions)"
+      ]
     },
     {
       "type": "aws_vpc_security_group_rules_exclusive",
@@ -592,7 +497,10 @@
       "weight": 663911057,
       "modules": 3,
       "resources": 6,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "SecurityGroup: the state does not hold what ACK adopts one by; also not carried: ingress_rule_ids, security_group_id",
+      "kinds": [
+        "SecurityGroup (ack)"
+      ]
     },
     {
       "type": "aws_lambda_function",
@@ -600,23 +508,10 @@
       "weight": 516911052,
       "modules": 3,
       "resources": 30,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_s3_bucket_policy",
-      "provider": "aws",
-      "weight": 503359995,
-      "modules": 2,
-      "resources": 10,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_iam_user",
-      "provider": "aws",
-      "weight": 456749025,
-      "modules": 1,
-      "resources": 5,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "Function: required code not set from filename",
+      "kinds": [
+        "Function (ack)"
+      ]
     },
     {
       "type": "aws_iam_access_key",
@@ -624,47 +519,10 @@
       "weight": 456749025,
       "modules": 1,
       "resources": 3,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_iam_group_policy_attachment",
-      "provider": "aws",
-      "weight": 456749025,
-      "modules": 1,
-      "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_iam_instance_profile",
-      "provider": "aws",
-      "weight": 456749025,
-      "modules": 1,
-      "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_iam_account_alias",
-      "provider": "aws",
-      "weight": 456749025,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_iam_account_password_policy",
-      "provider": "aws",
-      "weight": 456749025,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_iam_group",
-      "provider": "aws",
-      "weight": 456749025,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "AccessKey: not carried: pgp_key, user",
+      "kinds": [
+        "AccessKey (ack-extensions)"
+      ]
     },
     {
       "type": "aws_iam_group_membership",
@@ -672,7 +530,10 @@
       "weight": 456749025,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "UserGroupMembership: not carried: name, users",
+      "kinds": [
+        "UserGroupMembership (ack-extensions)"
+      ]
     },
     {
       "type": "aws_iam_openid_connect_provider",
@@ -680,15 +541,10 @@
       "weight": 456749025,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_iam_saml_provider",
-      "provider": "aws",
-      "weight": 456749025,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "OpenIDConnectProvider: not carried: client_id_list, thumbprint_list",
+      "kinds": [
+        "OpenIDConnectProvider (ack)"
+      ]
     },
     {
       "type": "aws_iam_user_login_profile",
@@ -696,15 +552,10 @@
       "weight": 456749025,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_iam_user_policy",
-      "provider": "aws",
-      "weight": 456749025,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "LoginProfile: required password, userName not set from pgp_key, user",
+      "kinds": [
+        "LoginProfile (ack-extensions)"
+      ]
     },
     {
       "type": "aws_iam_user_ssh_key",
@@ -712,23 +563,10 @@
       "weight": 456749025,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_kms_key",
-      "provider": "aws",
-      "weight": 448222379,
-      "modules": 3,
-      "resources": 8,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_route",
-      "provider": "aws",
-      "weight": 427206108,
-      "modules": 3,
-      "resources": 34,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "SSHPublicKey: required sshPublicKeyBody not set from encoding, public_key",
+      "kinds": [
+        "SSHPublicKey (ack-extensions)"
+      ]
     },
     {
       "type": "aws_internet_gateway",
@@ -736,23 +574,21 @@
       "weight": 427206108,
       "modules": 3,
       "resources": 23,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_db_subnet_group",
-      "provider": "aws",
-      "weight": 427206108,
-      "modules": 3,
-      "resources": 20,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "InternetGateway: not carried: vpc_id",
+      "kinds": [
+        "InternetGateway (ack)"
+      ]
     },
     {
       "type": "aws_lambda_permission",
       "provider": "aws",
       "weight": 424327483,
       "modules": 2,
-      "resources": 24,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "resources": 15,
+      "reason": "Permission: required statementID not set from statement_id_prefix",
+      "kinds": [
+        "Permission (ack-extensions)"
+      ]
     },
     {
       "type": "aws_s3_object",
@@ -760,31 +596,10 @@
       "weight": 424327483,
       "modules": 2,
       "resources": 8,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_s3_bucket_versioning",
-      "provider": "aws",
-      "weight": 424327483,
-      "modules": 2,
-      "resources": 7,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_sqs_queue",
-      "provider": "aws",
-      "weight": 424327483,
-      "modules": 2,
-      "resources": 7,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_sns_topic",
-      "provider": "aws",
-      "weight": 424327483,
-      "modules": 2,
-      "resources": 5,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "Object: not carried: acl, bucket",
+      "kinds": [
+        "Object (ack-extensions)"
+      ]
     },
     {
       "type": "aws_vpc_security_group_egress_rule",
@@ -792,15 +607,21 @@
       "weight": 422739195,
       "modules": 2,
       "resources": 3,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "SecurityGroupEgress: not carried: cidr_ipv4, security_group_id, tags",
+      "kinds": [
+        "SecurityGroupEgress (ack-extensions)"
+      ]
     },
     {
-      "type": "aws_s3_bucket_acl",
+      "type": "aws_cloudwatch_log_group",
       "provider": "aws",
-      "weight": 355638810,
+      "weight": 403311212,
       "modules": 2,
-      "resources": 3,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "resources": 6,
+      "reason": "LogGroup: not carried: log_group_class",
+      "kinds": [
+        "LogGroup (ack)"
+      ]
     },
     {
       "type": "aws_security_group_rule",
@@ -808,7 +629,11 @@
       "weight": 333755431,
       "modules": 2,
       "resources": 15,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "SecurityGroupEgress: required ipProtocol not set from cidr_blocks, protocol, security_group_id, type",
+      "kinds": [
+        "SecurityGroupEgress (ack-extensions)",
+        "SecurityGroupIngress (ack-extensions)"
+      ]
     },
     {
       "type": "aws_eip",
@@ -816,23 +641,10 @@
       "weight": 333755431,
       "modules": 2,
       "resources": 9,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_nat_gateway",
-      "provider": "aws",
-      "weight": 333755431,
-      "modules": 2,
-      "resources": 9,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_s3files_mount_target",
-      "provider": "aws",
-      "weight": 262188133,
-      "modules": 1,
-      "resources": 9,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "ElasticIPAddress: not carried: domain",
+      "kinds": [
+        "ElasticIPAddress (ack)"
+      ]
     },
     {
       "type": "aws_s3_bucket_inventory",
@@ -840,7 +652,10 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 6,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "it is spec.inventory of a Bucket that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Bucket spec.inventory (ack)"
+      ]
     },
     {
       "type": "aws_s3_bucket_analytics_configuration",
@@ -848,23 +663,10 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 4,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_s3_bucket_ownership_controls",
-      "provider": "aws",
-      "weight": 262188133,
-      "modules": 1,
-      "resources": 3,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_s3files_file_system",
-      "provider": "aws",
-      "weight": 262188133,
-      "modules": 1,
-      "resources": 3,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "Bucket spec.analyticsConfiguration: not carried: name, storage_class_analysis.data_export.destination.s3_bucket_destination.bucket_arn",
+      "kinds": [
+        "Bucket spec.analyticsConfiguration (ack)"
+      ]
     },
     {
       "type": "aws_s3_bucket_metric",
@@ -872,7 +674,10 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "it is spec.metric of a Bucket that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Bucket spec.metric (ack)"
+      ]
     },
     {
       "type": "aws_s3_bucket_notification",
@@ -880,7 +685,10 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "Bucket spec.notification: not carried: eventbridge, lambda_function, queue, topic",
+      "kinds": [
+        "Bucket spec.notification (ack)"
+      ]
     },
     {
       "type": "aws_s3_bucket_server_side_encryption_configuration",
@@ -888,7 +696,21 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "it is spec.serverSideEncryptionConfiguration of a Bucket that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Bucket spec.serverSideEncryptionConfiguration (ack)"
+      ]
+    },
+    {
+      "type": "aws_s3_bucket_versioning",
+      "provider": "aws",
+      "weight": 262188133,
+      "modules": 1,
+      "resources": 2,
+      "reason": "Bucket spec.versioning: not carried: versioning_configuration.mfa_delete",
+      "kinds": [
+        "Bucket spec.versioning (ack)"
+      ]
     },
     {
       "type": "aws_s3_directory_bucket",
@@ -896,15 +718,10 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_s3files_access_point",
-      "provider": "aws",
-      "weight": 262188133,
-      "modules": 1,
-      "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "DirectoryBucket: required locationName not set from bucket, location, type",
+      "kinds": [
+        "DirectoryBucket (ack-extensions)"
+      ]
     },
     {
       "type": "aws_s3files_file_system_policy",
@@ -912,15 +729,10 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_s3files_synchronization_configuration",
-      "provider": "aws",
-      "weight": 262188133,
-      "modules": 1,
-      "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "FileSystemPolicy: the state does not hold what ACK adopts one by",
+      "kinds": [
+        "FileSystemPolicy (ack-extensions)"
+      ]
     },
     {
       "type": "aws_sns_topic_policy",
@@ -928,7 +740,10 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "it is spec.policy of a Topic that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Topic spec.policy (ack)"
+      ]
     },
     {
       "type": "aws_iam_policy_attachment",
@@ -936,7 +751,10 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "Role: required assumeRolePolicyDocument not set from policy_arn",
+      "kinds": [
+        "Role (ack)"
+      ]
     },
     {
       "type": "aws_s3_account_public_access_block",
@@ -944,7 +762,21 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "PublicAccessBlock: required publicAccessBlockConfiguration not set from account_id, block_public_acls, block_public_policy, ignore_public_acls, restrict_public_buckets",
+      "kinds": [
+        "PublicAccessBlock (ack-extensions)"
+      ]
+    },
+    {
+      "type": "aws_s3_bucket",
+      "provider": "aws",
+      "weight": 262188133,
+      "modules": 1,
+      "resources": 1,
+      "reason": "Bucket: not carried: object_lock_enabled",
+      "kinds": [
+        "Bucket (ack)"
+      ]
     },
     {
       "type": "aws_s3_bucket_lifecycle_configuration",
@@ -952,7 +784,10 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "it is spec.lifecycleConfiguration of a Bucket that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Bucket spec.lifecycleConfiguration (ack)"
+      ]
     },
     {
       "type": "aws_s3_bucket_logging",
@@ -960,23 +795,32 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "Bucket spec.logging: not carried: target_bucket, target_object_key_format, target_prefix",
+      "kinds": [
+        "Bucket spec.logging (ack)"
+      ]
     },
     {
-      "type": "aws_s3_bucket_object_lock_configuration",
+      "type": "aws_s3_bucket_ownership_controls",
       "provider": "aws",
       "weight": 262188133,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "it is spec.ownershipControls of a Bucket that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Bucket spec.ownershipControls (ack)"
+      ]
     },
     {
-      "type": "aws_s3_bucket_replication_configuration",
+      "type": "aws_s3_bucket_policy",
       "provider": "aws",
       "weight": 262188133,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "it is spec.policy of a Bucket that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Bucket spec.policy (ack)"
+      ]
     },
     {
       "type": "aws_sqs_queue_policy",
@@ -984,15 +828,21 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "it is spec.policy of a Queue that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Queue spec.policy (ack)"
+      ]
     },
     {
       "type": "aws_network_acl_rule",
       "provider": "aws",
       "weight": 241171862,
       "modules": 1,
-      "resources": 29,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "resources": 28,
+      "reason": "NetworkACL spec.entries: not carried: from_port, to_port",
+      "kinds": [
+        "NetworkACL spec.entries (ack)"
+      ]
     },
     {
       "type": "aws_flow_log",
@@ -1000,15 +850,10 @@
       "weight": 241171862,
       "modules": 1,
       "resources": 9,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_vpc_endpoint",
-      "provider": "aws",
-      "weight": 241171862,
-      "modules": 1,
-      "resources": 7,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "FlowLog: required resourceID, resourceType not set from iam_role_arn, vpc_id",
+      "kinds": [
+        "FlowLog (ack)"
+      ]
     },
     {
       "type": "aws_network_acl",
@@ -1016,7 +861,10 @@
       "weight": 241171862,
       "modules": 1,
       "resources": 6,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "NetworkACL: not carried: subnet_ids",
+      "kinds": [
+        "NetworkACL (ack)"
+      ]
     },
     {
       "type": "aws_elasticache_subnet_group",
@@ -1024,31 +872,21 @@
       "weight": 241171862,
       "modules": 1,
       "resources": 4,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "CacheSubnetGroup: the state does not hold what ACK adopts one by; also not carried: description",
+      "kinds": [
+        "CacheSubnetGroup (ack)"
+      ]
     },
     {
-      "type": "aws_customer_gateway",
+      "type": "aws_iam_policy",
       "provider": "aws",
       "weight": 241171862,
       "modules": 1,
       "resources": 3,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_redshift_subnet_group",
-      "provider": "aws",
-      "weight": 241171862,
-      "modules": 1,
-      "resources": 3,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_vpc_ipv4_cidr_block_association",
-      "provider": "aws",
-      "weight": 241171862,
-      "modules": 1,
-      "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "Policy: required policyDocument not set from the resource",
+      "kinds": [
+        "Policy (ack)"
+      ]
     },
     {
       "type": "aws_default_vpc",
@@ -1056,39 +894,43 @@
       "weight": 241171862,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "VPC: required cidrBlocks not set from the resource",
+      "kinds": [
+        "VPC (ack)"
+      ]
     },
     {
-      "type": "aws_egress_only_internet_gateway",
+      "type": "aws_route",
       "provider": "aws",
       "weight": 241171862,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "RouteTable spec.routes: not carried: egress_only_gateway_id",
+      "kinds": [
+        "RouteTable spec.routes (ack)"
+      ]
     },
     {
-      "type": "aws_network_interface",
+      "type": "aws_security_group",
       "provider": "aws",
       "weight": 241171862,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "SecurityGroup: required description not set from the resource",
+      "kinds": [
+        "SecurityGroup (ack)"
+      ]
     },
     {
-      "type": "aws_vpc_block_public_access_exclusion",
+      "type": "aws_vpc",
       "provider": "aws",
       "weight": 241171862,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_vpc_block_public_access_options",
-      "provider": "aws",
-      "weight": 241171862,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "VPC: not carried: assign_generated_ipv6_cidr_block",
+      "kinds": [
+        "VPC (ack)"
+      ]
     },
     {
       "type": "aws_vpc_dhcp_options",
@@ -1096,7 +938,10 @@
       "weight": 241171862,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "DHCPOptions: required dhcpConfigurations not set from domain_name, domain_name_servers, ipv6_address_preferred_lease_time, netbios_name_servers, netbios_node_type, ntp_servers",
+      "kinds": [
+        "DHCPOptions (ack)"
+      ]
     },
     {
       "type": "aws_vpc_dhcp_options_association",
@@ -1104,7 +949,21 @@
       "weight": 241171862,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "it is spec.vpc of a DHCPOptions that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "DHCPOptions spec.vpc (ack)"
+      ]
+    },
+    {
+      "type": "aws_vpc_endpoint",
+      "provider": "aws",
+      "weight": 241171862,
+      "modules": 1,
+      "resources": 1,
+      "reason": "VPCEndpoint: not carried: subnet_configuration",
+      "kinds": [
+        "VPCEndpoint (ack)"
+      ]
     },
     {
       "type": "aws_vpn_gateway",
@@ -1112,7 +971,21 @@
       "weight": 241171862,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "VPNGateway: required type_ not set from vpc_id",
+      "kinds": [
+        "VPNGateway (ack-extensions)"
+      ]
+    },
+    {
+      "type": "aws_iam_role_policy",
+      "provider": "aws",
+      "weight": 162139350,
+      "modules": 1,
+      "resources": 28,
+      "reason": "it is spec.inlinePolicies of a Role that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Role spec.inlinePolicies (ack)"
+      ]
     },
     {
       "type": "aws_lambda_layer_version",
@@ -1120,7 +993,10 @@
       "weight": 162139350,
       "modules": 1,
       "resources": 7,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "LayerVersion: the state does not hold what ACK adopts one by; also not carried: filename",
+      "kinds": [
+        "LayerVersion (ack)"
+      ]
     },
     {
       "type": "aws_lambda_function_event_invoke_config",
@@ -1128,7 +1004,10 @@
       "weight": 162139350,
       "modules": 1,
       "resources": 6,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "it is spec.functionEventInvokeConfig of a Function that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Function spec.functionEventInvokeConfig (ack)"
+      ]
     },
     {
       "type": "aws_lambda_function_url",
@@ -1136,7 +1015,10 @@
       "weight": 162139350,
       "modules": 1,
       "resources": 6,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "FunctionURLConfig: the state does not hold what ACK adopts one by; also not carried: authorization_type, invoke_mode",
+      "kinds": [
+        "FunctionURLConfig (ack)"
+      ]
     },
     {
       "type": "aws_lambda_alias",
@@ -1144,31 +1026,10 @@
       "weight": 162139350,
       "modules": 1,
       "resources": 4,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "docker_image",
-      "provider": "docker",
-      "weight": 162139350,
-      "modules": 1,
-      "resources": 3,
-      "reason": "provider docker is not converted"
-    },
-    {
-      "type": "docker_registry_image",
-      "provider": "docker",
-      "weight": 162139350,
-      "modules": 1,
-      "resources": 3,
-      "reason": "provider docker is not converted"
-    },
-    {
-      "type": "aws_ecr_repository",
-      "provider": "aws",
-      "weight": 162139350,
-      "modules": 1,
-      "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "Alias: the state does not hold what ACK adopts one by",
+      "kinds": [
+        "Alias (ack)"
+      ]
     },
     {
       "type": "aws_lambda_event_source_mapping",
@@ -1176,15 +1037,10 @@
       "weight": 162139350,
       "modules": 1,
       "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_codedeploy_app",
-      "provider": "aws",
-      "weight": 162139350,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "EventSourceMapping: the state does not hold what ACK adopts one by",
+      "kinds": [
+        "EventSourceMapping (ack)"
+      ]
     },
     {
       "type": "aws_codedeploy_deployment_group",
@@ -1192,15 +1048,10 @@
       "weight": 162139350,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_ecr_lifecycle_policy",
-      "provider": "aws",
-      "weight": 162139350,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "DeploymentGroup: required applicationName not set from app_name",
+      "kinds": [
+        "DeploymentGroup (ack-extensions)"
+      ]
     },
     {
       "type": "aws_ecr_repository_policy",
@@ -1208,15 +1059,21 @@
       "weight": 162139350,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "it is spec.policy of a Repository that gtfo did not make, or that is not in the state",
+      "kinds": [
+        "Repository spec.policy (ack)"
+      ]
     },
     {
-      "type": "aws_ec2_managed_prefix_list",
+      "type": "aws_sqs_queue",
       "provider": "aws",
-      "weight": 160551062,
+      "weight": 162139350,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "Queue: not carried: max_message_size, message_retention_seconds, visibility_timeout_seconds",
+      "kinds": [
+        "Queue (ack)"
+      ]
     },
     {
       "type": "aws_vpc_security_group_vpc_association",
@@ -1224,15 +1081,10 @@
       "weight": 160551062,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_route53_zone",
-      "provider": "aws",
-      "weight": 142969404,
-      "modules": 2,
-      "resources": 3,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "SecurityGroupVpcAssociation: the state does not hold what ACK adopts one by; also not carried: security_group_id",
+      "kinds": [
+        "SecurityGroupVpcAssociation (ack-extensions)"
+      ]
     },
     {
       "type": "aws_rds_cluster_instance",
@@ -1240,7 +1092,10 @@
       "weight": 93450677,
       "modules": 1,
       "resources": 10,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "DBInstance: the state does not hold what ACK adopts one by; also not carried: cluster_identifier, instance_class",
+      "kinds": [
+        "DBInstance (ack)"
+      ]
     },
     {
       "type": "aws_rds_cluster",
@@ -1248,7 +1103,10 @@
       "weight": 93450677,
       "modules": 1,
       "resources": 7,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "DBCluster: the state does not hold what ACK adopts one by; also not carried: cluster_identifier",
+      "kinds": [
+        "DBCluster (ack)"
+      ]
     },
     {
       "type": "aws_appautoscaling_policy",
@@ -1256,7 +1114,10 @@
       "weight": 93450677,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "ScalingPolicy: required policyName not set from the resource",
+      "kinds": [
+        "ScalingPolicy (ack)"
+      ]
     },
     {
       "type": "aws_appautoscaling_target",
@@ -1264,7 +1125,10 @@
       "weight": 93450677,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "ScalableTarget: not carried: tags",
+      "kinds": [
+        "ScalableTarget (ack)"
+      ]
     },
     {
       "type": "aws_rds_cluster_parameter_group",
@@ -1272,23 +1136,10 @@
       "weight": 93450677,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_rds_cluster_role_association",
-      "provider": "aws",
-      "weight": 93450677,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_rds_global_cluster",
-      "provider": "aws",
-      "weight": 93450677,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "DBClusterParameterGroup: not carried: parameter.name, parameter.name, parameter.value, parameter.value",
+      "kinds": [
+        "DBClusterParameterGroup (ack)"
+      ]
     },
     {
       "type": "aws_rds_shard_group",
@@ -1296,15 +1147,10 @@
       "weight": 93450677,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_db_parameter_group",
-      "provider": "aws",
-      "weight": 92583569,
-      "modules": 1,
-      "resources": 14,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "DBShardGroup: the state does not hold what ACK adopts one by",
+      "kinds": [
+        "DBShardGroup (ack-extensions)"
+      ]
     },
     {
       "type": "aws_db_instance",
@@ -1312,7 +1158,10 @@
       "weight": 92583569,
       "modules": 1,
       "resources": 13,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "DBInstance: the state does not hold what ACK adopts one by; also not carried: backup_window, blue_green_update, delete_automated_backups, instance_class, maintenance_window, parameter_group_name and 2 more",
+      "kinds": [
+        "DBInstance (ack)"
+      ]
     },
     {
       "type": "aws_db_option_group",
@@ -1320,23 +1169,190 @@
       "weight": 92583569,
       "modules": 1,
       "resources": 8,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "OptionGroup: required description not set from option_group_description",
+      "kinds": [
+        "OptionGroup (ack-extensions)"
+      ]
     },
     {
-      "type": "aws_db_instance_role_association",
+      "type": "aws_db_parameter_group",
       "provider": "aws",
       "weight": 92583569,
       "modules": 1,
-      "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "resources": 3,
+      "reason": "DBParameterGroup: not carried: parameter",
+      "kinds": [
+        "DBParameterGroup (ack)"
+      ]
     },
     {
-      "type": "aws_kms_alias",
+      "type": "google_billing_budget",
+      "provider": "google",
+      "weight": 86589815,
+      "modules": 1,
+      "resources": 2,
+      "reason": "BillingBudgetsBudget: not carried: budget_filter.projects",
+      "kinds": [
+        "BillingBudgetsBudget (config-connector)"
+      ]
+    },
+    {
+      "type": "aws_acm_certificate",
       "provider": "aws",
-      "weight": 92583569,
+      "weight": 76753404,
+      "modules": 1,
+      "resources": 2,
+      "reason": "Certificate: not carried: validation_method",
+      "kinds": [
+        "Certificate (ack)"
+      ]
+    },
+    {
+      "type": "google_compute_region_network_firewall_policy_rule",
+      "provider": "google-beta",
+      "weight": 73438882,
+      "modules": 1,
+      "resources": 6,
+      "reason": "ComputeRegionNetworkFirewallPolicyRule: required firewallPolicyRef not set from region",
+      "kinds": [
+        "ComputeRegionNetworkFirewallPolicy (config-connector-extensions)",
+        "ComputeRegionNetworkFirewallPolicyAssociation (config-connector-extensions)",
+        "ComputeRegionNetworkFirewallPolicyRule (config-connector-extensions)"
+      ]
+    },
+    {
+      "type": "aws_route53_zone",
+      "provider": "aws",
+      "weight": 66216000,
       "modules": 1,
       "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "HostedZone: not carried: comment",
+      "kinds": [
+        "HostedZone (ack)"
+      ]
+    },
+    {
+      "type": "azapi_resource Microsoft.Resources/deployments",
+      "provider": "azapi",
+      "weight": 32938056,
+      "modules": 7,
+      "resources": 69,
+      "reason": "TemplateDeployment: required properties not set from mode, template",
+      "kinds": [
+        "TemplateDeployment (aso-extensions)"
+      ]
+    },
+    {
+      "type": "google_storage_bucket_object",
+      "provider": "google",
+      "weight": 15722395,
+      "modules": 1,
+      "resources": 1,
+      "reason": "StorageBucketObject: required bucketRef not set from kms_key_name, source",
+      "kinds": [
+        "StorageBucketObject (config-connector-extensions)"
+      ]
+    },
+    {
+      "type": "azurerm_resource_group",
+      "provider": "azurerm",
+      "weight": 13406041,
+      "modules": 2,
+      "resources": 7,
+      "reason": "ResourceGroup: required location not set from the resource",
+      "kinds": [
+        "ResourceGroup (aso)"
+      ]
+    },
+    {
+      "type": "azurerm_virtual_network",
+      "provider": "azurerm",
+      "weight": 9359235,
+      "modules": 1,
+      "resources": 5,
+      "reason": "VirtualNetwork: required owner not set from address_space",
+      "kinds": [
+        "VirtualNetwork (aso)"
+      ]
+    },
+    {
+      "type": "azapi_resource Microsoft.Storage/storageAccounts",
+      "provider": "azapi",
+      "weight": 6250611,
+      "modules": 1,
+      "resources": 4,
+      "reason": "StorageAccount: required location not set from ignore_null_property",
+      "kinds": [
+        "StorageAccount (aso)"
+      ]
+    },
+    {
+      "type": "azurerm_user_assigned_identity",
+      "provider": "azurerm",
+      "weight": 4046806,
+      "modules": 1,
+      "resources": 3,
+      "reason": "UserAssignedIdentity: required location, owner not set from the resource",
+      "kinds": [
+        "UserAssignedIdentity (aso)",
+        "UserAssignedIdentity (aso-extensions)"
+      ]
+    },
+    {
+      "type": "azurerm_role_assignment",
+      "provider": "azurerm",
+      "weight": 4046806,
+      "modules": 1,
+      "resources": 1,
+      "reason": "RoleAssignment: required owner, roleDefinitionReference not set from role_definition_name",
+      "kinds": [
+        "RoleAssignment (aso)"
+      ]
+    },
+    {
+      "type": "azapi_resource Microsoft.Network/privateDnsZones",
+      "provider": "azapi",
+      "weight": 1891587,
+      "modules": 1,
+      "resources": 1,
+      "reason": "PrivateDnsZone: required owner not set from the resource",
+      "kinds": [
+        "PrivateDnsZone (aso)"
+      ]
+    }
+  ],
+  "extensionsBacklog": [
+    {
+      "type": "aws_s3files_synchronization_configuration",
+      "provider": "aws",
+      "weight": 262188133,
+      "modules": 1,
+      "resources": 2,
+      "reason": "no kind for this aws type in krm-registry's terraform-kinds.json: keep it in Terraform, or add the kind to ack-extensions"
+    },
+    {
+      "type": "aws_redshift_subnet_group",
+      "provider": "aws",
+      "weight": 241171862,
+      "modules": 1,
+      "resources": 3,
+      "reason": "no kind for this aws type in krm-registry's terraform-kinds.json: keep it in Terraform, or add the kind to ack-extensions"
+    },
+    {
+      "type": "docker_image",
+      "provider": "docker",
+      "weight": 162139350,
+      "modules": 1,
+      "resources": 3,
+      "reason": "no kind exists for it: keep it in Terraform, or add the kind to the docker extensions"
+    },
+    {
+      "type": "docker_registry_image",
+      "provider": "docker",
+      "weight": 162139350,
+      "modules": 1,
+      "resources": 3,
+      "reason": "no kind exists for it: keep it in Terraform, or add the kind to the docker extensions"
     },
     {
       "type": "google_project_default_service_accounts",
@@ -1345,14 +1361,6 @@
       "modules": 1,
       "resources": 10,
       "reason": "an action on the project's default service accounts (deprivilege, disable or delete), not a resource: nothing to adopt; record the outcome in the platform project's baseline (IAM on the default account), or leave it done"
-    },
-    {
-      "type": "google_billing_budget",
-      "provider": "google",
-      "weight": 86589815,
-      "modules": 1,
-      "resources": 2,
-      "reason": "no Config Connector kind: keep it in Terraform, or close the gap in config-connector-extensions"
     },
     {
       "type": "google_app_engine_application",
@@ -1368,7 +1376,7 @@
       "weight": 86589815,
       "modules": 1,
       "resources": 1,
-      "reason": "provider gsuite is not converted"
+      "reason": "no kind exists for it: keep it in Terraform, or add the kind to the gsuite extensions"
     },
     {
       "type": "gsuite_group_member",
@@ -1376,39 +1384,7 @@
       "weight": 86589815,
       "modules": 1,
       "resources": 1,
-      "reason": "provider gsuite is not converted"
-    },
-    {
-      "type": "aws_acm_certificate",
-      "provider": "aws",
-      "weight": 76753404,
-      "modules": 1,
-      "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "aws_acm_certificate_validation",
-      "provider": "aws",
-      "weight": 76753404,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "google_compute_region_network_firewall_policy_rule",
-      "provider": "google-beta",
-      "weight": 73438882,
-      "modules": 1,
-      "resources": 6,
-      "reason": "no Config Connector kind: keep it in Terraform, or close the gap in config-connector-extensions"
-    },
-    {
-      "type": "google_compute_region_network_firewall_policy",
-      "provider": "google",
-      "weight": 73438882,
-      "modules": 1,
-      "resources": 2,
-      "reason": "no Config Connector kind: keep it in Terraform, or close the gap in config-connector-extensions"
+      "reason": "no kind exists for it: keep it in Terraform, or add the kind to the gsuite extensions"
     },
     {
       "type": "google_compute_region_network_firewall_policy_association",
@@ -1496,7 +1472,7 @@
       "weight": 66216000,
       "modules": 1,
       "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
+      "reason": "no kind for this aws type in krm-registry's terraform-kinds.json: keep it in Terraform, or add the kind to ack-extensions"
     },
     {
       "type": "aws_route53_zone_association",
@@ -1504,31 +1480,7 @@
       "weight": 66216000,
       "modules": 1,
       "resources": 2,
-      "reason": "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"
-    },
-    {
-      "type": "azapi_resource",
-      "provider": "azapi",
-      "weight": 32938056,
-      "modules": 7,
-      "resources": 87,
-      "reason": "no ASO mapping in the converter yet for Microsoft.Resources/deployments@2025-04-01 (docs/azure.md names the ASO or aso-extensions kind): keep it in Terraform, or add it to azure.go"
-    },
-    {
-      "type": "google_scc_source",
-      "provider": "google",
-      "weight": 15722395,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no Config Connector kind: keep it in Terraform, or close the gap in config-connector-extensions"
-    },
-    {
-      "type": "google_storage_bucket_object",
-      "provider": "google",
-      "weight": 15722395,
-      "modules": 1,
-      "resources": 1,
-      "reason": "no Config Connector kind: keep it in Terraform, or close the gap in config-connector-extensions"
+      "reason": "no kind for this aws type in krm-registry's terraform-kinds.json: keep it in Terraform, or add the kind to ack-extensions"
     },
     {
       "type": "azapi_update_resource",
@@ -1537,473 +1489,559 @@
       "modules": 2,
       "resources": 8,
       "reason": "an update of Microsoft.Network/virtualNetworks/virtualNetworkPeerings@2024-07-01 on a resource Terraform does not create: no ASO kind patches part of a resource"
-    },
-    {
-      "type": "azurerm_resource_group",
-      "provider": "azurerm",
-      "weight": 15297628,
-      "modules": 3,
-      "resources": 8,
-      "reason": "azurerm is not converted (azapi is: azure.go); keep it in Terraform"
-    },
-    {
-      "type": "azurerm_virtual_network",
-      "provider": "azurerm",
-      "weight": 9359235,
-      "modules": 1,
-      "resources": 5,
-      "reason": "azurerm is not converted (azapi is: azure.go); keep it in Terraform"
-    },
-    {
-      "type": "azurerm_user_assigned_identity",
-      "provider": "azurerm",
-      "weight": 4046806,
-      "modules": 1,
-      "resources": 3,
-      "reason": "azurerm is not converted (azapi is: azure.go); keep it in Terraform"
-    },
-    {
-      "type": "azurerm_federated_identity_credential",
-      "provider": "azurerm",
-      "weight": 4046806,
-      "modules": 1,
-      "resources": 1,
-      "reason": "azurerm is not converted (azapi is: azure.go); keep it in Terraform"
-    },
-    {
-      "type": "azurerm_role_assignment",
-      "provider": "azurerm",
-      "weight": 4046806,
-      "modules": 1,
-      "resources": 1,
-      "reason": "azurerm is not converted (azapi is: azure.go); keep it in Terraform"
     }
   ],
   "providerTypes": [
     {
       "provider": "aws",
       "type": "aws_iam_role",
-      "mapped": false
+      "kinds": [
+        "Role (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_iam_policy",
-      "mapped": false
+      "kinds": [
+        "Policy (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_iam_role_policy_attachment",
-      "mapped": false
+      "kinds": [
+        "Role spec.policies (ack)",
+        "RolePolicyAttachment (ack-extensions)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_security_group",
-      "mapped": false
+      "kinds": [
+        "SecurityGroup (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_vpc_security_group_ingress_rule",
-      "mapped": false
+      "kinds": [
+        "SecurityGroupIngress (ack-extensions)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_s3_bucket",
-      "mapped": false
+      "kinds": [
+        "Bucket (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_s3_bucket_policy",
-      "mapped": false
+      "kinds": [
+        "Bucket spec.policy (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_s3_bucket_public_access_block",
-      "mapped": false
+      "kinds": [
+        "Bucket spec.publicAccessBlock (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_instance",
-      "mapped": false
+      "kinds": [
+        "Instance (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_vpc",
-      "mapped": false
+      "kinds": [
+        "VPC (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_subnet",
-      "mapped": false
+      "kinds": [
+        "Subnet (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_route_table",
-      "mapped": false
+      "kinds": [
+        "RouteTable (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_lambda_function",
-      "mapped": false
+      "kinds": [
+        "Function (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_cloudwatch_log_group",
-      "mapped": false
+      "kinds": [
+        "LogGroup (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_route53_record",
-      "mapped": false
+      "kinds": [
+        "RecordSet (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_db_instance",
-      "mapped": false
+      "kinds": [
+        "DBInstance (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_eks_cluster",
-      "mapped": false
+      "kinds": [
+        "Cluster (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_kms_key",
-      "mapped": false
+      "kinds": [
+        "Key (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_lb",
-      "mapped": false
+      "kinds": [
+        "LoadBalancer (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_dynamodb_table",
-      "mapped": false
+      "kinds": [
+        "Table (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_sqs_queue",
-      "mapped": false
+      "kinds": [
+        "Queue (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_sns_topic",
-      "mapped": false
+      "kinds": [
+        "Topic (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_ecr_repository",
-      "mapped": false
+      "kinds": [
+        "Repository (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_secretsmanager_secret",
-      "mapped": false
+      "kinds": [
+        "Secret (ack)"
+      ]
     },
     {
       "provider": "aws",
       "type": "aws_autoscaling_group",
-      "mapped": false
+      "kinds": [
+        "AutoScalingGroup (ack)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_resource_group",
-      "mapped": false
+      "kinds": [
+        "ResourceGroup (aso)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_virtual_network",
-      "mapped": false
+      "kinds": [
+        "VirtualNetwork (aso)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_subnet",
-      "mapped": false
+      "kinds": [
+        "VirtualNetworksSubnet (aso)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_network_security_group",
-      "mapped": false
+      "kinds": [
+        "NetworkSecurityGroup (aso)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_storage_account",
-      "mapped": false
+      "kinds": [
+        "StorageAccount (aso)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_key_vault",
-      "mapped": false
+      "kinds": [
+        "Vault (aso)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_role_assignment",
-      "mapped": false
+      "kinds": [
+        "RoleAssignment (aso)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_user_assigned_identity",
-      "mapped": false
+      "kinds": [
+        "UserAssignedIdentity (aso)",
+        "UserAssignedIdentity (aso-extensions)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_linux_virtual_machine",
-      "mapped": false
+      "kinds": [
+        "VirtualMachine (aso)"
+      ]
     },
     {
       "provider": "azurerm",
-      "type": "azurerm_kubernetes_cluster",
-      "mapped": false
+      "type": "azurerm_kubernetes_cluster"
     },
     {
       "provider": "azurerm",
       "type": "azurerm_private_endpoint",
-      "mapped": false
+      "kinds": [
+        "PrivateEndpoint (aso)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_private_dns_zone",
-      "mapped": false
+      "kinds": [
+        "PrivateDnsZone (aso)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_log_analytics_workspace",
-      "mapped": false
+      "kinds": [
+        "Workspace (aso)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_public_ip",
-      "mapped": false
+      "kinds": [
+        "PublicIPAddress (aso)"
+      ]
     },
     {
       "provider": "azurerm",
       "type": "azurerm_mssql_server",
-      "mapped": false
+      "kinds": [
+        "Server (aso)"
+      ]
     },
     {
       "provider": "github",
       "type": "github_repository",
-      "mapped": true
+      "kinds": [
+        "Repository (github-krm-extensions)",
+        "Repository (git-hubby)"
+      ]
     },
     {
       "provider": "github",
       "type": "github_branch_protection",
-      "mapped": true
+      "kinds": [
+        "BranchProtection (github-krm-extensions)"
+      ]
     },
     {
       "provider": "github",
       "type": "github_team",
-      "mapped": false
+      "kinds": [
+        "Team (github-krm-extensions)",
+        "Team (git-hubby)"
+      ]
     },
     {
       "provider": "github",
       "type": "github_team_repository",
-      "mapped": false
+      "kinds": [
+        "TeamRepository (github-krm-extensions)"
+      ]
     },
     {
       "provider": "github",
       "type": "github_team_membership",
-      "mapped": false
+      "kinds": [
+        "TeamMembership (github-krm-extensions)"
+      ]
     },
     {
       "provider": "github",
       "type": "github_actions_secret",
-      "mapped": false
+      "kinds": [
+        "ActionsSecret (github-krm-extensions)"
+      ]
     },
     {
       "provider": "github",
       "type": "github_actions_variable",
-      "mapped": true
+      "kinds": [
+        "ActionsVariable (github-krm-extensions)"
+      ]
     },
     {
       "provider": "github",
       "type": "github_repository_file",
-      "mapped": true
+      "kinds": [
+        "RepositoryFile (github-krm-extensions)"
+      ]
     },
     {
       "provider": "github",
       "type": "github_membership",
-      "mapped": false
+      "kinds": [
+        "Membership (github-krm-extensions)"
+      ]
     },
     {
       "provider": "github",
       "type": "github_branch_default",
-      "mapped": true
+      "kinds": [
+        "BranchDefault (github-krm-extensions)"
+      ]
     },
     {
       "provider": "github",
       "type": "github_organization_ruleset",
-      "mapped": false
+      "kinds": [
+        "OrganizationRuleset (github-krm-extensions)",
+        "Organization (git-hubby)"
+      ]
     },
     {
       "provider": "github",
       "type": "github_repository_ruleset",
-      "mapped": false
+      "kinds": [
+        "RepositoryRuleset (github-krm-extensions)",
+        "Repository (git-hubby)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_project",
-      "mapped": true
+      "kinds": [
+        "Project (config-connector)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_project_service",
-      "mapped": true
+      "kinds": [
+        "Service (config-connector)"
+      ]
     },
     {
       "provider": "google",
-      "type": "google_project_iam_member",
-      "mapped": true
+      "type": "google_project_iam_member"
     },
     {
       "provider": "google",
       "type": "google_service_account",
-      "mapped": true
+      "kinds": [
+        "IAMServiceAccount (config-connector)"
+      ]
     },
     {
       "provider": "google",
-      "type": "google_service_account_iam_member",
-      "mapped": true
+      "type": "google_service_account_iam_member"
     },
     {
       "provider": "google",
       "type": "google_storage_bucket",
-      "mapped": true
+      "kinds": [
+        "StorageBucket (config-connector)",
+        "StorageBucketFields (config-connector-extensions)"
+      ]
     },
     {
       "provider": "google",
-      "type": "google_storage_bucket_iam_member",
-      "mapped": true
+      "type": "google_storage_bucket_iam_member"
     },
     {
       "provider": "google",
       "type": "google_compute_network",
-      "mapped": true
+      "kinds": [
+        "ComputeNetwork (config-connector)",
+        "ComputeNetworkFields (config-connector-extensions)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_compute_subnetwork",
-      "mapped": true
+      "kinds": [
+        "ComputeSubnetwork (config-connector)",
+        "ComputeSubnetwork (config-connector-extensions)",
+        "ComputeSubnetworkFields (config-connector-extensions)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_compute_firewall",
-      "mapped": true
+      "kinds": [
+        "ComputeFirewall (config-connector)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_compute_router",
-      "mapped": true
+      "kinds": [
+        "ComputeRouter (config-connector)",
+        "ComputeRouterInterface (config-connector)",
+        "ComputeRouterNAT (config-connector)",
+        "ComputeRouterPeer (config-connector)",
+        "ComputeRouter (config-connector-extensions)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_compute_router_nat",
-      "mapped": true
+      "kinds": [
+        "ComputeRouterNAT (config-connector)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_compute_address",
-      "mapped": true
+      "kinds": [
+        "ComputeAddress (config-connector)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_compute_instance",
-      "mapped": true
+      "kinds": [
+        "ComputeInstance (config-connector)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_container_cluster",
-      "mapped": true
+      "kinds": [
+        "ContainerCluster (config-connector)",
+        "ContainerNodePool (config-connector)",
+        "ContainerClusterFields (config-connector-extensions)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_container_node_pool",
-      "mapped": true
+      "kinds": [
+        "ContainerNodePool (config-connector)",
+        "ContainerNodePoolFields (config-connector-extensions)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_sql_database_instance",
-      "mapped": true
+      "kinds": [
+        "SQLInstance (config-connector)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_sql_database",
-      "mapped": true
+      "kinds": [
+        "SQLDatabase (config-connector)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_pubsub_topic",
-      "mapped": true
+      "kinds": [
+        "PubSubTopic (config-connector)",
+        "PubSubTopicFields (config-connector-extensions)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_pubsub_subscription",
-      "mapped": true
+      "kinds": [
+        "PubSubSubscription (config-connector)",
+        "PubSubSubscriptionFields (config-connector-extensions)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_secret_manager_secret",
-      "mapped": true
+      "kinds": [
+        "SecretManagerSecret (config-connector)",
+        "SecretManagerSecret (config-connector-extensions)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_artifact_registry_repository",
-      "mapped": true
+      "kinds": [
+        "ArtifactRegistryRepository (config-connector)",
+        "ArtifactRegistryRepository (config-connector-extensions)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_cloud_run_v2_service",
-      "mapped": true
+      "kinds": [
+        "RunService (config-connector)",
+        "RunService (config-connector-extensions)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_bigquery_dataset",
-      "mapped": true
+      "kinds": [
+        "BigQueryDataset (config-connector)",
+        "BigQueryDatasetAccess (config-connector)",
+        "BigQueryDataset (config-connector-extensions)"
+      ]
     },
     {
       "provider": "google",
       "type": "google_dns_record_set",
-      "mapped": true
-    },
-    {
-      "provider": "kubernetes",
-      "type": "kubernetes_namespace",
-      "mapped": false
-    },
-    {
-      "provider": "kubernetes",
-      "type": "kubernetes_deployment",
-      "mapped": false
-    },
-    {
-      "provider": "kubernetes",
-      "type": "kubernetes_service",
-      "mapped": false
-    },
-    {
-      "provider": "kubernetes",
-      "type": "kubernetes_service_account",
-      "mapped": false
-    },
-    {
-      "provider": "kubernetes",
-      "type": "kubernetes_secret",
-      "mapped": false
-    },
-    {
-      "provider": "kubernetes",
-      "type": "kubernetes_config_map",
-      "mapped": false
-    },
-    {
-      "provider": "kubernetes",
-      "type": "kubernetes_manifest",
-      "mapped": false
-    },
-    {
-      "provider": "kubernetes",
-      "type": "kubernetes_cluster_role_binding",
-      "mapped": false
+      "kinds": [
+        "DNSRecordSet (config-connector)"
+      ]
     }
   ]
 }

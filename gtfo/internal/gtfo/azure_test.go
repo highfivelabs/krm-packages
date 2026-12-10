@@ -301,8 +301,8 @@ func TestAzureReconcilePolicy(t *testing.T) {
 	}
 }
 
-// TestAzureUnmappedIsAGap: an ARM type with no mapping is a gap naming
-// azure.go, and azurerm is a gap too.
+// TestAzureUnmappedIsAGap: an ARM type or azurerm resource with no mapping
+// goes by its kind: a gap while the kind's required fields are not all there.
 func TestAzureUnmappedIsAGap(t *testing.T) {
 	st := &State{Version: 4, Resources: []StateResource{
 		{Mode: "managed", Type: "azapi_resource", Name: "kv", Provider: `provider["registry.opentofu.org/azure/azapi"]`,
@@ -312,7 +312,7 @@ func TestAzureUnmappedIsAGap(t *testing.T) {
 	}}
 	res := ConvertState(st, &KCC{}, Options{})
 	g := findingsOf(res, "gap")
-	if len(res.Objects) != 0 || len(g) != 2 || !anyContains(g, "azure.go") {
+	if len(res.Objects) != 0 || len(g) != 2 || !anyContains(g, "Vault: required") || !anyContains(g, "ResourceGroup: required location") {
 		t.Errorf("objects %d, gaps %v", len(res.Objects), g)
 	}
 }

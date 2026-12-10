@@ -173,6 +173,16 @@ var statefulKinds = map[string]bool{
 	"LoggingLogBucket": true, "ComputeSnapshot": true,
 }
 
+// holdsData says an object's resource is to be kept unless someone says
+// otherwise. gtfo does not sort AWS and Azure kinds by whether they hold data
+// (they come from terraform-kinds.json), so every one of theirs is: keeping
+// what holds nothing costs a clean-up, deleting what holds data cannot be
+// undone.
+func holdsData(o *Object) bool {
+	av := str(o.Obj["apiVersion"])
+	return isACK(av) || isASO(av) || statefulKinds[o.Kind]
+}
+
 // knobFields are sizing fields worth exposing when present, per kind.
 var knobFields = map[string][]string{
 	"ContainerCluster":           {"spec.releaseChannel.channel", "spec.minMasterVersion"},
@@ -244,7 +254,7 @@ func Compose(objs []*Object, opt ComposeOptions) (*ChartSpec, error) {
 			}
 			ann[AnnID] = id
 		}
-		res = append(res, SpecRes{ID: id, Kind: o.Kind, Stateful: statefulKinds[o.Kind], Object: obj})
+		res = append(res, SpecRes{ID: id, Kind: o.Kind, Stateful: holdsData(o), Object: obj})
 	}
 	internalRefs(res, true)
 

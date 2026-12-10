@@ -10,8 +10,9 @@ import (
 )
 
 // AWS: Terraform's aws provider to AWS Controllers for Kubernetes (ACK)
-// objects, and ack-extensions' where ACK has no kind (docs/aws.md, the
-// module map). An object adopts the existing resource with ACK's own
+// objects, and ack-extensions' where ACK has no kind. These functions are
+// the shapes that need code; which kind exists for a type is
+// terraform-kinds.json's to say. An object adopts the existing resource with ACK's own
 // annotations (ack-extensions docs/slot-moves.md, "The annotations"):
 // adoption-policy adopt finds the resource by the kind's identifier
 // (adoption-fields) and fills the spec from AWS, so nothing is created
@@ -94,7 +95,7 @@ var awsConverters = map[string]awsConverter{
 func convertAWS(r *TFResource, c *awsContext) ([]*Object, []Finding) {
 	f, ok := awsConverters[r.Type]
 	if !ok {
-		return nil, []Finding{{r.Address, r.Type, "gap", "no AWS mapping in the converter yet (docs/aws.md names the ACK or ack-extensions kind): keep it in Terraform, or add it to aws.go"}}
+		return nil, []Finding{{r.Address, r.Type, "gap", noAWSMapping}}
 	}
 	return f(r, c)
 }

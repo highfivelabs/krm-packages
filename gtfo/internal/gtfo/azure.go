@@ -230,7 +230,7 @@ func convertAzureResource(r *TFResource, c *azureContext) ([]*Object, []Finding)
 		}
 		k, ok := asoKinds[t]
 		if !ok {
-			return nil, []Finding{{r.Address, r.Type, "gap", "no ASO mapping in the converter yet for " + str(r.Attrs["type"]) + " (docs/azure.md names the ASO or aso-extensions kind): keep it in Terraform, or add it to azure.go"}}
+			return nil, []Finding{{r.Address, r.Type, "gap", noASOMapping + str(r.Attrs["type"]) + ": no kind for it in krm-registry's terraform-kinds.json. Keep it in Terraform, or add the kind to aso-extensions"}}
 		}
 		return convertAzureGeneric(r, c, k)
 	case "azapi_resource_action":
@@ -241,7 +241,7 @@ func convertAzureResource(r *TFResource, c *azureContext) ([]*Object, []Finding)
 		}
 		return nil, []Finding{{r.Address, r.Type, "gap", "an update of " + str(r.Attrs["type"]) + " on a resource Terraform does not create: no ASO kind patches part of a resource"}}
 	}
-	return nil, []Finding{{r.Address, r.Type, "gap", "no Azure mapping in the converter yet (azurerm and other azapi resources): keep it in Terraform, or add it to azure.go"}}
+	return nil, []Finding{{r.Address, r.Type, "gap", noAzureMapping}}
 }
 
 // asoObject is one ASO object with the subscription it lives in.

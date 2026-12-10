@@ -54,11 +54,11 @@ func run() error {
 		return fmt.Errorf("--kcc is required")
 	}
 	var corpus coverage.Corpus
-	var ceilings struct {
-		Ceilings coverage.Ceilings `json:"ceilings"`
-	}
 	var types struct {
 		Providers map[string][]string `json:"providers"`
+	}
+	var ceilings struct {
+		Ceilings coverage.Ceilings `json:"ceilings"`
 	}
 	for name, v := range map[string]any{"corpus.json": &corpus, "ceilings.json": &ceilings, "types.json": &types} {
 		b, err := os.ReadFile(filepath.Join(dir, name))
@@ -117,16 +117,7 @@ func run() error {
 		return examples[i].Module+"/"+examples[i].Name < examples[j].Module+"/"+examples[j].Name
 	})
 	report := coverage.Measure(corpus, examples)
-	var names []string
-	for provider := range types.Providers {
-		names = append(names, provider)
-	}
-	sort.Strings(names)
-	for _, provider := range names {
-		for _, t := range types.Providers[provider] {
-			report.ProviderTypes = append(report.ProviderTypes, coverage.ProviderType{Provider: provider, Type: t, Mapped: gtfo.HasMapping(k, provider, t)})
-		}
-	}
+	report.ProviderTypes = coverage.ProviderTypes(types.Providers)
 	b, err := json.MarshalIndent(report, "", "  ")
 	if err != nil {
 		return err
