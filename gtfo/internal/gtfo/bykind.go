@@ -456,6 +456,10 @@ func ackAdoption(ref KindRef, ks *kindSchema, name, id string) (map[string]strin
 			return one(f, id)
 		}
 	}
+	// Some call it only "id".
+	if slices.Contains(ks.Status, "id") {
+		return one("id", id)
+	}
 	return nil, false
 }
 
@@ -538,7 +542,9 @@ func applyFolds(k *KCC, folds []*fold, all []*TFResource, objs []*Object) []Find
 
 // parentOf is the object a part belongs to, and the attribute that says so:
 // one named for the parent (role, bucket, vpc_id, network_acl_id,
-// function_name) holding its ID, name or ARN. Two different parents are none.
+// function_name) holding its ID, name or ARN. Two parents that differ by ID or
+// ARN are none; ones that share both cannot be told apart by what a part holds,
+// and the first is taken.
 func parentOf(part *TFResource, kind string, bySource map[string]*TFResource, objs []*Object) (*Object, string) {
 	var found *Object
 	link := ""
@@ -558,10 +564,11 @@ func parentOf(part *TFResource, kind string, bySource map[string]*TFResource, ob
 			}
 			v := str(part.Attrs[key])
 			if v != "" && (v == str(p.Attrs["id"]) || v == str(p.Attrs["name"]) || v == str(p.Attrs["arn"])) {
-				if found != nil && found != o {
+				if found == nil {
+					found, link = o, key
+				} else if first := bySource[found.Source]; str(first.Attrs["id"]) != str(p.Attrs["id"]) || str(first.Attrs["arn"]) != str(p.Attrs["arn"]) {
 					return nil, ""
 				}
-				found, link = o, key
 			}
 		}
 	}

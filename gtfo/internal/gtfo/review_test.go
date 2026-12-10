@@ -21,6 +21,10 @@ func TestACKAdoption(t *testing.T) {
 			t.Errorf("%s/%s: %v %v", c.group, c.kind, got, ok)
 		}
 	}
+	bare := &kindSchema{Spec: schema.Spec, Status: []string{"id"}}
+	if got, ok := ackAdoption(KindRef{Group: "ec2.services.k8s.aws", Kind: "EgressOnlyInternetGateway"}, bare, "n", "x-1"); !ok || got["id"] != "x-1" {
+		t.Errorf("%v %v", got, ok)
+	}
 }
 
 // A part goes to the parent the attribute naming it points at, not to one its
@@ -35,6 +39,13 @@ func TestPartGoesToTheParentItNames(t *testing.T) {
 	part := &TFResource{Type: "aws_iam_role_policy", Attrs: map[string]any{"name": "deploy", "role": "ci"}}
 	if got, link := parentOf(part, "Role", bySource, objs); got != objs[1] || link != "role" {
 		t.Errorf("%v %q", got, link)
+	}
+	// Two that differ, both named "ci": neither.
+	other := role("other")
+	other.Attrs["name"] = "ci"
+	bySource[other.Address] = other
+	if got, _ := parentOf(part, "Role", bySource, append(objs, &Object{Source: other.Address, Kind: "Role"})); got != nil {
+		t.Errorf("%v", got.Source)
 	}
 }
 
