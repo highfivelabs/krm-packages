@@ -59,6 +59,11 @@ func run(out string, paths []string) error {
 			return err
 		}
 	}
+	for _, root := range paths {
+		if err := adoption(set, root); err != nil {
+			return err
+		}
+	}
 	f, err := os.Create(out)
 	if err != nil {
 		return err

@@ -3,27 +3,38 @@
 
 package gtfo
 
-import "testing"
+import (
+	"reflect"
+	"slices"
+	"testing"
+)
 
 func TestACKAdoption(t *testing.T) {
-	schema := &kindSchema{Spec: &Schema{Properties: map[string]*Schema{}}, Status: []string{"natGatewayID", "vpcID"}}
+	attrs := map[string]any{"arn": "arn:aws:iam::1:policy/ci", "allocation_id": "eipalloc-1"}
 	for _, c := range []struct {
-		group, kind, field string
+		group string
+		adopt []string
+		want  map[string]string
 	}{
-		{"ec2.services.k8s.aws", "VPC", "vpcID"},
-		{"ec2.services.k8s.aws", "NATGateway", "natGatewayID"},
-		{"iam.aws.hfl.dev", "AccessKey", "id"},
-		{"iam.cloudcontrol.aws.hfl.dev", "Role", "identifier"},
-		{"ec2.services.k8s.aws", "Unnamed", ""},
+		{"iam.services.k8s.aws", []string{"arn"}, map[string]string{"arn": "arn:aws:iam::1:policy/ci"}},
+		{"iam.services.k8s.aws", []string{"name"}, map[string]string{"name": "n"}},
+		{"ec2.services.k8s.aws", []string{"allocationID"}, map[string]string{"allocationID": "eipalloc-1"}},
+		{"ec2.services.k8s.aws", []string{"vpcID"}, map[string]string{"vpcID": "x-1"}},
+		{"eks.services.k8s.aws", []string{"name", "clusterName"}, nil},
+		{"ec2.services.k8s.aws", nil, nil},
+		{"iam.aws.hfl.dev", nil, map[string]string{"id": "x-1"}},
+		{"iam.cloudcontrol.aws.hfl.dev", nil, map[string]string{"identifier": "x-1"}},
 	} {
-		got, ok := ackAdoption(KindRef{Group: c.group, Kind: c.kind}, schema, "n", "x-1")
-		if (c.field == "") == ok || (ok && got[c.field] != "x-1") {
-			t.Errorf("%s/%s: %v %v", c.group, c.kind, got, ok)
+		got, ok := ackAdoption(KindRef{Group: c.group}, &kindSchema{Adopt: c.adopt}, attrs, "n", "x-1")
+		if ok != (c.want != nil) || (ok && !reflect.DeepEqual(got, c.want)) {
+			t.Errorf("%s %v: %v %v", c.group, c.adopt, got, ok)
 		}
 	}
-	bare := &kindSchema{Spec: schema.Spec, Status: []string{"id"}}
-	if got, ok := ackAdoption(KindRef{Group: "ec2.services.k8s.aws", Kind: "EgressOnlyInternetGateway"}, bare, "n", "x-1"); !ok || got["id"] != "x-1" {
-		t.Errorf("%v %v", got, ok)
+	// What the embedded schemas say, from the controllers' source.
+	for kind, key := range map[string]string{"iam.services.k8s.aws/Policy": "arn", "iam.services.k8s.aws/Role": "name"} {
+		if ks := theSchemas()[kind]; ks == nil || !slices.Equal(ks.Adopt, []string{key}) {
+			t.Errorf("%s: %+v", kind, ks)
+		}
 	}
 }
 
@@ -35,16 +46,24 @@ func TestPartGoesToTheParentItNames(t *testing.T) {
 	}
 	deploy, ci := role("deploy"), role("ci")
 	bySource := map[string]*TFResource{deploy.Address: deploy, ci.Address: ci}
-	objs := []*Object{{Source: deploy.Address, Kind: "Role"}, {Source: ci.Address, Kind: "Role"}}
+	obj := func(source, group string) *Object {
+		return &Object{Source: source, Kind: "Role", Obj: map[string]any{"apiVersion": group + "/v1"}}
+	}
+	ref := KindRef{Group: "iam.services.k8s.aws", Kind: "Role"}
+	objs := []*Object{obj(deploy.Address, ref.Group), obj(ci.Address, ref.Group)}
 	part := &TFResource{Type: "aws_iam_role_policy", Attrs: map[string]any{"name": "deploy", "role": "ci"}}
-	if got, link := parentOf(part, "Role", bySource, objs); got != objs[1] || link != "role" {
+	if got, link := parentOf(part, ref, bySource, objs); got != objs[1] || link != "role" {
 		t.Errorf("%v %q", got, link)
 	}
 	// Two that differ, both named "ci": neither.
 	other := role("other")
 	other.Attrs["name"] = "ci"
 	bySource[other.Address] = other
-	if got, _ := parentOf(part, "Role", bySource, append(objs, &Object{Source: other.Address, Kind: "Role"})); got != nil {
+	if got, _ := parentOf(part, ref, bySource, append(objs, obj(other.Address, ref.Group))); got != nil {
+		t.Errorf("%v", got.Source)
+	}
+	// Another controller's kind of the same name is no parent.
+	if got, _ := parentOf(part, KindRef{Group: "other.services.k8s.aws", Kind: "Role"}, bySource, objs); got != nil {
 		t.Errorf("%v", got.Source)
 	}
 }

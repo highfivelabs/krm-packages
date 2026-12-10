@@ -43,8 +43,8 @@ awk '$1 == "-" && $2 == "commit:" { c = $3 } $1 == "release:" { r = $2 }
   while read -r repo commit release; do
     url="https://github.com/aws-controllers-k8s/$repo.git"
     # A pinned commit its repository no longer holds: the release it was.
-    at "$url" "$commit" helm/crds </dev/null 2>/dev/null ||
-      { rm -rf "$work/src/$repo" && at "$url" "refs/tags/$release" helm/crds </dev/null; }
+    at "$url" "$commit" helm/crds pkg/resource </dev/null 2>/dev/null ||
+      { rm -rf "$work/src/$repo" && at "$url" "refs/tags/$release" helm/crds pkg/resource </dev/null; }
   done
 aso="$(awk '$1 == "nearestRelease:" { print $2; exit }' "$work/src/aso-extensions/docs/coverage/sources.yaml")"
 mkdir -p "$work/src/aso"

@@ -174,8 +174,8 @@ var statefulKinds = map[string]bool{
 }
 
 // holdsData says an object's resource is to be kept unless someone says
-// otherwise. Which AWS and Azure kinds hold data is not classified, and the
-// kinds come from terraform-kinds.json, so every one of theirs is: keeping
+// otherwise. gtfo does not sort AWS and Azure kinds by whether they hold data
+// (they come from terraform-kinds.json), so every one of theirs is: keeping
 // what holds nothing costs a clean-up, deleting what holds data cannot be
 // undone.
 func holdsData(o *Object) bool {

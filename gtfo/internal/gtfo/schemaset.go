@@ -53,6 +53,9 @@ type kindSchema struct {
 	Spec    *Schema `json:"spec,omitempty"`
 	// Status names the fields the cloud reports and nobody sets.
 	Status []string `json:"status,omitempty"`
+	// Adopt is the adoption-fields keys an ACK controller requires of this
+	// kind, read from its source.
+	Adopt []string `json:"adopt,omitempty"`
 }
 
 func gunzip(b []byte, v any) {
@@ -193,4 +196,11 @@ func sortedSchemaKeys(m map[string]*Schema) []string {
 	}
 	slices.Sort(out)
 	return out
+}
+
+// SetAdoption records the adoption-fields keys a kind's controller requires.
+func (s *SchemaSet) SetAdoption(group, kind string, keys []string) {
+	if ks := s.have[group+"/"+kind]; ks != nil {
+		ks.Adopt = keys
+	}
 }

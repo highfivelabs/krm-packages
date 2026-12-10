@@ -11,6 +11,7 @@ package gtfo
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -385,7 +386,7 @@ func byKind(r *TFResource, k *KCC) (objs []*Object, findings []Finding, folded *
 	switch {
 	case isACK(ref.Group):
 		var fields map[string]string
-		if fields, adoptable = ackAdoption(ref, ks, name, id); adoptable {
+		if fields, adoptable = ackAdoption(ref, ks, r.Attrs, name, id); adoptable {
 			b, _ := json.Marshal(fields)
 			ann[AnnACKAdoptionPolicy], ann[AnnACKAdoptionFields] = "adopt", string(b)
 		}
@@ -416,12 +417,12 @@ func byKind(r *TFResource, k *KCC) (objs []*Object, findings []Finding, folded *
 		return nil, nil, &fold{r, refs}, true
 	}
 	switch {
+	case !adoptable:
+		return nil, gapOf(r, "%s: the state does not hold what ACK adopts one by%s", ref.Kind, alsoLeft(t.unmapped)), nil, true
 	case len(missing) > 0:
 		return nil, gapOf(r, "%s: required %s not set from %s", ref.Kind, strings.Join(missing, ", "), left(t.unmapped)), nil, true
 	case len(t.unmapped) > 0:
 		findings = gapOf(r, "%s: not carried: %s", ref.Kind, left(t.unmapped))
-	case !adoptable:
-		return nil, gapOf(r, "%s: gtfo does not know what ACK adopts one by", ref.Kind), nil, true
 	}
 	return []*Object{o}, findings, nil, true
 }
@@ -436,31 +437,57 @@ func left(names []string) string {
 	return strings.Join(names, ", ")
 }
 
-// ackAdoption is the identifier ACK and ack-extensions adopt a resource by:
-// Cloud Control's primary identifier for its kinds, the ID for ack-extensions'
-// others, and for ACK's the name, or the field the kind calls its ID, spelled
-// as the kind spells it (vpcID, natGatewayID).
-func ackAdoption(ref KindRef, ks *kindSchema, name, id string) (map[string]string, bool) {
-	one := func(k, v string) (map[string]string, bool) { return map[string]string{k: v}, v != "" }
+// ackAdoption is what ACK and ack-extensions adopt a resource by: Cloud
+// Control's primary identifier for its kinds, the ID for ack-extensions'
+// others, and for ACK's the keys its controller requires (ks.Adopt): often the
+// name, for some the ARN (an IAM Policy, an SNS Topic) or an ID the kind
+// spells its own way (allocationID).
+func ackAdoption(ref KindRef, ks *kindSchema, attrs map[string]any, name, id string) (map[string]string, bool) {
 	switch {
 	case strings.HasSuffix(ref.Group, ".cloudcontrol.aws.hfl.dev"):
-		return one("identifier", id)
+		return map[string]string{"identifier": id}, id != ""
 	case strings.HasSuffix(ref.Group, ".aws.hfl.dev"):
-		return one("id", id)
-	case ks.Spec.Properties["name"] != nil && name != "":
-		return one("name", name)
+		return map[string]string{"id": id}, id != ""
 	}
-	fields := slices.Concat(ks.Status, sortedKeys(ks.Spec.Properties))
-	for _, f := range fields {
-		if flat(f) == flat(ref.Kind)+"id" {
-			return one(f, id)
+	out := map[string]string{}
+	for _, key := range ks.Adopt {
+		v := ""
+		switch {
+		case key == "name":
+			v = name
+		case key == "arn" || key == "id":
+			v = str(attrs[key])
+		default:
+			v = str(attrs[attrName(key)])
+			// A kind's one identifier that is an ID is the resource's own.
+			if v == "" && len(ks.Adopt) == 1 && strings.HasSuffix(key, "ID") {
+				v = id
+			}
 		}
+		if v == "" && key == "id" {
+			v = id
+		}
+		if v == "" {
+			return nil, false
+		}
+		out[key] = v
 	}
-	// Some call it only "id".
-	if slices.Contains(ks.Status, "id") {
-		return one("id", id)
+	return out, len(out) > 0
+}
+
+var camelBreak = regexp.MustCompile(`([a-z0-9])([A-Z])`)
+
+// attrName is a field's name as Terraform spells it, initialisms whole: allocationID is
+// allocation_id.
+func attrName(s string) string {
+	return strings.ToLower(camelBreak.ReplaceAllString(s, "${1}_${2}"))
+}
+
+func alsoLeft(unmapped []string) string {
+	if len(unmapped) == 0 {
+		return ""
 	}
-	return nil, false
+	return "; also not carried: " + left(unmapped)
 }
 
 // applyFolds merges each fold into the object of the resource it is part of: the
@@ -481,7 +508,7 @@ func applyFolds(k *KCC, folds []*fold, all []*TFResource, objs []*Object) []Find
 			if !ok || ks == nil || ks.Spec == nil {
 				continue
 			}
-			parent, link := parentOf(f.r, ref.Kind, bySource, objs)
+			parent, link := parentOf(f.r, ref, bySource, objs)
 			if parent == nil {
 				why = fmt.Sprintf("it is %s of a %s that gtfo did not make, or that is not in the state", ref.Field, ref.Kind)
 				continue
@@ -527,6 +554,7 @@ func applyFolds(k *KCC, folds []*fold, all []*TFResource, objs []*Object) []Find
 				continue
 			}
 			parent.Obj["spec"].(map[string]any)[path] = value
+			addDeps(parent, f.r.Deps)
 			done = true
 			break
 		}
@@ -540,17 +568,29 @@ func applyFolds(k *KCC, folds []*fold, all []*TFResource, objs []*Object) []Find
 	return out
 }
 
+// addDeps gives an object what a part folded into it depends on.
+func addDeps(o *Object, deps []string) {
+	out := slices.Clone(o.Deps)
+	for _, d := range deps {
+		if d != o.Source && !slices.Contains(out, d) {
+			out = append(out, d)
+		}
+	}
+	o.Deps = out
+}
+
 // parentOf is the object a part belongs to, and the attribute that says so:
 // one named for the parent (role, bucket, vpc_id, network_acl_id,
 // function_name) holding its ID, name or ARN. Two parents that differ by ID or
 // ARN are none; ones that share both cannot be told apart by what a part holds,
 // and the first is taken.
-func parentOf(part *TFResource, kind string, bySource map[string]*TFResource, objs []*Object) (*Object, string) {
+func parentOf(part *TFResource, ref KindRef, bySource map[string]*TFResource, objs []*Object) (*Object, string) {
+	kind := ref.Kind
 	var found *Object
 	link := ""
 	for _, o := range objs {
 		p := bySource[o.Source]
-		if o.Kind != kind || p == nil {
+		if o.Kind != kind || p == nil || !strings.HasPrefix(str(o.Obj["apiVersion"]), ref.Group+"/") {
 			continue
 		}
 		_, parentType, _ := strings.Cut(p.Type, "_")
