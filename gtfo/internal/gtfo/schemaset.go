@@ -86,6 +86,10 @@ var theWritable = sync.OnceValue(func() map[string][]string {
 	return m
 })
 
+// Named says that a type has a "name" a configuration can set, so every
+// state of one holds it.
+func Named(tfType string) bool { return slices.Contains(theWritable()[tfType], "name") }
+
 // computed says that a provider sets an attribute and a configuration cannot.
 func computed(tfType, attr string) bool {
 	writable := theWritable()[tfType]

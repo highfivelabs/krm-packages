@@ -1,13 +1,13 @@
 {
   "corpusSnapshot": "2026-12-09",
-  "headlinePercent": 70.5,
+  "headlinePercent": 70.4,
   "cloudPercent": {
-    "aws": 66.8,
+    "aws": 66.6,
     "azure": 25.9,
     "google": 87.9
   },
   "resources": {
-    "converted": 1375,
+    "converted": 1372,
     "total": 2027
   },
   "examplesPlanned": 133,
@@ -89,7 +89,7 @@
       "examplesNotPlanned": 6,
       "examplesGapFree": 0,
       "examples": 17,
-      "converted": 47,
+      "converted": 43,
       "total": 201
     },
     {
@@ -115,7 +115,7 @@
       "examplesNotPlanned": 4,
       "examplesGapFree": 0,
       "examples": 9,
-      "converted": 180,
+      "converted": 181,
       "total": 241
     },
     {
@@ -497,7 +497,7 @@
       "weight": 663911057,
       "modules": 3,
       "resources": 6,
-      "reason": "SecurityGroup: required description, name not set from ingress_rule_ids, security_group_id",
+      "reason": "SecurityGroup: the state does not hold what ACK adopts one by; also not carried: ingress_rule_ids, security_group_id",
       "kinds": [
         "SecurityGroup (ack)"
       ]
@@ -607,7 +607,7 @@
       "weight": 424327483,
       "modules": 2,
       "resources": 7,
-      "reason": "Queue: gtfo does not know what ACK adopts one by",
+      "reason": "Queue: the state does not hold what ACK adopts one by",
       "kinds": [
         "Queue (ack)"
       ]
@@ -740,7 +740,7 @@
       "weight": 262188133,
       "modules": 1,
       "resources": 2,
-      "reason": "FileSystemPolicy: required policy not set from the resource",
+      "reason": "FileSystemPolicy: the state does not hold what ACK adopts one by",
       "kinds": [
         "FileSystemPolicy (ack-extensions)"
       ]
@@ -883,7 +883,7 @@
       "weight": 241171862,
       "modules": 1,
       "resources": 4,
-      "reason": "CacheSubnetGroup: required cacheSubnetGroupDescription not set from description",
+      "reason": "CacheSubnetGroup: the state does not hold what ACK adopts one by; also not carried: description",
       "kinds": [
         "CacheSubnetGroup (ack)"
       ]
@@ -1004,7 +1004,7 @@
       "weight": 162139350,
       "modules": 1,
       "resources": 23,
-      "reason": "Role: required name not set from the resource",
+      "reason": "Role: the state does not hold what ACK adopts one by",
       "kinds": [
         "Role (ack)"
       ]
@@ -1015,7 +1015,7 @@
       "weight": 162139350,
       "modules": 1,
       "resources": 7,
-      "reason": "LayerVersion: required content, layerName not set from filename",
+      "reason": "LayerVersion: the state does not hold what ACK adopts one by; also not carried: filename",
       "kinds": [
         "LayerVersion (ack)"
       ]
@@ -1037,9 +1037,20 @@
       "weight": 162139350,
       "modules": 1,
       "resources": 6,
-      "reason": "FunctionURLConfig: required authType not set from authorization_type, invoke_mode",
+      "reason": "FunctionURLConfig: the state does not hold what ACK adopts one by; also not carried: authorization_type, invoke_mode",
       "kinds": [
         "FunctionURLConfig (ack)"
+      ]
+    },
+    {
+      "type": "aws_lambda_alias",
+      "provider": "aws",
+      "weight": 162139350,
+      "modules": 1,
+      "resources": 4,
+      "reason": "Alias: the state does not hold what ACK adopts one by",
+      "kinds": [
+        "Alias (ack)"
       ]
     },
     {
@@ -1048,7 +1059,7 @@
       "weight": 162139350,
       "modules": 1,
       "resources": 2,
-      "reason": "Repository: required name not set from the resource",
+      "reason": "Repository: the state does not hold what ACK adopts one by",
       "kinds": [
         "Repository (ack)"
       ]
@@ -1059,7 +1070,7 @@
       "weight": 162139350,
       "modules": 1,
       "resources": 2,
-      "reason": "EventSourceMapping: gtfo does not know what ACK adopts one by",
+      "reason": "EventSourceMapping: the state does not hold what ACK adopts one by",
       "kinds": [
         "EventSourceMapping (ack)"
       ]
@@ -1103,7 +1114,7 @@
       "weight": 160551062,
       "modules": 1,
       "resources": 1,
-      "reason": "SecurityGroupVpcAssociation: not carried: security_group_id",
+      "reason": "SecurityGroupVpcAssociation: the state does not hold what ACK adopts one by; also not carried: security_group_id",
       "kinds": [
         "SecurityGroupVpcAssociation (ack-extensions)"
       ]
@@ -1114,7 +1125,7 @@
       "weight": 93450677,
       "modules": 1,
       "resources": 10,
-      "reason": "DBInstance: required dbInstanceClass not set from cluster_identifier, instance_class",
+      "reason": "DBInstance: the state does not hold what ACK adopts one by; also not carried: cluster_identifier, instance_class",
       "kinds": [
         "DBInstance (ack)"
       ]
@@ -1125,7 +1136,7 @@
       "weight": 93450677,
       "modules": 1,
       "resources": 7,
-      "reason": "DBCluster: required dbClusterIdentifier not set from cluster_identifier",
+      "reason": "DBCluster: the state does not hold what ACK adopts one by; also not carried: cluster_identifier",
       "kinds": [
         "DBCluster (ack)"
       ]
@@ -1164,23 +1175,12 @@
       ]
     },
     {
-      "type": "aws_rds_global_cluster",
-      "provider": "aws",
-      "weight": 93450677,
-      "modules": 1,
-      "resources": 1,
-      "reason": "GlobalCluster: gtfo does not know what ACK adopts one by",
-      "kinds": [
-        "GlobalCluster (ack)"
-      ]
-    },
-    {
       "type": "aws_rds_shard_group",
       "provider": "aws",
       "weight": 93450677,
       "modules": 1,
       "resources": 1,
-      "reason": "DBShardGroup: gtfo does not know what ACK adopts one by",
+      "reason": "DBShardGroup: the state does not hold what ACK adopts one by",
       "kinds": [
         "DBShardGroup (ack-extensions)"
       ]
@@ -1191,7 +1191,7 @@
       "weight": 92583569,
       "modules": 1,
       "resources": 13,
-      "reason": "DBInstance: required dbInstanceClass not set from backup_window, blue_green_update, delete_automated_backups, instance_class, maintenance_window, parameter_group_name and 2 more",
+      "reason": "DBInstance: the state does not hold what ACK adopts one by; also not carried: backup_window, blue_green_update, delete_automated_backups, instance_class, maintenance_window, parameter_group_name and 2 more",
       "kinds": [
         "DBInstance (ack)"
       ]

@@ -459,8 +459,9 @@ func ackAdoption(ref KindRef, ks *kindSchema, attrs map[string]any, name, id str
 			v = str(attrs[key])
 		default:
 			v = str(attrs[attrName(key)])
-			// A kind's one identifier that is an ID is the resource's own.
-			if v == "" && len(ks.Adopt) == 1 && strings.HasSuffix(key, "ID") {
+			// A kind's one identifier that is an ID or a URL (a queue's) is
+			// the resource's own.
+			if v == "" && len(ks.Adopt) == 1 && (strings.HasSuffix(key, "ID") || strings.HasSuffix(key, "URL")) {
 				v = id
 			}
 		}

@@ -24,6 +24,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/highfivelabs/catalog/gtfo/internal/gtfo"
 )
 
 // Ceilings is the newest release of each hashicorp provider a plan may run.
@@ -310,7 +312,14 @@ func written(state []byte) ([]byte, error) {
 			}
 		}
 	})
+	// A name a module builds from a value no plan knows is absent; a state
+	// always holds one, so one stands in.
+	unnamed := 0
 	eachResource(st, func(_, tfType string, attrs map[string]any) {
+		if gtfo.Named(tfType) && (attrs["name"] == nil || attrs["name"] == "") {
+			unnamed++
+			attrs["name"] = fmt.Sprintf("planned-%d", unnamed)
+		}
 		for k, v := range attrs {
 			if !identity(tfType, k) {
 				attrs[k] = unmocked(v, made, named)

@@ -46,6 +46,8 @@ type, so the list is chosen by hand and is apart from the number.
   ([../README.md](../README.md)). For types converted by their kind's schema
   rather than a hand-written mapping, the adoption identity is by convention
   and no live run has checked it.
+- **A name no plan knows** (built from a `random_pet`, say) is stood in for,
+  as every state holds one.
 - **Instances of one type share their mocked ID**, so a part (a bucket's
   versioning, a role's policy) can be counted into another bucket or role of
   the same module than the one it names.

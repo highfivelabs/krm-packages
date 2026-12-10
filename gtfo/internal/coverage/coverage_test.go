@@ -139,6 +139,7 @@ func TestMockedValuesAreDropped(t *testing.T) {
 	}
 	state := []byte(`{"format_version":"1.2","values":{"root_module":{"child_modules":[{"resources":[
 		{"address":"module.m.aws_s3_bucket.b","type":"aws_s3_bucket","values":{"id":"jAxR3MVOsZ0B1","bucket":"logs-eu","acceleration_status":"fJGD6H8mi9Tig","grant":[{"type":"Group","id":"NrZ1Bo"}]}},
+		{"address":"aws_iam_role.r","type":"aws_iam_role","values":{"id":"r1"}},
 		{"address":"module.m.aws_s3_bucket_versioning.v","type":"aws_s3_bucket_versioning","values":{"bucket":"jAxR3MVOsZ0B1","versioning_configuration":[{"status":"Enabled"}]}}]}]}}}`)
 	got, err := written(state)
 	if err != nil {
@@ -150,7 +151,7 @@ func TestMockedValuesAreDropped(t *testing.T) {
 			t.Errorf("%s stayed: %s", gone, s)
 		}
 	}
-	for _, kept := range []string{`"bucket":"logs-eu"`, `"bucket":"jAxR3MVOsZ0B1"`, `"status":"Enabled"`, `"type":"Group"`} {
+	for _, kept := range []string{`"bucket":"logs-eu"`, `"bucket":"jAxR3MVOsZ0B1"`, `"status":"Enabled"`, `"type":"Group"`, `"name":"planned-1"`} {
 		if !strings.Contains(s, kept) {
 			t.Errorf("%s is gone: %s", kept, s)
 		}
