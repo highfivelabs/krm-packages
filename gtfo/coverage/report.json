@@ -1,13 +1,13 @@
 {
   "corpusSnapshot": "2026-12-09",
-  "headlinePercent": 70.4,
+  "headlinePercent": 72.6,
   "cloudPercent": {
-    "aws": 66.6,
+    "aws": 69.5,
     "azure": 25.9,
     "google": 87.9
   },
   "resources": {
-    "converted": 1372,
+    "converted": 1427,
     "total": 2027
   },
   "examplesPlanned": 133,
@@ -37,7 +37,7 @@
       "examplesNotPlanned": 3,
       "examplesGapFree": 0,
       "examples": 12,
-      "converted": 107,
+      "converted": 109,
       "total": 161
     },
     {
@@ -89,7 +89,7 @@
       "examplesNotPlanned": 6,
       "examplesGapFree": 0,
       "examples": 17,
-      "converted": 43,
+      "converted": 96,
       "total": 201
     },
     {
@@ -602,17 +602,6 @@
       ]
     },
     {
-      "type": "aws_sqs_queue",
-      "provider": "aws",
-      "weight": 424327483,
-      "modules": 2,
-      "resources": 7,
-      "reason": "Queue: the state does not hold what ACK adopts one by",
-      "kinds": [
-        "Queue (ack)"
-      ]
-    },
-    {
       "type": "aws_vpc_security_group_egress_rule",
       "provider": "aws",
       "weight": 422739195,
@@ -628,7 +617,7 @@
       "provider": "aws",
       "weight": 403311212,
       "modules": 2,
-      "resources": 29,
+      "resources": 6,
       "reason": "LogGroup: not carried: log_group_class",
       "kinds": [
         "LogGroup (ack)"
@@ -999,17 +988,6 @@
       ]
     },
     {
-      "type": "aws_iam_role",
-      "provider": "aws",
-      "weight": 162139350,
-      "modules": 1,
-      "resources": 23,
-      "reason": "Role: the state does not hold what ACK adopts one by",
-      "kinds": [
-        "Role (ack)"
-      ]
-    },
-    {
       "type": "aws_lambda_layer_version",
       "provider": "aws",
       "weight": 162139350,
@@ -1054,17 +1032,6 @@
       ]
     },
     {
-      "type": "aws_ecr_repository",
-      "provider": "aws",
-      "weight": 162139350,
-      "modules": 1,
-      "resources": 2,
-      "reason": "Repository: the state does not hold what ACK adopts one by",
-      "kinds": [
-        "Repository (ack)"
-      ]
-    },
-    {
       "type": "aws_lambda_event_source_mapping",
       "provider": "aws",
       "weight": 162139350,
@@ -1087,17 +1054,6 @@
       ]
     },
     {
-      "type": "aws_ecr_lifecycle_policy",
-      "provider": "aws",
-      "weight": 162139350,
-      "modules": 1,
-      "resources": 1,
-      "reason": "it is spec.lifecyclePolicy of a Repository that gtfo did not make, or that is not in the state",
-      "kinds": [
-        "Repository spec.lifecyclePolicy (ack)"
-      ]
-    },
-    {
       "type": "aws_ecr_repository_policy",
       "provider": "aws",
       "weight": 162139350,
@@ -1106,6 +1062,17 @@
       "reason": "it is spec.policy of a Repository that gtfo did not make, or that is not in the state",
       "kinds": [
         "Repository spec.policy (ack)"
+      ]
+    },
+    {
+      "type": "aws_sqs_queue",
+      "provider": "aws",
+      "weight": 162139350,
+      "modules": 1,
+      "resources": 1,
+      "reason": "Queue: not carried: max_message_size, message_retention_seconds, visibility_timeout_seconds",
+      "kinds": [
+        "Queue (ack)"
       ]
     },
     {
