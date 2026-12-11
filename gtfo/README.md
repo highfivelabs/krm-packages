@@ -478,6 +478,42 @@ The others are synthetic (`internal/gtfo/testdata/terragrunt/README.md`).
 `TestTerragruntMatchesRenderJSON` checks the static reading against
 `terragrunt render-json`.
 
+## The structure map and the ledger (BND-469)
+
+`gtfo structure --estate DIR --out import/map.yaml` writes how a Terragrunt
+estate becomes Bundt documents, read statically (no cluster, no cloud):
+
+- One Component per Terragrunt unit; its Terraform state is the unit's.
+- One Package per module source (never per resource, never per version; the
+  module's version is provenance in `source`).
+- One StackTemplate and StackInstance per stack: the nearest
+  `terragrunt.stack.hcl`, or for plain roots the first two path segments.
+  The environment is the path's first segment.
+- Each dependency block becomes a `wires` entry (an input that reads another
+  Component's output) or an order-only `dependsOn`. An edge that leaves its
+  StackInstance stays literal and is marked `pinned-external`, since a
+  reference may name only a Component of its own StackTemplate.
+
+The default is written out in full, so an override is a visible difference.
+`overrides:` holds `package` (a Component's Package) and `merge` (Components
+of one stack into the first, every state kept); an override that names
+nothing is a finding and `gtfo structure` exits 1. Run again with
+`--map import/map.yaml` to apply them.
+
+The ledger (`ledger.json`, written by `gtfo state`) has a row for every
+instance of a state: converted (one row may point at several objects, and
+several rows at one), deposed, in-cluster, terraform-only, gap. A composed
+chart's objects carry no Terraform address; the row holds the chart and
+resource ID. It reports four results apart, and `UNKNOWN` never rolls up
+into a pass:
+
+| Result | Says |
+| --- | --- |
+| `accounting` | every instance has a disposition |
+| `mapping` | every state sits in one Component, every destination has one owning Component; one-to-many and many-to-one counted |
+| `state_no_op` | the prepared render preserves the state (`UNKNOWN` until compared) |
+| `live_no_op` | adoption changed nothing in the cloud (`UNKNOWN` here: it needs a cluster) |
+
 ## Tests
 
 - `task gtfo-test`: gofmt, vet and `go test`, including the equivalence

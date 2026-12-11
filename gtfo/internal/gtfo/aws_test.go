@@ -27,8 +27,8 @@ const (
 // estate in the shapes Terraform's aws provider (v6) keeps them: every
 // object adopts (never creates) by its kind's identifier and is retained on
 // delete, and the permission set's attachments are inline.
-func TestAWSOrganizationsAndSSO(t *testing.T) {
-	st := &State{Version: 4, Resources: []StateResource{
+func awsOrgSSOState() *State {
+	return &State{Version: 4, Resources: []StateResource{
 		awsResource("aws_organizations_account", "a", map[string]any{
 			"id": "111111111111", "name": "dev", "email": "dev@example.com", "parent_id": "ou-ab12-cdefgh34",
 			"tags": map[string]any{"env": "dev"}, "tags_all": map[string]any{"env": "dev", "repo": "infra"}, "close_on_deletion": false,
@@ -57,6 +57,10 @@ func TestAWSOrganizationsAndSSO(t *testing.T) {
 			"instance_arn": testInstance, "permission_set_arn": "arn:aws:sso:::permissionSet/ssoins-0000000000000000/ps-other", "managed_policy_arn": "arn:aws:iam::aws:policy/ReadOnlyAccess",
 		}),
 	}}
+}
+
+func TestAWSOrganizationsAndSSO(t *testing.T) {
+	st := awsOrgSSOState()
 	res := ConvertState(st, &KCC{}, Options{})
 
 	kinds := map[string]int{}

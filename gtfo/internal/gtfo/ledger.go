@@ -22,6 +22,19 @@ import (
 // resource ID inside it.
 type Ledger struct {
 	Rows []*LedgerRow `json:"rows"`
+	// Edges are the wiring between Components, from the structure map.
+	Edges []LedgerEdge `json:"edges,omitempty"`
+}
+
+// LedgerEdge is one dependency between Components: wired (a reference
+// inside the StackInstance), ordered, or pinned-external (a literal that
+// leaves the StackInstance, never shown as live wiring).
+type LedgerEdge struct {
+	From   string `json:"from"` // stack/component of the consumer
+	To     string `json:"to"`   // stack/component of the producer
+	Input  string `json:"input,omitempty"`
+	Output string `json:"output,omitempty"`
+	Status string `json:"status"` // wired | ordered | pinned-external
 }
 
 // Dispositions of a ledger row.
@@ -44,7 +57,10 @@ type LedgerRow struct {
 	Mode     string `json:"mode,omitempty"`
 	Provider string `json:"provider,omitempty"`
 	// State names the state the instance was read from.
-	State       string         `json:"state,omitempty"`
+	State string `json:"state,omitempty"`
+	// Stack and Component are the structure map's owner of the state.
+	Stack       string         `json:"stack,omitempty"`
+	Component   string         `json:"component,omitempty"`
 	Disposition string         `json:"disposition"`
 	Reason      string         `json:"reason,omitempty"`
 	To          []LedgerTarget `json:"to,omitempty"`
@@ -71,6 +87,12 @@ func BuildLedger(st *State, res *Result, state string) *Ledger {
 	for _, f := range res.Findings {
 		finds[f.Source] = append(finds[f.Source], f)
 	}
+	foldedInto := map[string]*Object{}
+	for _, o := range res.Objects {
+		for _, a := range o.Folded {
+			foldedInto[a] = o
+		}
+	}
 	l := &Ledger{}
 	for _, r := range st.Resources {
 		for _, in := range r.Instances {
@@ -79,6 +101,13 @@ func BuildLedger(st *State, res *Result, state string) *Ledger {
 			case in.Deposed != "":
 				row.Disposition = DispDeposed
 				row.Reason = "create_before_destroy replaced it; the next apply destroys it, so it is not adopted"
+			case foldedInto[row.Address] != nil:
+				// Several resources, one object: the part is carried in
+				// the object it folded into.
+				o := foldedInto[row.Address]
+				row.Disposition = DispConverted
+				row.Reason = "folded into " + o.Kind + " " + o.Name()
+				row.To = append(row.To, LedgerTarget{Kind: o.Kind, Name: o.Name()})
 			case len(objs[row.Address]) > 0:
 				row.Disposition = DispConverted
 				for _, o := range objs[row.Address] {
@@ -170,7 +199,13 @@ func (l *Ledger) Dispositions() []string {
 
 // WriteLedger writes the ledger as ledger.json under dir.
 func WriteLedger(dir string, l *Ledger) error {
-	b, err := json.MarshalIndent(l, "", "  ")
+	out := struct {
+		*Ledger
+		Verdicts Verdicts `json:"verdicts"`
+		Overall  string   `json:"overall"`
+	}{Ledger: l, Verdicts: l.Check(nil)}
+	out.Overall = out.Verdicts.Overall()
+	b, err := json.MarshalIndent(out, "", "  ")
 	if err != nil {
 		return err
 	}

@@ -42,17 +42,22 @@ type awsContext struct {
 	managedPolicies  map[string][]string
 	inlinePolicy     map[string]string
 	customerPolicies map[string][]any
-	// permissionSets are the permission set ARNs converted from this state.
-	permissionSets map[string]bool
+	// permissionSets are the permission set ARNs converted from this state,
+	// each with the address of the resource it came from.
+	permissionSets map[string]string
+	// folded are the attachments folded into each permission set, by its
+	// address; ConvertState puts them on the PermissionSet's object, so the
+	// ledger keeps each attachment pointing at it.
+	folded map[string][]string
 }
 
 func newAWSContext(rs []*TFResource) *awsContext {
-	c := &awsContext{managedPolicies: map[string][]string{}, inlinePolicy: map[string]string{}, customerPolicies: map[string][]any{}, permissionSets: map[string]bool{}}
+	c := &awsContext{managedPolicies: map[string][]string{}, inlinePolicy: map[string]string{}, customerPolicies: map[string][]any{}, permissionSets: map[string]string{}, folded: map[string][]string{}}
 	for _, r := range rs {
 		ps := str(r.Attrs["permission_set_arn"])
 		switch r.Type {
 		case "aws_ssoadmin_permission_set":
-			c.permissionSets[str(r.Attrs["arn"])] = true
+			c.permissionSets[str(r.Attrs["arn"])] = r.Address
 		case "aws_ssoadmin_managed_policy_attachment":
 			c.managedPolicies[ps] = append(c.managedPolicies[ps], str(r.Attrs["managed_policy_arn"]))
 		case "aws_ssoadmin_permission_set_inline_policy":
@@ -253,7 +258,8 @@ func convertAWSPermissionSet(r *TFResource, c *awsContext) ([]*Object, []Finding
 func foldIntoPermissionSet(field string) awsConverter {
 	return func(r *TFResource, c *awsContext) ([]*Object, []Finding) {
 		ps := str(r.Attrs["permission_set_arn"])
-		if c.permissionSets[ps] {
+		if addr, ok := c.permissionSets[ps]; ok {
+			c.folded[addr] = append(c.folded[addr], r.Address)
 			return nil, nil
 		}
 		return nil, []Finding{{r.Address, r.Type, "gap", "attached to a permission set outside this state (" + ps + "): add it to that PermissionSet's " + field}}
