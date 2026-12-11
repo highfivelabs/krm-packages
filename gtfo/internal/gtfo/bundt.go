@@ -68,6 +68,10 @@ type Bundle struct {
 	// that does not have them yet.
 	Prereqs []map[string]any
 	Notes   []string
+	// Blocked says what stops the bundle from being planned: a cycle between
+	// Components that cannot merge. Bundt blocks a cycle (plans.md), so the
+	// converter says so and keeps every dependsOn.
+	Blocked []string
 	// Graduation is the check of each call against its chart, when made.
 	Graduation *Graduation
 }
@@ -121,15 +125,87 @@ func Group(objs []*Object, opt BundtOptions) *Bundle {
 		sort.Strings(c.DependsOn)
 		b.Components = append(b.Components, c)
 	}
-	if cyc := cycle(b.Components); len(cyc) > 0 {
-		b.Notes = append(b.Notes, fmt.Sprintf("the components %s depend on each other in a cycle through Terraform's resource-level dependencies; their dependsOn was dropped (Bundt blocks a cycle, templates.md R22), and Config Connector orders them by reference instead", strings.Join(cyc, ", ")))
-		for _, c := range b.Components {
-			c.DependsOn = nil
-		}
-	}
+	b.resolveCycles(opt)
 	b.Graduation = opt.Graduation
 	b.build(opt)
 	return b
+}
+
+// resolveCycles repairs a cycle between Components. A Terraform resource
+// graph has none, so a cycle comes from grouping resources by call (A1 to B1
+// to A2): the Components in it merge into one, named for its parts, which
+// keeps every object and every other Component's order. A Component that
+// graduates to a catalog chart cannot merge into another (its chart is its
+// own), so a cycle through one blocks, with every dependsOn left in place.
+func (b *Bundle) resolveCycles(opt BundtOptions) {
+	graduates := func(name string) bool {
+		if opt.Graduation == nil {
+			return false
+		}
+		g := opt.Graduation.Calls[name]
+		return g != nil && g.OK()
+	}
+	for {
+		cyc := cycle(b.Components)
+		if len(cyc) == 0 {
+			return
+		}
+		for _, n := range cyc {
+			if graduates(n) {
+				b.Blocked = append(b.Blocked, fmt.Sprintf("the components %s depend on each other in a cycle, and %s graduates to a catalog chart, so they cannot merge; Bundt blocks a cycle (plans.md), so split the module call or ungraduate it", strings.Join(cyc, ", "), n))
+				b.Notes = append(b.Notes, "blocked: "+b.Blocked[len(b.Blocked)-1])
+				return
+			}
+		}
+		in := map[string]bool{}
+		for _, n := range cyc {
+			in[n] = true
+		}
+		merged := &Component{Name: fitName(strings.Join(cyc, "-"), "")}
+		merged.Package = fitName(sanitize(opt.Name+"-"+merged.Name), "")
+		deps := map[string]bool{}
+		var out []*Component
+		placed := false
+		for _, c := range b.Components {
+			if !in[c.Name] {
+				out = append(out, c)
+				continue
+			}
+			merged.Objects = append(merged.Objects, c.Objects...)
+			for _, d := range c.DependsOn {
+				if !in[d] {
+					deps[d] = true
+				}
+			}
+			if !placed {
+				out = append(out, merged)
+				placed = true
+			}
+		}
+		for _, c := range out {
+			if c == merged {
+				continue
+			}
+			set := map[string]bool{}
+			for _, d := range c.DependsOn {
+				if in[d] {
+					d = merged.Name
+				}
+				set[d] = true
+			}
+			c.DependsOn = c.DependsOn[:0]
+			for d := range set {
+				c.DependsOn = append(c.DependsOn, d)
+			}
+			sort.Strings(c.DependsOn)
+		}
+		for d := range deps {
+			merged.DependsOn = append(merged.DependsOn, d)
+		}
+		sort.Strings(merged.DependsOn)
+		b.Components = out
+		b.Notes = append(b.Notes, fmt.Sprintf("the components %s depended on each other in a cycle through Terraform's resource-level dependencies; they merged into %s, which keeps every object and every other component's order (Bundt blocks a cycle, plans.md)", strings.Join(cyc, ", "), merged.Name))
+	}
 }
 
 func componentName(call string) string {
@@ -323,9 +399,9 @@ func (b *Bundle) build(opt BundtOptions) {
 		}
 	}
 	env := map[string]any{
-		"cluster":    opt.Target,
-		"namespaces": []any{opt.Namespace},
-		"providers":  pins,
+		// spec.clusters is the only form (environments.md R27).
+		"clusters":  map[string]any{opt.Target: map[string]any{"namespaces": []any{opt.Namespace}}},
+		"providers": pins,
 	}
 	if project != "" {
 		env["cloud"] = map[string]any{"gcp": map[string]any{"project": project}}

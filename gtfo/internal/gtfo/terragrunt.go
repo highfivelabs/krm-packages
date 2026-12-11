@@ -5,6 +5,7 @@ package gtfo
 
 import (
 	"fmt"
+	"github.com/hashicorp/hcl/v2/ext/tryfunc"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -244,6 +245,10 @@ func (r *tgReader) readUnit(estate, config string) (*TGUnit, error) {
 		u.Label = sanitize(filepath.Base(dir))
 	}
 	s := &tgScope{r: r, unitDir: dir, file: f, includes: map[string]string{}, findings: &u.Findings, where: rel, vars: map[string]cty.Value{}}
+	values := s.readValues()
+	if values != cty.NilVal {
+		s.vars["values"] = values
+	}
 
 	// Includes first: their paths take functions only.
 	type inc struct {
@@ -303,6 +308,9 @@ func (r *tgReader) readUnit(estate, config string) (*TGUnit, error) {
 			continue
 		}
 		ps := &tgScope{r: r, unitDir: dir, file: pf, includes: s.includes, parent: i.label, findings: &u.Findings, where: rel, vars: map[string]cty.Value{}}
+		if values != cty.NilVal {
+			ps.vars["values"] = values
+		}
 		for _, b := range pf.body.Blocks {
 			if b.Type == "include" {
 				ps.note("unevaluated", "include", "%s includes another file; Terragrunt reads one level of include, so gtfo does not follow it", ps.fileRel())
@@ -346,8 +354,12 @@ func (r *tgReader) readUnit(estate, config string) (*TGUnit, error) {
 			case b.Type == "dependencies":
 				if a := b.Body.Attributes["paths"]; a != nil {
 					v, d := a.Expr.Value(sc.ctx())
-					if d.HasErrors() || !(v.Type().IsTupleType() || v.Type().IsListType()) {
-						sc.note("unevaluated", "dependencies", "dependencies.paths `%s` does not evaluate statically: %s", sc.file.text(a.Expr.Range()), firstDiag(d))
+					if d.HasErrors() || !v.IsWhollyKnown() || v.IsNull() || !(v.Type().IsTupleType() || v.Type().IsListType()) {
+						why := firstDiag(d)
+						if why == "" {
+							why = "the value is not known until a dependency's output is"
+						}
+						sc.note("unevaluated", "dependencies", "dependencies.paths `%s` does not evaluate statically: %s", sc.file.text(a.Expr.Range()), why)
 						continue
 					}
 					for it := v.ElementIterator(); it.Next(); {
@@ -412,6 +424,32 @@ func (s *tgScope) exposed() cty.Value {
 		if v, d := a.Expr.Value(s.ctx()); !d.HasErrors() {
 			m["inputs"] = v
 		}
+	}
+	return cty.ObjectVal(m)
+}
+
+// readValues reads terragrunt.values.hcl beside the unit: what `terragrunt
+// stack generate` writes from a stack's unit block, and what values.* in the
+// unit reads. Its attributes are plain data (no functions, no variables).
+// NilVal when the file is absent; a file that cannot be read is a finding.
+func (s *tgScope) readValues() cty.Value {
+	p := filepath.Join(s.unitDir, "terragrunt.values.hcl")
+	if _, err := os.Stat(p); err != nil {
+		return cty.NilVal
+	}
+	f, err := parseTG(p)
+	if err != nil {
+		s.note("unevaluated", "values", "terragrunt.values.hcl: %v; values.* is left unset", err)
+		return cty.NilVal
+	}
+	m := map[string]cty.Value{}
+	for _, n := range sortedAttrNames(f.body.Attributes) {
+		v, d := f.body.Attributes[n].Expr.Value(&hcl.EvalContext{Functions: s.functions()})
+		if d.HasErrors() {
+			s.note("unevaluated", "values", "terragrunt.values.hcl: %s: %s", n, firstDiag(d))
+			continue
+		}
+		m[n] = v
 	}
 	return cty.ObjectVal(m)
 }
@@ -1210,8 +1248,8 @@ var tfFuncs = map[string]function.Function{
 	"values": stdlib.ValuesFunc, "zipmap": stdlib.ZipmapFunc, "chunklist": stdlib.ChunklistFunc,
 	"formatdate": stdlib.FormatDateFunc, "csvdecode": stdlib.CSVDecodeFunc,
 	"yamldecode": ctyyaml.YAMLDecodeFunc, "yamlencode": ctyyaml.YAMLEncodeFunc,
-	"can":       canFunc,
-	"try":       tryFunc,
+	"can":       tryfunc.CanFunc,
+	"try":       tryfunc.TryFunc,
 	"timestamp": staticFail("timestamp", "is the time Terraform runs"),
 	"uuid":      staticFail("uuid", "is random"),
 }
@@ -1225,31 +1263,6 @@ func staticFail(name, why string) function.Function {
 		},
 	})
 }
-
-// can and try evaluate eagerly here: HCL has already evaluated their
-// arguments, so a failing argument fails the whole expression, and the
-// finding names it. That never guesses, at the cost of reporting an
-// expression Terraform would have recovered from.
-var canFunc = function.New(&function.Spec{
-	Params: []function.Parameter{{Name: "expression", Type: cty.DynamicPseudoType, AllowNull: true}},
-	Type:   function.StaticReturnType(cty.Bool),
-	Impl: func([]cty.Value, cty.Type) (cty.Value, error) {
-		return cty.True, nil
-	},
-})
-
-var tryFunc = function.New(&function.Spec{
-	VarParam: &function.Parameter{Name: "expressions", Type: cty.DynamicPseudoType, AllowNull: true},
-	Type: func(args []cty.Value) (cty.Type, error) {
-		if len(args) == 0 {
-			return cty.NilType, fmt.Errorf("try needs an argument")
-		}
-		return args[0].Type(), nil
-	},
-	Impl: func(args []cty.Value, _ cty.Type) (cty.Value, error) {
-		return args[0], nil
-	},
-})
 
 func firstDiag(d hcl.Diagnostics) string {
 	for _, x := range d {
