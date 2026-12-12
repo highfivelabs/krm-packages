@@ -516,6 +516,9 @@ estate becomes Bundt documents, read statically (no cluster, no cloud):
   Component's output) or an order-only `dependsOn`. An edge that leaves its
   StackInstance stays literal and is marked `pinned-external`, since a
   reference may name only a Component of its own StackTemplate.
+- Two units of one stack whose names sanitize alike get numbered names
+  (`net-a`, `net-a-2`). A merge keeps each merged Component's Package and
+  Source under `merged`.
 
 The default is written out in full, so an override is a visible difference.
 `overrides:` holds `package` (a Component's Package) and `merge` (Components
@@ -523,7 +526,14 @@ of one stack into the first, every state kept); an override that names
 nothing is a finding and `gtfo structure` exits 1. Run again with
 `--map import/map.yaml` to apply them.
 
-The ledger (`ledger.json`, written by `gtfo state`) has a row for every
+`gtfo ledger --kcc DIR --map import/map.yaml --states DIR [--charts DIR]
+--out DIR` writes the estate's ledger: every unit's state, its rows keyed by
+unit path and owned by the map's Component, and, with `--charts`, each
+object's chart and resource ID. A unit with no state keeps `accounting`
+`UNKNOWN`; an object its Package's chart does not hold fails `mapping`. A
+destination is keyed by stack, project, kind and name.
+
+The ledger (`ledger.json`, written by `gtfo state` and `gtfo ledger`) has a row for every
 instance of a state: converted (one row may point at several objects, and
 several rows at one), deposed, in-cluster, terraform-only, gap. A composed
 chart's objects carry no Terraform address; the row holds the chart and

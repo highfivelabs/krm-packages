@@ -43,6 +43,8 @@ func main() {
 		if bad, err = cmdUnits(os.Args[2:]); err == nil && bad > 0 {
 			os.Exit(1)
 		}
+	case "ledger":
+		err = cmdLedger(os.Args[2:])
 	case "krm":
 		err = cmdKRM(os.Args[2:])
 	case "names":
@@ -89,6 +91,8 @@ func usage() {
   gtfo compare A.yaml B.yaml      (exit 1 when they differ)
   gtfo units --kcc DIR --estate DIR --map FILE [--states DIR] [--state UNIT=FILE] [--source-map URL=DIR] [--getenv NAME=VALUE] [--version V] --out DIR
                      (one chart per Package of the map, proved against each unit's state: values from the module's variables, secrets as references, the module's outputs)
+  gtfo ledger --kcc DIR --map FILE [--states DIR] [--state UNIT=FILE] [--charts DIR] --out DIR
+                     (the estate's ledger: every instance of every unit's state, its Component in the map, and its place in the Package's chart)
   gtfo compose --kcc DIR --state FILE --out DIR [--single NAME] [--call C]... [--prefix P --env E --code-name M --version V]
   gtfo compose --kcc DIR (--fleet MANIFEST | --state FILE --state FILE...) --out DIR [--provider-schema FILE]... [--min-instances N] [--single NAME] [--call C]...
   gtfo compose --kcc DIR [--fleet MANIFEST | --state FILE...] --source MODULE_DIR --out DIR   (the module's source as evidence; with no states, from the source alone)
@@ -709,4 +713,65 @@ func cmdUnits(args []string) (int, error) {
 		fmt.Println("note: " + n)
 	}
 	return bad, nil
+}
+
+// cmdLedger writes the estate's ledger from the structure map.
+func cmdLedger(args []string) error {
+	fs := flag.NewFlagSet("ledger", flag.ExitOnError)
+	var kccDir, mapPath, charts, out string
+	var states, crds multiFlag
+	var opt gtfo.EstateLedgerOptions
+	fs.StringVar(&kccDir, "kcc", "", "a Config Connector checkout (config/crds/resources and config/servicemappings)")
+	fs.Var(&crds, "crds", "a directory of config-connector-extensions CRDs (repeatable)")
+	fs.StringVar(&mapPath, "map", "", "the structure map (gtfo structure)")
+	fs.StringVar(&opt.StateDir, "states", "", "a directory holding each unit's state as <unit path>/terraform.tfstate")
+	fs.Var(&states, "state", "UNIT=FILE: one unit's state (repeatable)")
+	fs.StringVar(&charts, "charts", "", "the composed charts' directory (*/chartspec.yaml); a chart is named for its Package")
+	fs.StringVar(&out, "out", "", "where ledger.json is written")
+	_ = fs.Parse(args)
+	if kccDir == "" || mapPath == "" || out == "" {
+		return fmt.Errorf("--kcc, --map and --out are required")
+	}
+	opt.States = map[string]string{}
+	for _, s := range states {
+		u, p, ok := strings.Cut(s, "=")
+		if !ok {
+			return fmt.Errorf("%q: want UNIT=FILE", s)
+		}
+		opt.States[u] = p
+	}
+	k, err := loadKCC(kccDir, crds)
+	if err != nil {
+		return err
+	}
+	m, err := gtfo.ReadMap(mapPath)
+	if err != nil {
+		return err
+	}
+	if charts != "" {
+		if opt.Charts, err = gtfo.ReadChartSpecs(charts); err != nil {
+			return err
+		}
+	}
+	l, err := gtfo.BuildEstateLedger(m, k, opt)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(out, 0o755); err != nil {
+		return err
+	}
+	if err := gtfo.WriteLedger(out, l); err != nil {
+		return err
+	}
+	v := l.Check(nil)
+	fmt.Printf("%s: %d rows; accounting %s, mapping %s, state_no_op %s, live_no_op %s\n", filepath.Join(out, "ledger.json"), len(l.Rows), v.Accounting.Status, v.Mapping.Status, v.StateNoOp.Status, v.LiveNoOp.Status)
+	for _, x := range []gtfo.Verdict{v.Accounting, v.Mapping} {
+		if x.Reason != "" {
+			fmt.Println("  " + x.Reason)
+		}
+	}
+	if v.Accounting.Status == gtfo.Fail || v.Mapping.Status == gtfo.Fail {
+		return errBlocked
+	}
+	return nil
 }
