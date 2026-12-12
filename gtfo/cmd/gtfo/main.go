@@ -15,8 +15,10 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -56,6 +58,9 @@ func main() {
 		}
 	default:
 		usage()
+	}
+	if errors.Is(err, errBlocked) {
+		os.Exit(1)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "gtfo:", err)
@@ -305,12 +310,17 @@ func findCatalog() string {
 	}
 }
 
-func summarize(res *gtfo.Result, b *gtfo.Bundle) error {
+// errBlocked says the bundle cannot be planned; main exits 1 for it.
+var errBlocked = errors.New("blocked")
+
+func summarize(res *gtfo.Result, b *gtfo.Bundle) error { return summarizeTo(os.Stdout, res, b) }
+
+func summarizeTo(w io.Writer, res *gtfo.Result, b *gtfo.Bundle) error {
 	counts := map[string]int{}
 	for _, f := range res.Findings {
 		counts[f.Class]++
 	}
-	fmt.Printf("%d objects, %d components", len(res.Objects), len(b.Components))
+	fmt.Fprintf(w, "%d objects, %d components", len(res.Objects), len(b.Components))
 	if b.Graduation != nil {
 		grad := 0
 		for _, c := range b.Components {
@@ -318,14 +328,20 @@ func summarize(res *gtfo.Result, b *gtfo.Bundle) error {
 				grad++
 			}
 		}
-		fmt.Printf(" (%d graduated to catalog charts)", grad)
+		fmt.Fprintf(w, " (%d graduated to catalog charts)", grad)
 	}
 	for _, c := range []string{"refused", "gap", "in-cluster", "terraform-only", "unevaluated", "unmapped", "note"} {
 		if counts[c] > 0 {
-			fmt.Printf(", %d %s", counts[c], c)
+			fmt.Fprintf(w, ", %d %s", counts[c], c)
 		}
 	}
-	fmt.Println()
+	fmt.Fprintln(w)
+	for _, s := range b.Blocked {
+		fmt.Fprintln(w, "blocked: "+s)
+	}
+	if len(b.Blocked) > 0 {
+		return errBlocked
+	}
 	return nil
 }
 

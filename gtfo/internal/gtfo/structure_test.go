@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"sigs.k8s.io/yaml"
 )
 
 func tfInfraTree(t *testing.T) string {
@@ -214,5 +216,49 @@ func TestStructureOverrides(t *testing.T) {
 	}
 	if len(m.Findings) != 1 || !strings.Contains(m.Findings[0].Reason, "nope") {
 		t.Errorf("findings %+v", m.Findings)
+	}
+}
+
+// A merge override that would make a dependency cycle (X depends on B, A
+// depends on X, merge B into A) is refused with a finding and leaves the
+// map as it was.
+func TestStructureMergeRefusesCycle(t *testing.T) {
+	m := &StructureMap{Stacks: []*MapStack{{Name: "s", Components: []*MapComponent{
+		{Name: "a", Units: []string{"a"}, DependsOn: []string{"x"}},
+		{Name: "b", Units: []string{"b"}},
+		{Name: "x", Units: []string{"x"}, DependsOn: []string{"b"}},
+	}}}, Overrides: []MapOverride{{Merge: &MergeOverride{Into: "a", Components: []string{"b"}}}}}
+	m.Apply()
+	if len(m.Stacks[0].Components) != 3 {
+		t.Fatalf("the refused merge changed the map: %d components", len(m.Stacks[0].Components))
+	}
+	if len(m.Findings) != 1 || !strings.Contains(m.Findings[0].Reason, "cycle") || !strings.Contains(m.Findings[0].Reason, "a") {
+		t.Fatalf("findings %+v, want one naming the cycle", m.Findings)
+	}
+	if _, c := m.Component("b"); c == nil || c.Name != "b" {
+		t.Errorf("b is gone: %+v", c)
+	}
+}
+
+// A package override with a version keeps the version.
+func TestStructurePackageOverrideKeepsVersion(t *testing.T) {
+	root, units := miniEstate(t)
+	m, _ := Structure("mini", units, root)
+	p := &PackageOverride{Component: "projects-p"}
+	p.Use.Name = "project-v2"
+	p.Use.Version = "1.4.0"
+	m.Overrides = []MapOverride{{Package: p}}
+	m.Apply()
+	_, c := m.Component("dev/gcp/projects/p")
+	if c.Package != "project-v2" || c.PackageVersion != "1.4.0" {
+		t.Errorf("package %q version %q, want project-v2 1.4.0", c.Package, c.PackageVersion)
+	}
+	b, _ := m.Encode()
+	var back StructureMap
+	if err := yaml.UnmarshalStrict(b, &back); err != nil {
+		t.Fatal(err)
+	}
+	if _, c := back.Component("dev/gcp/projects/p"); c.PackageVersion != "1.4.0" {
+		t.Errorf("the version did not survive the round trip: %q", c.PackageVersion)
 	}
 }

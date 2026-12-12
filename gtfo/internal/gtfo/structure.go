@@ -4,6 +4,7 @@
 package gtfo
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -56,6 +57,8 @@ type MapComponent struct {
 	// it is split by an override; a merge puts several in one.
 	Units   []string `json:"units"`
 	Package string   `json:"package"`
+	// PackageVersion is the catalog chart version a package override pins.
+	PackageVersion string `json:"packageVersion,omitempty"`
 	// Source is the module the unit runs, as written; its version is
 	// provenance, never the Package's version.
 	Source string `json:"source,omitempty"`
@@ -382,12 +385,14 @@ func (m *StructureMap) Apply() {
 				continue
 			}
 			c.Package = o.Package.Use.Name
+			c.PackageVersion = o.Package.Use.Version
 		case o.Merge != nil:
 			st, into := find(o.Merge.Into)
 			if into == nil {
 				m.Findings = append(m.Findings, StructureFinding{src, "override", "merge: no component " + o.Merge.Into})
 				continue
 			}
+			snap, _ := json.Marshal(m.Stacks)
 			for _, n := range o.Merge.Components {
 				st2, c := find(n)
 				if c == nil || st2 != st || c == into {
@@ -395,6 +400,13 @@ func (m *StructureMap) Apply() {
 					continue
 				}
 				m.mergeInto(st, into, c)
+			}
+			if cyc := componentCycle(st); len(cyc) > 0 {
+				var prev []*MapStack
+				if json.Unmarshal(snap, &prev) == nil {
+					m.Stacks = prev
+				}
+				m.Findings = append(m.Findings, StructureFinding{src, "override", fmt.Sprintf("merge into %s refused: it makes a dependency cycle among %s in stack %s, and Bundt blocks a cycle; merge the whole cycle or none of it", o.Merge.Into, strings.Join(cyc, ", "), st.Name)})
 			}
 		default:
 			m.Findings = append(m.Findings, StructureFinding{src, "override", "an override sets package or merge; others (split, move) are not applied yet"})
@@ -492,4 +504,49 @@ func (m *StructureMap) Counts() (components, packages, external int) {
 		}
 	}
 	return components, len(pk), external
+}
+
+// componentCycle returns the sorted names of one dependency cycle among a
+// stack's Components (dependsOn and wires both count), or nil.
+func componentCycle(st *MapStack) []string {
+	deps := map[string][]string{}
+	for _, c := range st.Components {
+		deps[c.Name] = append(deps[c.Name], c.DependsOn...)
+		for _, w := range c.Wires {
+			deps[c.Name] = append(deps[c.Name], w.Component)
+		}
+	}
+	state := map[string]int{}
+	var stack, found []string
+	var visit func(string) bool
+	visit = func(n string) bool {
+		state[n] = 1
+		stack = append(stack, n)
+		for _, d := range deps[n] {
+			if _, in := deps[d]; !in {
+				continue
+			}
+			if state[d] == 1 {
+				for i, s := range stack {
+					if s == d {
+						found = append([]string(nil), stack[i:]...)
+					}
+				}
+				return true
+			}
+			if state[d] == 0 && visit(d) {
+				return true
+			}
+		}
+		stack = stack[:len(stack)-1]
+		state[n] = 2
+		return false
+	}
+	for _, c := range st.Components {
+		if state[c.Name] == 0 && visit(c.Name) {
+			sort.Strings(found)
+			return found
+		}
+	}
+	return nil
 }
