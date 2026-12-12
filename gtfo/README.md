@@ -501,6 +501,20 @@ nothing is fetched. Without it the values follow the states alone.
   `unknown`. One that differs is not declared. Templates, functions, locals,
   loops and sensitive outputs are not declared, each with a finding.
 
+### Wiring and literals
+
+`gtfo units` also writes `bundt/<stack>.yaml`: a StackTemplate per stack,
+whose component inputs read the outputs of the Components they depend on,
+and a StackInstance that lays each state's literal values over them, so the
+first plan renders every Component. `bundt/wiring/<stack>.yaml` is that
+StackInstance without the literals on the wired inputs: plan it after the
+adoption. An input is wired only when it is exactly one dependency output,
+the producer's Package declares it, and the producer's state shows the value
+the consumer's state holds. `wiring.json` gives each edge as `captured`,
+`literal` (with why) or `pinned-external` (it leaves the StackInstance; the
+StackInstance is annotated with it). The Environments, Teams and Clusters
+the documents name are not written here.
+
 ## The structure map and the ledger (BND-469)
 
 `gtfo structure --estate DIR --out import/map.yaml` writes how a Terragrunt

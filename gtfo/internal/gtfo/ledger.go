@@ -33,15 +33,16 @@ type Ledger struct {
 	Unplaced []string `json:"unplaced,omitempty"`
 }
 
-// LedgerEdge is one dependency between Components: wired (a reference
-// inside the StackInstance), ordered, or pinned-external (a literal that
+// LedgerEdge is one dependency between Components: referenced (an input
+// reads the producer's output; wiring.json says whether it is wired or stays
+// literal), ordered, or pinned-external (a literal that
 // leaves the StackInstance, never shown as live wiring).
 type LedgerEdge struct {
 	From   string `json:"from"` // stack/component of the consumer
 	To     string `json:"to"`   // stack/component of the producer
 	Input  string `json:"input,omitempty"`
 	Output string `json:"output,omitempty"`
-	Status string `json:"status"` // wired | ordered | pinned-external
+	Status string `json:"status"` // referenced | ordered | pinned-external
 }
 
 // Dispositions of a ledger row.
