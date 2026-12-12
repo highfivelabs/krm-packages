@@ -391,6 +391,15 @@ module with its own state.
   --states pulled-states --out out --name prod --team platform --env prod
 ```
 
+A unit that `terragrunt stack generate` wrote has a `terragrunt.values.hcl`
+beside it; its attributes are `values.*` in the unit and in what it
+includes (tf-infra's dependency paths read it). `try` and `can` recover from
+a missing attribute as Terraform does. A dependency cycle between Components
+(resource-level dependencies that go A1 to B1 to A2) merges them into one,
+named for its parts, and keeps every `dependsOn`; a cycle through a
+Component that graduates to a catalog chart blocks, with a finding. The
+Environment uses `spec.clusters`, the one form Bundt's spec accepts.
+
 **Nothing runs.** Neither Terragrunt nor Terraform: each file is parsed
 with HCL and evaluated with the functions that need only the files.
 

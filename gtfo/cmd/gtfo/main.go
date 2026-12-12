@@ -181,6 +181,9 @@ func cmdState(args []string) error {
 	if err := gtfo.Write(b.out, res, bundle, hdr); err != nil {
 		return err
 	}
+	if err := gtfo.WriteLedger(b.out, gtfo.BuildLedger(st, res, filepath.Base(statePath))); err != nil {
+		return err
+	}
 	return summarize(res, bundle)
 }
 
