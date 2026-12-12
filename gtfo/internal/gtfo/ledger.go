@@ -5,9 +5,11 @@ package gtfo
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 )
 
 // The ledger says where every Terraform instance in a state went. One row
@@ -24,6 +26,11 @@ type Ledger struct {
 	Rows []*LedgerRow `json:"rows"`
 	// Edges are the wiring between Components, from the structure map.
 	Edges []LedgerEdge `json:"edges,omitempty"`
+	// Missing are the map's units whose state was not read: their
+	// instances are not on the ledger, so accounting cannot pass.
+	Missing []string `json:"missing,omitempty"`
+	// Unplaced are converted objects their unit's chart does not hold.
+	Unplaced []string `json:"unplaced,omitempty"`
 }
 
 // LedgerEdge is one dependency between Components: wired (a reference
@@ -70,6 +77,8 @@ type LedgerRow struct {
 type LedgerTarget struct {
 	Kind string `json:"kind"`
 	Name string `json:"name"`
+	// Scope is the project the object is in, when it names one.
+	Scope string `json:"scope,omitempty"`
 	// Chart and ID say where the object sits in a composed chart.
 	Chart string `json:"chart,omitempty"`
 	ID    string `json:"id,omitempty"`
@@ -107,11 +116,11 @@ func BuildLedger(st *State, res *Result, state string) *Ledger {
 				o := foldedInto[row.Address]
 				row.Disposition = DispConverted
 				row.Reason = "folded into " + o.Kind + " " + o.Name()
-				row.To = append(row.To, LedgerTarget{Kind: o.Kind, Name: o.Name()})
+				row.To = append(row.To, target(o))
 			case len(objs[row.Address]) > 0:
 				row.Disposition = DispConverted
 				for _, o := range objs[row.Address] {
-					row.To = append(row.To, LedgerTarget{Kind: o.Kind, Name: o.Name()})
+					row.To = append(row.To, target(o))
 				}
 			default:
 				row.Disposition = DispUnaccounted
@@ -147,12 +156,22 @@ func instanceAddress(r StateResource, in StateInstance) string {
 	return base + indexSuffix(in.IndexKey)
 }
 
+func target(o *Object) LedgerTarget {
+	return LedgerTarget{Kind: o.Kind, Name: o.Name(), Scope: str(dig(o.Obj, "metadata", "annotations", annProject))}
+}
+
 // Place records where a composed chart put each object: the chart, and the
-// resource ID inside it. Objects line up with the spec's resources.
-func (l *Ledger) Place(chart string, objs []*Object, spec *ChartSpec) {
-	for i, o := range objs {
-		if i >= len(spec.Resources) {
-			break
+// resource ID inside it. An object is matched to the chart's resource of its
+// kind by its resource ID, else by the Terraform block it came from, else
+// when the chart holds one resource of that kind. What matches nothing is
+// returned, and kept on the ledger.
+func (l *Ledger) Place(chart string, objs []*Object, spec *ChartSpec) []string {
+	var unplaced []string
+	for _, o := range objs {
+		id := chartResource(o, spec)
+		if id == "" {
+			unplaced = append(unplaced, fmt.Sprintf("%s %s (from %s) is not in chart %s", o.Kind, o.Name(), o.Source, chart))
+			continue
 		}
 		for _, row := range l.Rows {
 			if row.Address != o.Source || row.Deposed != "" {
@@ -160,12 +179,43 @@ func (l *Ledger) Place(chart string, objs []*Object, spec *ChartSpec) {
 			}
 			for j := range row.To {
 				if row.To[j].Kind == o.Kind && row.To[j].Name == o.Name() && row.To[j].ID == "" {
-					row.To[j].Chart, row.To[j].ID = chart, spec.Resources[i].ID
+					row.To[j].Chart, row.To[j].ID = chart, id
 					break
 				}
 			}
 		}
 	}
+	l.Unplaced = append(l.Unplaced, unplaced...)
+	return unplaced
+}
+
+// chartResource is the ID of the chart's resource that renders o, or "".
+func chartResource(o *Object, spec *ChartSpec) string {
+	annID := str(dig(o.Obj, "metadata", "annotations", AnnID))
+	if annID == "" {
+		annID = strings.ToLower(o.Kind) + "-" + o.Name()
+	}
+	var byKind, byAddr []string
+	addr := stripKeys(o.Source)
+	for _, r := range spec.Resources {
+		if r.Kind != o.Kind {
+			continue
+		}
+		if r.ID == annID {
+			return r.ID
+		}
+		byKind = append(byKind, r.ID)
+		if r.Address != "" && (addr == r.Address || strings.HasSuffix(addr, "."+r.Address)) {
+			byAddr = append(byAddr, r.ID)
+		}
+	}
+	switch {
+	case len(byAddr) == 1:
+		return byAddr[0]
+	case len(byKind) == 1:
+		return byKind[0]
+	}
+	return ""
 }
 
 // Row finds a row by address (the current instance when Deposed is empty).
