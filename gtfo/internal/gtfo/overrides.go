@@ -182,7 +182,10 @@ func (m *StructureMap) merge(o *MergeOverride, fail failf) {
 }
 
 func (m *StructureMap) mergeInto(st *MapStack, into, c *MapComponent) {
-	into.Merged = append(into.Merged, MapMerged{Name: c.Name, Units: c.Units, Package: c.Package, PackageVersion: c.PackageVersion, Source: c.Source})
+	into.Merged = append(into.Merged, MapMerged{
+		Name: c.Name, ID: c.ID, Formerly: c.Formerly, Units: c.Units,
+		Package: c.Package, PackageVersion: c.PackageVersion, PackageStatus: c.PackageStatus, Source: c.Source,
+	})
 	into.Merged = append(into.Merged, c.Merged...)
 	into.Units = append(into.Units[:len(into.Units):len(into.Units)], c.Units...)
 	for _, d := range c.DependsOn {
@@ -252,16 +255,24 @@ func (m *StructureMap) split(o *SplitOverride, fail failf) {
 	}
 	n := &MapComponent{Name: o.Into, ID: st.Name + "@" + st.Environment + "/" + o.Into, Units: units}
 	ids := m.ids()
-	for i, base := 2, n.ID; ids[n.ID]; i++ {
-		n.ID = fmt.Sprintf("%s-%d", base, i)
-	}
-	// What a merged Component ran comes back with its units.
+	restored := false
 	for _, x := range c.Merged {
 		if same(x.Units) {
-			n.Package, n.PackageVersion, n.Source = x.Package, x.PackageVersion, x.Source
+			n.Package, n.PackageVersion, n.PackageStatus, n.Source = x.Package, x.PackageVersion, x.PackageStatus, x.Source
+			n.Formerly = slices.Clone(x.Formerly)
 			if x.Name != n.Name {
-				n.Formerly = []string{x.Name}
+				n.Formerly = appendUnique(n.Formerly, x.Name)
 			}
+			if x.ID != "" {
+				n.ID = x.ID
+				restored = true
+			}
+			break
+		}
+	}
+	if !restored {
+		for i, base := 2, n.ID; ids[n.ID]; i++ {
+			n.ID = fmt.Sprintf("%s-%d", base, i)
 		}
 	}
 	if n.Package == "" {
@@ -271,7 +282,13 @@ func (m *StructureMap) split(o *SplitOverride, fail failf) {
 		n.Package = packageOf(n.Source, logicalPath(units[0]))
 	}
 	c.Merged = slices.DeleteFunc(c.Merged, func(x MapMerged) bool {
-		return !slices.ContainsFunc(x.Units, func(u string) bool { return !slices.Contains(units, u) })
+		if slices.ContainsFunc(x.Units, func(u string) bool { return !slices.Contains(units, u) }) {
+			return false
+		}
+		if !same(x.Units) {
+			n.Merged = append(n.Merged, x)
+		}
+		return true
 	})
 	c.Units = slices.DeleteFunc(slices.Clone(c.Units), func(u string) bool { return slices.Contains(units, u) })
 	st.Components = append(st.Components, n)
@@ -324,12 +341,29 @@ func (m *StructureMap) rename(o *RenameOverride, fail failf) {
 	}
 	switch {
 	case o.Component != "":
+		to := sanitize(o.To)
 		st, c, err := m.component(o.Component)
 		if err != nil {
+			// A later merge keeps the name and aliases of the folded Component.
+			stack, name, scoped := strings.Cut(o.Component, "/")
+			if !scoped {
+				stack, name = "", o.Component
+			}
+			for _, s := range m.Stacks {
+				if stack != "" && s.Name != stack && !slices.Contains(s.Formerly, stack) {
+					continue
+				}
+				for _, owner := range s.Components {
+					if slices.ContainsFunc(owner.Merged, func(x MapMerged) bool {
+						return x.Name == to && (name == to || slices.Contains(x.Formerly, name))
+					}) {
+						return
+					}
+				}
+			}
 			fail("rename: %v", err)
 			return
 		}
-		to := sanitize(o.To)
 		if c.Name == to {
 			return
 		}

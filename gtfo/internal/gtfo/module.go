@@ -185,15 +185,17 @@ func readModule(dir string, seen map[string]bool) (*Module, error) {
 	}
 	seen[abs] = true
 	defer delete(seen, abs)
-	files, err := filepath.Glob(filepath.Join(dir, "*.tf"))
-	if err != nil {
-		return nil, err
+	var files, jsonFiles []string
+	for _, path := range rootFiles(dir) {
+		if strings.HasSuffix(path, ".json") {
+			jsonFiles = append(jsonFiles, path)
+		} else {
+			files = append(files, path)
+		}
 	}
-	jsonFiles, _ := filepath.Glob(filepath.Join(dir, "*.tf.json"))
 	if len(files) == 0 && len(jsonFiles) == 0 {
-		return nil, fmt.Errorf("%s: no Terraform files (*.tf)", dir)
+		return nil, fmt.Errorf("%s: no Terraform or OpenTofu files", dir)
 	}
-	sort.Strings(files)
 	m := &Module{Dir: dir, Locals: map[string]*ModExpr{}, Providers: map[string]map[string]*ModExpr{}, Children: map[string]*Module{}}
 	for _, f := range jsonFiles {
 		m.Findings = append(m.Findings, SpecFinding{Reason: fmt.Sprintf("%s is JSON-syntax Terraform, which the source reader does not read yet; its blocks are not evidence", filepath.Base(f))})

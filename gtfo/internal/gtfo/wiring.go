@@ -38,6 +38,7 @@ const (
 
 // WireResult is what became of one dependency read by an input.
 type WireResult struct {
+	Mechanism string `json:"mechanism,omitempty"`
 	Stack     string `json:"stack"`
 	Component string `json:"component"`
 	Input     string `json:"input,omitempty"`
@@ -51,7 +52,7 @@ type WireResult struct {
 
 // WiringOptions name what the documents land in.
 type WiringOptions struct {
-	Team    string // default platform
+	Team    string // legacy override for maps with no Team
 	Version string // the StackTemplates' version
 }
 
@@ -67,9 +68,7 @@ type Wiring struct {
 
 // Wire writes the stacks' documents from the map and the units' charts.
 func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOptions) *Wiring {
-	if opt.Team == "" {
-		opt.Team = "platform"
-	}
+	opt.Team = orDefault(m.Team, orDefault(opt.Team, DefaultTeam))
 	if opt.Version == "" {
 		opt.Version = "0.1.0"
 	}
@@ -114,7 +113,7 @@ func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOption
 			}
 			inputs, keep := map[string]any{}, copyMap(values)
 			for _, w := range c.Wires {
-				r := WireResult{Stack: st.Name, Component: c.Name, Input: w.Input, From: st.Name + "/" + w.Component, Output: w.Output, Status: WireLiteral}
+				r := WireResult{Mechanism: w.Mechanism, Stack: st.Name, Component: c.Name, Input: w.Input, From: st.Name + "/" + w.Component, Output: w.Output, Status: WireLiteral}
 				r.Value, r.Reason = wireInput(byRel[c.Units[0]], ui, compUnit[w.Component], w, values)
 				if r.Reason == "" {
 					r.Status = WireCaptured
@@ -130,7 +129,7 @@ func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOption
 					to = p.Name
 				}
 				from := orDefault(e.Stack, "not-imported") // a unit of no stack
-				r := WireResult{Stack: st.Name, Component: c.Name, Input: e.Input, From: from + "/" + to, Output: e.Output, Status: WirePinned}
+				r := WireResult{Mechanism: e.Mechanism, Stack: st.Name, Component: c.Name, Input: e.Input, From: from + "/" + to, Output: e.Output, Status: WirePinned}
 				if e.Input != "" {
 					r.Value = valueOf(ui, e.Input)
 					pinned = append(pinned, fmt.Sprintf("%s.%s<-%s/%s.%s", c.Name, orDefault(r.Value, e.Input), from, to, e.Output))
@@ -149,7 +148,8 @@ func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOption
 			}
 		}
 		instance := func(comps map[string]any) map[string]any {
-			md := map[string]any{"name": st.Name, "scope": opt.Team + "/" + st.Environment}
+			env := orDefault(st.Environment, orDefault(m.Environment, ImportedEnvironment))
+			md := map[string]any{"name": st.Name, "scope": opt.Team + "/" + env}
 			if len(pinned) > 0 {
 				sort.Strings(pinned)
 				md["annotations"] = map[string]any{"gtfo.hfl.dev/pinned-external": strings.Join(pinned, ",")}
@@ -197,6 +197,9 @@ func valueOf(ui *UnitInstance, variable string) string {
 // wireInput says which chart value an input's reference would set, and why
 // it cannot when it cannot.
 func wireInput(u *TGUnit, consumer, producer *UnitInstance, w MapWire, values map[string]any) (string, string) {
+	if w.Mechanism == RemoteStateMechanism {
+		return "", "the Terraform expression has no proven chart value binding"
+	}
 	value := valueOf(consumer, w.Input)
 	if value == "" {
 		return "", "the chart has no value for var." + w.Input

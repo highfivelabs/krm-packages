@@ -4,7 +4,6 @@
 package main
 
 import (
-	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -16,26 +15,31 @@ import (
 )
 
 // cmdDiagram draws a structure map as Excalidraw and SVG.
-func cmdDiagram(args []string, out io.Writer) error {
+func cmdDiagram(args []string, out io.Writer) (err error) {
 	fs := flag.NewFlagSet("structure diagram", flag.ContinueOnError)
 	var mapPath, base, estate string
 	var statesDir string
 	var ledgers, getenv, states, sourceMap multiFlag
-	var asJSON bool
+	var output commandOutput
+	output.register(fs, "Draw a structure map as Excalidraw and SVG.", "gtfo structure diagram --map import/map.yaml")
+	defer output.failure(out, fs, &err)
 	fs.StringVar(&mapPath, "map", "import/map.yaml", "the structure map")
 	fs.StringVar(&base, "out", "", "write PATH.excalidraw and PATH.svg (default: the map's path without .yaml)")
-	fs.StringVar(&estate, "estate", "", "the estate's directory: list the resources each unit's module declares")
+	fs.StringVar(&estate, "estate", "", estateHelp)
 	fs.StringVar(&statesDir, "states", "", "a directory holding each unit's state as <unit path>/terraform.tfstate: list its resources with their live IDs")
 	fs.Var(&states, "state", "UNIT=FILE: one unit's state (repeatable)")
 	fs.Var(&sourceMap, "source-map", "URL=DIR: read a remote module source from a checkout, with --estate (repeatable)")
 	fs.Var(&ledgers, "ledger", "[UNIT=]ledger.json: flag the resources it accounts for, and list them for a unit with no state (repeatable)")
 	fs.Var(&getenv, "getenv", "NAME=VALUE for get_env, with --estate (repeatable)")
-	fs.BoolVar(&asJSON, "json", false, "print the diagram's structure as JSON")
-	if err := fs.Parse(args); err != nil {
+	if helpRequested(args) {
+		fs.Usage()
+		return nil
+	}
+	if err := output.parse(fs, args); err != nil {
 		return err
 	}
-	if fs.NArg() > 0 {
-		return fmt.Errorf("unexpected argument %q", fs.Arg(0))
+	if base == "-" || mapPath == "-" {
+		return fmt.Errorf("--out and --map require a path: use --output to read the diagram on standard output")
 	}
 	m, err := gtfo.ReadMap(mapPath)
 	if err != nil {
@@ -67,9 +71,8 @@ func cmdDiagram(args []string, out io.Writer) error {
 	}
 	if estate != "" {
 		tg := gtfo.TerragruntOptions{Env: map[string]string{}, SourceMap: remote}
-		for _, g := range getenv {
-			k, v, _ := strings.Cut(g, "=")
-			tg.Env[k] = v
+		if err := pairs(getenv, tg.Env, "--getenv"); err != nil {
+			return err
 		}
 		units, err := readMapUnits(m, mapPath, estate, tg)
 		if err != nil {
@@ -95,23 +98,29 @@ func cmdDiagram(args []string, out io.Writer) error {
 	if base == "" {
 		base = strings.TrimSuffix(mapPath, filepath.Ext(mapPath))
 	}
-	scene, err := d.Excalidraw()
-	if err != nil {
-		return err
+	if !output.dryRun {
+		scene, err := d.Excalidraw()
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(filepath.Dir(base), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(base+".excalidraw", scene, 0o644); err != nil {
+			return err
+		}
+		if err := os.WriteFile(base+".svg", d.SVG(), 0o644); err != nil {
+			return err
+		}
 	}
-	if err := os.MkdirAll(filepath.Dir(base), 0o755); err != nil {
-		return err
+	if output.structured() {
+		return output.write(out, map[string]any{
+			"estate": d.Estate, "stacks": d.Stacks, "edges": d.Edges, "findings": d.Findings,
+			"excalidraw_path": base + ".excalidraw", "svg_path": base + ".svg", "dry_run": output.dryRun,
+		})
 	}
-	if err := os.WriteFile(base+".excalidraw", scene, 0o644); err != nil {
-		return err
-	}
-	if err := os.WriteFile(base+".svg", d.SVG(), 0o644); err != nil {
-		return err
-	}
-	if asJSON {
-		e := json.NewEncoder(out)
-		e.SetIndent("", "  ")
-		return e.Encode(d)
+	if output.dryRun {
+		fmt.Fprint(out, "Would write ")
 	}
 	components := 0
 	for _, s := range d.Stacks {

@@ -1,6 +1,8 @@
 # gtfo
 
-`gtfo` gets an estate off Terraform and OpenTofu. Until BND-225 it was
+`gtfo` gets an estate off Terraform and OpenTofu. **`--estate DIR`** takes
+the directory of a tree of Terragrunt, Terraform or OpenTofu roots, any
+subtree from one unit to a whole repository. Until BND-225 it was
 `offramp`; the fixtures, their cloud resources and the chart test cases
 built from them keep that name.
 
@@ -516,26 +518,35 @@ first plan renders every Component. `bundt/wiring/<stack>.yaml` is that
 StackInstance without the literals on the wired inputs: plan it after the
 adoption. An input is wired only when it is exactly one dependency output,
 the producer's Package declares it, and the producer's state shows the value
-the consumer's state holds. `wiring.json` gives each edge as `captured`,
+the consumer's state holds. Terraform expressions such as a module argument
+that reads remote state stay literal until there is a proven binding to a
+chart value. `wiring.json` gives each edge as `captured`,
 `literal` (with why) or `pinned-external` (it leaves the StackInstance; the
 StackInstance is annotated with it). The Environments, Teams and Clusters
 the documents name are not written here.
 
 ## The structure map and the ledger (BND-469)
 
-`gtfo structure --estate DIR --out import/map.yaml` writes how a Terragrunt
-estate becomes Bundt documents, read statically (no cluster, no cloud):
+`gtfo structure --estate DIR --out import/map.yaml` records the Bundt
+structure of the selected roots. It reads local configuration without
+running Terragrunt, Terraform or OpenTofu.
 
-- One Component per Terragrunt unit; its Terraform state is the unit's.
+- One Component per unit, with the state of that root.
 - One Package per module source (never per resource, never per version; the
   module's version is provenance in `source`).
 - One StackTemplate and StackInstance per stack: the nearest
   `terragrunt.stack.hcl`, or for plain roots the first two path segments
   below the directory imported.
-- Each dependency block becomes a `wires` entry (an input that reads another
-  Component's output) or an order-only `dependsOn`. An edge that leaves its
-  StackInstance stays literal and is marked `pinned-external`, since a
-  reference may name only a Component of its own StackTemplate.
+- Terragrunt `dependency` and `dependencies` blocks become wires or order-only
+  edges. A `terraform_remote_state` data source becomes a wire when its backend
+  location uniquely matches an imported root in the same stack. The producer
+  can declare its backend in Terragrunt `remote_state` or a Terraform or
+  OpenTofu `backend` block. Matching uses static local, S3, GCS or Azure Storage
+  locations in the default workspace. An unresolved, ambiguous or outside read
+  is an accepted finding and stays pinned. Every edge records its declaring
+  mechanism. References that cross StackInstances stay `pinned-external`.
+  Moving a previously wired Component so the wire becomes pinned is a finding
+  on the run that changes the map.
 - Names come from paths in the tree: Terragrunt's generated
   `.terragrunt-stack` folders name nothing, a name cut at 63 characters ends
   in a hash of the whole name, and a local module written as a path of this
@@ -544,14 +555,21 @@ estate becomes Bundt documents, read statically (no cluster, no cloud):
   (`net-a`, `net-a-2`). A merge keeps each merged Component's Package and
   Source under `merged`.
 
-**A stack's environment** is what its units say, when those that say agree:
-`values.environment` or `values.env`, else an `environment` or `env` (or
-`environment_name`, `env_name`) input, else such a local. Otherwise it is the
-last segment of the stack's directory, or of the units' common path, that is
-one of `dev`, `development`, `test`, `testing`, `qa`, `stage`, `staging`,
-`uat`, `preprod`, `pre-prod`, `prod`, `production`, `nonprod`, `non-prod`,
-`nonproduction`, `non-production`, `sandbox` or `sbx`. Otherwise it is
-`imported`. The first path segment alone is never taken for an environment.
+**Team and Environment** are chosen when the import starts and recorded in
+the map for later steps. The Team comes from a `teams/<name>` or
+`team-<name>` directory, or a Git repository name such as `payments-infra`
+or `terraform-payments`. Otherwise the Team is `default`.
+
+The Environment comes from the units when they agree. Terragrunt checks
+`values.environment` or `values.env` first, then an `environment`, `env`,
+`environment_name` or `env_name` input, then a local of that name. Otherwise
+gtfo uses the last segment of the import directory or common unit path that
+names an environment, such as `dev`, `qa`, `staging`, `prod` or `sandbox`.
+If none does, it uses `imported`. The namespace is `<team>-<env>`.
+The summary identifies stand-ins. Before the first apply, set the intended
+`team` and `environment` in the map and update the environment on any
+already-created stack that should move. Moving the namespace after the
+first apply re-adopts every object.
 
 ### Importing a step at a time (BND-488)
 
@@ -569,13 +587,17 @@ gtfo structure --estate live/dev     --out import/map.yaml  # combine them
   StackTemplate and StackInstance, and wires them from the dependency blocks.
   Delete a stack's `lone` line to keep it apart. A lone stack you renamed is
   the one the others join, and stays apart if they already have a stack.
-- Unit paths are relative to the map's `base`, which never moves: the git
-  repository for a map started at one unit's directory, else the directory
-  imported. `--base-dir` sets it for a new map. `--states` directories follow the
-  same paths.
+  Editing just a lone stack's environment preserves the edited environment
+  when it combines, with the parent-derived stack name.
+- Unit paths are relative to the map's `base`. A tree starts at the selected
+  directory. A lone unit starts at the Git root or, outside Git, at the unit's
+  parent so its sibling units and parent can join the same map. To start
+  wider, set `--base-dir` when creating the map. `--states` directories
+  follow the same paths.
 - Stack and Component names, environments, grouping and Packages are kept as
   the map has them, however you edited it. A Component's `id`, and its
-  resources' IDs in the diagram, stay when it is renamed, moved or combined.
+  resources' IDs in the diagram, stay when it is renamed or moved. A merge
+  records the folded Component's ID, which a later split restores.
 - `source`, `dependsOn`, `wires` and `external` come from the units. If you
   edit them, your edit is kept and reported as a finding: change the unit, or
   delete the Component's `derived` line to take gtfo's again.
@@ -590,8 +612,13 @@ A run into an `--out` of `state`, `krm` or `terragrunt` also removes the
 manifests an earlier run wrote and this one did not (`.gtfo-files` lists
 them), and nothing else. An argument no flag takes is refused.
 
-Each run prints what it added, moved and renamed, and exits 1 while a finding
-is left unaccepted.
+Each run prints what it added, moved, renamed and split, and exits 1 while a
+finding is left unaccepted.
+
+`structure`, `structure diagram`, `units` and `terragrunt` take
+`-o text|json|yaml` (also `--output`). `--json` is shorthand for `-o json`.
+Structured results include `format_version`. Use `--dry-run` to preview the
+destination writes.
 
 ### Overrides
 

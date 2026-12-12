@@ -29,6 +29,7 @@ import (
 // StructureMap is import/map.yaml.
 type StructureMap struct {
 	Estate string `json:"estate"`
+	ImportIdentity
 	// Base is the directory every unit path is relative to, itself relative
 	// to the map's directory. It does not move as an import grows.
 	Base   string      `json:"base,omitempty"`
@@ -48,8 +49,10 @@ type StructureMap struct {
 	Applied []string `json:"applied,omitempty"`
 
 	// units are the units read, by path: what the edges are derived from.
-	units map[string]*TGUnit
-	base  string // the absolute Base
+	units       map[string]*TGUnit
+	base        string // the absolute Base
+	stateReads  map[string][]remoteRead
+	stateOwners map[string]string
 }
 
 // MapStack is one StackTemplate and its StackInstance.
@@ -62,7 +65,8 @@ type MapStack struct {
 	Stack string `json:"stack,omitempty"`
 	// Lone marks the stack of one unit imported on its own, which an import
 	// of its parent directory combines with its neighbors. It holds the name
-	// and environment gtfo gave, so a renamed stack is the person's own.
+	// gtfo gave, with its original environment after @. A renamed stack is
+	// the person's own.
 	Lone string `json:"lone,omitempty"`
 	// Formerly are the names a rename override took away.
 	Formerly   []string        `json:"formerly,omitempty"`
@@ -91,6 +95,8 @@ type MapComponent struct {
 	Source string `json:"source,omitempty"`
 	// DependsOn are order-only edges inside the StackInstance.
 	DependsOn []string `json:"dependsOn,omitempty"`
+	// Orders records the mechanisms behind order-only edges.
+	Orders []MapOrder `json:"orders,omitempty"`
 	// Merged keeps what each merged-in Component ran: the target's Package
 	// and Source are its own.
 	Merged []MapMerged `json:"merged,omitempty"`
@@ -108,6 +114,9 @@ type MapComponent struct {
 
 // MapMerged is a Component a merge folded into another.
 type MapMerged struct {
+	ID             string   `json:"id,omitempty"`
+	Formerly       []string `json:"formerly,omitempty"`
+	PackageStatus  string   `json:"packageStatus,omitempty"`
 	Name           string   `json:"name"`
 	Units          []string `json:"units"`
 	Package        string   `json:"package"`
@@ -115,8 +124,15 @@ type MapMerged struct {
 	Source         string   `json:"source,omitempty"`
 }
 
-// MapWire is an input read from another Component's output.
+// MapOrder records how one Component orders itself after another.
+type MapOrder struct {
+	Component string `json:"component"`
+	Mechanism string `json:"mechanism"`
+}
+
+// MapWire records a read of another Component's output.
 type MapWire struct {
+	Mechanism string `json:"mechanism,omitempty"`
 	Input     string `json:"input"`
 	Component string `json:"component"`
 	Output    string `json:"output"`
@@ -125,10 +141,11 @@ type MapWire struct {
 // MapExternal is an edge that leaves the StackInstance. Stack is empty when
 // the producer is not imported.
 type MapExternal struct {
-	Input  string `json:"input,omitempty"`
-	Stack  string `json:"stack"`
-	Unit   string `json:"unit"`
-	Output string `json:"output,omitempty"`
+	Mechanism string `json:"mechanism,omitempty"`
+	Input     string `json:"input,omitempty"`
+	Stack     string `json:"stack"`
+	Unit      string `json:"unit"`
+	Output    string `json:"output,omitempty"`
 	// Order is set when the edge only orders (no input reads it).
 	Order  bool   `json:"order,omitempty"`
 	Status string `json:"status"` // pinned-external

@@ -82,7 +82,7 @@ func proofInputs(pkg, version string, insts []*FleetInstance, moduleDir string, 
 
 var localModule = regexp.MustCompile(`(?m)^\s*source\s*=\s*"(\.\.?/[^"]*)"`)
 
-// hashModule hashes a module's .tf files and those of the local modules it
+// hashModule hashes a module's Terraform and OpenTofu files and those of the local modules it
 // calls.
 func hashModule(h io.Writer, dir string, seen map[string]bool) error {
 	dir = filepath.Clean(dir)
@@ -96,7 +96,7 @@ func hashModule(h io.Writer, dir string, seen map[string]bool) error {
 	}
 	for _, e := range entries {
 		n := e.Name()
-		if e.IsDir() || filepath.Ext(n) != ".tf" && filepath.Ext(n) != ".json" {
+		if e.IsDir() || !isRootFile(n) && filepath.Ext(n) != ".json" {
 			continue
 		}
 		b, err := os.ReadFile(filepath.Join(dir, n))

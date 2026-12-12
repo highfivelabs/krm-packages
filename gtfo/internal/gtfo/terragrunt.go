@@ -106,23 +106,26 @@ const depMark = "\x02"
 
 func depMarker(dep, path string) string { return depMark + dep + "\x1f" + path + depMark }
 
-// ReadEstate finds the units under dir (every terragrunt.hcl that no other
-// unit includes, .terragrunt-cache left out) and reads each.
+// ReadEstate reads the Terragrunt, Terraform and OpenTofu roots under dir.
+// Included Terragrunt configurations and called local modules are not roots.
 func ReadEstate(dir string, opt TerragruntOptions) ([]*TGUnit, error) {
 	root, err := filepath.Abs(dir)
 	if err != nil {
 		return nil, err
 	}
 	var configs []string
+	plain := map[string]bool{}
 	err = filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if d.IsDir() && (d.Name() == ".terragrunt-cache" || d.Name() == ".terraform" || d.Name() == ".git") {
+		if d.IsDir() && (d.Name() == ".terragrunt-cache" || d.Name() == ".terraform" || d.Name() == ".git" || d.Name() == ".worktrees") {
 			return filepath.SkipDir
 		}
 		if !d.IsDir() && d.Name() == "terragrunt.hcl" {
 			configs = append(configs, p)
+		} else if !d.IsDir() && isRootFile(d.Name()) {
+			plain[filepath.Dir(p)] = true
 		}
 		return nil
 	})
@@ -133,7 +136,9 @@ func ReadEstate(dir string, opt TerragruntOptions) ([]*TGUnit, error) {
 	r := &tgReader{opt: opt, cache: map[string]cty.Value{}}
 	var units []*TGUnit
 	included := map[string]bool{}
+	children := map[string]bool{}
 	for _, c := range configs {
+		delete(plain, filepath.Dir(c))
 		u, err := r.readUnit(root, c)
 		if err != nil {
 			return nil, err
@@ -142,7 +147,25 @@ func ReadEstate(dir string, opt TerragruntOptions) ([]*TGUnit, error) {
 			included[inc] = true
 		}
 		units = append(units, u)
+		if mod := unitModuleDir(u, opt.SourceMap); mod != "" && mod != u.Dir {
+			children[mod] = true
+		}
 	}
+	for _, dir := range sortedKeys(plain) {
+		cfg, err := readRootConfig(dir)
+		if err != nil {
+			return nil, err
+		}
+		for _, child := range cfg.children {
+			children[child] = true
+		}
+	}
+	for _, dir := range sortedKeys(plain) {
+		if !children[dir] || dir == root {
+			units = append(units, plainUnit(root, dir))
+		}
+	}
+	sort.Slice(units, func(i, j int) bool { return units[i].Rel < units[j].Rel })
 	var out []*TGUnit
 	for _, u := range units {
 		if included[filepath.Join(u.Dir, "terragrunt.hcl")] {
@@ -151,7 +174,7 @@ func ReadEstate(dir string, opt TerragruntOptions) ([]*TGUnit, error) {
 		out = append(out, u)
 	}
 	if len(out) == 0 {
-		return nil, fmt.Errorf("%s: no Terragrunt unit (terragrunt.hcl) found", dir)
+		return nil, fmt.Errorf("%s: no Terragrunt, Terraform or OpenTofu roots found", dir)
 	}
 	return out, nil
 }

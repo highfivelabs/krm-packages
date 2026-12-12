@@ -30,36 +30,46 @@ func main() {
 	if len(os.Args) < 2 {
 		usage()
 	}
+	args := os.Args[1:]
+	if args[0] == "help" && len(args) > 1 {
+		args = append([]string{args[1]}, args[2:]...)
+		i := 1
+		if args[0] == "structure" && len(args) > 1 && args[1] == "diagram" {
+			i++
+		}
+		args = args[:i]
+		args = append(args, "--help")
+	}
 	var err error
-	switch os.Args[1] {
+	switch args[0] {
 	case "state":
-		err = cmdState(os.Args[2:])
+		err = cmdState(args[1:])
 	case "terragrunt":
-		err = cmdTerragrunt(os.Args[2:])
+		err = cmdTerragrunt(args[1:])
 	case "structure":
-		err = cmdStructure(os.Args[2:])
+		err = cmdStructure(args[1:])
 	case "units":
 		var bad int
-		if bad, err = cmdUnits(os.Args[2:]); err == nil && bad > 0 {
+		if bad, err = cmdUnits(args[1:]); err == nil && bad > 0 {
 			os.Exit(1)
 		}
 	case "ledger":
-		err = cmdLedger(os.Args[2:])
+		err = cmdLedger(args[1:])
 	case "krm":
-		err = cmdKRM(os.Args[2:])
+		err = cmdKRM(args[1:])
 	case "names":
-		err = cmdNames(os.Args[2:])
+		err = cmdNames(args[1:])
 	case "synth":
-		err = cmdSynth(os.Args[2:])
+		err = cmdSynth(args[1:])
 	case "compose":
 		var bad int
-		bad, err = cmdCompose(os.Args[2:])
+		bad, err = cmdCompose(args[1:])
 		if err == nil && bad > 0 {
 			os.Exit(1)
 		}
 	case "compare":
 		var n int
-		n, err = cmdCompare(os.Args[2:])
+		n, err = cmdCompare(args[1:])
 		if err == nil && n > 0 {
 			os.Exit(1)
 		}
@@ -115,11 +125,11 @@ type bundtFlags struct {
 	azurePolicy string
 }
 
-func (b *bundtFlags) register(fs *flag.FlagSet) {
+func (b *bundtFlags) register(fs *flag.FlagSet, team, env string) {
 	fs.StringVar(&b.out, "out", "", "output directory")
 	fs.StringVar(&b.opt.Name, "name", "", "the StackTemplate's and StackInstance's name (default: the state file's directory)")
-	fs.StringVar(&b.opt.Team, "team", "platform", "the Team that owns the StackInstance and the Environment")
-	fs.StringVar(&b.opt.Env, "env", "imported", "the Environment")
+	fs.StringVar(&b.opt.Team, "team", team, "the Team that owns the StackInstance and the Environment")
+	fs.StringVar(&b.opt.Env, "env", env, "the Environment")
 	fs.StringVar(&b.opt.Target, "target", "infra", "the Environment's Cluster, the one running Config Connector")
 	fs.StringVar(&b.opt.Namespace, "namespace", "", "the Environment's namespace (default: <team>-<env>)")
 	fs.StringVar(&b.opt.Version, "version", "0.1.0", "the Packages' and the StackTemplate's version")
@@ -176,7 +186,7 @@ func cmdState(args []string) error {
 	fs.StringVar(&catalog, "catalog", "", "the catalog repository's root (default: the directory above gtfo/, found from the working directory)")
 	fs.StringVar(&modulesJSON, "modules-json", "", "terraform init's .terraform/modules/modules.json (default: under --root when there)")
 	var b bundtFlags
-	b.register(fs)
+	b.register(fs, "platform", "imported")
 	if err := parseFlags(fs, args); err != nil {
 		return err
 	}
@@ -226,7 +236,7 @@ func cmdKRM(args []string) error {
 	var in string
 	fs.StringVar(&in, "krm", "", "Config Connector YAML: config-connector export's or bulk-export's output")
 	var b bundtFlags
-	b.register(fs)
+	b.register(fs, "platform", "imported")
 	if err := parseFlags(fs, args); err != nil {
 		return err
 	}
@@ -248,15 +258,20 @@ func cmdKRM(args []string) error {
 	return summarize(res, bundle)
 }
 
-func cmdTerragrunt(args []string) error {
-	fs := flag.NewFlagSet("terragrunt", flag.ExitOnError)
+func cmdTerragrunt(args []string) error { return runTerragrunt(args, os.Stdout) }
+
+func runTerragrunt(args []string, stdout io.Writer) (err error) {
+	fs := flag.NewFlagSet("terragrunt", flag.ContinueOnError)
+	var output commandOutput
+	output.register(fs, "Convert roots and their states into adoption manifests.", "gtfo terragrunt --estate live/dev --states states --kcc kcc --out import")
+	defer output.failure(stdout, fs, &err)
 	var kccDir, estate, catalog string
 	var states, sourceMap, env, modulesJSON, crds multiFlag
 	opt := gtfo.EstateOptions{States: map[string]string{}, ModulesJSON: map[string]string{}}
 	opt.TG.SourceMap, opt.TG.Env = map[string]string{}, map[string]string{}
 	fs.StringVar(&kccDir, "kcc", "", "a Config Connector checkout (config/crds/resources and config/servicemappings)")
 	fs.Var(&crds, "crds", "a directory of config-connector-extensions CRDs (its config/crds), for the kinds Config Connector lacks (repeatable; default: the catalog's crds/config-connector-extensions)")
-	fs.StringVar(&estate, "estate", "", "the Terragrunt estate: a directory whose units (terragrunt.hcl) are converted together")
+	fs.StringVar(&estate, "estate", "", estateHelp)
 	fs.StringVar(&opt.StateDir, "states", "", "a directory holding each unit's state as <unit path>/terraform.tfstate (terragrunt state pull)")
 	fs.Var(&states, "state", "UNIT=FILE: one unit's state, by its path in the estate (repeatable)")
 	fs.Var(&sourceMap, "source-map", "URL=DIR: a remote module source (up to its double slash) checked out locally, for the team's own modules (repeatable)")
@@ -264,15 +279,22 @@ func cmdTerragrunt(args []string) error {
 	fs.Var(&modulesJSON, "modules-json", "UNIT=FILE: terraform init's modules.json for a wrapper unit (repeatable)")
 	fs.StringVar(&catalog, "catalog", "", "the catalog repository's root (default: found from the working directory)")
 	var b bundtFlags
-	b.register(fs)
-	if err := parseFlags(fs, args); err != nil {
+	b.register(fs, "", "")
+	if helpRequested(args) {
+		fs.Usage()
+		return nil
+	}
+	if err := output.parse(fs, args); err != nil {
 		return err
 	}
-	if kccDir == "" || estate == "" {
-		return fmt.Errorf("--kcc and --estate are required")
+	if kccDir == "" || estate == "" || b.out == "" {
+		return fmt.Errorf("--kcc, --estate and --out are required")
 	}
-	abs, _ := filepath.Abs(estate)
-	if err := b.finish(filepath.Base(abs)); err != nil {
+	if b.out == "-" {
+		return fmt.Errorf("--out requires a directory: use --output to read the result on standard output")
+	}
+	abs, err := filepath.Abs(estate)
+	if err != nil {
 		return err
 	}
 	for _, kv := range []struct {
@@ -290,12 +312,18 @@ func cmdTerragrunt(args []string) error {
 	if catalog == "" {
 		catalog = findCatalog()
 	}
-	opt.Catalog, opt.Namespace, opt.Convert = catalog, b.opt.Namespace, b.convOpt()
-	k, err := loadKCC(kccDir, crds)
+	units, err := gtfo.ReadEstate(abs, opt.TG)
 	if err != nil {
 		return err
 	}
-	units, err := gtfo.ReadEstate(estate, opt.TG)
+	identity := gtfo.ImportIdentity{Team: b.opt.Team, Environment: b.opt.Env}
+	identity.Resolve(abs, gitRoot(abs), units)
+	b.opt.Team, b.opt.Env = identity.Team, identity.Environment
+	if err := b.finish(filepath.Base(abs)); err != nil {
+		return err
+	}
+	opt.Catalog, opt.Namespace, opt.Convert = catalog, b.opt.Namespace, b.convOpt()
+	k, err := loadKCC(kccDir, crds)
 	if err != nil {
 		return err
 	}
@@ -306,10 +334,30 @@ func cmdTerragrunt(args []string) error {
 	b.opt.Graduation, b.opt.DependsOn = e.Graduation, e.DependsOn
 	bundle := gtfo.Group(e.Result.Objects, b.opt)
 	hdr := fmt.Sprintf("From the Terragrunt estate `%s`, read statically (neither Terragrunt nor Terraform ran), with Config Connector's kinds from `%s`.\n\n%s", estate, kccDir, gtfo.UnitsReport(e))
-	if err := gtfo.Write(b.out, e.Result, bundle, hdr); err != nil {
-		return err
+	if !output.dryRun {
+		if err := gtfo.Write(b.out, e.Result, bundle, hdr); err != nil {
+			return err
+		}
 	}
-	return summarize(e.Result, bundle)
+	if output.structured() {
+		fields := identityFields(identity.Team, identity.Environment, identity.TeamStandIn, identity.EnvironmentStandIn)
+		fields["namespace"] = b.opt.Namespace
+		fields["output_dir"], fields["dry_run"] = b.out, output.dryRun
+		fields["objects"], fields["components"] = len(e.Result.Objects), len(bundle.Components)
+		fields["findings"], fields["blocked"], fields["removed"] = e.Result.Findings, bundle.Blocked, bundle.Removed
+		if err := output.write(stdout, fields); err != nil {
+			return err
+		}
+		if len(bundle.Blocked) > 0 {
+			return errBlocked
+		}
+		return nil
+	}
+	if output.dryRun {
+		fmt.Fprintf(stdout, "Would write adoption manifests under %s\n", b.out)
+	}
+	printScope(stdout, identity.Team, identity.Environment, b.opt.Namespace, identity.TeamStandIn, identity.EnvironmentStandIn)
+	return summarizeTo(stdout, e.Result, bundle)
 }
 
 // parseFlags parses a command's flags and refuses any argument left over, so
@@ -617,14 +665,19 @@ func isDir(p string) bool {
 }
 
 // cmdUnits composes one chart per Package of the structure map.
-func cmdUnits(args []string) (int, error) {
-	fs := flag.NewFlagSet("units", flag.ExitOnError)
+func cmdUnits(args []string) (int, error) { return runUnits(args, os.Stdout) }
+
+func runUnits(args []string, stdout io.Writer) (bad int, err error) {
+	fs := flag.NewFlagSet("units", flag.ContinueOnError)
+	var output commandOutput
+	output.register(fs, "Compose and verify unit charts and write the Bundt stack documents.", "gtfo units --map import/map.yaml --states states --kcc kcc --out charts")
+	defer output.failure(stdout, fs, &err)
 	var kccDir, estate, mapPath string
 	var states, sourceMap, env, crds multiFlag
 	var opt gtfo.UnitChartOptions
 	fs.StringVar(&kccDir, "kcc", "", "a Config Connector checkout (config/crds/resources and config/servicemappings)")
 	fs.Var(&crds, "crds", "a directory of config-connector-extensions CRDs (repeatable)")
-	fs.StringVar(&estate, "estate", "", "the units' directory, for a map that records no root")
+	fs.StringVar(&estate, "estate", "", estateHelp)
 	fs.StringVar(&mapPath, "map", "", "the structure map (gtfo structure)")
 	fs.StringVar(&opt.StateDir, "states", "", "a directory holding each unit's state as <unit path>/terraform.tfstate")
 	fs.Var(&states, "state", "UNIT=FILE: one unit's state (repeatable)")
@@ -632,13 +685,20 @@ func cmdUnits(args []string) (int, error) {
 	fs.Var(&env, "getenv", "NAME=VALUE for get_env (repeatable)")
 	fs.StringVar(&opt.Version, "version", "0.1.0", "the charts' and StackTemplates' version")
 	var team string
-	fs.StringVar(&team, "team", "platform", "the Team the StackInstances belong to")
+	fs.StringVar(&team, "team", "", "Team for a legacy map that records no Team")
 	fs.StringVar(&opt.Out, "out", "", "output directory: one chart per Package, and bundt/ documents")
-	if err := parseFlags(fs, args); err != nil {
+	if helpRequested(args) {
+		fs.Usage()
+		return 0, nil
+	}
+	if err := output.parse(fs, args); err != nil {
 		return 0, err
 	}
 	if kccDir == "" || mapPath == "" || opt.Out == "" {
 		return 0, fmt.Errorf("--kcc, --map and --out are required")
+	}
+	if opt.Out == "-" || mapPath == "-" {
+		return 0, fmt.Errorf("--out requires a directory and --map requires a file path")
 	}
 	tg := gtfo.TerragruntOptions{Env: map[string]string{}}
 	opt.States, opt.SourceMap = map[string]string{}, map[string]string{}
@@ -667,6 +727,35 @@ func cmdUnits(args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	if team != "" && m.Team != "" && team != m.Team {
+		return 0, fmt.Errorf("--team conflicts with the Team recorded in --map: edit the map before the first apply")
+	}
+	identity := m.ImportIdentity
+	if identity.Team == "" {
+		identity.Team, identity.TeamStandIn = orElse(team, gtfo.DefaultTeam), team == ""
+	}
+	if identity.Environment == "" {
+		identity.Environment = gtfo.ImportedEnvironment
+		identity.EnvironmentStandIn = true
+		if len(m.Stacks) > 0 {
+			identity.Environment = m.Stacks[0].Environment
+			for _, s := range m.Stacks[1:] {
+				if s.Environment != identity.Environment {
+					identity.Environment = ""
+					break
+				}
+			}
+			identity.EnvironmentStandIn = identity.Environment == gtfo.ImportedEnvironment
+		}
+	}
+	out := opt.Out
+	if output.dryRun {
+		opt.Out, err = os.MkdirTemp("", "gtfo-units-")
+		if err != nil {
+			return 0, err
+		}
+		defer os.RemoveAll(opt.Out)
+	}
 	r, err := gtfo.ComposeUnits(m, units, k, opt)
 	if err != nil {
 		return 0, err
@@ -675,41 +764,85 @@ func cmdUnits(args []string) (int, error) {
 	for _, n := range r.Notes {
 		report += "\n- " + n + "\n"
 	}
-	if err := os.MkdirAll(opt.Out, 0o755); err != nil {
-		return 0, err
-	}
-	if err := os.WriteFile(filepath.Join(opt.Out, "report.md"), []byte(report), 0o644); err != nil {
-		return 0, err
-	}
-	w := gtfo.Wire(m, units, r, gtfo.WiringOptions{Team: team, Version: opt.Version})
-	if err := w.Write(opt.Out); err != nil {
-		return 0, err
+	w := gtfo.Wire(m, units, r, gtfo.WiringOptions{Team: identity.Team, Version: opt.Version})
+	if !output.dryRun {
+		if err := os.MkdirAll(opt.Out, 0o755); err != nil {
+			return 0, err
+		}
+		if err := os.WriteFile(filepath.Join(opt.Out, "report.md"), []byte(report), 0o644); err != nil {
+			return 0, err
+		}
+		if err := w.Write(opt.Out); err != nil {
+			return 0, err
+		}
 	}
 	count := map[string]int{}
 	for _, e := range w.Edges {
 		count[e.Status]++
 	}
-	fmt.Printf("%d stacks written (%d with a wiring plan); inputs: %d captured, %d literal, %d pinned-external\n", len(w.Import), len(w.Plan), count[gtfo.WireCaptured], count[gtfo.WireLiteral], count[gtfo.WirePinned])
-	for _, b := range w.Blocked {
-		fmt.Println("blocked: " + b)
+	bad = len(r.Blocked) + len(w.Blocked)
+	type chartResult struct {
+		Name        string `json:"name"`
+		Units       int    `json:"units"`
+		Resources   int    `json:"resources"`
+		Values      int    `json:"values"`
+		Outputs     int    `json:"outputs"`
+		Proven      bool   `json:"proven"`
+		ProofReused bool   `json:"proof_reused"`
 	}
-	bad := len(r.Blocked) + len(w.Blocked)
+	charts := make([]chartResult, 0, len(r.Charts))
 	for _, c := range r.Charts {
-		mark := "ok"
-		if !c.Verify.OK() {
-			mark = "NOT PROVEN"
+		proven := c.Verify.OK()
+		if !proven {
 			bad++
 		}
-		if r.Reused[c.Dir] {
+		charts = append(charts, chartResult{
+			Name: c.Spec.Chart.Name, Units: len(c.Spec.Fleet.Instances), Resources: len(c.Spec.Resources),
+			Values: len(c.Spec.Values), Outputs: len(c.Spec.Outputs), Proven: proven, ProofReused: r.Reused[c.Dir],
+		})
+	}
+	blocked := append(w.Blocked, r.Blocked...)
+	if output.structured() {
+		fields := identityFields(identity.Team, identity.Environment, identity.TeamStandIn, identity.EnvironmentStandIn)
+		if identity.Environment == "" {
+			delete(fields, "environment")
+			delete(fields, "namespace")
+		}
+		fields["output_dir"], fields["dry_run"] = out, output.dryRun
+		fields["stacks"], fields["wiring_plans"] = len(w.Import), len(w.Plan)
+		fields["captured"], fields["literal"], fields["pinned_external"] = count[gtfo.WireCaptured], count[gtfo.WireLiteral], count[gtfo.WirePinned]
+		fields["charts"], fields["blocked"], fields["notes"], fields["failed_checks"] = charts, blocked, r.Notes, bad
+		return bad, output.write(stdout, fields)
+	}
+	if identity.Environment == "" {
+		standIn := ""
+		if identity.TeamStandIn {
+			standIn = " (stand-in)"
+		}
+		fmt.Fprintf(stdout, "Team %s%s, Environments recorded per stack in the legacy map\n", identity.Team, standIn)
+	} else {
+		printIdentity(stdout, identity.Team, identity.Environment, identity.TeamStandIn, identity.EnvironmentStandIn)
+	}
+	if output.dryRun {
+		fmt.Fprintf(stdout, "Would write charts, proofs, a ledger, Bundt documents and report.md under %s\n", out)
+	}
+	fmt.Fprintf(stdout, "%d stacks, %d wiring plans; inputs: %d captured, %d literal, %d pinned-external\n", len(w.Import), len(w.Plan), count[gtfo.WireCaptured], count[gtfo.WireLiteral], count[gtfo.WirePinned])
+	for _, c := range charts {
+		mark := "ok"
+		if !c.Proven {
+			mark = "NOT PROVEN"
+		} else if c.ProofReused {
 			mark = "ok, proof reused"
 		}
-		fmt.Printf("%-40s %2d units %3d resources %3d values %2d outputs  %s\n", c.Spec.Chart.Name, len(c.Spec.Fleet.Instances), len(c.Spec.Resources), len(c.Spec.Values), len(c.Spec.Outputs), mark)
+		fmt.Fprintf(stdout, "%-40s %2d units %3d resources %3d values %2d outputs  %s\n", c.Name, c.Units, c.Resources, c.Values, c.Outputs, mark)
 	}
-	for _, b := range r.Blocked {
-		fmt.Println("blocked: " + b)
+	for _, b := range blocked {
+		fmt.Fprintln(os.Stderr, "blocked: "+b)
 	}
-	for _, n := range r.Notes {
-		fmt.Println("note: " + n)
+	if !output.quiet {
+		for _, n := range r.Notes {
+			fmt.Fprintln(os.Stderr, "note: "+n)
+		}
 	}
 	return bad, nil
 }

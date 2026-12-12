@@ -6,6 +6,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -18,32 +19,48 @@ func cmdStructure(args []string) error {
 	if len(args) > 0 && args[0] == "diagram" {
 		return cmdDiagram(args[1:], os.Stdout)
 	}
-	fs := flag.NewFlagSet("structure", flag.ExitOnError)
+	return runStructure(args, os.Stdout)
+}
+
+func runStructure(args []string, stdout io.Writer) (err error) {
+	fs := flag.NewFlagSet("structure", flag.ContinueOnError)
+	var output commandOutput
+	output.register(fs, "Import roots into a structure map, or grow an existing map.", "gtfo structure --estate live/dev --out import/map.yaml")
+	defer output.failure(stdout, fs, &err)
 	var estate, mapPath, out, base string
-	var getenv multiFlag
-	fs.StringVar(&estate, "estate", "", "the directory to import: one unit's, or a tree of them (terragrunt.hcl, read statically)")
+	var getenv, sourceMap multiFlag
+	fs.StringVar(&estate, "estate", "", estateHelp)
 	fs.StringVar(&mapPath, "map", "", "the map to grow (default: --out, when it is there)")
 	fs.StringVar(&out, "out", "", "where to write the map (default: --map, else import/map.yaml)")
-	fs.StringVar(&base, "base-dir", "", "the directory unit paths are relative to, for a new map (default: --estate; for one unit's directory, its git repository)")
+	fs.StringVar(&base, "base-dir", "", "directory to which unit paths are relative in a new map (default: --estate; for a lone unit, its git root or its parent outside git)")
 	fs.Var(&getenv, "getenv", "NAME=VALUE for get_env (repeatable)")
-	if err := parseFlags(fs, args); err != nil {
+	fs.Var(&sourceMap, "source-map", "URL=DIR: read a remote module from a checkout (repeatable)")
+	if helpRequested(args) {
+		fs.Usage()
+		return nil
+	}
+	if err := output.parse(fs, args); err != nil {
 		return err
 	}
 	if estate == "" {
-		usage()
+		return fmt.Errorf("--estate is required")
 	}
 	if out == "" {
 		out = orElse(mapPath, "import/map.yaml")
+	}
+	if out == "-" || mapPath == "-" {
+		return fmt.Errorf("--out and --map require a file path: use --output to read the result on standard output")
 	}
 	if mapPath == "" {
 		if _, err := os.Stat(out); err == nil {
 			mapPath = out
 		}
 	}
-	estate, err := filepath.Abs(estate)
+	estate, err = filepath.Abs(estate)
 	if err != nil {
 		return err
 	}
+	repo := gitRoot(estate)
 	var prev *gtfo.StructureMap
 	comments := false
 	if mapPath != "" {
@@ -54,6 +71,13 @@ func cmdStructure(args []string) error {
 			return err
 		}
 	}
+	tg := gtfo.TerragruntOptions{Env: map[string]string{}, SourceMap: map[string]string{}}
+	if err := pairs(getenv, tg.Env, "--getenv"); err != nil {
+		return err
+	}
+	if err := pairs(sourceMap, tg.SourceMap, "--source-map"); err != nil {
+		return err
+	}
 	switch {
 	case prev != nil && prev.Base != "":
 		if base != "" {
@@ -63,8 +87,15 @@ func cmdStructure(args []string) error {
 			return err
 		}
 	case base != "":
-	case prev == nil && isUnit(estate):
-		base = orElse(gitRoot(estate), estate)
+	case prev == nil && hasRootConfig(estate):
+		found, err := gtfo.ReadEstate(estate, tg)
+		if err != nil {
+			return err
+		}
+		base = estate
+		if len(found) == 1 && found[0].Dir == estate {
+			base = orElse(repo, filepath.Dir(estate))
+		}
 	default:
 		base = estate
 	}
@@ -74,12 +105,7 @@ func cmdStructure(args []string) error {
 	if prev != nil && prev.Base == "" && !anyUnitUnder(base, prev) {
 		return fmt.Errorf("%s records no base and none of its units is under %s: pass --base-dir, the directory it was made from", mapPath, base)
 	}
-	tg := gtfo.TerragruntOptions{Env: map[string]string{}}
-	for _, g := range getenv {
-		k, v, _ := strings.Cut(g, "=")
-		tg.Env[k] = v
-	}
-	opt := gtfo.ImportOptions{Base: base, Dir: estate, Prev: prev}
+	opt := gtfo.ImportOptions{Base: base, Dir: estate, Prev: prev, Repository: repo, SourceMap: tg.SourceMap}
 	units, err := gtfo.ReadImport(opt, tg)
 	if err != nil {
 		return err
@@ -103,15 +129,17 @@ func cmdStructure(args []string) error {
 	if comments {
 		m.Findings = append(m.Findings, gtfo.StructureFinding{Source: mapPath, Type: "edit", Reason: "the map had comments, which are not kept when it is written"})
 	}
-	b, err := m.Encode()
-	if err != nil {
-		return err
-	}
-	if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
-		return err
-	}
-	if err := os.WriteFile(out, b, 0o644); err != nil {
-		return err
+	if !output.dryRun {
+		b, err := m.Encode()
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(out, b, 0o644); err != nil {
+			return err
+		}
 	}
 	c, p, x := m.Counts()
 	left := 0
@@ -120,16 +148,39 @@ func cmdStructure(args []string) error {
 			left++
 		}
 	}
-	fmt.Printf("%s: %d Components, %d Packages, %d stacks, %d wired edges leave their StackInstance (pinned-external), %d findings, %d accepted\n", out, c, p, len(m.Stacks), x, left, len(m.Findings)-left)
-	for _, line := range changes(prev, m) {
-		fmt.Println("  " + line)
-	}
-	for _, f := range m.Findings {
-		mark := ""
-		if f.Accepted {
-			mark = "(accepted) "
+	delta := changes(prev, m)
+	if output.structured() {
+		fields := identityFields(m.Team, m.Environment, m.TeamStandIn, m.EnvironmentStandIn)
+		fields["path"], fields["dry_run"] = out, output.dryRun
+		fields["components"], fields["packages"], fields["stacks"], fields["pinned_external"] = c, p, len(m.Stacks), x
+		fields["changes"], fields["findings"], fields["unaccepted_findings"] = delta, m.Findings, left
+		fields["next_step"] = "Run gtfo units --map " + out + " with the units' states."
+		if left > 0 {
+			fields["next_step"] = "Resolve the findings and rerun gtfo structure."
 		}
-		fmt.Printf("  %s%s: %s: %s\n", mark, f.Source, f.Type, f.Reason)
+		if err := output.write(stdout, fields); err != nil {
+			return err
+		}
+	} else {
+		prefix := ""
+		if output.dryRun {
+			prefix = "Would write "
+		}
+		fmt.Fprintf(stdout, "%s%s: %d Components, %d Packages, %d stacks, %d pinned-external edges, %d findings, %d accepted\n", prefix, out, c, p, len(m.Stacks), x, left, len(m.Findings)-left)
+		printIdentity(stdout, m.Team, m.Environment, m.TeamStandIn, m.EnvironmentStandIn)
+		for _, line := range delta {
+			fmt.Fprintln(stdout, "  "+line)
+		}
+		for _, f := range m.Findings {
+			mark := ""
+			if f.Accepted {
+				mark = "(accepted) "
+			}
+			fmt.Fprintf(stdout, "  %s%s: %s: %s\n", mark, f.Source, f.Type, f.Reason)
+		}
+		if left == 0 && !output.quiet && !output.dryRun {
+			fmt.Fprintf(os.Stderr, "Next: run gtfo units --map %q with the units' states.\n", out)
+		}
 	}
 	if left > 0 {
 		return errBlocked
@@ -143,19 +194,19 @@ func changes(prev, m *gtfo.StructureMap) []string {
 	for _, s := range m.Stacks {
 		for _, c := range s.Components {
 			at := s.Name + "/" + c.Name
-			var was string
-			if prev != nil {
+			if prev != nil && len(c.Units) > 0 {
 				if ps, pc := prev.Component(c.Units[0]); pc != nil {
-					was = ps.Name + "/" + pc.Name
+					was := ps.Name + "/" + pc.Name
+					switch {
+					case c.ID != pc.ID && pc.ID != "":
+						out = append(out, fmt.Sprintf("split %s out of %s", at, was))
+					case was != at:
+						out = append(out, fmt.Sprintf("%s is now %s", was, at))
+					}
+					continue
 				}
 			}
-			switch was {
-			case at:
-			case "":
-				out = append(out, fmt.Sprintf("added %s (%s)", at, strings.Join(c.Units, ", ")))
-			default:
-				out = append(out, fmt.Sprintf("%s is now %s", was, at))
-			}
+			out = append(out, fmt.Sprintf("added %s (%s)", at, strings.Join(c.Units, ", ")))
 		}
 	}
 	return out
@@ -211,12 +262,11 @@ func anyUnitUnder(base string, m *gtfo.StructureMap) bool {
 		for _, c := range s.Components {
 			for _, u := range c.Units {
 				n++
-				if u != "." && isUnit(filepath.Join(base, filepath.FromSlash(u))) {
+				if u != "." && hasRootConfig(filepath.Join(base, filepath.FromSlash(u))) {
 					return true
 				}
 				if u == "." {
-					_, err := os.Stat(filepath.Join(base, "terragrunt.hcl"))
-					return err == nil
+					return hasRootConfig(base)
 				}
 			}
 		}
@@ -224,24 +274,16 @@ func anyUnitUnder(base string, m *gtfo.StructureMap) bool {
 	return n == 0
 }
 
-// isUnit says whether a directory is one unit's: it has a terragrunt.hcl and
-// nothing under it has one, so it is no tree with a root configuration.
-func isUnit(dir string) bool {
-	n := 0
-	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
-		if err != nil {
-			return err
+func hasRootConfig(dir string) bool {
+	if _, err := os.Stat(filepath.Join(dir, "terragrunt.hcl")); err == nil {
+		return true
+	}
+	for _, pattern := range []string{"*.tf", "*.tf.json", "*.tofu", "*.tofu.json"} {
+		if files, _ := filepath.Glob(filepath.Join(dir, pattern)); len(files) > 0 {
+			return true
 		}
-		if d.IsDir() && (d.Name() == ".terragrunt-cache" || d.Name() == ".terraform" || d.Name() == ".git") {
-			return filepath.SkipDir
-		}
-		if !d.IsDir() && d.Name() == "terragrunt.hcl" {
-			n++
-		}
-		return nil
-	})
-	_, serr := os.Stat(filepath.Join(dir, "terragrunt.hcl"))
-	return err == nil && serr == nil && n == 1
+	}
+	return false
 }
 
 // gitRoot is the repository a directory is in, or "".

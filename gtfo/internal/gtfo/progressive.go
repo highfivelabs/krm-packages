@@ -27,13 +27,15 @@ import (
 type ImportOptions struct {
 	// Base is the directory the units' paths are relative to, and Dir the
 	// directory imported, inside it.
-	Base, Dir string
+	Base, Dir  string
+	Repository string
+	SourceMap  map[string]string
 	// Prev is the map of the steps before, nil for the first.
 	Prev *StructureMap
 }
 
 // ReadUnits reads the units at these paths under base, each path relative to
-// base. A directory with no terragrunt.hcl any more is left out.
+// base. A directory whose root configuration has been removed is left out.
 func ReadUnits(base string, rels []string, opt TerragruntOptions) ([]*TGUnit, error) {
 	base, err := filepath.Abs(base)
 	if err != nil {
@@ -42,8 +44,12 @@ func ReadUnits(base string, rels []string, opt TerragruntOptions) ([]*TGUnit, er
 	r := &tgReader{opt: opt, cache: map[string]cty.Value{}}
 	var out []*TGUnit
 	for _, rel := range rels {
-		c := filepath.Join(base, filepath.FromSlash(rel), "terragrunt.hcl")
+		dir := filepath.Join(base, filepath.FromSlash(rel))
+		c := filepath.Join(dir, "terragrunt.hcl")
 		if _, err := os.Stat(c); os.IsNotExist(err) {
+			if len(rootFiles(dir)) > 0 {
+				out = append(out, plainUnit(base, dir))
+			}
 			continue
 		}
 		u, err := r.readUnit(base, c)
@@ -53,6 +59,11 @@ func ReadUnits(base string, rels []string, opt TerragruntOptions) ([]*TGUnit, er
 		out = append(out, u)
 	}
 	return out, nil
+}
+
+func plainUnit(base, dir string) *TGUnit {
+	rel := relTo(base, dir)
+	return &TGUnit{Dir: dir, Rel: rel, Label: sanitize(rel)}
 }
 
 // ReadImport reads a step's units: those under Dir and those the map holds.
@@ -134,6 +145,12 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 		m.units[u.Rel] = u
 	}
 
+	m.ImportIdentity.Resolve(dir, opt.Repository, units)
+	m.stateReads, m.stateOwners, err = m.readStateLinks(opt.SourceMap)
+	if err != nil {
+		return nil, err
+	}
+
 	// What a person changed of what gtfo derived, before anything moves.
 	edited := map[string]MapComponent{}
 	for _, s := range m.Stacks {
@@ -153,7 +170,7 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 	for _, u := range m.unitPaths() {
 		held[u] = true
 		if m.units[u] == nil {
-			m.find(u, "unit", "the map holds %s, which has no terragrunt.hcl any more: remove its Component if the unit is gone", u)
+			m.find(u, "unit", "the map holds %s, which has no root configuration any more: remove its Component if the unit is gone", u)
 		}
 	}
 	removed := map[string]bool{}
@@ -176,6 +193,7 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 		}
 	}
 	m.keepEdits(edited, legacy)
+	m.reportPinnedWires(opt.Prev)
 
 	seen := map[string]bool{}
 	for u := range removed {
@@ -331,7 +349,7 @@ func (m *StructureMap) addGroup(g *group, lone bool) {
 	var combine []*MapStack
 	switch {
 	case lone:
-		target = m.newStack(g, fresh)
+		target = m.newStack(g, m.Environment)
 		target.Lone = target.Name + "@" + target.Environment
 	default:
 		for _, s := range grouped {
@@ -345,7 +363,7 @@ func (m *StructureMap) addGroup(g *group, lone bool) {
 		together := len(existing)+len(fresh) > 1
 		var renamed []*MapStack
 		for _, s := range alone {
-			if s.Lone == s.Name+"@"+s.Environment {
+			if loneName(s) == s.Name {
 				combine = append(combine, s)
 			} else {
 				renamed = append(renamed, s)
@@ -368,17 +386,33 @@ func (m *StructureMap) addGroup(g *group, lone bool) {
 			if len(fresh) == 0 && (!together || len(combine) < 2) {
 				return
 			}
-			var all []*TGUnit
-			for _, u := range g.units {
-				if s, c := m.Component(u.Rel); c == nil || containsStack(combine, s) {
-					all = append(all, u)
+			var keepEnvironment string
+			for _, stack := range combine {
+				_, initial, _ := strings.Cut(stack.Lone, "@")
+				if initial == "" || stack.Environment == initial {
+					continue
 				}
+				if keepEnvironment != "" && keepEnvironment != stack.Environment {
+					m.find(g.dir, "combine", "the lone stacks name different environments: give them the same environment or move their Components explicitly")
+					combine = nil
+					keepEnvironment = ""
+					break
+				}
+				keepEnvironment = stack.Environment
 			}
-			target = m.newStack(g, all)
+			if len(combine) == 0 && len(fresh) == 0 {
+				return
+			}
+			target = m.newStack(g, orDefault(keepEnvironment, m.Environment))
 		}
 	}
 	for _, s := range combine {
 		if s == target {
+			continue
+		}
+		_, initial, _ := strings.Cut(s.Lone, "@")
+		if initial != "" && s.Environment != initial && s.Environment != target.Environment {
+			m.find(g.dir, "combine", "stack %s has an edited environment %s, different from %s: give the stacks the same environment or move its Components explicitly", s.Name, s.Environment, target.Environment)
 			continue
 		}
 		for _, c := range s.Components {
@@ -407,8 +441,12 @@ func (m *StructureMap) addGroup(g *group, lone bool) {
 	}
 }
 
-func (m *StructureMap) newStack(g *group, units []*TGUnit) *MapStack {
-	env := envOf(g.dir, units)
+func loneName(s *MapStack) string {
+	name, _, _ := strings.Cut(s.Lone, "@")
+	return name
+}
+
+func (m *StructureMap) newStack(g *group, env string) *MapStack {
 	name := g.name
 	for i := 2; m.stackNamed(name) != nil; i++ {
 		name = fitName(g.name, fmt.Sprintf("-%d", i))
@@ -442,6 +480,11 @@ func (m *StructureMap) ids() map[string]bool {
 	for _, s := range m.Stacks {
 		for _, c := range s.Components {
 			ids[c.ID] = true
+			for _, merged := range c.Merged {
+				if merged.ID != "" {
+					ids[merged.ID] = true
+				}
+			}
 		}
 	}
 	return ids
@@ -593,20 +636,10 @@ func (m *StructureMap) refreshSources() {
 	}
 }
 
-// derive sets every Component's edges from its units' dependency blocks:
-// inside its stack a reference or an order, else pinned-external.
+// derive sets every Component's edges from its units.
 func (m *StructureMap) derive() {
-	accepted := func(c *MapComponent, unit string) bool {
-		for _, o := range m.Overrides {
-			if a := o.Accept; a != nil && a.Unit == unit && (a.Component == "" || a.Component == c.Name) {
-				return true
-			}
-		}
-		return false
-	}
 	compOf := map[string]*MapComponent{}
 	stackOf := map[*MapComponent]*MapStack{}
-	unitAt := map[string]string{} // directory -> unit
 	for _, s := range m.Stacks {
 		for _, c := range s.Components {
 			stackOf[c] = s
@@ -615,15 +648,11 @@ func (m *StructureMap) derive() {
 			}
 		}
 	}
-	for rel, u := range m.units {
-		unitAt[u.Dir] = rel
-	}
-	reported := map[string]bool{}
+	reported, accepted := map[[2]string]bool{}, map[int]bool{}
 	for _, s := range m.Stacks {
 		for _, c := range s.Components {
-			var deps []string
-			var wires []MapWire
-			var ext []MapExternal
+			deps, orders := map[string]bool{}, map[string]string{}
+			wires, ext := map[MapWire]string{}, map[MapExternal]string{}
 			read := false
 			for _, rel := range c.Units {
 				u := m.units[rel]
@@ -631,40 +660,44 @@ func (m *StructureMap) derive() {
 					continue
 				}
 				read = true
-				seen := map[string]bool{}
-				edge := func(depDir, input, output string, order bool) {
-					to, ok := unitAt[depDir]
-					if !ok {
-						to = relTo(m.base, depDir)
-					}
+				edge := func(to, input, output, mechanism string, order bool) {
 					dst := compOf[to]
 					switch {
 					case dst == c:
-					case dst == nil:
-						ext = append(ext, MapExternal{Input: input, Unit: to, Output: output, Order: order, Status: WirePinned})
-						if k := rel + "\x00" + to; !reported[k] {
-							reported[k] = true
-							f := StructureFinding{Source: rel, Type: "dependency", Accepted: accepted(c, to)}
-							why := "is not imported"
-							if _, err := os.Stat(filepath.Join(depDir, "terragrunt.hcl")); err != nil {
-								why = "is no unit (it has no terragrunt.hcl)"
-							}
-							f.Reason = fmt.Sprintf("depends on %s, which %s: import it, or keep the value pinned with the override `- accept: {unit: %s}`", to, why, to)
-							if f.Accepted {
-								f.Reason = fmt.Sprintf("depends on %s, which %s: accepted, the value stays pinned", to, why)
-							}
-							m.Findings = append(m.Findings, f)
+					case dst == nil || stackOf[dst] != s:
+						e := MapExternal{Input: input, Unit: to, Output: output, Order: order, Status: WirePinned}
+						if dst != nil {
+							e.Stack = stackOf[dst].Name
 						}
-					case stackOf[dst] != s:
-						ext = append(ext, MapExternal{Input: input, Stack: stackOf[dst].Name, Unit: to, Output: output, Order: order, Status: WirePinned})
+						ext[e] = mergeMechanism(ext[e], mechanism)
 					case order:
-						if !seen["order:"+dst.Name] {
-							seen["order:"+dst.Name] = true
-							deps = appendUnique(deps, dst.Name)
-						}
+						orders[dst.Name] = mergeMechanism(orders[dst.Name], mechanism)
+						deps[dst.Name] = true
 					default:
-						wires = append(wires, MapWire{Input: input, Component: dst.Name, Output: output})
-						deps = appendUnique(deps, dst.Name)
+						w := MapWire{Input: input, Component: dst.Name, Output: output}
+						wires[w] = mergeMechanism(wires[w], mechanism)
+						deps[dst.Name] = true
+					}
+				}
+				dependency := func(dir, input, output, mechanism string, order bool) {
+					to := relTo(m.base, dir)
+					edge(to, input, output, mechanism, order)
+					k := [2]string{rel, to}
+					if compOf[to] != nil || reported[k] {
+						return
+					}
+					reported[k] = true
+					ok := false
+					for i, o := range m.Overrides {
+						if a := o.Accept; a != nil && a.Unit == to && (a.Component == "" || a.Component == c.Name) {
+							ok, accepted[i] = true, true
+						}
+					}
+					if ok {
+						m.Findings = append(m.Findings, StructureFinding{Source: rel, Type: "dependency", Accepted: true,
+							Reason: fmt.Sprintf("depends on %s, which is not imported: accepted, the value stays pinned", to)})
+					} else {
+						m.find(rel, "dependency", "depends on %s, which is not imported: import it, or keep the value pinned with the override `- accept: {unit: %s}`", to, to)
 					}
 				}
 				byName := map[string]*TGDependency{}
@@ -675,51 +708,115 @@ func (m *StructureMap) derive() {
 				for _, w := range inputWires(u) {
 					if d := byName[w.dep]; d != nil {
 						wired[d.Dir] = true
-						edge(d.Dir, w.input, w.output, false)
+						dependency(d.Dir, w.input, w.output, "dependency", false)
 					}
 				}
 				for _, d := range u.Dependencies {
 					if !wired[d.Dir] {
-						edge(d.Dir, "", "", true)
+						dependency(d.Dir, "", "", "dependency", true)
 					}
 				}
 				for _, p := range u.DependsOn {
-					edge(p, "", "", true)
+					dependency(p, "", "", "dependencies", true)
+				}
+				for _, r := range m.stateReads[rel] {
+					to := m.stateOwners[r.location]
+					input := orDefault(r.input, r.address)
+					if to == "" || compOf[to] == nil {
+						k := [2]string{rel, r.address}
+						to = r.address
+						if !reported[k] {
+							reported[k] = true
+							m.Findings = append(m.Findings, StructureFinding{Source: rel, Type: RemoteStateMechanism, Accepted: true,
+								Reason: fmt.Sprintf("%s has no unique imported backend match: the value stays pinned", to)})
+						}
+					}
+					edge(to, input, r.output, RemoteStateMechanism, false)
 				}
 			}
 			if !read {
 				continue
 			}
-			sort.Slice(wires, func(i, j int) bool {
-				a, b := wires[i], wires[j]
+			c.DependsOn, c.Orders, c.Wires, c.External = nil, nil, nil, nil
+			if len(deps) > 0 {
+				c.DependsOn = sortedKeys(deps)
+			}
+			for _, name := range sortedKeys(orders) {
+				c.Orders = append(c.Orders, MapOrder{Component: name, Mechanism: orders[name]})
+			}
+			for w, mechanism := range wires {
+				w.Mechanism = mechanism
+				c.Wires = append(c.Wires, w)
+			}
+			for e, mechanism := range ext {
+				e.Mechanism = mechanism
+				c.External = append(c.External, e)
+			}
+			sort.Slice(c.Wires, func(i, j int) bool {
+				a, b := c.Wires[i], c.Wires[j]
 				return a.Input+"\x00"+a.Component+"\x00"+a.Output < b.Input+"\x00"+b.Component+"\x00"+b.Output
 			})
-			sort.Slice(ext, func(i, j int) bool {
-				a, b := ext[i], ext[j]
+			sort.Slice(c.External, func(i, j int) bool {
+				a, b := c.External[i], c.External[j]
 				return a.Unit+"\x00"+a.Input+"\x00"+a.Output < b.Unit+"\x00"+b.Input+"\x00"+b.Output
 			})
-			sort.Strings(deps)
-			c.DependsOn, c.Wires, c.External = deps, wires, ext
 		}
 	}
 	for i, o := range m.Overrides {
-		a := o.Accept
-		if a == nil || compOf[a.Unit] != nil {
-			continue
-		}
-		used := false
-		for _, f := range m.Findings {
-			used = used || f.Accepted && strings.Contains(f.Reason, "depends on "+a.Unit+",")
-		}
-		if !used {
+		if a := o.Accept; a != nil && compOf[a.Unit] == nil && !accepted[i] {
 			m.find(fmt.Sprintf("overrides[%d]", i), "override", "accept: no Component depends on %s", a.Unit)
+		}
+	}
+}
+
+func mergeMechanism(a, b string) string {
+	if a == "" {
+		return b
+	}
+	names := appendUnique(strings.Split(a, ","), b)
+	sort.Strings(names)
+	return strings.Join(names, ",")
+}
+
+// reportPinnedWires reports a transition once, when the map changes.
+func (m *StructureMap) reportPinnedWires(prev *StructureMap) {
+	if prev == nil {
+		return
+	}
+	for _, s := range m.Stacks {
+		for _, c := range s.Components {
+			for _, e := range c.External {
+				if e.Order {
+					continue
+				}
+				_, producer := prev.Component(e.Unit)
+				if producer == nil {
+					continue
+				}
+				for _, unit := range c.Units {
+					_, old := prev.Component(unit)
+					if old == nil {
+						continue
+					}
+					if slices.ContainsFunc(old.Wires, func(w MapWire) bool {
+						return w.Component == producer.Name && w.Input == e.Input && w.Output == e.Output
+					}) {
+						m.find(unit, "wiring", "%s/%s input %s from %s is now pinned-external", s.Name, c.Name, e.Input, e.Unit)
+						break
+					}
+				}
+			}
 		}
 	}
 }
 
 // derivedOf is the digest of what gtfo derives for a Component.
 func derivedOf(c *MapComponent) string {
-	b, _ := json.Marshal([]any{c.Source, c.DependsOn, c.Wires, c.External})
+	fields := []any{c.Source, c.DependsOn, c.Wires, c.External}
+	if len(c.Orders) > 0 {
+		fields = append(fields, c.Orders)
+	}
+	b, _ := json.Marshal(fields)
 	h := sha256.Sum256(b)
 	return hex.EncodeToString(h[:6])
 }
@@ -736,7 +833,7 @@ func (m *StructureMap) keepEdits(edited map[string]MapComponent, legacy bool) {
 				c.Derived = fresh
 				continue
 			}
-			c.Source, c.DependsOn, c.Wires, c.External = was.Source, was.DependsOn, was.Wires, was.External
+			c.Source, c.DependsOn, c.Orders, c.Wires, c.External = was.Source, was.DependsOn, was.Orders, was.Wires, was.External
 			if c.Derived = was.Derived; c.Derived == "" {
 				c.Derived = "edited"
 			}
@@ -750,8 +847,14 @@ func (m *StructureMap) keepEdits(edited map[string]MapComponent, legacy bool) {
 func asBefore(c *MapComponent) *MapComponent {
 	old := *c
 	old.External = nil
+	old.Orders = nil
+	old.Wires = slices.DeleteFunc(slices.Clone(c.Wires), func(w MapWire) bool { return w.Mechanism == RemoteStateMechanism })
+	for i := range old.Wires {
+		old.Wires[i].Mechanism = ""
+	}
 	for _, e := range c.External {
-		if e.Stack != "" {
+		if e.Stack != "" && e.Mechanism != RemoteStateMechanism {
+			e.Mechanism = ""
 			old.External = append(old.External, e)
 		}
 	}
