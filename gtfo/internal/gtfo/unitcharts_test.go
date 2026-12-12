@@ -219,6 +219,22 @@ func TestDeclareSecrets(t *testing.T) {
 			t.Errorf("template holds no %q:\n%s", want, tpl)
 		}
 	}
+	// Helm renders it: nothing without a reference, the reference with one.
+	dir := t.TempDir()
+	writeTG(t, dir, "Chart.yaml", "apiVersion: v2\nname: s\nversion: 0.1.0\n")
+	writeTG(t, dir, "templates/app.yaml", string(tpl))
+	for _, c := range []struct {
+		value map[string]any
+		want  any
+	}{{map[string]any{}, nil}, {map[string]any{"secretRef": map[string]any{"name": "app-secret", "key": "password"}}, "app-secret"}} {
+		docs, err := renderChart(dir, "r", "default", map[string]any{"appPassword": c.value, "names": map[string]any{}})
+		if err != nil || len(docs) != 1 {
+			t.Fatalf("render: %v %v\n%s", err, docs, tpl)
+		}
+		if got := dig(docs[0], "spec", "password", "valueFrom", "secretKeyRef", "name"); got != c.want {
+			t.Errorf("rendered reference %v, want %v: %v", got, c.want, docs[0])
+		}
+	}
 	if strings.Contains(string(tpl), "hunter2") {
 		t.Error("the template holds the secret")
 	}
