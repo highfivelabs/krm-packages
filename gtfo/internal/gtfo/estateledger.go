@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"sigs.k8s.io/yaml"
 )
@@ -42,36 +43,43 @@ func BuildEstateLedger(m *StructureMap, k *KCC, opt EstateLedgerOptions) (*Ledge
 		}
 	}
 	sort.Strings(units)
-	used := map[string]bool{}
-	for _, u := range units {
-		path := opt.States[u]
-		if path == "" && opt.StateDir != "" {
-			path = filepath.Join(opt.StateDir, filepath.FromSlash(u), "terraform.tfstate")
+	if err := unknownStates(m, opt.States); err != nil {
+		return nil, err
+	}
+	// A chart records the units it was composed from, one instance each;
+	// a Package may have several charts.
+	chartOf := map[string]string{}
+	for _, name := range sortedKeys(opt.Charts) {
+		if f := opt.Charts[name].Fleet; f != nil {
+			for _, in := range f.Instances {
+				chartOf[in.Name] = name
+			}
 		}
+	}
+	for _, u := range units {
+		path := unitStatePath(u, opt.States, opt.StateDir)
 		if path == "" {
 			l.Missing = append(l.Missing, u)
 			continue
 		}
-		if _, err := os.Stat(path); os.IsNotExist(err) && opt.States[u] == "" {
-			l.Missing = append(l.Missing, u)
-			continue
-		}
-		used[u] = true
 		st, err := ReadState(path)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", u, err)
 		}
 		res := ConvertState(st, k, Options{DeletionPolicy: "abandon"})
 		one := BuildLedger(st, res, u)
-		if spec := opt.Charts[pkg[u]]; spec != nil {
-			one.Place(pkg[u], res.Objects, spec)
+		if opt.Charts != nil {
+			chart := chartOf[unitInstanceName(u)]
+			if chart == "" {
+				chart = pkg[u]
+			}
+			if spec := opt.Charts[chart]; spec != nil {
+				one.Place(chart, res.Objects, spec)
+			} else if len(res.Objects) > 0 {
+				one.Unplaced = append(one.Unplaced, fmt.Sprintf("unit %s: none of the charts was composed for it (Package %s)", u, pkg[u]))
+			}
 		}
 		l.Merge(one)
-	}
-	for u := range opt.States {
-		if _, ok := pkg[u]; !ok {
-			return nil, fmt.Errorf("--state %s: the map has no such unit", u)
-		}
 	}
 	l.Assign(m)
 	return l, nil
@@ -102,4 +110,35 @@ func ReadChartSpecs(dir string) (map[string]*ChartSpec, error) {
 		out[s.Chart.Name] = &s
 	}
 	return out, nil
+}
+
+// unitStatePath is a unit's state file: the one given for it, else
+// <dir>/<unit path>/terraform.tfstate when it is there, else "".
+func unitStatePath(unit string, states map[string]string, dir string) string {
+	if p := states[unit]; p != "" {
+		return p
+	}
+	if dir == "" {
+		return ""
+	}
+	p := filepath.Join(dir, filepath.FromSlash(unit), "terraform.tfstate")
+	if _, err := os.Stat(p); os.IsNotExist(err) {
+		return ""
+	}
+	return p
+}
+
+// unknownStates refuses a state given for a unit the map does not have.
+func unknownStates(m *StructureMap, states map[string]string) error {
+	for _, u := range sortedKeys(states) {
+		if _, c := m.Component(u); c == nil {
+			return fmt.Errorf("--state %s: the map has no such unit", u)
+		}
+	}
+	return nil
+}
+
+// unitInstanceName is the instance name a unit has in its chart.
+func unitInstanceName(unit string) string {
+	return sanitize(strings.ReplaceAll(unit, "/", "-"))
 }
