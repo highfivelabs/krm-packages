@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strings"
 
 	"sigs.k8s.io/yaml"
 )
@@ -46,14 +45,24 @@ func BuildEstateLedger(m *StructureMap, k *KCC, opt EstateLedgerOptions) (*Ledge
 	if err := unknownStates(m, opt.States); err != nil {
 		return nil, err
 	}
-	// A chart records the units it was composed from, one instance each;
-	// a Package may have several charts.
+	// A chart records the units it was composed from; a Package may have
+	// several charts. A chart with no unit records is matched by the
+	// Package's name.
 	chartOf := map[string]string{}
+	byUnit := map[string]bool{} // charts that record units
 	for _, name := range sortedKeys(opt.Charts) {
-		if f := opt.Charts[name].Fleet; f != nil {
-			for _, in := range f.Instances {
-				chartOf[in.Name] = name
+		f := opt.Charts[name].Fleet
+		if f == nil {
+			continue
+		}
+		for _, in := range f.Instances {
+			if in.Unit == "" {
+				continue
 			}
+			if other := chartOf[in.Unit]; other != "" && other != name {
+				return nil, fmt.Errorf("charts %s and %s were both composed for unit %s: remove the one an earlier run left", other, name, in.Unit)
+			}
+			chartOf[in.Unit], byUnit[name] = name, true
 		}
 	}
 	for _, u := range units {
@@ -69,8 +78,8 @@ func BuildEstateLedger(m *StructureMap, k *KCC, opt EstateLedgerOptions) (*Ledge
 		res := ConvertState(st, k, Options{DeletionPolicy: "abandon"})
 		one := BuildLedger(st, res, u)
 		if opt.Charts != nil {
-			chart := chartOf[unitInstanceName(u)]
-			if chart == "" {
+			chart := chartOf[u]
+			if chart == "" && !byUnit[pkg[u]] {
 				chart = pkg[u]
 			}
 			if spec := opt.Charts[chart]; spec != nil {
@@ -136,9 +145,4 @@ func unknownStates(m *StructureMap, states map[string]string) error {
 		}
 	}
 	return nil
-}
-
-// unitInstanceName is the instance name a unit has in its chart.
-func unitInstanceName(unit string) string {
-	return sanitize(strings.ReplaceAll(unit, "/", "-"))
 }

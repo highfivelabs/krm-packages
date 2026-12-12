@@ -276,3 +276,24 @@ func TestComposeUnitsReportsWhatItCannotDo(t *testing.T) {
 		t.Error("a state for no unit was accepted")
 	}
 }
+
+// A chart an earlier run left, which this run did not write, is named.
+func TestComposeUnitsNamesStaleCharts(t *testing.T) {
+	k, err := LoadKCC("testdata/kcc")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root, units, m := unitEstate(t, "")
+	out := filepath.Join(root, "charts")
+	writeTG(t, out, "gone/chartspec.yaml", "chart: {name: gone}\n")
+	r, err := ComposeUnits(m, units, k, UnitChartOptions{Out: out, StateDir: filepath.Join(root, "states")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(strings.Join(r.Notes, "\n"), filepath.Join(out, "gone")) {
+		t.Errorf("notes %v", r.Notes)
+	}
+	if got := r.Charts[0].Spec.Fleet.Instances[0].Unit; got != "dev/logs" {
+		t.Errorf("instance unit %q", got)
+	}
+}
