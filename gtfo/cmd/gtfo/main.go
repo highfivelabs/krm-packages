@@ -88,7 +88,8 @@ func usage() {
   gtfo names   --assets FILE      (full resource names for config-connector export)
   gtfo compare A.yaml B.yaml      (exit 1 when they differ)
   gtfo units --kcc DIR --estate DIR --map FILE [--states DIR] [--state UNIT=FILE] [--source-map URL=DIR] [--getenv NAME=VALUE] [--version V] --out DIR
-                     (one chart per Package of the map, proved against each unit's state: values from the module's variables, secrets as references, the module's outputs)
+                     (one chart per Package of the map, proved against each unit's state: values from the module's variables, secrets as references, the module's outputs;
+                      and bundt/<stack>.yaml, a StackTemplate wired between Components and a StackInstance of literals, with bundt/wiring/<stack>.yaml to drop the literals)
   gtfo compose --kcc DIR --state FILE --out DIR [--single NAME] [--call C]... [--prefix P --env E --code-name M --version V]
   gtfo compose --kcc DIR (--fleet MANIFEST | --state FILE --state FILE...) --out DIR [--provider-schema FILE]... [--min-instances N] [--single NAME] [--call C]...
   gtfo compose --kcc DIR [--fleet MANIFEST | --state FILE...] --source MODULE_DIR --out DIR   (the module's source as evidence; with no states, from the source alone)
@@ -646,8 +647,10 @@ func cmdUnits(args []string) (int, error) {
 	fs.Var(&states, "state", "UNIT=FILE: one unit's state (repeatable)")
 	fs.Var(&sourceMap, "source-map", "URL=DIR: read a remote module source from a checkout (repeatable)")
 	fs.Var(&env, "getenv", "NAME=VALUE for get_env (repeatable)")
-	fs.StringVar(&opt.Version, "version", "0.1.0", "the charts' version")
-	fs.StringVar(&opt.Out, "out", "", "output directory: one chart per Package")
+	fs.StringVar(&opt.Version, "version", "0.1.0", "the charts' and StackTemplates' version")
+	var team string
+	fs.StringVar(&team, "team", "platform", "the Team the StackInstances belong to")
+	fs.StringVar(&opt.Out, "out", "", "output directory: one chart per Package, and bundt/ documents")
 	_ = fs.Parse(args)
 	if kccDir == "" || estate == "" || mapPath == "" || opt.Out == "" {
 		return 0, fmt.Errorf("--kcc, --estate, --map and --out are required")
@@ -693,7 +696,19 @@ func cmdUnits(args []string) (int, error) {
 	if err := os.WriteFile(filepath.Join(opt.Out, "report.md"), []byte(report), 0o644); err != nil {
 		return 0, err
 	}
-	bad := len(r.Blocked)
+	w := gtfo.Wire(m, units, r, gtfo.WiringOptions{Team: team, Version: opt.Version})
+	if err := w.Write(opt.Out); err != nil {
+		return 0, err
+	}
+	count := map[string]int{}
+	for _, e := range w.Edges {
+		count[e.Status]++
+	}
+	fmt.Printf("%d stacks written (%d with a wiring plan); inputs: %d captured, %d literal, %d pinned-external\n", len(w.Import), len(w.Plan), count[gtfo.WireCaptured], count[gtfo.WireLiteral], count[gtfo.WirePinned])
+	for _, b := range w.Blocked {
+		fmt.Println("blocked: " + b)
+	}
+	bad := len(r.Blocked) + len(w.Blocked)
 	for _, c := range r.Charts {
 		mark := "ok"
 		if !c.Verify.OK() {

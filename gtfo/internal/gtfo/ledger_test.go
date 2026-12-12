@@ -204,7 +204,7 @@ func TestLedgerEdges(t *testing.T) {
 	for _, e := range l.Edges {
 		got[e.Status]++
 	}
-	if got["wired"] != 1 || got["pinned-external"] != 1 || got["ordered"] != 0 {
+	if got["captured"] != 1 || got["pinned-external"] != 1 || got["ordered"] != 0 {
 		t.Errorf("edges %+v", l.Edges)
 	}
 }
