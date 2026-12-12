@@ -6,7 +6,6 @@ package gtfo
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -29,7 +28,10 @@ import (
 
 // StructureMap is import/map.yaml.
 type StructureMap struct {
-	Estate string      `json:"estate"`
+	Estate string `json:"estate"`
+	// Base is the directory every unit path is relative to, itself relative
+	// to the map's directory. It does not move as an import grows.
+	Base   string      `json:"base,omitempty"`
 	Stacks []*MapStack `json:"stacks"`
 	// Overrides change the default; each is one line a reviewer sees.
 	Overrides []MapOverride `json:"overrides,omitempty"`
@@ -38,6 +40,16 @@ type StructureMap struct {
 	// Findings are what the structure step could not place; each says what
 	// to change in the map.
 	Findings []StructureFinding `json:"findings,omitempty"`
+	// Imported are the units gtfo has put in the map: one of them that no
+	// Component holds was removed by a person, and stays removed.
+	Imported []string `json:"imported,omitempty"`
+	// Applied are the overrides the last run applied, so that one removed
+	// since is reported: removing an override does not undo it.
+	Applied []string `json:"applied,omitempty"`
+
+	// units are the units read, by path: what the edges are derived from.
+	units map[string]*TGUnit
+	base  string // the absolute Base
 }
 
 // MapStack is one StackTemplate and its StackInstance.
@@ -47,13 +59,23 @@ type MapStack struct {
 	Environment string `json:"environment"`
 	// Stack is the stack file, relative to the estate; empty for a plain
 	// root (units with no stack file above them).
-	Stack      string          `json:"stack,omitempty"`
+	Stack string `json:"stack,omitempty"`
+	// Lone marks the stack of one unit imported on its own, which an import
+	// of its parent directory combines with its neighbors. It holds the name
+	// and environment gtfo gave, so a renamed stack is the person's own.
+	Lone string `json:"lone,omitempty"`
+	// Formerly are the names a rename override took away.
+	Formerly   []string        `json:"formerly,omitempty"`
 	Components []*MapComponent `json:"components"`
 }
 
 // MapComponent is one Terragrunt unit (or several, merged).
 type MapComponent struct {
 	Name string `json:"name"`
+	// ID is given at first import and never changes, however the Component
+	// is renamed or moved.
+	ID       string   `json:"id,omitempty"`
+	Formerly []string `json:"formerly,omitempty"`
 	// Units are the Terragrunt units (the Terraform states) it holds, by
 	// path relative to the estate. A state belongs to one Component unless
 	// it is split by an override; a merge puts several in one.
@@ -79,6 +101,9 @@ type MapComponent struct {
 	// name only a Component of its own StackTemplate, so these stay literal,
 	// marked pinned-external, with the producer to refresh them from.
 	External []MapExternal `json:"external,omitempty"`
+	// Derived is a digest of what gtfo derived (source, dependsOn, wires,
+	// external), telling a hand edit of them from a change of the units.
+	Derived string `json:"derived,omitempty"`
 }
 
 // MapMerged is a Component a merge folded into another.
@@ -97,7 +122,8 @@ type MapWire struct {
 	Output    string `json:"output"`
 }
 
-// MapExternal is an edge that leaves the StackInstance.
+// MapExternal is an edge that leaves the StackInstance. Stack is empty when
+// the producer is not imported.
 type MapExternal struct {
 	Input  string `json:"input,omitempty"`
 	Stack  string `json:"stack"`
@@ -108,12 +134,49 @@ type MapExternal struct {
 	Status string `json:"status"` // pinned-external
 }
 
-// MapOverride is one change to the default structure. Exactly one field is set.
+// MapOverride is one change to the structure. Exactly one field is set.
 type MapOverride struct {
 	// Package names the Package a Component uses instead of the default.
 	Package *PackageOverride `json:"package,omitempty"`
 	// Merge puts the states of several Components into the first.
 	Merge *MergeOverride `json:"merge,omitempty"`
+	// Split takes units of a Component out into a new one.
+	Split *SplitOverride `json:"split,omitempty"`
+	// Move puts a Component in another stack.
+	Move *MoveOverride `json:"move,omitempty"`
+	// Rename renames a Component, a stack or a Package.
+	Rename *RenameOverride `json:"rename,omitempty"`
+	// Accept accepts a dependency on a unit that is not imported: the value
+	// stays pinned.
+	Accept *AcceptOverride `json:"accept,omitempty"`
+}
+
+// SplitOverride moves Units of Component into a new Component.
+type SplitOverride struct {
+	Component string   `json:"component"`
+	Units     []string `json:"units"`
+	Into      string   `json:"into"`
+}
+
+// MoveOverride moves a Component to the stack To, made if there is none.
+type MoveOverride struct {
+	Component string `json:"component"`
+	To        string `json:"to"`
+}
+
+// RenameOverride renames one of Component, Stack or Package.
+type RenameOverride struct {
+	Component string `json:"component,omitempty"`
+	Stack     string `json:"stack,omitempty"`
+	Package   string `json:"package,omitempty"`
+	To        string `json:"to"`
+}
+
+// AcceptOverride accepts the dependencies on Unit, of every Component or of
+// one.
+type AcceptOverride struct {
+	Unit      string `json:"unit"`
+	Component string `json:"component,omitempty"`
 }
 
 // PackageOverride sets a Component's Package (name, and version when it is
@@ -138,137 +201,8 @@ type StructureFinding struct {
 	Source string `json:"source"`
 	Type   string `json:"type"`
 	Reason string `json:"reason"`
-}
-
-// Structure writes the default structure of a read estate.
-func Structure(estate string, units []*TGUnit, estateDir string) (*StructureMap, error) {
-	root, err := filepath.Abs(estateDir)
-	if err != nil {
-		return nil, err
-	}
-	// The directories holding a terragrunt.stack.hcl, by logical path, and
-	// each one's file.
-	stackFiles := map[string]bool{}
-	stackPath := map[string]string{}
-	err = filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() && (d.Name() == ".terragrunt-cache" || d.Name() == ".terraform" || d.Name() == ".git") {
-			return filepath.SkipDir
-		}
-		if !d.IsDir() && d.Name() == "terragrunt.stack.hcl" {
-			rel, _ := filepath.Rel(root, filepath.Dir(p))
-			file := filepath.ToSlash(rel) + "/terragrunt.stack.hcl"
-			dir := logicalPath(filepath.ToSlash(rel))
-			if was := stackPath[dir]; was == "" || len(file) < len(was) {
-				stackFiles[dir], stackPath[dir] = true, file
-			}
-		}
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	sorted := append([]*TGUnit(nil), units...)
-	sort.Slice(sorted, func(i, j int) bool { return sorted[i].Rel < sorted[j].Rel })
-	m := &StructureMap{Estate: estate}
-	stacks := map[string]*MapStack{}
-	stackOf := map[string]*MapStack{} // unit dir -> stack
-	compOf := map[string]*MapComponent{}
-	unitOf := map[string]*TGUnit{}
-	stackNames := map[string]bool{}
-	compNames := map[*MapStack]map[string]bool{}
-	for _, u := range sorted {
-		rel := logicalPath(u.Rel)
-		dir, file := stackDir(rel, stackFiles)
-		st := stacks[dir]
-		if st == nil {
-			env, _, _ := strings.Cut(dir, "/")
-			st = &MapStack{Name: unused(stackNames, pathName(dir)), Environment: sanitize(env)}
-			if file {
-				st.Stack = stackPath[dir]
-			}
-			stacks[dir] = st
-			m.Stacks = append(m.Stacks, st)
-		}
-		name := strings.TrimPrefix(strings.TrimPrefix(rel, dir), "/")
-		if name == "" {
-			name = filepath.Base(u.Dir)
-		}
-		name = pathName(name)
-		if compNames[st] == nil {
-			compNames[st] = map[string]bool{}
-		}
-		name = unused(compNames[st], name)
-		src := sourceOf(u, root)
-		c := &MapComponent{Name: name, Units: []string{u.Rel}, Package: packageOf(src, rel), Source: src}
-		st.Components = append(st.Components, c)
-		stackOf[u.Dir] = st
-		compOf[u.Dir] = c
-		unitOf[u.Dir] = u
-	}
-
-	// Edges: a dependency block or a dependencies path, inside the stack a
-	// reference or an order; across stacks, pinned-external.
-	for _, u := range sorted {
-		st, c := stackOf[u.Dir], compOf[u.Dir]
-		wires := inputWires(u)
-		seen := map[string]bool{}
-		edge := func(depDir, input, output string, order bool) {
-			dst, ok := compOf[depDir]
-			if !ok {
-				m.Findings = append(m.Findings, StructureFinding{Source: u.Rel, Type: "dependency", Reason: fmt.Sprintf("depends on %s, which is no unit of this estate; add it to the estate or pin the value by hand", relTo(root, depDir))})
-				return
-			}
-			if stackOf[depDir] == st {
-				if order {
-					if !seen["order:"+dst.Name] {
-						seen["order:"+dst.Name] = true
-						c.DependsOn = appendUnique(c.DependsOn, dst.Name)
-					}
-					return
-				}
-				c.Wires = append(c.Wires, MapWire{Input: input, Component: dst.Name, Output: output})
-				c.DependsOn = appendUnique(c.DependsOn, dst.Name)
-				return
-			}
-			c.External = append(c.External, MapExternal{Input: input, Stack: stackOf[depDir].Name, Unit: unitOf[depDir].Rel, Output: output, Order: order, Status: "pinned-external"})
-		}
-		deps := map[string]*TGDependency{}
-		for _, d := range u.Dependencies {
-			deps[d.Name] = d
-		}
-		wired := map[string]bool{}
-		for _, w := range wires {
-			d := deps[w.dep]
-			if d == nil {
-				continue
-			}
-			wired[d.Dir] = true
-			edge(d.Dir, w.input, w.output, false)
-		}
-		for _, d := range u.Dependencies {
-			if !wired[d.Dir] {
-				edge(d.Dir, "", "", true)
-			}
-		}
-		for _, p := range u.DependsOn {
-			edge(p, "", "", true)
-		}
-		sort.Slice(c.Wires, func(i, j int) bool {
-			a, b := c.Wires[i], c.Wires[j]
-			return a.Input+"\x00"+a.Component+"\x00"+a.Output < b.Input+"\x00"+b.Component+"\x00"+b.Output
-		})
-		sort.Slice(c.External, func(i, j int) bool {
-			a, b := c.External[i], c.External[j]
-			return a.Unit+"\x00"+a.Input+"\x00"+a.Output < b.Unit+"\x00"+b.Input+"\x00"+b.Output
-		})
-		sort.Strings(c.DependsOn)
-	}
-	sort.Slice(m.Stacks, func(i, j int) bool { return m.Stacks[i].Name < m.Stacks[j].Name })
-	return m, nil
+	// Accepted findings are listed and do not fail the run.
+	Accepted bool `json:"accepted,omitempty"`
 }
 
 // unused takes name, or name with the first number that makes it one no
@@ -280,24 +214,6 @@ func unused(taken map[string]bool, name string) string {
 	}
 	taken[n] = true
 	return n
-}
-
-// stackDir is the directory whose terragrunt.stack.hcl holds a unit (the
-// nearest one above it), or for a plain root the first two path segments.
-func stackDir(rel string, stackFiles map[string]bool) (string, bool) {
-	for d := path_dir(rel); d != "." && d != ""; d = path_dir(d) {
-		if stackFiles[d] {
-			return d, true
-		}
-	}
-	parts := strings.Split(rel, "/")
-	if len(parts) > 2 {
-		return strings.Join(parts[:2], "/"), false
-	}
-	if len(parts) == 2 {
-		return parts[0], false
-	}
-	return "root", false
 }
 
 func path_dir(p string) string {
@@ -448,113 +364,6 @@ func inputWires(u *TGUnit) []inputWire {
 		})
 	}
 	return out
-}
-
-// Apply applies the map's overrides to its default structure. A package
-// override renames a Component's Package; a merge folds Components of one
-// stack into the first, keeping every unit (every state stays on the ledger
-// under it) and every edge. An override that names nothing in the map is a
-// finding, never ignored.
-func (m *StructureMap) Apply() {
-	find := func(name string) (*MapStack, *MapComponent) {
-		for _, s := range m.Stacks {
-			for _, c := range s.Components {
-				if c.Name == name {
-					return s, c
-				}
-			}
-		}
-		return nil, nil
-	}
-	for i, o := range m.Overrides {
-		src := fmt.Sprintf("overrides[%d]", i)
-		switch {
-		case o.Package != nil:
-			_, c := find(o.Package.Component)
-			if c == nil {
-				m.Findings = append(m.Findings, StructureFinding{src, "override", "package: no component " + o.Package.Component})
-				continue
-			}
-			if err := checkPackageStatus(o.Package.Use.Status); err != nil {
-				m.Findings = append(m.Findings, StructureFinding{src, "override", "package " + o.Package.Component + ": " + err.Error()})
-				continue
-			}
-			c.Package = o.Package.Use.Name
-			c.PackageVersion = o.Package.Use.Version
-			c.PackageStatus = o.Package.Use.Status
-		case o.Merge != nil:
-			st, into := find(o.Merge.Into)
-			if into == nil {
-				m.Findings = append(m.Findings, StructureFinding{src, "override", "merge: no component " + o.Merge.Into})
-				continue
-			}
-			snap, _ := json.Marshal(m.Stacks)
-			for _, n := range o.Merge.Components {
-				st2, c := find(n)
-				if c == nil || st2 != st || c == into {
-					m.Findings = append(m.Findings, StructureFinding{src, "override", fmt.Sprintf("merge: %s is no other component of stack %s", n, st.Name)})
-					continue
-				}
-				m.mergeInto(st, into, c)
-			}
-			if cyc := componentCycle(st); len(cyc) > 0 {
-				var prev []*MapStack
-				if json.Unmarshal(snap, &prev) == nil {
-					m.Stacks = prev
-				}
-				m.Findings = append(m.Findings, StructureFinding{src, "override", fmt.Sprintf("merge into %s refused: it makes a dependency cycle among %s in stack %s, and Bundt blocks a cycle; merge the whole cycle or none of it", o.Merge.Into, strings.Join(cyc, ", "), st.Name)})
-			}
-		default:
-			m.Findings = append(m.Findings, StructureFinding{src, "override", "an override sets package or merge; others (split, move) are not applied yet"})
-		}
-	}
-}
-
-func (m *StructureMap) mergeInto(st *MapStack, into, c *MapComponent) {
-	into.Merged = append(into.Merged, MapMerged{Name: c.Name, Units: c.Units, Package: c.Package, PackageVersion: c.PackageVersion, Source: c.Source})
-	into.Merged = append(into.Merged, c.Merged...)
-	into.Units = append(into.Units, c.Units...)
-	for _, d := range c.DependsOn {
-		if d != into.Name {
-			into.DependsOn = appendUnique(into.DependsOn, d)
-		}
-	}
-	into.Wires = append(into.Wires, c.Wires...)
-	into.External = append(into.External, c.External...)
-	var keep []*MapComponent
-	for _, x := range st.Components {
-		if x != c {
-			keep = append(keep, x)
-		}
-	}
-	st.Components = keep
-	// Everything that pointed at the merged Component points at the target;
-	// an edge between the two becomes internal.
-	for _, s := range m.Stacks {
-		for _, x := range s.Components {
-			var deps []string
-			for _, d := range x.DependsOn {
-				if d == c.Name {
-					d = into.Name
-				}
-				if d != x.Name {
-					deps = appendUnique(deps, d)
-				}
-			}
-			x.DependsOn = deps
-			var ws []MapWire
-			for _, w := range x.Wires {
-				if w.Component == c.Name {
-					w.Component = into.Name
-				}
-				if w.Component == x.Name {
-					continue
-				}
-				ws = append(ws, w)
-			}
-			x.Wires = ws
-		}
-	}
 }
 
 // Component finds the Component that holds a unit's state.

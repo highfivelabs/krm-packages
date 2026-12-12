@@ -71,7 +71,7 @@ func cmdDiagram(args []string, out io.Writer) error {
 			k, v, _ := strings.Cut(g, "=")
 			tg.Env[k] = v
 		}
-		units, err := gtfo.ReadEstate(estate, tg)
+		units, err := readMapUnits(m, mapPath, estate, tg)
 		if err != nil {
 			return err
 		}
