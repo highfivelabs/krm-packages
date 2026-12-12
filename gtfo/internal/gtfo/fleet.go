@@ -272,11 +272,11 @@ func ComposeFleet(insts []*FleetInstance, k *KCC, opt FleetOptions) (*FleetResul
 			for _, m := range fl.members {
 				objs[m.inst.Name] = m.objs
 			}
-			changed, err := checkOutputs(spec, dir, fl.members, outputs)
-			if err != nil {
+			if err := checkOutputs(spec, dir, fl.members, outputs); err != nil {
 				return out, fmt.Errorf("%s: outputs: %w", name, err)
 			}
-			if changed {
+			// Written again: the chart's files hold what the check found.
+			if len(outputs) > 0 {
 				if err := Compile(spec, dir); err != nil {
 					return out, fmt.Errorf("%s: compile: %w", name, err)
 				}

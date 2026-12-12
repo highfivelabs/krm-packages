@@ -130,33 +130,13 @@ func secretValueName(id, field string) string {
 	return lowerFirst(camel(strings.NewReplacer("-", "_", ".", "_").Replace(id))) + strings.ToUpper(field[:1]) + field[1:]
 }
 
-// specResource is the chart's resource that renders o: by resource ID, else
-// by the Terraform block, else the only one of its kind.
+// specResource is the chart's resource that renders o (chartResource).
 func specResource(spec *ChartSpec, o *Object) *SpecRes {
-	id := str(dig(o.Obj, "metadata", "annotations", AnnID))
-	if id == "" {
-		id = strings.ToLower(o.Kind) + "-" + o.Name()
-	}
-	addr := stripKeys(o.Source)
-	var byKind, byAddr []*SpecRes
+	id := chartResource(o, spec)
 	for i := range spec.Resources {
-		r := &spec.Resources[i]
-		if r.Kind != o.Kind {
-			continue
+		if id != "" && spec.Resources[i].ID == id && spec.Resources[i].Kind == o.Kind {
+			return &spec.Resources[i]
 		}
-		if r.ID == id {
-			return r
-		}
-		byKind = append(byKind, r)
-		if r.Address != "" && (addr == r.Address || strings.HasSuffix(addr, "."+r.Address)) {
-			byAddr = append(byAddr, r)
-		}
-	}
-	switch {
-	case len(byAddr) == 1:
-		return byAddr[0]
-	case len(byKind) == 1:
-		return byKind[0]
 	}
 	return nil
 }

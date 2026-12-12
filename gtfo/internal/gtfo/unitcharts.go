@@ -11,8 +11,6 @@ package gtfo
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 )
@@ -55,8 +53,21 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 	}
 	pkgUnits := map[string][]string{}
 	out := &UnitCharts{Units: map[string]*UnitInstance{}}
+	if err := unknownStates(m, opt.States); err != nil {
+		return nil, err
+	}
 	for _, s := range m.Stacks {
 		for _, c := range s.Components {
+			// A Component is one Package: one that merged Components of
+			// other modules has no chart to compose yet.
+			other := false
+			for _, x := range c.Merged {
+				other = other || x.Package != c.Package || x.Source != c.Source
+			}
+			if other {
+				out.Blocked = append(out.Blocked, fmt.Sprintf("%s: component %s/%s merges units of other modules, and a Package is one module: undo the merge, or write its chart by hand", c.Package, s.Name, c.Name))
+				continue
+			}
 			pkgUnits[c.Package] = append(pkgUnits[c.Package], c.Units...)
 		}
 	}
@@ -86,18 +97,12 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 			} else {
 				dirs[dir] = true
 			}
-			path := opt.States[rel]
-			if path == "" && opt.StateDir != "" {
-				path = filepath.Join(opt.StateDir, filepath.FromSlash(rel), "terraform.tfstate")
-				if _, err := os.Stat(path); os.IsNotExist(err) {
-					path = ""
-				}
-			}
+			path := unitStatePath(rel, opt.States, opt.StateDir)
 			if path == "" {
 				out.Notes = append(out.Notes, fmt.Sprintf("%s: no state for unit %s: the chart is not proved against it", pkg, rel))
 				continue
 			}
-			insts = append(insts, &FleetInstance{Name: strings.ReplaceAll(rel, "/", "-"), StatePath: path})
+			insts = append(insts, &FleetInstance{Name: unitInstanceName(rel), StatePath: path})
 			instUnits = append(instUnits, rel)
 		}
 		if len(insts) == 0 {

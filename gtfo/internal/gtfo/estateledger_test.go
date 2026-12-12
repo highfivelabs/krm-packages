@@ -90,6 +90,46 @@ func TestEstateLedgerFromMap(t *testing.T) {
 	}
 }
 
+// A Package may have several charts: each unit is placed in the one
+// composed from it, and a unit no chart was composed for fails mapping. A
+// state given for a unit the map does not have is refused.
+func TestEstateLedgerResolvesChartsByUnit(t *testing.T) {
+	k, err := LoadKCC("testdata/kcc")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	writeTG(t, dir, "dev/a/terraform.tfstate", bucketState)
+	st, err := ParseState([]byte(bucketState))
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec, err := Compose(ConvertState(st, k, Options{DeletionPolicy: "abandon"}).Objects, ComposeOptions{Name: "bucket-x1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec.Fleet = &SpecFleet{Instances: []SpecInstance{{Name: "dev-a"}}}
+	m := &StructureMap{Stacks: []*MapStack{{Name: "dev", Components: []*MapComponent{{Name: "a", Package: "bucket", Units: []string{"dev/a"}}}}}}
+	l, err := BuildEstateLedger(m, k, EstateLedgerOptions{StateDir: dir, Charts: map[string]*ChartSpec{"bucket-x1": spec}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if to := l.Rows[0].To; len(to) != 1 || to[0].Chart != "bucket-x1" {
+		t.Errorf("row not placed in the unit's chart: %+v", to)
+	}
+	spec.Fleet = nil
+	l, err = BuildEstateLedger(m, k, EstateLedgerOptions{StateDir: dir, Charts: map[string]*ChartSpec{"bucket-x1": spec}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v := l.Check(nil).Mapping; v.Status != Fail || !strings.Contains(v.Reason, "none of the charts") {
+		t.Errorf("mapping %s %s", v.Status, v.Reason)
+	}
+	if _, err := BuildEstateLedger(m, k, EstateLedgerOptions{StateDir: dir, States: map[string]string{"dev/typo": "x"}}); err == nil {
+		t.Error("a state for no unit was accepted")
+	}
+}
+
 // Edges name Components on both ends, never a unit path (BND-474 risk 6).
 func TestLedgerExternalEdgesNameComponents(t *testing.T) {
 	m := &StructureMap{Stacks: []*MapStack{

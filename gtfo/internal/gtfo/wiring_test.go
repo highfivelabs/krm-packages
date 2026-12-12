@@ -5,7 +5,9 @@ package gtfo
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -116,5 +118,32 @@ func TestWireKeepsADifferingValueLiteral(t *testing.T) {
 func TestComponentRef(t *testing.T) {
 	if componentRef("vpc") != "components.vpc" || componentRef("net-vpc") != `components["net-vpc"]` {
 		t.Error(componentRef("vpc"), componentRef("net-vpc"))
+	}
+}
+
+// A later run removes the documents it no longer writes and leaves other
+// files; a chart that is not proven blocks its stack's documents.
+func TestWireRemovesStaleAndBlocksUnproven(t *testing.T) {
+	dir := t.TempDir()
+	old := &Wiring{Plan: map[string][]map[string]any{"dev": {{"kind": "StackInstance"}}}}
+	if err := old.Write(dir); err != nil {
+		t.Fatal(err)
+	}
+	writeTG(t, dir, "bundt/mine.yaml", "a: 1\n")
+	if err := (&Wiring{}).Write(dir); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "bundt", "wiring", "dev.yaml")); !os.IsNotExist(err) {
+		t.Errorf("a stale wiring plan is still there: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "bundt", "mine.yaml")); err != nil {
+		t.Errorf("a file gtfo did not write was removed: %v", err)
+	}
+	spec := &ChartSpec{Chart: SpecChart{Name: "p"}}
+	charts := &UnitCharts{Units: map[string]*UnitInstance{"dev/a": {Chart: &FleetComposed{Spec: spec, Verify: &FleetVerification{Err: "boom"}}}}}
+	m := &StructureMap{Stacks: []*MapStack{{Name: "dev", Components: []*MapComponent{{Name: "a", Units: []string{"dev/a"}}}}}}
+	w := Wire(m, nil, charts, WiringOptions{})
+	if len(w.Import) != 0 || len(w.Blocked) != 1 || !strings.Contains(w.Blocked[0], "not proven") {
+		t.Errorf("documents %d, blocked %v", len(w.Import), w.Blocked)
 	}
 }
