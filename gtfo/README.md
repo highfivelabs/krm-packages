@@ -550,7 +550,8 @@ destination is keyed by stack, project, kind and name.
 ### The map as a diagram (BND-472)
 
 ```sh
-gtfo structure diagram --map import/map.yaml [--estate DIR] [--ledger UNIT=ledger.json]
+gtfo structure diagram --map import/map.yaml [--estate DIR] [--states DIR]
+  [--state UNIT=FILE] [--source-map URL=DIR] [--ledger UNIT=ledger.json]
 ```
 
 writes `import/map.excalidraw` and `import/map.svg`, offline: each
@@ -564,13 +565,25 @@ Components own) and `cycle`.
 
 - The map is the source of truth and the diagram a view of it: the same
   inputs draw the same bytes, so regroup by editing the map and drawing again.
-- Resources come from `--ledger` (the instances in a state, with their
-  flags), and for a Component with no ledger from `--estate` (the resource
-  blocks of each unit's local module; a remote module is named, not read).
+- Resources come, unit by unit, from the best layer given, and each says
+  which (`[state]`, `[ledger]`, `[module]`):
+  - `--states DIR` (holding `<unit path>/terraform.tfstate`) and
+    `--state UNIT=FILE`: the state's instances with their live IDs. A
+    sensitive ID is left out.
+  - `--ledger`: the instances of its rows. Its flags also mark the resources
+    a state lists.
+  - `--estate`: the resource blocks of each unit's module, when the unit has
+    neither. A remote module is read from a checkout named with
+    `--source-map URL=DIR`, and is otherwise named, not read.
 - Every box and arrow has a short name a person can say (a Component's name,
   a resource's address, an arrow's `e-1a2b`) and an ID in its Excalidraw
-  `customData`, such as `component:dev-gcp/vpc`. `--json` prints the same
+  `customData`, such as `component:dev-gcp@dev/vpc`. `--json` prints the same
   structure.
+- A Component's ID names its StackTemplate, environment and name, so it
+  stays when the StackTemplate gains another environment. An arrow's name
+  takes more than four digits only when two arrows would share them.
+- In Excalidraw each box holds one text bound to it, so a text you change
+  says which box it belongs to.
 - A Package is `import-only` until the map says otherwise: a `package`
   override may set `use.status: qualified`.
 

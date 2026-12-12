@@ -21,7 +21,8 @@ func seedOf(id string) uint32 {
 }
 
 // Excalidraw is the diagram as an .excalidraw file. Each box and arrow
-// carries its ID and short name in customData.
+// carries its ID and short name in customData, and each box's text is bound
+// to it (containerId), so a changed text says which box it belongs to.
 func (d *Diagram) Excalidraw() ([]byte, error) {
 	l := layoutDiagram(d)
 	bound := map[string][]map[string]string{}
@@ -82,14 +83,60 @@ func (d *Diagram) Excalidraw() ([]byte, error) {
 		e["endBinding"] = map[string]any{"elementId": a.To, "focus": 0, "gap": 1}
 		els = append(els, e)
 	}
-	for _, t := range l.Labels {
-		id := "text:" + t.ID
-		e := base(id, "text", t.X, t.Y, textW(t.Text, t.Size), t.Size*5/4, t.Groups, t.Data)
-		e["strokeColor"] = t.Color
-		e["text"], e["originalText"], e["fontSize"], e["fontFamily"] = t.Text, t.Text, t.Size, 5
-		e["textAlign"], e["verticalAlign"], e["containerId"] = "left", "top", nil
+	text := func(id, content, color, align, valign string, x, y, w, size, lines int, container any, groups []string, data map[string]any) map[string]any {
+		e := base(id, "text", x, y, w, lines*size*5/4, groups, data)
+		e["strokeColor"] = color
+		e["text"], e["originalText"], e["fontSize"], e["fontFamily"] = content, content, size, 5
+		e["textAlign"], e["verticalAlign"], e["containerId"] = align, valign, container
 		e["lineHeight"], e["autoResize"] = 1.25, true
-		els = append(els, e)
+		return e
+	}
+	shapes := map[string]map[string]any{}
+	for _, e := range els {
+		shapes[e["id"].(string)] = e
+	}
+	inBox := map[string][]*drawLabel{}
+	for _, t := range l.Labels {
+		if t.In != "" {
+			inBox[t.In] = append(inBox[t.In], t)
+		}
+	}
+	for _, t := range l.Labels {
+		if t.In == "" {
+			els = append(els, text("text:"+t.ID, t.Text, t.Color, "left", "top", t.X, t.Y, textW(t.Text, t.Size), t.Size, 1, nil, t.Groups, t.Data))
+		}
+	}
+	for _, s := range l.Shapes {
+		labels := inBox[s.ID]
+		if len(labels) == 0 {
+			continue
+		}
+		// One text of one size and color: the first line's color, and the
+		// size of the lines under it.
+		size := labels[len(labels)-1].Size
+		var lines []string
+		w := 0
+		for _, t := range labels {
+			lines = append(lines, t.Text)
+			w = max(w, textW(t.Text, size))
+		}
+		w = min(w, s.W-10)
+		// Where Excalidraw puts bound text: 5 in from the box's edges.
+		x, y, align, valign := s.X+5, s.Y+5, "left", "top"
+		switch s.Data["kind"] {
+		case "stackTemplate", "stackInstance":
+			x, align = s.X+(s.W-w)/2, "center"
+		case "resource", "note":
+			y, valign = s.Y+(s.H-size*5/4)/2, "middle"
+		}
+		id := "text:" + s.ID
+		els = append(els, text(id, strings.Join(lines, "\n"), labels[0].Color, align, valign, x, y, w, size, len(lines), s.ID, s.Groups, map[string]any{"kind": "label", "of": s.ID}))
+		e := shapes[s.ID]
+		list := []map[string]string{{"type": "text", "id": id}}
+		if b, ok := e["boundElements"].([]map[string]string); ok {
+			list = append(list, b...)
+		}
+		e["boundElements"] = list
 	}
 	b, err := json.MarshalIndent(map[string]any{
 		"type": "excalidraw", "version": 2, "source": "https://excalidraw.com", "elements": els,

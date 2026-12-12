@@ -9,14 +9,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 )
 
 // The structure diagram is a view of import/map.yaml (BND-472): the map is
-// the source of truth, and the same map, ledger and modules always give the
-// same diagram. Every box and edge has an ID and a short name, so a person
+// the source of truth, and the same map, states, ledger and modules always
+// give the same diagram. Every box and edge has an ID and a short name, so a person
 // can point at one and their agent can find it, and a later step can turn
 // an edited diagram back into map overrides.
 //
@@ -56,21 +55,27 @@ type DiagramComponent struct {
 	PackageVersion string   `json:"packageVersion,omitempty"`
 	// Status is import-only until a fresh-instance render qualifies the
 	// Package.
-	Status    string             `json:"status"`
-	Flags     []string           `json:"flags,omitempty"`
-	Resources []*DiagramResource `json:"resources,omitempty"`
+	Status string   `json:"status"`
+	Flags  []string `json:"flags,omitempty"`
+	// StateUnits are the units whose resources were read from their state.
+	StateUnits []string           `json:"stateUnits,omitempty"`
+	Resources  []*DiagramResource `json:"resources,omitempty"`
 }
 
-// DiagramResource is one Terraform resource of a Component: an instance
-// from the ledger, or a block declared in its module when there is none.
+// DiagramResource is one Terraform resource of a Component: an instance in
+// a unit's state or in the ledger, or a block declared in its module when
+// there is neither.
 type DiagramResource struct {
 	ID      string `json:"id"`
 	Name    string `json:"name"`
 	Address string `json:"address"`
-	// From is "ledger", "module", or "unread": a line saying a module was
-	// not read, which is no resource.
-	From  string   `json:"from"`
-	Flags []string `json:"flags,omitempty"`
+	// From is "state", "ledger", "module", or "unread": a line saying a
+	// module was not read, which is no resource.
+	From string `json:"from"`
+	// LiveID is the state's id attribute, the live resource's; empty when
+	// the state marks it sensitive, or the resource is not from a state.
+	LiveID string   `json:"liveId,omitempty"`
+	Flags  []string `json:"flags,omitempty"`
 }
 
 // DiagramEdge points from the producer to the consumer. Kind is wired (a
@@ -100,14 +105,24 @@ const (
 	FlagCycle    = "cycle"
 )
 
-// DiagramOptions adds what the map does not hold.
+// DiagramOptions adds what the map does not hold. For each unit, its state
+// is preferred, then the ledger's rows, then its module's blocks.
 type DiagramOptions struct {
+	// States are the units' states, by unit path.
+	States map[string]*State
 	// Ledger are the accounting rows, placed on Components by each row's
-	// state (a unit path) or its Stack and Component.
+	// state (a unit path) or its Stack and Component. They also flag the
+	// resources a state lists.
 	Ledger *Ledger
-	// Modules are the declared resource addresses of a unit, used for a
-	// Component the ledger says nothing about.
-	Modules map[string][]string
+	// Modules are the resources a unit's module declares.
+	Modules map[string][]ModuleResource
+}
+
+// ModuleResource is one resource block a unit's module declares, or, when
+// Unread, a line saying which module was not read.
+type ModuleResource struct {
+	Address string
+	Unread  bool
 }
 
 // BuildDiagram makes the view of a map.
@@ -124,18 +139,10 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 	comps := map[string]*DiagramComponent{} // by ID
 	mapped := map[string]*MapComponent{}
 	unitComp := map[string]*DiagramComponent{}
-	// A StackTemplate with several StackInstances names its Components by
-	// environment too, so each box keeps its own ID.
-	instances := map[string]int{}
-	for _, s := range stacks {
-		instances[s.Name]++
-	}
+	// A Component's ID always names its environment, so it does not change
+	// when its StackTemplate gains another StackInstance.
 	seenInstance := map[string]bool{}
 	for _, s := range stacks {
-		key := s.Name
-		if instances[s.Name] > 1 {
-			key += "@" + s.Environment
-		}
 		if seenInstance[s.Name+"@"+s.Environment] {
 			return nil, fmt.Errorf("the map has stack %s twice for environment %s", s.Name, s.Environment)
 		}
@@ -151,7 +158,7 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 		mc := append([]*MapComponent(nil), s.Components...)
 		sort.SliceStable(mc, func(i, j int) bool { return mc[i].Name < mc[j].Name })
 		for _, c := range mc {
-			id := "component:" + key + "/" + c.Name
+			id := "component:" + s.Name + "@" + s.Environment + "/" + c.Name
 			if comps[id] != nil {
 				return nil, fmt.Errorf("the map has two Components %s/%s", s.Name, c.Name)
 			}
@@ -159,8 +166,8 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 				Package: c.Package, PackageVersion: c.PackageVersion, Status: StatusImportOnly}
 			sort.Strings(dc.Units)
 			if c.PackageStatus != "" {
-				if c.PackageStatus != StatusImportOnly && c.PackageStatus != StatusQualified {
-					return nil, fmt.Errorf("%s/%s: packageStatus %q is neither %s nor %s", s.Name, c.Name, c.PackageStatus, StatusImportOnly, StatusQualified)
+				if err := checkPackageStatus(c.PackageStatus); err != nil {
+					return nil, fmt.Errorf("%s/%s: %w", s.Name, c.Name, err)
 				}
 				dc.Status = c.PackageStatus
 			}
@@ -238,9 +245,7 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 	nameEdges(d.Edges)
 	flagCycles(d, comps)
 
-	if err := addResources(d, comps, unitComp, opt); err != nil {
-		return nil, err
-	}
+	addResources(d, comps, unitComp, opt)
 	for _, c := range comps {
 		sort.Strings(c.Flags)
 	}
@@ -256,23 +261,34 @@ func allInstances(d *Diagram) []*DiagramInstance {
 }
 
 // nameEdges gives each edge a short name from its ID, so it keeps the name
-// however the rest of the map is regrouped. A clash takes more digits.
+// however the rest of the map is regrouped: four hex digits of the ID's
+// hash, and more only for the edges whose digits clash.
 func nameEdges(edges []*DiagramEdge) {
-	sum := func(s string) string {
-		h := sha256.Sum256([]byte(s))
-		return hex.EncodeToString(h[:])
+	sums := make([]string, len(edges))
+	for i, e := range edges {
+		h := sha256.Sum256([]byte(e.ID))
+		sums[i] = hex.EncodeToString(h[:])
 	}
-	for n := 4; ; n++ {
-		seen := map[string]bool{}
-		clash := false
-		for _, e := range edges {
-			e.Name = "e-" + sum(e.ID)[:n]
-			clash = clash || seen[e.Name]
-			seen[e.Name] = true
+	sorted := append([]string(nil), sums...)
+	sort.Strings(sorted)
+	// In sorted order, the longest prefix a sum shares is with a neighbor.
+	shared := func(a, b string) int {
+		n := 0
+		for n < len(a) && a[n] == b[n] {
+			n++
 		}
-		if !clash {
-			return
+		return n
+	}
+	for i, e := range edges {
+		at := sort.SearchStrings(sorted, sums[i])
+		n := 4
+		if at > 0 {
+			n = max(n, shared(sums[i], sorted[at-1])+1)
 		}
+		if at+1 < len(sorted) {
+			n = max(n, shared(sums[i], sorted[at+1])+1)
+		}
+		e.Name = "e-" + sums[i][:min(n, len(sums[i]))]
 	}
 }
 
@@ -338,27 +354,38 @@ func flagCycles(d *Diagram, comps map[string]*DiagramComponent) {
 	}
 }
 
-// addResources puts each Component's resources in it: the ledger's rows,
-// else the blocks its units' modules declare.
-func addResources(d *Diagram, comps map[string]*DiagramComponent, unitComp map[string]*DiagramComponent, opt DiagramOptions) error {
-	if opt.Ledger != nil {
-		owners := map[string]map[string]bool{} // destination -> Components
-		dest := func(t LedgerTarget) string {
-			if t.Chart != "" {
-				return t.Chart + "/" + t.ID
-			}
-			return t.Kind + "/" + t.Name
+// addResources puts each Component's resources in it, unit by unit: the
+// instances in the unit's state, else the ledger's rows for it, else the
+// blocks its module declares. The ledger's flags are kept on the resources a
+// state lists.
+func addResources(d *Diagram, comps map[string]*DiagramComponent, unitComp map[string]*DiagramComponent, opt DiagramOptions) {
+	rows := map[string][]*LedgerRow{} // component ID -> its rows
+	owners := map[string]map[string]bool{}
+	dest := func(t LedgerTarget) string {
+		if t.Chart != "" {
+			return t.Chart + "/" + t.ID
 		}
-		rowComp := make([]*DiagramComponent, len(opt.Ledger.Rows))
-		for i, r := range opt.Ledger.Rows {
+		return t.Kind + "/" + t.Name
+	}
+	if opt.Ledger != nil {
+		// A row that names no unit is placed by its stack and Component.
+		named := map[string][]*DiagramComponent{}
+		for _, in := range allInstances(d) {
+			for _, c := range in.Components {
+				named[c.Stack+"/"+c.Name] = append(named[c.Stack+"/"+c.Name], c)
+			}
+		}
+		lost := map[string][]string{} // state -> addresses
+		for _, r := range opt.Ledger.Rows {
 			c := unitComp[r.State]
-			if c == nil {
-				c = comps["component:"+r.Stack+"/"+r.Component]
+			if c == nil && len(named[r.Stack+"/"+r.Component]) == 1 {
+				c = named[r.Stack+"/"+r.Component][0]
 			}
 			if c == nil {
-				return fmt.Errorf("ledger row %s (state %q) belongs to no Component of the map; name its unit with --ledger UNIT=FILE", r.Address, r.State)
+				lost[r.State] = append(lost[r.State], r.Address)
+				continue
 			}
-			rowComp[i] = c
+			rows[c.ID] = append(rows[c.ID], r)
 			for _, t := range r.To {
 				if owners[dest(t)] == nil {
 					owners[dest(t)] = map[string]bool{}
@@ -366,50 +393,90 @@ func addResources(d *Diagram, comps map[string]*DiagramComponent, unitComp map[s
 				owners[dest(t)][c.ID] = true
 			}
 		}
-		for i, r := range opt.Ledger.Rows {
-			c := rowComp[i]
-			res := &DiagramResource{Address: r.Address, From: "ledger"}
-			if r.Deposed != "" {
-				res.Address += " (deposed " + r.Deposed + ")"
-			}
-			if len(c.Units) > 1 && r.State != "" {
-				res.Address = r.State + ": " + res.Address
-			}
-			switch r.Disposition {
-			case DispGap, DispUnaccounted, "":
-				res.Flags = append(res.Flags, FlagUnmapped)
-			}
-			if len(r.To) > 1 {
-				res.Flags = append(res.Flags, FlagSplit)
-			}
-			for _, t := range r.To {
-				if len(owners[dest(t)]) > 1 {
-					res.Flags = appendUnique(res.Flags, FlagShared)
-				}
-			}
-			for _, f := range res.Flags {
-				c.Flags = appendUnique(c.Flags, f)
-			}
-			c.Resources = append(c.Resources, res)
+		for _, state := range sortedKeys(lost) {
+			d.Findings = append(d.Findings, fmt.Sprintf("ledger: %d rows of state %q belong to no one Component of the map and are not drawn, first %s: name their unit with --ledger UNIT=FILE", len(lost[state]), state, lost[state][0]))
 		}
 	}
-	fromLedger := map[string]bool{}
-	for id, c := range comps {
-		fromLedger[id] = len(c.Resources) > 0
+	address := func(r *LedgerRow) string {
+		if r.Deposed != "" {
+			return r.Address + " (deposed " + r.Deposed + ")"
+		}
+		return r.Address
+	}
+	flags := func(r *LedgerRow) []string {
+		var out []string
+		switch r.Disposition {
+		case DispGap, DispUnaccounted, "":
+			out = append(out, FlagUnmapped)
+		}
+		if len(r.To) > 1 {
+			out = append(out, FlagSplit)
+		}
+		for _, t := range r.To {
+			if len(owners[dest(t)]) > 1 {
+				out = appendUnique(out, FlagShared)
+			}
+		}
+		return out
 	}
 	for _, in := range allInstances(d) {
 		for _, c := range in.Components {
-			if !fromLedger[c.ID] {
-				for _, u := range c.Units {
-					for _, a := range opt.Modules[u] {
-						if len(c.Units) > 1 {
-							a = u + ": " + a
+			// add puts one resource in c; an address is prefixed with its
+			// unit when c holds several.
+			add := func(unit string, res *DiagramResource) {
+				if len(c.Units) > 1 && unit != "" {
+					res.Address = unit + ": " + res.Address
+				}
+				for _, f := range res.Flags {
+					c.Flags = appendUnique(c.Flags, f)
+				}
+				c.Resources = append(c.Resources, res)
+			}
+			byUnit := map[string][]*LedgerRow{}
+			var unitless []*LedgerRow
+			for _, r := range rows[c.ID] {
+				if unitComp[r.State] == c {
+					byUnit[r.State] = append(byUnit[r.State], r)
+				} else {
+					unitless = append(unitless, r)
+				}
+			}
+			for _, u := range c.Units {
+				if st := opt.States[u]; st != nil {
+					c.StateUnits = append(c.StateUnits, u)
+					known := map[string]*LedgerRow{}
+					for _, r := range append(append([]*LedgerRow(nil), unitless...), byUnit[u]...) {
+						known[address(r)] = r
+					}
+					for _, res := range stateResources(st) {
+						if r := known[res.Address]; r != nil {
+							res.Flags = flags(r)
 						}
+						add(u, res)
+					}
+				}
+			}
+			// Rows that name no unit cannot be told apart from a state's
+			// instances, so they are drawn only when no state was read.
+			if len(c.StateUnits) == 0 {
+				for _, r := range unitless {
+					add(r.State, &DiagramResource{Address: address(r), From: "ledger", Flags: flags(r)})
+				}
+			}
+			for _, u := range c.Units {
+				switch {
+				case opt.States[u] != nil:
+				case len(byUnit[u]) > 0:
+					for _, r := range byUnit[u] {
+						add(u, &DiagramResource{Address: address(r), From: "ledger", Flags: flags(r)})
+					}
+				case len(unitless) == 0 || len(c.StateUnits) > 0:
+					for _, m := range opt.Modules[u] {
 						from := "module"
-						if strings.HasSuffix(a, "not read)") {
+						if m.Unread {
 							from = "unread"
 						}
-						c.Resources = append(c.Resources, &DiagramResource{Address: a, From: from})
+						add(u, &DiagramResource{Address: m.Address, From: from})
 					}
 				}
 			}
@@ -420,50 +487,75 @@ func addResources(d *Diagram, comps map[string]*DiagramComponent, unitComp map[s
 			}
 		}
 	}
-	return nil
+}
+
+// stateResources are a state's managed instances, deposed ones included. A
+// sensitive id is never read.
+func stateResources(st *State) []*DiagramResource {
+	var out []*DiagramResource
+	for _, r := range st.Resources {
+		if r.Mode == "data" {
+			continue
+		}
+		for _, in := range r.Instances {
+			res := &DiagramResource{Address: instanceAddress(r, in), From: "state"}
+			if in.Deposed != "" {
+				res.Address += " (deposed " + in.Deposed + ")"
+			} else {
+				attrs, _ := redact(in.Attributes, in.SensitiveAttributes)
+				res.LiveID, _ = attrs["id"].(string)
+			}
+			out = append(out, res)
+		}
+	}
+	return out
 }
 
 // ModuleResources reads, for each unit of an estate, the resource blocks
 // its module declares: the unit's local module source (or its own
-// directory), local child modules included. A module that is not in the
-// checkout is named as one line, never guessed.
-func ModuleResources(units []*TGUnit) map[string][]string {
-	out := map[string][]string{}
+// directory), or a remote source mapped to a local checkout, local child
+// modules included. A module that is not in the checkout is named as one
+// line, never guessed.
+func ModuleResources(units []*TGUnit, sourceMap map[string]string) map[string][]ModuleResource {
+	out := map[string][]ModuleResource{}
 	for _, u := range units {
-		dir := u.Dir
-		if u.Source != "" {
-			dir = u.Source
-			if !filepath.IsAbs(dir) && (strings.HasPrefix(dir, ".") || strings.HasPrefix(dir, "/")) {
-				dir = filepath.Join(u.Dir, dir)
-			}
-			if !filepath.IsAbs(dir) {
-				out[u.Rel] = []string{"(remote module, not read)"}
-				continue
-			}
-			dir = filepath.Clean(dir)
+		var dir string
+		switch {
+		case u.Source == "":
+			dir = u.Dir
+		case isLocalSource(u.Source):
+			dir = localSource(u.Dir, u.Source)
+		default:
+			dir = mappedSource(u.Source, sourceMap)
+		}
+		if dir == "" {
+			out[u.Rel] = []ModuleResource{{"(remote module, not read)", true}}
+			continue
 		}
 		mod, err := ReadModule(dir)
 		if err != nil {
-			out[u.Rel] = []string{"(module not read)"}
+			out[u.Rel] = []ModuleResource{{"(module not read)", true}}
 			continue
 		}
+		var list []ModuleResource
 		var walk func(m *Module, prefix string)
 		walk = func(m *Module, prefix string) {
 			for _, r := range m.Resources {
 				if r.Mode != "data" {
-					out[u.Rel] = append(out[u.Rel], prefix+r.Address())
+					list = append(list, ModuleResource{Address: prefix + r.Address()})
 				}
 			}
 			for _, c := range m.Calls {
 				if child := m.Children[c.Name]; child != nil {
 					walk(child, prefix+"module."+c.Name+".")
 				} else {
-					out[u.Rel] = append(out[u.Rel], prefix+"module."+c.Name+" (remote, not read)")
+					list = append(list, ModuleResource{prefix + "module." + c.Name + " (remote, not read)", true})
 				}
 			}
 		}
 		walk(mod, "")
-		sort.Strings(out[u.Rel])
+		sort.Slice(list, func(i, j int) bool { return list[i].Address < list[j].Address })
+		out[u.Rel] = list
 	}
 	return out
 }

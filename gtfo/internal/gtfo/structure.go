@@ -417,6 +417,10 @@ func (m *StructureMap) Apply() {
 				m.Findings = append(m.Findings, StructureFinding{src, "override", "package: no component " + o.Package.Component})
 				continue
 			}
+			if err := checkPackageStatus(o.Package.Use.Status); err != nil {
+				m.Findings = append(m.Findings, StructureFinding{src, "override", "package " + o.Package.Component + ": " + err.Error()})
+				continue
+			}
 			c.Package = o.Package.Use.Name
 			c.PackageVersion = o.Package.Use.Version
 			c.PackageStatus = o.Package.Use.Status
@@ -522,7 +526,31 @@ func ReadMap(path string) (*StructureMap, error) {
 	if err := yaml.UnmarshalStrict(b, &m); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
+	for _, s := range m.Stacks {
+		for _, c := range s.Components {
+			if err := checkPackageStatus(c.PackageStatus); err != nil {
+				return nil, fmt.Errorf("%s: %s/%s: %w", path, s.Name, c.Name, err)
+			}
+		}
+	}
+	for i, o := range m.Overrides {
+		if o.Package != nil {
+			if err := checkPackageStatus(o.Package.Use.Status); err != nil {
+				return nil, fmt.Errorf("%s: overrides[%d]: %w", path, i, err)
+			}
+		}
+	}
 	return &m, nil
+}
+
+// checkPackageStatus accepts a Package's status: empty, import-only or
+// qualified.
+func checkPackageStatus(s string) error {
+	switch s {
+	case "", StatusImportOnly, StatusQualified:
+		return nil
+	}
+	return fmt.Errorf("packageStatus %q is neither %s nor %s", s, StatusImportOnly, StatusQualified)
 }
 
 // Counts: components, packages and edges that leave their StackInstance.

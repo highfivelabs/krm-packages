@@ -39,6 +39,9 @@ type drawLabel struct {
 	Color  string
 	Groups []string
 	Data   map[string]any
+	// In is the box the label is in, "" for one in no box. Excalidraw binds
+	// one text to a box, so a box's labels are one text there.
+	In string
 }
 
 type drawArrow struct {
@@ -97,8 +100,20 @@ type dBox struct {
 	rgtPorts []*DiagramEdge // edges inside the instance, right side
 }
 
+// maxLiveID keeps a long live ID's end, which tells it apart; the whole of
+// it is in the element's customData.
+const maxLiveID = 60
+
 func resourceText(r *DiagramResource) string {
 	t := r.Name
+	if id := []rune(r.LiveID); len(id) > maxLiveID {
+		t += " = …" + string(id[len(id)-maxLiveID:])
+	} else if len(id) > 0 {
+		t += " = " + r.LiveID
+	}
+	if r.From != "unread" {
+		t += "  [" + r.From + "]"
+	}
 	if len(r.Flags) > 0 {
 		t += "  ! " + strings.Join(r.Flags, ", ")
 	}
@@ -119,7 +134,7 @@ func componentLines(c *DiagramComponent, d *Diagram, names map[string]*DiagramCo
 		{"package", "Package " + pkg + " · " + c.Status, col, sizeBody},
 	}
 	if len(c.Units) > 1 {
-		out = append(out, textLine{"units", "units: " + strings.Join(c.Units, ", "), muted, sizeSmall})
+		out = append(out, textLine{"units", "units: " + strings.Join(c.Units, ", "), muted, sizeBody})
 	}
 	if len(c.Flags) > 0 {
 		out = append(out, textLine{"flags", "! " + strings.Join(c.Flags, ", "), red, sizeBody})
@@ -136,11 +151,11 @@ func componentLines(c *DiagramComponent, d *Diagram, names map[string]*DiagramCo
 			src, color = from.Stack+"/"+from.Name, external
 		}
 		if len(e.Wires) == 0 {
-			out = append(out, textLine{"edge:" + e.Name, e.Name + " after " + src, color, sizeSmall})
+			out = append(out, textLine{"edge:" + e.Name, e.Name + " after " + src, color, sizeBody})
 		}
 		for i, w := range e.Wires {
 			output, input, _ := strings.Cut(w, " -> ")
-			out = append(out, textLine{fmt.Sprintf("edge:%s:%d", e.Name, i), e.Name + " " + input + " <- " + src + "." + output, color, sizeSmall})
+			out = append(out, textLine{fmt.Sprintf("edge:%s:%d", e.Name, i), e.Name + " " + input + " <- " + src + "." + output, color, sizeBody})
 		}
 	}
 	return out
@@ -228,7 +243,7 @@ func layoutDiagram(d *Diagram) *layout {
 	for _, b := range boxes {
 		w := minCompW
 		for _, t := range b.head {
-			w = max(w, textW(t.text, t.size)+2*pad)
+			w = max(w, textW(t.text, max(t.size, sizeBody))+2*pad)
 		}
 		for _, r := range b.res {
 			w = max(w, textW(resourceText(r), sizeSmall)+4*pad)
@@ -238,7 +253,7 @@ func layoutDiagram(d *Diagram) *layout {
 			h += lineH(t.size)
 		}
 		if len(b.res) == 0 {
-			h += lineH(sizeSmall)
+			h += lineH(sizeBody)
 		} else {
 			h += len(b.res)*(lineH(sizeSmall)+6) + pad/2
 		}
@@ -252,16 +267,10 @@ func layoutDiagram(d *Diagram) *layout {
 		comps++
 		pkgs[c.Package] = true
 	}
-	pinned := 0
-	for _, e := range d.Edges {
-		if e.Kind == "pinned-external" {
-			pinned++
-		}
-	}
 	header := []textLine{
 		{"title", "Import structure: " + d.Estate, ink, sizeTitle},
 		{"counts", fmt.Sprintf("%d StackTemplates, %d StackInstances, %d Components, %d Packages, %d edges leaving a StackInstance",
-			len(d.Stacks), len(allInstances(d)), comps, len(pkgs), pinned), muted, sizeBody},
+			len(d.Stacks), len(allInstances(d)), comps, len(pkgs), len(ext)), muted, sizeBody},
 		{"legend-wired", "solid arrow: wired reference; dashed: order only; arrows point from producer to consumer", muted, sizeBody},
 		{"legend-external", "thick orange: leaves its StackInstance (pinned-external, stays a literal)", external, sizeBody},
 		{"legend-flags", "red ! : unmapped, split, shared or cycle", red, sizeBody},
@@ -409,7 +418,7 @@ func layoutDiagram(d *Diagram) *layout {
 			sh := &drawShape{ID: in.ID, X: ix, Y: iy, W: iw, H: ih, Stroke: violet, Weight: 1, Dashed: true, Groups: ig,
 				Data: map[string]any{"kind": "stackInstance", "id": in.ID, "name": in.Name + "@" + in.Environment, "environment": in.Environment}}
 			instShapes = append(instShapes, sh)
-			l.Labels = append(l.Labels, &drawLabel{ID: in.ID + "#title", X: ix + left, Y: iy + 6, Text: title, Size: sizeBody, Color: violet, Groups: ig})
+			l.Labels = append(l.Labels, &drawLabel{ID: in.ID + "#title", X: ix + left, Y: iy + 6, Text: title, Size: sizeBody, Color: violet, Groups: ig, In: in.ID})
 			width = max(width, iw+2*pad)
 			iy += ih + gap
 		}
@@ -417,7 +426,7 @@ func layoutDiagram(d *Diagram) *layout {
 		width = max(width, titleAt+textW("StackTemplate "+s.Name, sizeHead)+pad)
 		l.Shapes = append(l.Shapes, &drawShape{ID: s.ID, X: tx, Y: top, W: width, H: th, Stroke: blue, Weight: 2, Groups: tg,
 			Data: map[string]any{"kind": "stackTemplate", "id": s.ID, "name": s.Name}})
-		l.Labels = append(l.Labels, &drawLabel{ID: s.ID + "#title", X: tx + titleAt, Y: top + 6, Text: "StackTemplate " + s.Name, Size: sizeHead, Color: blue, Groups: tg})
+		l.Labels = append(l.Labels, &drawLabel{ID: s.ID + "#title", X: tx + titleAt, Y: top + 6, Text: "StackTemplate " + s.Name, Size: sizeHead, Color: blue, Groups: tg, In: s.ID})
 		l.Shapes = append(l.Shapes, instShapes...)
 		x += width + gap*2
 		bottom = max(bottom, top+th)
@@ -509,11 +518,15 @@ func placeComponent(l *layout, b *dBox, groups []string) {
 	l.Shapes = append(l.Shapes, &drawShape{ID: c.ID, X: b.x, Y: b.y, W: b.w, H: b.h, Stroke: stroke, Fill: fill, Weight: 2, Groups: groups, Data: data})
 	y := b.y + pad
 	for _, t := range b.head {
-		l.Labels = append(l.Labels, &drawLabel{ID: c.ID + "#" + t.key, X: b.x + pad, Y: y, Text: t.text, Size: t.size, Color: t.color, Groups: groups})
+		l.Labels = append(l.Labels, &drawLabel{ID: c.ID + "#" + t.key, X: b.x + pad, Y: y, Text: t.text, Size: t.size, Color: t.color, Groups: groups, In: c.ID})
 		y += lineH(t.size)
 	}
 	if len(b.res) == 0 {
-		l.Labels = append(l.Labels, &drawLabel{ID: c.ID + "#none", X: b.x + pad, Y: y, Text: "no resources read (--ledger or --estate)", Size: sizeSmall, Color: muted, Groups: groups})
+		none := "no resources read (--states, --ledger or --estate)"
+		if len(c.Units) > 0 && len(c.StateUnits) == len(c.Units) {
+			none = "its state holds no resources"
+		}
+		l.Labels = append(l.Labels, &drawLabel{ID: c.ID + "#none", X: b.x + pad, Y: y, Text: none, Size: sizeSmall, Color: muted, Groups: groups, In: c.ID})
 		return
 	}
 	for _, r := range b.res {
@@ -524,8 +537,8 @@ func placeComponent(l *layout, b *dBox, groups []string) {
 		}
 		h := lineH(sizeSmall) + 2
 		l.Shapes = append(l.Shapes, &drawShape{ID: r.ID, X: b.x + pad, Y: y, W: b.w - 2*pad, H: h, Stroke: stroke, Fill: "#ffffff", Weight: 1, Groups: g,
-			Data: map[string]any{"kind": resourceKind(r), "id": r.ID, "name": r.Name, "component": c.ID, "address": r.Address, "from": r.From, "flags": nonNil(r.Flags)}})
-		l.Labels = append(l.Labels, &drawLabel{ID: r.ID + "#label", X: b.x + 2*pad, Y: y + 1, Text: resourceText(r), Size: sizeSmall, Color: color, Groups: g})
+			Data: map[string]any{"kind": resourceKind(r), "id": r.ID, "name": r.Name, "component": c.ID, "address": r.Address, "from": r.From, "liveId": r.LiveID, "flags": nonNil(r.Flags)}})
+		l.Labels = append(l.Labels, &drawLabel{ID: r.ID + "#label", X: b.x + 2*pad, Y: y + 1, Text: resourceText(r), Size: sizeSmall, Color: color, Groups: g, In: r.ID})
 		y += h + 4
 	}
 }
