@@ -67,6 +67,9 @@ type TGUnit struct {
 	Includes     []string
 	Skip         bool
 	Findings     []Finding
+	// Env is the environment the unit names (values, then inputs, then
+	// locals), or empty.
+	Env string
 }
 
 // TGDependency is a dependency block: another unit whose outputs this one
@@ -407,6 +410,10 @@ func (r *tgReader) readUnit(estate, config string) (*TGUnit, error) {
 			sc.vars["include"] = inc
 		}
 		sc.readRest(u, strategies[i])
+	}
+	u.Env = envSaid(values, cty.ObjectVal(ctyMap(u.Inputs)), s.vars["local"])
+	for i := len(parents) - 1; u.Env == "" && i >= 0; i-- {
+		u.Env = envSaid(parents[i].scope.vars["local"])
 	}
 	return u, nil
 }
@@ -1324,4 +1331,28 @@ func ctyToGo(v cty.Value) (any, error) {
 		return out, nil
 	}
 	return nil, fmt.Errorf("a value of type %s", t.FriendlyName())
+}
+
+func ctyMap(m map[string]cty.Value) map[string]cty.Value {
+	if m == nil {
+		return map[string]cty.Value{}
+	}
+	return m
+}
+
+// envSaid is the first environment name these objects give.
+func envSaid(objects ...cty.Value) string {
+	for _, o := range objects {
+		if o == cty.NilVal || o.IsNull() || !o.IsKnown() || !(o.Type().IsObjectType() || o.Type().IsMapType()) {
+			continue
+		}
+		m := o.AsValueMap()
+		for _, k := range []string{"environment", "env", "environment_name", "env_name"} {
+			v, ok := m[k]
+			if ok && v.Type() == cty.String && v.IsKnown() && !v.IsNull() && v.AsString() != "" && !strings.Contains(v.AsString(), depMark) {
+				return v.AsString()
+			}
+		}
+	}
+	return ""
 }

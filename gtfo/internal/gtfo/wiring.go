@@ -129,10 +129,11 @@ func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOption
 				if _, p := m.Component(e.Unit); p != nil {
 					to = p.Name
 				}
-				r := WireResult{Stack: st.Name, Component: c.Name, Input: e.Input, From: e.Stack + "/" + to, Output: e.Output, Status: WirePinned}
+				from := orDefault(e.Stack, "not-imported") // a unit of no stack
+				r := WireResult{Stack: st.Name, Component: c.Name, Input: e.Input, From: from + "/" + to, Output: e.Output, Status: WirePinned}
 				if e.Input != "" {
 					r.Value = valueOf(ui, e.Input)
-					pinned = append(pinned, fmt.Sprintf("%s.%s<-%s/%s.%s", c.Name, orDefault(r.Value, e.Input), e.Stack, to, e.Output))
+					pinned = append(pinned, fmt.Sprintf("%s.%s<-%s/%s.%s", c.Name, orDefault(r.Value, e.Input), from, to, e.Output))
 				}
 				out.Edges = append(out.Edges, r)
 			}

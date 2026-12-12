@@ -394,10 +394,10 @@ func TestDiagramBoundLabels(t *testing.T) {
 		}
 	}
 	for id, want := range map[string]string{
-		"component:dev-gcp@dev/vpc":                         "vpc\nPackage net-vpc · import-only",
-		"resource:dev-gcp@dev/vpc/google_compute_network.n": "google_compute_network.n",
-		"template:dev-gcp":                                  "StackTemplate dev-gcp",
-		"instance:dev-gcp/dev":                              "StackInstance dev-gcp · env dev",
+		"component:dev-gcp@dev/vpc":                     "vpc\nPackage net-vpc · import-only",
+		"resource:dev/gcp/vpc/google_compute_network.n": "google_compute_network.n",
+		"template:dev-gcp":                              "StackTemplate dev-gcp",
+		"instance:dev-gcp/dev":                          "StackInstance dev-gcp · env dev",
 	} {
 		if !strings.HasPrefix(bound[id], want) {
 			t.Errorf("%s: bound text %q, want %q", id, bound[id], want)

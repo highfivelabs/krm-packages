@@ -480,11 +480,17 @@ The others are synthetic (`internal/gtfo/testdata/terragrunt/README.md`).
 
 ## Unit charts: `gtfo units`
 
-`gtfo units --kcc DIR --estate DIR --map import/map.yaml --states DIR --out
+`gtfo units --kcc DIR --map import/map.yaml --states DIR --out
 charts` writes one chart per Package of the map, from the states of every
 unit that runs it and the module those units run, and proves it against each
 state. A registry or git module is read from a `--source-map` checkout;
 nothing is fetched. Without it the values follow the states alone.
+
+A chart proved on an earlier run is left as it is, and its line says
+`proof reused`, when the same gtfo composed it from the same states, objects
+and module files and nobody changed the chart since (`charts/proofs/`). So
+after a step of an import, only the Packages the step touched are composed.
+The ledger is rebuilt from the states each time.
 
 - **Values** follow the module's declared variables. `chartspec.yaml` names
   the value that carries each one, or says why none does (no state shows
@@ -524,8 +530,8 @@ estate becomes Bundt documents, read statically (no cluster, no cloud):
 - One Package per module source (never per resource, never per version; the
   module's version is provenance in `source`).
 - One StackTemplate and StackInstance per stack: the nearest
-  `terragrunt.stack.hcl`, or for plain roots the first two path segments.
-  The environment is the path's first segment.
+  `terragrunt.stack.hcl`, or for plain roots the first two path segments
+  below the directory imported.
 - Each dependency block becomes a `wires` entry (an input that reads another
   Component's output) or an order-only `dependsOn`. An edge that leaves its
   StackInstance stays literal and is marked `pinned-external`, since a
@@ -538,11 +544,69 @@ estate becomes Bundt documents, read statically (no cluster, no cloud):
   (`net-a`, `net-a-2`). A merge keeps each merged Component's Package and
   Source under `merged`.
 
+**A stack's environment** is what its units say, when those that say agree:
+`values.environment` or `values.env`, else an `environment` or `env` (or
+`environment_name`, `env_name`) input, else such a local. Otherwise it is the
+last segment of the stack's directory, or of the units' common path, that is
+one of `dev`, `development`, `test`, `testing`, `qa`, `stage`, `staging`,
+`uat`, `preprod`, `pre-prod`, `prod`, `production`, `nonprod`, `non-prod`,
+`nonproduction`, `non-production`, `sandbox` or `sbx`. Otherwise it is
+`imported`. The first path segment alone is never taken for an environment.
+
+### Importing a step at a time (BND-488)
+
+The map is the state of an import. Run `gtfo structure` again with the same
+`--out` (or `--map`) and it grows the map instead of writing it over:
+
+```sh
+gtfo structure --estate live/dev/vpc --out import/map.yaml  # one unit
+gtfo structure --estate live/dev/app --out import/map.yaml  # a second
+gtfo structure --estate live/dev     --out import/map.yaml  # combine them
+```
+
+- A unit imported on its own gets a stack of its own, marked `lone`. An
+  import of a parent directory combines the lone stacks it groups into one
+  StackTemplate and StackInstance, and wires them from the dependency blocks.
+  Delete a stack's `lone` line to keep it apart.
+- Unit paths are relative to the map's `root`, which never moves: the git
+  repository for a map started at one unit's directory, else the directory
+  imported. `--root` sets it for a new map. `--states` directories follow the
+  same paths.
+- Stack and Component names, environments, grouping and Packages are kept as
+  the map has them, however you edited it. A Component's `id`, and its
+  resources' IDs in the diagram, stay when it is renamed, moved or combined.
+- `source`, `dependsOn`, `wires` and `external` come from the units. If you
+  edit them, your edit is kept and reported as a finding: change the unit, or
+  delete the Component's `derived` line to take gtfo's again.
+- A Component you delete is not imported again (`imported` remembers it),
+  and is reported until you delete it from that list too. Comments are not
+  kept, and are reported.
+- A dependency on a unit that is not imported is a finding until you import
+  it, or accept that its value stays pinned:
+  `- accept: {unit: live/dev/vpc}` under `overrides:`.
+
+Each run prints what it added, moved and renamed, and exits 1 while a finding
+is left unaccepted.
+
+### Overrides
+
 The default is written out in full, so an override is a visible difference.
-`overrides:` holds `package` (a Component's Package) and `merge` (Components
-of one stack into the first, every state kept); an override that names
-nothing is a finding and `gtfo structure` exits 1. Run again with
-`--map import/map.yaml` to apply them.
+Each entry of `overrides:` is one of:
+
+```yaml
+overrides:
+- package: {component: dev/vpc, use: {name: net-vpc, version: 1.2.0}}
+- merge: {into: vpc, components: [subnets]}
+- split: {component: vpc, units: [dev/subnets], into: subnets}
+- move: {component: app, to: apps}          # makes the stack if there is none
+- rename: {component: app, to: web}         # or {stack: ...}, {package: ...}
+- accept: {unit: dev/dns}                   # optionally component: web
+```
+
+A Component is named `component` or `stack/component`. Overrides are applied
+in order on every run and settle: one already done changes nothing. Removing
+one does not undo it, and the next run says so. An override that names
+nothing is a finding.
 
 `gtfo ledger --kcc DIR --map import/map.yaml --states DIR [--charts DIR]
 --out DIR` writes the estate's ledger: every unit's state, its rows keyed by
@@ -583,8 +647,9 @@ Components own) and `cycle`.
   a resource's address, an arrow's `e-1a2b`) and an ID in its Excalidraw
   `customData`, such as `component:dev-gcp@dev/vpc`. `--json` prints the same
   structure.
-- A Component's ID names its StackTemplate, environment and name, so it
-  stays when the StackTemplate gains another environment. An arrow's name
+- A Component's ID is the map's `id`, given at first import: its
+  StackTemplate, environment and name then. It stays when the Component is
+  renamed or moved. A resource's ID names its unit and address. An arrow's name
   takes more than four digits only when two arrows would share them.
 - In Excalidraw each box holds one text bound to it, so a text you change
   says which box it belongs to.
