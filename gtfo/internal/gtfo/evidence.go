@@ -21,6 +21,8 @@ const (
 	// VarUnobserved: no state shows its value (it reaches no argument
 	// the states hold, or only outputs).
 	VarUnobserved = "unobserved"
+	// VarSensitive: declared sensitive, so never read.
+	VarSensitive = "sensitive"
 )
 
 // Source finding kinds.
@@ -78,6 +80,10 @@ type VarEvidence struct {
 	// shows (a project, region, zone, network, subnetwork, environment or
 	// codename): never asked about.
 	Placement bool `json:"placement,omitempty"`
+	// Value is the chart value that carries the variable; NotExposed says
+	// why none does. One of the two is set on a composed chart.
+	Value      string `json:"value,omitempty"`
+	NotExposed string `json:"notExposed,omitempty"`
 }
 
 // placementVar is a variable the house rules always expose, by what its
@@ -192,6 +198,13 @@ func (m *Module) Evidence(states map[string]*State) *SourceEvidence {
 			if val.Allowed != nil {
 				ve.Allowed = val.Allowed
 			}
+		}
+		if v.Sensitive {
+			// Its default and what any state shows of it are never read
+			// into the evidence, which the chart keeps.
+			ve.Status, ve.Default, ve.Allowed, ve.Observed = VarSensitive, nil, nil, nil
+			ev.Variables = append(ev.Variables, ve)
+			continue
 		}
 		for _, inst := range ev.Instances {
 			if x, ok := ev.Inferred[inst].Values[v.Name]; ok {

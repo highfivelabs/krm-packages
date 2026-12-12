@@ -117,7 +117,7 @@ func (f *fleetChooser) declareFromSource() {
 		f.spec.Findings = append(f.spec.Findings, fd)
 	}
 	for _, ve := range f.src.Variables {
-		if ve.Status == VarUnobserved {
+		if ve.Status == VarUnobserved || ve.Status == VarSensitive {
 			continue
 		}
 		// A placement value it equals in every instance.
@@ -473,4 +473,29 @@ func sourceLabel(m *Module) string {
 		}
 	}
 	return d
+}
+
+// accountForVariables says of every declared variable which chart value
+// carries it, or why none does.
+func (f *fleetChooser) accountForVariables() {
+	if f.src == nil || f.spec.ModuleSource == nil {
+		return
+	}
+	vars := append([]VarEvidence(nil), f.spec.ModuleSource.Variables...)
+	for i := range vars {
+		v := &vars[i]
+		if name := f.declared[v.Name]; name != "" && f.value(name) != nil {
+			v.Value = name
+			continue
+		}
+		switch v.Status {
+		case VarSensitive:
+			v.NotExposed = "sensitive: a chart takes a secret only as a Secret reference, on the resource field it fills"
+		case VarUnobserved:
+			v.NotExposed = "no state shows where it goes, so a value could not be bound and would be silently ignored"
+		default:
+			v.NotExposed = "no field of the chart's resources takes it"
+		}
+	}
+	f.spec.ModuleSource.Variables = vars
 }
