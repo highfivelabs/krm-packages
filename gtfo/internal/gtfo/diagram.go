@@ -82,13 +82,14 @@ type DiagramResource struct {
 // reference), ordered, or pinned-external (a literal that leaves the
 // StackInstance).
 type DiagramEdge struct {
-	ID    string   `json:"id"`
-	Name  string   `json:"name"`
-	From  string   `json:"from"` // producer component ID
-	To    string   `json:"to"`   // consumer component ID
-	Kind  string   `json:"kind"`
-	Wires []string `json:"wires,omitempty"` // "output -> input"
-	Flags []string `json:"flags,omitempty"`
+	ID         string   `json:"id"`
+	Name       string   `json:"name"`
+	From       string   `json:"from"` // producer component ID
+	To         string   `json:"to"`   // consumer component ID
+	Kind       string   `json:"kind"`
+	Mechanisms []string `json:"mechanisms,omitempty"`
+	Wires      []string `json:"wires,omitempty"` // "output -> input"
+	Flags      []string `json:"flags,omitempty"`
 }
 
 // Package statuses.
@@ -197,7 +198,7 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 
 	// Edges: one per producer, consumer and kind, with every wire on it.
 	edges := map[string]*DiagramEdge{}
-	edge := func(from, to, kind, wire string) {
+	edge := func(from, to, kind, wire, mechanism string) {
 		id := "edge:" + strings.TrimPrefix(from, "component:") + ">" + strings.TrimPrefix(to, "component:") + ":" + kind
 		e := edges[id]
 		if e == nil {
@@ -206,6 +207,11 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 		}
 		if wire != "" {
 			e.Wires = appendUnique(e.Wires, wire)
+		}
+		if mechanism != "" {
+			for _, name := range strings.Split(mechanism, ",") {
+				e.Mechanisms = appendUnique(e.Mechanisms, name)
+			}
 		}
 	}
 	// sibling is the ID of a Component of the same StackInstance.
@@ -223,14 +229,18 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 					continue
 				}
 				wired[w.Component] = true
-				edge(from, dc.ID, "wired", w.Output+" -> "+w.Input)
+				edge(from, dc.ID, "wired", w.Output+" -> "+w.Input, w.Mechanism)
+			}
+			orders := map[string]string{}
+			for _, o := range c.Orders {
+				orders[o.Component] = o.Mechanism
 			}
 			for _, n := range c.DependsOn {
 				from := sibling(dc, n)
 				if comps[from] == nil {
 					d.Findings = append(d.Findings, fmt.Sprintf("%s/%s: depends on %s, which is no Component of the stack", dc.Stack, dc.Name, n))
 				} else if !wired[n] {
-					edge(from, dc.ID, "ordered", "")
+					edge(from, dc.ID, "ordered", "", orders[n])
 				}
 			}
 			for _, e := range c.External {
@@ -246,12 +256,13 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 				if !e.Order {
 					wire = e.Output + " -> " + e.Input
 				}
-				edge(p.ID, dc.ID, "pinned-external", wire)
+				edge(p.ID, dc.ID, "pinned-external", wire, e.Mechanism)
 			}
 		}
 	}
 	for _, e := range edges {
 		sort.Strings(e.Wires)
+		sort.Strings(e.Mechanisms)
 		d.Edges = append(d.Edges, e)
 	}
 	sort.Slice(d.Edges, func(i, j int) bool { return d.Edges[i].ID < d.Edges[j].ID })

@@ -161,7 +161,7 @@ func TestStructureDefaults(t *testing.T) {
 			dev = s
 		}
 	}
-	if dev == nil || dev.Environment != "dev" || dev.Stack != "dev/gcp/terragrunt.stack.hcl" {
+	if dev == nil || dev.Environment != ImportedEnvironment || dev.Stack != "dev/gcp/terragrunt.stack.hcl" {
 		t.Fatalf("stack dev-gcp: %+v", dev)
 	}
 	by := map[string]*MapComponent{}
@@ -175,7 +175,7 @@ func TestStructureDefaults(t *testing.T) {
 	if n.Package != mm.Package || n.Package != "org-net-google" {
 		t.Errorf("packages %q and %q: one Package per module source, not per version", n.Package, mm.Package)
 	}
-	if len(n.Wires) != 1 || n.Wires[0] != (MapWire{Input: "project_id", Component: "projects-p", Output: "project_id"}) {
+	if len(n.Wires) != 1 || n.Wires[0] != (MapWire{Input: "project_id", Component: "projects-p", Output: "project_id", Mechanism: "dependency"}) {
 		t.Errorf("wires %+v", n.Wires)
 	}
 	if len(n.External) != 1 || n.External[0].Input != "parent" || n.External[0].Status != "pinned-external" || n.External[0].Unit != "global/gcp/folders" {

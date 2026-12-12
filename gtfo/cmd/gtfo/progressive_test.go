@@ -7,6 +7,7 @@ package main
 // drive `gtfo structure` as a person would, one step at a time.
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -147,7 +148,7 @@ func TestProgressiveImport(t *testing.T) {
 		t.Fatalf("step 3: %s", got)
 	}
 	got := comp(t, m, "live/dev/app")
-	if len(got.Wires) != 1 || got.Wires[0] != (gtfo.MapWire{Input: "network", Component: "vpc", Output: "name"}) || len(got.External) != 0 {
+	if len(got.Wires) != 1 || got.Wires[0] != (gtfo.MapWire{Input: "network", Component: "vpc", Output: "name", Mechanism: "dependency"}) || len(got.External) != 0 {
 		t.Errorf("step 3: app %+v", got)
 	}
 	v := comp(t, m, "live/dev/vpc")
@@ -169,7 +170,7 @@ func TestProgressiveKeepsEdits(t *testing.T) {
 	tr.ok("live")
 	tr.edit("name: dev\n", "name: platform\n")
 	tr.edit("package: org-net-google", "package: our-vpc")
-	tr.edit("environment: dev", "environment: development")
+	tr.edit("  environment: dev", "  environment: development")
 	m := tr.ok("live")
 	if got := shape(m); got != "platform(development): app vpc" {
 		t.Fatalf("stack name lost: %s", got)
@@ -203,7 +204,11 @@ func TestProgressiveKeepsHandMove(t *testing.T) {
 		t.Fatal(err)
 	}
 	tr.write("import/map.yaml", string(b))
-	m = tr.ok("live")
+	m, blocked := tr.run("live")
+	if !blocked || !strings.Contains(findings(m), "now pinned-external") {
+		t.Fatalf("missing wiring change: %s", findings(m))
+	}
+	tr.ok("live")
 	if got := shape(m); got != "apps(dev): app; dev(dev): vpc" {
 		t.Fatalf("move lost: %s", got)
 	}
@@ -265,14 +270,18 @@ func TestProgressiveOverrides(t *testing.T) {
 	want := "apps(dev): web; network(dev): vpc database"
 	var first string
 	for range 3 {
-		m := tr.ok("live")
+		m, blocked := tr.run("live")
+		if blocked != (first == "") {
+			t.Fatalf("blocked %v: %s", blocked, findings(m))
+		}
+		m.Findings = nil
 		if got := shape(m); got != want {
 			t.Fatalf("%s, want %s (%s)", got, want, findings(m))
 		}
 		if p := comp(t, m, "dev/db").Package; p != "our-net" {
 			t.Errorf("package rename: %s", p)
 		}
-		b, _ := os.ReadFile(tr.mapPath)
+		b, _ := m.Encode()
 		if first != "" && first != string(b) {
 			t.Errorf("the overrides did not settle:\n%s\nwas\n%s", b, first)
 		}
@@ -344,87 +353,175 @@ func TestProgressiveRemovedComponent(t *testing.T) {
 	}
 }
 
-// The environment is what the units say, else a path segment that names
-// one, never just the first segment.
+// Conflicting unit environments fall back to the import's common path or a stand-in.
 func TestProgressiveEnvironment(t *testing.T) {
 	tr := newTree(t, map[string]string{
-		"my-project/us-central1/rnd/a": "inputs = { environment = \"sandbox\" }\n",
-		"accounts/europe/staging/b":    "inputs = {}\n",
-		"things/here/c":                "locals { env = \"qa\" }\n",
-		"other/place/d":                "inputs = {}\n",
+		"teams/payments/live/qa/a/vpc": "inputs = { environment = \"sandbox\" }\n",
+		"teams/payments/live/qa/b/app": "locals { env = \"testing\" }\n",
 	})
-	m := tr.ok(".")
-	got := map[string]string{}
-	for _, s := range m.Stacks {
-		got[s.Name] = s.Environment
+	m := tr.ok("teams/payments/live/qa")
+	if m.Team != "payments" || m.Environment != "qa" || m.Namespace() != "payments-qa" {
+		t.Fatalf("identity: %+v", m)
 	}
-	for stack, env := range map[string]string{"my-project-us-central1": "sandbox", "accounts-europe": "staging", "things-here": "qa", "other-place": "imported"} {
-		if got[stack] != env {
-			t.Errorf("%s: environment %q, want %q (%v)", stack, got[stack], env, got)
+	for _, s := range m.Stacks {
+		if s.Environment != m.Environment {
+			t.Errorf("%s: environment = %s", s.Name, s.Environment)
 		}
 	}
 }
 
-// Composing again reuses the charts whose inputs did not change.
+func TestProgressiveIdentityStaysWithImport(t *testing.T) {
+	tr := newTree(t, map[string]string{
+		"live/a/vpc": vpcHCL,
+		"live/b/app": "inputs = { env = \"prod\" }\n",
+	})
+	for _, dir := range []string{"live/a/vpc", "live/b/app", "live"} {
+		m := tr.ok(dir)
+		if m.Team != "default" || m.Environment != "imported" || !m.TeamStandIn || !m.EnvironmentStandIn {
+			t.Fatalf("%s: identity: %+v", dir, m)
+		}
+		for _, s := range m.Stacks {
+			if s.Environment != m.Environment {
+				t.Errorf("%s: environment = %s", s.Name, s.Environment)
+			}
+		}
+	}
+}
+
+func TestProgressiveUnitOutsideGit(t *testing.T) {
+	tr := devTree(t)
+	if err := os.RemoveAll(filepath.Join(tr.dir, ".git")); err != nil {
+		t.Fatal(err)
+	}
+	a := comp(t, tr.ok("live/dev/vpc"), "vpc")
+	tr.ok("live/dev/app")
+	m := tr.ok("live/dev")
+	b := comp(t, m, "vpc")
+	if a.ID != b.ID || len(m.Stacks) != 1 || len(comp(t, m, "app").Wires) != 1 {
+		t.Fatalf("combined map: %s", shape(m))
+	}
+}
+
+func TestProgressiveLoneEnvironmentEdit(t *testing.T) {
+	tr := devTree(t)
+	tr.ok("live/dev/vpc")
+	tr.edit("  environment: dev", "  environment: qa")
+	tr.ok("live/dev/app")
+	if got := shape(tr.ok("live/dev")); got != "live-dev(qa): app vpc" {
+		t.Fatalf("combined shape: %s", got)
+	}
+}
+
+func TestProgressiveSplitRestoresID(t *testing.T) {
+	tr := devTree(t)
+	before := tr.ok("live")
+	id := comp(t, before, "dev/app").ID
+	tr.append("overrides:\n- rename: {component: app, to: web}\n- merge: {into: vpc, components: [web]}\n")
+	merged := tr.ok("live")
+	merged.Overrides = append(merged.Overrides, gtfo.MapOverride{Split: &gtfo.SplitOverride{Component: "vpc", Units: []string{"dev/app"}, Into: "frontend"}})
+	b, err := merged.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tr.write("import/map.yaml", string(b))
+	after := tr.ok("live")
+	if c := comp(t, after, "dev/app"); c.ID != id {
+		t.Fatalf("restored ID %s, want %s", c.ID, id)
+	}
+	got := strings.Join(changes(merged, after), "\n")
+	if !strings.Contains(got, "split") || strings.Contains(got, "vpc is now") {
+		t.Fatalf("changes: %s", got)
+	}
+}
+
+func TestProgressiveDuplicateExternal(t *testing.T) {
+	tr := devTree(t)
+	tr.write("live/dev/app/terragrunt.hcl", `dependency "one" { config_path = "../vpc" }
+dependency "two" { config_path = "../vpc" }
+dependencies { paths = ["../vpc", "../vpc"] }
+`)
+	m, blocked := tr.run("live/dev/app")
+	if e := comp(t, m, "live/dev/app").External; !blocked || len(e) != 1 || len(m.Findings) != 1 {
+		t.Fatalf("external %+v, findings %+v", e, m.Findings)
+	}
+}
+
+func TestProgressiveOutput(t *testing.T) {
+	tr := newTree(t, map[string]string{"unit": vpcHCL})
+	for _, format := range [][]string{{"--json"}, {"-o", "json"}, {"--output=yaml"}} {
+		var out strings.Builder
+		args := []string{"--estate", filepath.Join(tr.dir, "unit"), "--out", tr.mapPath}
+		if err := runStructure(append(args, format...), &out); err != nil {
+			t.Fatal(err)
+		}
+		if strings.HasSuffix(format[0], "=yaml") {
+			if !strings.Contains(out.String(), "format_version:") || !strings.Contains(out.String(), "team_stand_in: true") {
+				t.Fatalf("yaml: %s", &out)
+			}
+			continue
+		}
+		var result map[string]any
+		if err := json.Unmarshal([]byte(out.String()), &result); err != nil || result["format_version"] == nil || result["team_stand_in"] != true || result["environment_stand_in"] != true {
+			t.Fatalf("json: %s (%v)", &out, err)
+		}
+	}
+}
+
+// Each step composes only the Package whose source and states are new.
 func TestProgressiveUnitsReuse(t *testing.T) {
 	bucket := "terraform { source = \"tfr:///org/bucket/google?version=1\" }\n"
-	tr := newTree(t, map[string]string{"live/dev/a": bucket})
+	mirror := strings.Replace(bucket, "/bucket/", "/mirror/", 1) +
+		"dependency \"bucket\" { config_path = \"../a\" }\ninputs = { location = dependency.bucket.outputs.location }\n"
+	tr := newTree(t, map[string]string{"live/dev/a": bucket, "live/dev/b": mirror})
 	state := func(unit, name string) {
 		tr.write("states/"+unit+"/terraform.tfstate", `{"version":4,"terraform_version":"1.9.0","resources":[{"mode":"managed","type":"google_storage_bucket","name":"b","provider":"provider[\"registry.terraform.io/hashicorp/google\"]","instances":[{"attributes":{"name":"`+name+`","project":"demo-p","location":"US"}}]}]}`)
 	}
 	state("live/dev/a", "demo-logs")
-	tr.ok("live/dev/a")
+	state("live/dev/b", "demo-mirror")
 	out := filepath.Join(tr.dir, "charts")
 	units := func() string {
 		t.Helper()
-		r, w, err := os.Pipe()
-		if err != nil {
-			t.Fatal(err)
-		}
-		old := os.Stdout
-		os.Stdout = w
-		_, cerr := cmdUnits([]string{"--kcc", "../../internal/gtfo/testdata/kcc", "--map", tr.mapPath, "--states", filepath.Join(tr.dir, "states"), "--out", out})
-		os.Stdout = old
-		w.Close()
 		var b strings.Builder
-		buf := make([]byte, 4096)
-		for {
-			n, err := r.Read(buf)
-			b.Write(buf[:n])
-			if err != nil {
-				break
-			}
-		}
-		if cerr != nil {
-			t.Fatal(cerr)
+		bad, err := runUnits([]string{"--kcc", "../../internal/gtfo/testdata/kcc", "--map", tr.mapPath, "--states", filepath.Join(tr.dir, "states"), "--out", out}, &b)
+		if err != nil || bad != 0 {
+			t.Fatalf("units: %d, %v\n%s", bad, err, &b)
 		}
 		return b.String()
 	}
-	docs := func() string {
+	read := func(path string) string {
 		t.Helper()
-		var all strings.Builder
-		for _, p := range []string{"org-bucket-google/chartspec.yaml", "bundt/live-dev-a.yaml", "bundt/wiring.json"} {
-			b, err := os.ReadFile(filepath.Join(out, p))
-			if err != nil && !strings.Contains(p, "wiring") {
-				t.Fatal(err)
-			}
-			all.Write(b)
+		b, err := os.ReadFile(filepath.Join(out, path))
+		if err != nil {
+			t.Fatal(err)
 		}
-		return all.String()
+		return string(b)
 	}
+	tr.ok("live/dev/a")
 	if s := units(); strings.Contains(s, "reused") {
 		t.Fatalf("first run: %s", s)
 	}
-	first := docs()
-	if s := units(); !strings.Contains(s, "reused") {
-		t.Fatalf("second run composed again: %s", s)
+	firstChart := read("org-bucket-google/chartspec.yaml")
+	tr.ok("live/dev/b")
+	if s := units(); strings.Count(s, "proof reused") != 1 {
+		t.Fatalf("sibling run: %s", s)
 	}
-	if got := docs(); got != first {
-		t.Errorf("a reused chart wrote other documents:\n%s\nwas\n%s", got, first)
+	secondChart := read("org-mirror-google/chartspec.yaml")
+	tr.ok("live/dev")
+	if s := units(); strings.Count(s, "proof reused") != 2 {
+		t.Fatalf("combined run: %s", s)
+	}
+	if read("org-bucket-google/chartspec.yaml") != firstChart || read("org-mirror-google/chartspec.yaml") != secondChart {
+		t.Fatal("combining the stack changed a proven chart")
+	}
+	if _, err := os.Stat(filepath.Join(out, "bundt/live-dev-a.yaml")); !os.IsNotExist(err) {
+		t.Fatalf("the lone stack is still present: %v", err)
+	}
+	if got := read("bundt/live-dev.yaml"); !strings.Contains(got, "scope: default/dev") || !strings.Contains(got, "dependsOn:") {
+		t.Fatalf("combined bundle: %s", got)
 	}
 	state("live/dev/a", "demo-logs-2")
-	if s := units(); strings.Contains(s, "reused") {
-		t.Errorf("a changed state reused the proof: %s", s)
+	if s := units(); strings.Count(s, "proof reused") != 1 {
+		t.Errorf("changing one state should reuse only the other proof: %s", s)
 	}
 }
 
@@ -530,5 +627,47 @@ func TestStrayArgumentRefused(t *testing.T) {
 	}
 	if _, err := os.Stat(out); !os.IsNotExist(err) {
 		t.Errorf("something was written: %v", err)
+	}
+}
+
+func TestImportStructuredCLIError(t *testing.T) {
+	for name, run := range map[string]func([]string, *strings.Builder) error{
+		"structure":  func(a []string, out *strings.Builder) error { return runStructure(a, out) },
+		"diagram":    func(a []string, out *strings.Builder) error { return cmdDiagram(a, out) },
+		"terragrunt": func(a []string, out *strings.Builder) error { return runTerragrunt(a, out) },
+		"units":      func(a []string, out *strings.Builder) error { _, err := runUnits(a, out); return err },
+	} {
+		t.Run(name, func(t *testing.T) {
+			var out strings.Builder
+			if err := run([]string{"--invalid", "--json"}, &out); err == nil {
+				t.Fatal("an invalid flag succeeded")
+			}
+			var result struct {
+				Version int               `json:"format_version"`
+				Error   map[string]string `json:"error"`
+			}
+			if err := json.Unmarshal([]byte(out.String()), &result); err != nil || result.Version != 1 || result.Error["next_step"] == "" {
+				t.Fatalf("output: %s (%v)", &out, err)
+			}
+		})
+	}
+}
+
+func TestProgressiveTeamFromRepositoryName(t *testing.T) {
+	tr := devTree(t)
+	repo := filepath.Join(tr.dir, "payments-infra")
+	if err := os.Mkdir(repo, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{".git", "live"} {
+		if err := os.Rename(filepath.Join(tr.dir, name), filepath.Join(repo, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tr.dir = repo
+	tr.mapPath = filepath.Join(repo, "import", "map.yaml")
+	m := tr.ok("live/dev/vpc")
+	if m.Team != "payments" || m.TeamStandIn {
+		t.Fatalf("Team %q, stand-in %v", m.Team, m.TeamStandIn)
 	}
 }
