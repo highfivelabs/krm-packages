@@ -4,6 +4,8 @@
 package gtfo
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -59,6 +61,9 @@ type MapComponent struct {
 	Package string   `json:"package"`
 	// PackageVersion is the catalog chart version a package override pins.
 	PackageVersion string `json:"packageVersion,omitempty"`
+	// PackageStatus is import-only (the default when empty) or qualified,
+	// once a fresh-instance render of the Package passes.
+	PackageStatus string `json:"packageStatus,omitempty"`
 	// Source is the module the unit runs, as written; its version is
 	// provenance, never the Package's version.
 	Source string `json:"source,omitempty"`
@@ -118,6 +123,7 @@ type PackageOverride struct {
 	Use       struct {
 		Name    string `json:"name"`
 		Version string `json:"version,omitempty"`
+		Status  string `json:"status,omitempty"`
 	} `json:"use"`
 }
 
@@ -140,7 +146,10 @@ func Structure(estate string, units []*TGUnit, estateDir string) (*StructureMap,
 	if err != nil {
 		return nil, err
 	}
-	stackFiles := map[string]bool{} // dir (relative) holding a terragrunt.stack.hcl
+	// The directories holding a terragrunt.stack.hcl, by logical path, and
+	// each one's file.
+	stackFiles := map[string]bool{}
+	stackPath := map[string]string{}
 	err = filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -150,7 +159,11 @@ func Structure(estate string, units []*TGUnit, estateDir string) (*StructureMap,
 		}
 		if !d.IsDir() && d.Name() == "terragrunt.stack.hcl" {
 			rel, _ := filepath.Rel(root, filepath.Dir(p))
-			stackFiles[filepath.ToSlash(rel)] = true
+			file := filepath.ToSlash(rel) + "/terragrunt.stack.hcl"
+			dir := logicalPath(filepath.ToSlash(rel))
+			if was := stackPath[dir]; was == "" || len(file) < len(was) {
+				stackFiles[dir], stackPath[dir] = true, file
+			}
 		}
 		return nil
 	})
@@ -168,27 +181,29 @@ func Structure(estate string, units []*TGUnit, estateDir string) (*StructureMap,
 	stackNames := map[string]bool{}
 	compNames := map[*MapStack]map[string]bool{}
 	for _, u := range sorted {
-		dir, file := stackDir(u.Rel, stackFiles)
+		rel := logicalPath(u.Rel)
+		dir, file := stackDir(rel, stackFiles)
 		st := stacks[dir]
 		if st == nil {
 			env, _, _ := strings.Cut(dir, "/")
-			st = &MapStack{Name: unused(stackNames, sanitize(strings.ReplaceAll(dir, "/", "-"))), Environment: sanitize(env)}
+			st = &MapStack{Name: unused(stackNames, pathName(dir)), Environment: sanitize(env)}
 			if file {
-				st.Stack = dir + "/terragrunt.stack.hcl"
+				st.Stack = stackPath[dir]
 			}
 			stacks[dir] = st
 			m.Stacks = append(m.Stacks, st)
 		}
-		name := sanitize(strings.ReplaceAll(strings.TrimPrefix(strings.TrimPrefix(u.Rel, dir), "/"), "/", "-"))
+		name := strings.TrimPrefix(strings.TrimPrefix(rel, dir), "/")
 		if name == "" {
-			name = sanitize(filepath.Base(u.Dir))
+			name = filepath.Base(u.Dir)
 		}
+		name = pathName(name)
 		if compNames[st] == nil {
 			compNames[st] = map[string]bool{}
 		}
 		name = unused(compNames[st], name)
-		pkg := packageOf(u)
-		c := &MapComponent{Name: name, Units: []string{u.Rel}, Package: pkg, Source: sourceOf(u)}
+		src := sourceOf(u, root)
+		c := &MapComponent{Name: name, Units: []string{u.Rel}, Package: packageOf(src, rel), Source: src}
 		st.Components = append(st.Components, c)
 		stackOf[u.Dir] = st
 		compOf[u.Dir] = c
@@ -311,46 +326,93 @@ func appendUnique(l []string, s string) []string {
 
 var structTfr = regexp.MustCompile(`^tfr:///([^?]+)(\?.*)?$`)
 
-// sourceOf is the unit's module source with the checkout path taken out:
-// the part after the double slash for a local module.
-func sourceOf(u *TGUnit) string {
-	return strings.TrimSpace(u.Source)
+// logicalPath is a path without the .terragrunt-stack folders Terragrunt
+// generates a stack's units into: they name nothing.
+func logicalPath(rel string) string {
+	var keep []string
+	for _, p := range strings.Split(rel, "/") {
+		if p != ".terragrunt-stack" {
+			keep = append(keep, p)
+		}
+	}
+	return strings.Join(keep, "/")
+}
+
+// pathName is the name a path gives a stack, Component or Package. One cut
+// at 63 characters ends in a hash of the whole, so two that share their
+// start stay distinct, and neither depends on the other being there.
+func pathName(p string) string {
+	whole := sanitizeWhole(strings.ReplaceAll(p, "/", "-"))
+	if len(whole) <= 63 {
+		return whole
+	}
+	h := sha256.Sum256([]byte(whole))
+	return fitName(whole, "-"+hex.EncodeToString(h[:3]))
+}
+
+// sourceOf is the unit's module source as written, except that a local
+// module written as a path of this machine is written relative to the tree,
+// so the map can be committed and shared.
+func sourceOf(u *TGUnit, root string) string {
+	src := strings.TrimSpace(u.Source)
+	path := strings.TrimPrefix(src, "file://")
+	if !filepath.IsAbs(path) {
+		return src
+	}
+	path, query, hasQuery := strings.Cut(path, "?")
+	sub := ""
+	if i := strings.LastIndex(path, "//"); i > 0 {
+		path, sub = path[:i], strings.Trim(path[i+2:], "/")
+	}
+	rel := relTo(root, filepath.Clean(path))
+	if rel != ".." && !strings.HasPrefix(rel, "../") {
+		rel = "./" + rel
+	}
+	if sub != "" {
+		rel += "//" + sub
+	}
+	if hasQuery {
+		rel += "?" + query
+	}
+	return rel
 }
 
 // packageOf names the Package for a unit: one per module source, never per
 // resource and never per version. A local module is named by its path
 // under terraform/; a registry module by its namespace, name and provider;
 // a git module by its repository and subdirectory. A unit that runs the
-// .tf files of its own directory is its own Package.
-func packageOf(u *TGUnit) string {
-	src := strings.TrimSpace(u.Source)
+// .tf files of its own directory (rel) is its own Package.
+func packageOf(src, rel string) string {
 	switch {
 	case src == "":
-		return sanitize(u.Label)
+		return pathName(rel)
 	case structTfr.MatchString(src):
-		return sanitize(strings.ReplaceAll(structTfr.FindStringSubmatch(src)[1], "/", "-"))
-	case strings.HasPrefix(src, "git::") || strings.HasPrefix(src, "github.com/") || strings.Contains(src, "://"):
-		s := strings.TrimPrefix(src, "git::")
-		if i := strings.Index(s, "?"); i >= 0 {
-			s = s[:i]
+		return pathName(structTfr.FindStringSubmatch(src)[1])
+	case strings.HasPrefix(src, "git::") || strings.HasPrefix(src, "git@") || strings.HasPrefix(src, "github.com/") || strings.Contains(src, "://"):
+		s, _, _ := strings.Cut(strings.TrimPrefix(src, "git::"), "?")
+		if i := strings.Index(s, "://"); i >= 0 {
+			s = s[i+3:]
 		}
-		base, sub, _ := strings.Cut(strings.TrimSuffix(s[strings.Index(s, "://")+3:], "/"), "//")
+		// A trailing // names no subdirectory.
+		base, sub, _ := strings.Cut(strings.TrimRight(s, "/"), "//")
 		parts := strings.Split(strings.TrimSuffix(base, ".git"), "/")
 		name := parts[len(parts)-1]
 		if sub != "" {
-			name += "-" + strings.ReplaceAll(sub, "/", "-")
+			name += "-" + sub
 		}
-		return sanitize(name)
+		return pathName(name)
 	}
 	// local: the path after the last double slash, else the last two segments.
+	src, _, _ = strings.Cut(src, "?")
+	src = strings.TrimRight(src, "/")
 	if i := strings.LastIndex(src, "//"); i >= 0 {
-		return sanitize(strings.ReplaceAll(strings.Trim(src[i+2:], "/"), "/", "-"))
+		return pathName(strings.Trim(src[i+2:], "/"))
 	}
 	parts := strings.Split(strings.Trim(filepath.ToSlash(src), "/"), "/")
 	if len(parts) > 2 {
 		parts = parts[len(parts)-2:]
 	}
-	return sanitize(strings.Join(parts, "-"))
+	return pathName(strings.Join(parts, "-"))
 }
 
 type inputWire struct{ input, dep, output string }
@@ -413,8 +475,13 @@ func (m *StructureMap) Apply() {
 				m.Findings = append(m.Findings, StructureFinding{src, "override", "package: no component " + o.Package.Component})
 				continue
 			}
+			if err := checkPackageStatus(o.Package.Use.Status); err != nil {
+				m.Findings = append(m.Findings, StructureFinding{src, "override", "package " + o.Package.Component + ": " + err.Error()})
+				continue
+			}
 			c.Package = o.Package.Use.Name
 			c.PackageVersion = o.Package.Use.Version
+			c.PackageStatus = o.Package.Use.Status
 		case o.Merge != nil:
 			st, into := find(o.Merge.Into)
 			if into == nil {
@@ -517,7 +584,31 @@ func ReadMap(path string) (*StructureMap, error) {
 	if err := yaml.UnmarshalStrict(b, &m); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
+	for _, s := range m.Stacks {
+		for _, c := range s.Components {
+			if err := checkPackageStatus(c.PackageStatus); err != nil {
+				return nil, fmt.Errorf("%s: %s/%s: %w", path, s.Name, c.Name, err)
+			}
+		}
+	}
+	for i, o := range m.Overrides {
+		if o.Package != nil {
+			if err := checkPackageStatus(o.Package.Use.Status); err != nil {
+				return nil, fmt.Errorf("%s: overrides[%d]: %w", path, i, err)
+			}
+		}
+	}
 	return &m, nil
+}
+
+// checkPackageStatus accepts a Package's status: empty, import-only or
+// qualified.
+func checkPackageStatus(s string) error {
+	switch s {
+	case "", StatusImportOnly, StatusQualified:
+		return nil
+	}
+	return fmt.Errorf("packageStatus %q is neither %s nor %s", s, StatusImportOnly, StatusQualified)
 }
 
 // Counts: components, packages and edges that leave their StackInstance.
