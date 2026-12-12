@@ -64,8 +64,11 @@ type SpecFleet struct {
 
 // SpecInstance is one instance and the values that render it.
 type SpecInstance struct {
-	Name             string         `json:"name"`
-	State            string         `json:"state"`
+	Name  string `json:"name"`
+	State string `json:"state"`
+	// Unit is the Terragrunt unit (its path) the instance is, when the
+	// chart was composed from a structure map's units.
+	Unit             string         `json:"unit,omitempty"`
 	Tool             string         `json:"tool,omitempty"`
 	Form             string         `json:"form,omitempty"`
 	TerraformVersion string         `json:"terraformVersion,omitempty"`
@@ -618,7 +621,7 @@ func composeFlavor(name string, fl *fleetFlavor, opt FleetOptions) (*ChartSpec, 
 	}
 	sort.Strings(spec.Source.Addresses)
 	for _, m := range ms {
-		spec.Fleet.Instances = append(spec.Fleet.Instances, SpecInstance{Name: m.inst.Name, State: filepath.Base(m.inst.StatePath),
+		spec.Fleet.Instances = append(spec.Fleet.Instances, SpecInstance{Name: m.inst.Name, Unit: m.inst.Unit, State: filepath.Base(m.inst.StatePath),
 			Tool: m.inst.State.Tool, Form: m.inst.State.Form, TerraformVersion: m.inst.State.TerraformVersion, Values: m.vals})
 	}
 	sort.SliceStable(f.fields, func(i, j int) bool {
