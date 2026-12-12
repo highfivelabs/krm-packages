@@ -34,6 +34,16 @@ type UnitCharts struct {
 	FleetResult
 	// Notes say what a Package's chart could not use or cover.
 	Notes []string
+	// Units is where each unit (by path) went.
+	Units map[string]*UnitInstance
+}
+
+// UnitInstance is a unit's instance in its Package's chart.
+type UnitInstance struct {
+	Chart *FleetComposed
+	// Name is the instance's name in the chart.
+	Name  string
+	State *State
 }
 
 // ComposeUnits composes one chart per Package of the map.
@@ -43,7 +53,7 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 		byRel[u.Rel] = u
 	}
 	pkgUnits := map[string][]string{}
-	out := &UnitCharts{}
+	out := &UnitCharts{Units: map[string]*UnitInstance{}}
 	if err := unknownStates(m, opt.States); err != nil {
 		return nil, err
 	}
@@ -66,6 +76,7 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 		rels := pkgUnits[pkg]
 		sort.Strings(rels)
 		var insts []*FleetInstance
+		var instUnits []string
 		dirs := map[string]bool{}
 		unread := ""
 		for _, rel := range rels {
@@ -93,6 +104,7 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 				continue
 			}
 			insts = append(insts, &FleetInstance{Name: sanitize(strings.ReplaceAll(rel, "/", "-")), Unit: rel, StatePath: path})
+			instUnits = append(instUnits, rel)
 		}
 		if len(insts) == 0 {
 			out.Blocked = append(out.Blocked, pkg+": no state of any of its units")
@@ -124,6 +136,16 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 		}
 		if len(res.Charts) > 1 {
 			out.Notes = append(out.Notes, fmt.Sprintf("%s: its instances differ too much for one chart: %d were written", pkg, len(res.Charts)))
+		}
+		// loadFleet named the instances; each is in one chart.
+		for i, in := range insts {
+			for _, c := range res.Charts {
+				for _, ci := range c.Spec.Fleet.Instances {
+					if ci.Name == in.Name {
+						out.Units[instUnits[i]] = &UnitInstance{Chart: c, Name: in.Name, State: in.State}
+					}
+				}
+			}
 		}
 		out.Charts = append(out.Charts, res.Charts...)
 		out.Findings = append(out.Findings, res.Findings...)

@@ -56,7 +56,7 @@ func (l *Ledger) Assign(m *StructureMap) {
 			wired := map[string]bool{}
 			for _, w := range c.Wires {
 				wired[w.Component] = true
-				l.Edges = append(l.Edges, LedgerEdge{From: from, To: s.Name + "/" + w.Component, Input: w.Input, Output: w.Output, Status: "wired"})
+				l.Edges = append(l.Edges, LedgerEdge{From: from, To: s.Name + "/" + w.Component, Input: w.Input, Output: w.Output, Status: "referenced"})
 			}
 			for _, d := range c.DependsOn {
 				if !wired[d] {

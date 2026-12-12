@@ -1,0 +1,341 @@
+// Copyright 2026 High Five Labs
+// SPDX-License-Identifier: Apache-2.0
+
+package gtfo
+
+// Wiring and literals (BND-469 slice 4, negotiation points 4 and 8). Each
+// stack of the map is a StackTemplate, whose component inputs read the
+// outputs of the Components they depend on, and a StackInstance that lays
+// the literal values each state holds over them: a Component whose inputs
+// wait on another renders nothing in a plan, so the first import is
+// reviewed with every value written. A second plan, the StackInstance
+// without the literals on wired inputs, moves them to the references. An
+// input is wired only where the producer's state shows the output gives the
+// value the consumer's state holds, so that plan renders no change. An edge
+// that leaves its StackInstance stays literal, marked pinned-external.
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"sigs.k8s.io/yaml"
+)
+
+// Wiring statuses.
+const (
+	// WireCaptured: the first import writes the literal; the wiring plan
+	// replaces it with the reference.
+	WireCaptured = "captured"
+	// WireLiteral: the input stays literal, for the reason given.
+	WireLiteral = "literal"
+	// WirePinned: the edge leaves the StackInstance.
+	WirePinned = "pinned-external"
+)
+
+// WireResult is what became of one dependency read by an input.
+type WireResult struct {
+	Stack     string `json:"stack"`
+	Component string `json:"component"`
+	Input     string `json:"input,omitempty"`
+	// Value is the chart value the input is, when it is one.
+	Value  string `json:"value,omitempty"`
+	From   string `json:"from"` // stack/component of the producer
+	Output string `json:"output,omitempty"`
+	Status string `json:"status"`
+	Reason string `json:"reason,omitempty"`
+}
+
+// WiringOptions name what the documents land in.
+type WiringOptions struct {
+	Team    string // default platform
+	Version string // the StackTemplates' version
+}
+
+// Wiring is the documents and what became of each edge.
+type Wiring struct {
+	// Import holds each stack's StackTemplate and StackInstance; Plan each
+	// StackInstance of the wiring plan, only for stacks with a wired input.
+	Import, Plan map[string][]map[string]any
+	Edges        []WireResult
+	// Blocked says which stacks have no documents, and why.
+	Blocked []string
+}
+
+// Wire writes the stacks' documents from the map and the units' charts.
+func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOptions) *Wiring {
+	if opt.Team == "" {
+		opt.Team = "platform"
+	}
+	if opt.Version == "" {
+		opt.Version = "0.1.0"
+	}
+	byRel := map[string]*TGUnit{}
+	for _, u := range units {
+		byRel[u.Rel] = u
+	}
+	out := &Wiring{Import: map[string][]map[string]any{}, Plan: map[string][]map[string]any{}}
+	for _, st := range m.Stacks {
+		tcomps, literals, after := map[string]any{}, map[string]any{}, map[string]any{}
+		var pinned []string
+		var blocked []string
+		wiredAny := false
+		compUnit := map[string]*UnitInstance{}
+		for _, c := range st.Components {
+			if len(c.Units) != 1 {
+				blocked = append(blocked, fmt.Sprintf("%s holds %d states: its values cannot be laid on one chart yet", c.Name, len(c.Units)))
+				continue
+			}
+			ui := charts.Units[c.Units[0]]
+			if ui == nil {
+				blocked = append(blocked, c.Name+": its Package has no chart")
+				continue
+			}
+			// Documents that adopt are written only for a proven chart.
+			if v := ui.Chart.Verify; v == nil || !v.OK() {
+				blocked = append(blocked, fmt.Sprintf("%s: chart %s is not proven against its states", c.Name, ui.Chart.Spec.Chart.Name))
+				continue
+			}
+			compUnit[c.Name] = ui
+		}
+		if len(blocked) > 0 {
+			out.Blocked = append(out.Blocked, fmt.Sprintf("stack %s: %s", st.Name, strings.Join(blocked, "; ")))
+			continue
+		}
+		for _, c := range st.Components {
+			ui := compUnit[c.Name]
+			values := unitValues(ui)
+			tc := map[string]any{"package": map[string]any{"name": ui.Chart.Spec.Chart.Name, "version": ui.Chart.Spec.Chart.Version}}
+			if len(c.DependsOn) > 0 {
+				tc["dependsOn"] = anyList(c.DependsOn)
+			}
+			inputs, keep := map[string]any{}, copyMap(values)
+			for _, w := range c.Wires {
+				r := WireResult{Stack: st.Name, Component: c.Name, Input: w.Input, From: st.Name + "/" + w.Component, Output: w.Output, Status: WireLiteral}
+				r.Value, r.Reason = wireInput(byRel[c.Units[0]], ui, compUnit[w.Component], w, values)
+				if r.Reason == "" {
+					r.Status = WireCaptured
+					inputs[r.Value] = "${" + componentRef(w.Component) + ".outputs." + w.Output + "}"
+					delete(keep, r.Value)
+					wiredAny = true
+				}
+				out.Edges = append(out.Edges, r)
+			}
+			for _, e := range c.External {
+				to := e.Unit
+				if _, p := m.Component(e.Unit); p != nil {
+					to = p.Name
+				}
+				r := WireResult{Stack: st.Name, Component: c.Name, Input: e.Input, From: e.Stack + "/" + to, Output: e.Output, Status: WirePinned}
+				if e.Input != "" {
+					r.Value = valueOf(ui, e.Input)
+					pinned = append(pinned, fmt.Sprintf("%s.%s<-%s/%s.%s", c.Name, orDefault(r.Value, e.Input), e.Stack, to, e.Output))
+				}
+				out.Edges = append(out.Edges, r)
+			}
+			if len(inputs) > 0 {
+				tc["inputs"] = inputs
+			}
+			tcomps[c.Name] = tc
+			if len(values) > 0 {
+				literals[c.Name] = map[string]any{"inputs": values}
+			}
+			if len(keep) > 0 {
+				after[c.Name] = map[string]any{"inputs": keep}
+			}
+		}
+		instance := func(comps map[string]any) map[string]any {
+			md := map[string]any{"name": st.Name, "scope": opt.Team + "/" + st.Environment}
+			if len(pinned) > 0 {
+				sort.Strings(pinned)
+				md["annotations"] = map[string]any{"gtfo.hfl.dev/pinned-external": strings.Join(pinned, ",")}
+			}
+			spec := map[string]any{"stackTemplate": map[string]any{"name": st.Name, "version": opt.Version}, "adopt": true, "cloudResources": "keep"}
+			if len(comps) > 0 {
+				spec["components"] = comps
+			}
+			return map[string]any{"apiVersion": bundtAPI, "kind": "StackInstance", "metadata": md, "spec": spec}
+		}
+		out.Import[st.Name] = []map[string]any{
+			{"apiVersion": bundtAPI, "kind": "StackTemplate", "metadata": map[string]any{"name": st.Name}, "spec": map[string]any{"version": opt.Version, "components": tcomps}},
+			instance(literals),
+		}
+		if wiredAny {
+			out.Plan[st.Name] = []map[string]any{instance(after)}
+		}
+	}
+	return out
+}
+
+// unitValues are the literal values that render the unit's state: those
+// that differ from the chart's defaults.
+func unitValues(ui *UnitInstance) map[string]any {
+	for _, in := range ui.Chart.Spec.Fleet.Instances {
+		if in.Name == ui.Name {
+			return instanceValues(ui.Chart.Spec, in)
+		}
+	}
+	return map[string]any{}
+}
+
+// valueOf is the chart value a module variable is, or "".
+func valueOf(ui *UnitInstance, variable string) string {
+	if ms := ui.Chart.Spec.ModuleSource; ms != nil {
+		for _, v := range ms.Variables {
+			if v.Name == variable {
+				return v.Value
+			}
+		}
+	}
+	return ""
+}
+
+// wireInput says which chart value an input's reference would set, and why
+// it cannot when it cannot.
+func wireInput(u *TGUnit, consumer, producer *UnitInstance, w MapWire, values map[string]any) (string, string) {
+	value := valueOf(consumer, w.Input)
+	if value == "" {
+		return "", "the chart has no value for var." + w.Input
+	}
+	if !wholeReference(u, w.Input, w.Output) {
+		return value, "the input is more than the one output (a list, a map or a template holds it)"
+	}
+	if producer == nil {
+		return value, "the producer is not in this stack"
+	}
+	var declared *SpecOutput
+	for i, o := range producer.Chart.Spec.Outputs {
+		if o.Name == w.Output {
+			declared = &producer.Chart.Spec.Outputs[i]
+		}
+	}
+	if declared == nil || declared.Check == "" {
+		return value, fmt.Sprintf("the producer's Package declares no output %s", w.Output)
+	}
+	rec, ok := producer.State.Outputs[w.Output]
+	if !ok || rec.Sensitive {
+		return value, fmt.Sprintf("the producer's state records no output %s, so the reference cannot be shown to give the same value", w.Output)
+	}
+	held, ok := values[value]
+	if !ok {
+		for _, v := range consumer.Chart.Spec.Values {
+			if v.Name == value {
+				held = v.Default
+			}
+		}
+	}
+	if !outputsEqual(rec.Value, held) {
+		return value, fmt.Sprintf("the producer's %s is not what this state holds: the value moved since the last apply, or something between them changes it", w.Output)
+	}
+	return value, ""
+}
+
+// wholeReference says the input is exactly the dependency's output.
+func wholeReference(u *TGUnit, input, output string) bool {
+	if u == nil {
+		return false
+	}
+	v, ok := u.Inputs[input]
+	if !ok || v.IsNull() || !v.IsKnown() || v.Type().FriendlyName() != "string" {
+		return false
+	}
+	s := v.AsString()
+	if !strings.HasPrefix(s, depMark) || !strings.HasSuffix(s, depMark) || strings.Count(s, depMark) != 2 {
+		return false
+	}
+	_, path, ok := strings.Cut(strings.Trim(s, depMark), "\x1f")
+	return ok && path == output && !strings.ContainsAny(path, ".[")
+}
+
+// componentRef is how a CEL expression names a Component.
+func componentRef(name string) string {
+	if strings.Contains(name, "-") {
+		return fmt.Sprintf("components[%q]", name)
+	}
+	return "components." + name
+}
+
+func anyList(s []string) []any {
+	out := make([]any, len(s))
+	for i, v := range s {
+		out[i] = v
+	}
+	return out
+}
+
+func copyMap(m map[string]any) map[string]any {
+	out := map[string]any{}
+	for k, v := range m {
+		out[k] = v
+	}
+	return out
+}
+
+// generatedMark starts every document file, so a later run can remove the
+// ones it no longer writes.
+const generatedMark = "# Generated by `gtfo units`: do not edit.\n"
+
+// removeGenerated removes the document files an earlier run wrote under
+// dir, leaving any other file.
+func removeGenerated(dir string) error {
+	paths, err := filepath.Glob(filepath.Join(dir, "*.yaml"))
+	if err != nil {
+		return err
+	}
+	for _, p := range paths {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		if strings.HasPrefix(string(b), generatedMark) {
+			if err := os.Remove(p); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// Write writes bundt/<stack>.yaml, bundt/wiring/<stack>.yaml and
+// wiring.json under dir, removing what an earlier run wrote and this one
+// does not: a stale wiring plan would drop literals that no longer match.
+func (w *Wiring) Write(dir string) error {
+	for _, sub := range []string{"bundt", filepath.Join("bundt", "wiring")} {
+		if err := removeGenerated(filepath.Join(dir, sub)); err != nil {
+			return err
+		}
+	}
+	for sub, docs := range map[string]map[string][]map[string]any{"bundt": w.Import, filepath.Join("bundt", "wiring"): w.Plan} {
+		if len(docs) == 0 {
+			continue
+		}
+		if err := os.MkdirAll(filepath.Join(dir, sub), 0o755); err != nil {
+			return err
+		}
+		for stack, ds := range docs {
+			var b strings.Builder
+			b.WriteString(generatedMark)
+			for i, d := range ds {
+				y, err := yaml.Marshal(d)
+				if err != nil {
+					return err
+				}
+				if i > 0 {
+					b.WriteString("---\n")
+				}
+				b.Write(y)
+			}
+			if err := os.WriteFile(filepath.Join(dir, sub, stack+".yaml"), []byte(b.String()), 0o644); err != nil {
+				return err
+			}
+		}
+	}
+	j, err := json.MarshalIndent(w.Edges, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, "wiring.json"), append(j, '\n'), 0o644)
+}
