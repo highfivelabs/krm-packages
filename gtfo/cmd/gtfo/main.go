@@ -15,8 +15,10 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -34,6 +36,8 @@ func main() {
 		err = cmdState(os.Args[2:])
 	case "terragrunt":
 		err = cmdTerragrunt(os.Args[2:])
+	case "structure":
+		err = cmdStructure(os.Args[2:])
 	case "krm":
 		err = cmdKRM(os.Args[2:])
 	case "names":
@@ -55,6 +59,9 @@ func main() {
 	default:
 		usage()
 	}
+	if errors.Is(err, errBlocked) {
+		os.Exit(1)
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "gtfo:", err)
 		os.Exit(2)
@@ -66,6 +73,10 @@ func usage() {
   gtfo state   --kcc DIR --state FILE --out DIR [--root DIR --tfvars FILE --catalog DIR --modules-json FILE] [--name N --team T --env E --target T --namespace NS --version V --kcc-version V]
   gtfo terragrunt --kcc DIR --estate DIR [--states DIR] [--state UNIT=FILE] [--source-map URL=DIR] [--getenv NAME=VALUE] [--modules-json UNIT=FILE] --out DIR [same Bundt flags]
                      (a Terragrunt estate, read statically: each unit's state, its module calls graduated to catalog charts)
+  gtfo structure --estate DIR [--map FILE] --out FILE [--getenv NAME=VALUE]
+                     (the default structure of a Terragrunt estate, read statically, as import/map.yaml: a Component per unit,
+                      a Package per module source, a StackTemplate and StackInstance per stack; with --map, its overrides applied;
+                      exit 1 when a finding is left)
   gtfo krm     --krm DIR|FILE --out DIR [same Bundt flags]
   gtfo synth   --root DIR --tfvars FILE --out STATE [--terraform BIN --project P]
                      (a synthetic state: Terraform plans the root module offline, repeatedly)
@@ -181,7 +192,11 @@ func cmdState(args []string) error {
 	if err := gtfo.Write(b.out, res, bundle, hdr); err != nil {
 		return err
 	}
-	if err := gtfo.WriteLedger(b.out, gtfo.BuildLedger(st, res, filepath.Base(statePath))); err != nil {
+	// One state, one Component: the ledger's partition is the trivial one.
+	led := gtfo.BuildLedger(st, res, filepath.Base(statePath))
+	led.Assign(&gtfo.StructureMap{Stacks: []*gtfo.MapStack{{Name: b.opt.Name, Environment: b.opt.Env,
+		Components: []*gtfo.MapComponent{{Name: "root", Units: []string{filepath.Base(statePath)}}}}}})
+	if err := gtfo.WriteLedger(b.out, led); err != nil {
 		return err
 	}
 	return summarize(res, bundle)
@@ -295,12 +310,17 @@ func findCatalog() string {
 	}
 }
 
-func summarize(res *gtfo.Result, b *gtfo.Bundle) error {
+// errBlocked says the bundle cannot be planned; main exits 1 for it.
+var errBlocked = errors.New("blocked")
+
+func summarize(res *gtfo.Result, b *gtfo.Bundle) error { return summarizeTo(os.Stdout, res, b) }
+
+func summarizeTo(w io.Writer, res *gtfo.Result, b *gtfo.Bundle) error {
 	counts := map[string]int{}
 	for _, f := range res.Findings {
 		counts[f.Class]++
 	}
-	fmt.Printf("%d objects, %d components", len(res.Objects), len(b.Components))
+	fmt.Fprintf(w, "%d objects, %d components", len(res.Objects), len(b.Components))
 	if b.Graduation != nil {
 		grad := 0
 		for _, c := range b.Components {
@@ -308,14 +328,20 @@ func summarize(res *gtfo.Result, b *gtfo.Bundle) error {
 				grad++
 			}
 		}
-		fmt.Printf(" (%d graduated to catalog charts)", grad)
+		fmt.Fprintf(w, " (%d graduated to catalog charts)", grad)
 	}
 	for _, c := range []string{"refused", "gap", "in-cluster", "terraform-only", "unevaluated", "unmapped", "note"} {
 		if counts[c] > 0 {
-			fmt.Printf(", %d %s", counts[c], c)
+			fmt.Fprintf(w, ", %d %s", counts[c], c)
 		}
 	}
-	fmt.Println()
+	fmt.Fprintln(w)
+	for _, s := range b.Blocked {
+		fmt.Fprintln(w, "blocked: "+s)
+	}
+	if len(b.Blocked) > 0 {
+		return errBlocked
+	}
 	return nil
 }
 
@@ -541,4 +567,60 @@ func loadKCC(dir string, crds []string) (*gtfo.KCC, error) {
 func isDir(p string) bool {
 	fi, err := os.Stat(p)
 	return err == nil && fi.IsDir()
+}
+
+// cmdStructure writes import/map.yaml for a Terragrunt estate.
+func cmdStructure(args []string) error {
+	fs := flag.NewFlagSet("structure", flag.ExitOnError)
+	var estate, mapPath, out string
+	var getenv multiFlag
+	fs.StringVar(&estate, "estate", "", "the estate's directory (the units' terragrunt.hcl, read statically)")
+	fs.StringVar(&mapPath, "map", "", "an existing map whose overrides are applied to the default structure")
+	fs.StringVar(&out, "out", "import/map.yaml", "where to write the map")
+	fs.Var(&getenv, "getenv", "NAME=VALUE for get_env (repeatable)")
+	_ = fs.Parse(args)
+	if estate == "" {
+		usage()
+	}
+	tg := gtfo.TerragruntOptions{Env: map[string]string{}}
+	for _, g := range getenv {
+		k, v, _ := strings.Cut(g, "=")
+		tg.Env[k] = v
+	}
+	units, err := gtfo.ReadEstate(estate, tg)
+	if err != nil {
+		return err
+	}
+	m, err := gtfo.Structure(filepath.Base(filepath.Clean(estate)), units, estate)
+	if err != nil {
+		return err
+	}
+	if mapPath != "" {
+		old, err := gtfo.ReadMap(mapPath)
+		if err != nil {
+			return err
+		}
+		m.Estate = old.Estate
+		m.Overrides, m.Answers = old.Overrides, old.Answers
+		m.Apply()
+	}
+	b, err := m.Encode()
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(out, b, 0o644); err != nil {
+		return err
+	}
+	c, p, x := m.Counts()
+	fmt.Printf("%s: %d units, %d Components, %d Packages, %d stacks, %d wired edges leave their StackInstance (pinned-external), %d findings\n", out, len(units), c, p, len(m.Stacks), x, len(m.Findings))
+	for _, f := range m.Findings {
+		fmt.Printf("  %s: %s: %s\n", f.Source, f.Type, f.Reason)
+	}
+	if len(m.Findings) > 0 {
+		os.Exit(1)
+	}
+	return nil
 }

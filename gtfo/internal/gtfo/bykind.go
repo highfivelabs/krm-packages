@@ -556,6 +556,7 @@ func applyFolds(k *KCC, folds []*fold, all []*TFResource, objs []*Object) []Find
 			}
 			parent.Obj["spec"].(map[string]any)[path] = value
 			addDeps(parent, f.r.Deps)
+			parent.Folded = append(parent.Folded, f.r.Address)
 			done = true
 			break
 		}

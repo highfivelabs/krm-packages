@@ -39,6 +39,10 @@ type Object struct {
 	// from metadata.labels (and adds managed-by-cnrm), so adopting it
 	// updates the resource unless that label is already there.
 	Labelled bool
+	// Folded are the Terraform addresses of resources merged into this
+	// object's fields (several resources, one object): the ledger keeps
+	// each of them pointing here.
+	Folded []string
 }
 
 // Name is the object's metadata.name.
@@ -169,6 +173,11 @@ func ConvertState(st *State, k *KCC, opt Options) *Result {
 		}
 	}
 	res.Findings = append(res.Findings, applyFolds(k, folds, all, res.Objects)...)
+	if awsCtx != nil {
+		for _, o := range res.Objects {
+			o.Folded = append(o.Folded, awsCtx.folded[o.Source]...)
+		}
+	}
 	res.Findings = append(res.Findings, azureSubscriptionNote(res.Objects)...)
 	for _, a := range st.DeposedAddresses() {
 		res.Findings = append(res.Findings, Finding{a, "", "note", "a deposed instance (create_before_destroy replaced it; Terraform or OpenTofu destroys it on the next apply): not adopted"})
