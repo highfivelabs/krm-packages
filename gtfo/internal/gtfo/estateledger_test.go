@@ -108,7 +108,9 @@ func TestEstateLedgerResolvesChartsByUnit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	spec.Fleet = &SpecFleet{Instances: []SpecInstance{{Name: "dev-a"}}}
+	// The instance's name need not say which unit it is: two paths can
+	// sanitize alike.
+	spec.Fleet = &SpecFleet{Instances: []SpecInstance{{Name: "dev-a-2", Unit: "dev/a"}}}
 	m := &StructureMap{Stacks: []*MapStack{{Name: "dev", Components: []*MapComponent{{Name: "a", Package: "bucket", Units: []string{"dev/a"}}}}}}
 	l, err := BuildEstateLedger(m, k, EstateLedgerOptions{StateDir: dir, Charts: map[string]*ChartSpec{"bucket-x1": spec}})
 	if err != nil {
@@ -116,6 +118,10 @@ func TestEstateLedgerResolvesChartsByUnit(t *testing.T) {
 	}
 	if to := l.Rows[0].To; len(to) != 1 || to[0].Chart != "bucket-x1" {
 		t.Errorf("row not placed in the unit's chart: %+v", to)
+	}
+	stale := *spec
+	if _, err := BuildEstateLedger(m, k, EstateLedgerOptions{StateDir: dir, Charts: map[string]*ChartSpec{"bucket-x1": spec, "bucket-x2": &stale}}); err == nil {
+		t.Error("two charts composed for one unit were accepted")
 	}
 	spec.Fleet = nil
 	l, err = BuildEstateLedger(m, k, EstateLedgerOptions{StateDir: dir, Charts: map[string]*ChartSpec{"bucket-x1": spec}})

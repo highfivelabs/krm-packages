@@ -23,6 +23,8 @@ type FleetInstance struct {
 	// Name names the instance in reports and in its values file.
 	Name      string
 	StatePath string
+	// Unit is the Terragrunt unit's path, when the instance is one.
+	Unit string
 	// Source and Ref are the root module's source (without its ref) and
 	// ref, when the fleet manifest or a terragrunt.hcl beside the state
 	// gives them.
