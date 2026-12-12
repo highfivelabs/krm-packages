@@ -59,6 +59,9 @@ type MapComponent struct {
 	Package string   `json:"package"`
 	// PackageVersion is the catalog chart version a package override pins.
 	PackageVersion string `json:"packageVersion,omitempty"`
+	// PackageStatus is import-only (the default when empty) or qualified,
+	// once a fresh-instance render of the Package passes.
+	PackageStatus string `json:"packageStatus,omitempty"`
 	// Source is the module the unit runs, as written; its version is
 	// provenance, never the Package's version.
 	Source string `json:"source,omitempty"`
@@ -118,6 +121,7 @@ type PackageOverride struct {
 	Use       struct {
 		Name    string `json:"name"`
 		Version string `json:"version,omitempty"`
+		Status  string `json:"status,omitempty"`
 	} `json:"use"`
 }
 
@@ -415,6 +419,7 @@ func (m *StructureMap) Apply() {
 			}
 			c.Package = o.Package.Use.Name
 			c.PackageVersion = o.Package.Use.Version
+			c.PackageStatus = o.Package.Use.Status
 		case o.Merge != nil:
 			st, into := find(o.Merge.Into)
 			if into == nil {

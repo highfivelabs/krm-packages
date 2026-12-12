@@ -547,6 +547,35 @@ object's chart and resource ID. A unit with no state keeps `accounting`
 `UNKNOWN`; an object its Package's chart does not hold fails `mapping`. A
 destination is keyed by stack, project, kind and name.
 
+### The map as a diagram (BND-472)
+
+```sh
+gtfo structure diagram --map import/map.yaml [--estate DIR] [--ledger UNIT=ledger.json]
+```
+
+writes `import/map.excalidraw` and `import/map.svg`, offline: each
+StackTemplate, its StackInstance per environment, its Components (Package,
+and `import-only` or `qualified`) and their Terraform resources. Arrows point
+from the producer to the consumer: solid for a wired output, dashed for order
+only, thick orange for an edge that leaves its StackInstance
+(`pinned-external`). Red marks what needs a look: `unmapped` (no kind, or
+unaccounted), `split` (one resource, several objects), `shared` (an object two
+Components own) and `cycle`.
+
+- The map is the source of truth and the diagram a view of it: the same
+  inputs draw the same bytes, so regroup by editing the map and drawing again.
+- Resources come from `--ledger` (the instances in a state, with their
+  flags), and for a Component with no ledger from `--estate` (the resource
+  blocks of each unit's local module; a remote module is named, not read).
+- Every box and arrow has a short name a person can say (a Component's name,
+  a resource's address, an arrow's `e-1a2b`) and an ID in its Excalidraw
+  `customData`, such as `component:dev-gcp/vpc`. `--json` prints the same
+  structure.
+- A Package is `import-only` until the map says otherwise: a `package`
+  override may set `use.status: qualified`.
+
+Editing the diagram does not change the map yet.
+
 The ledger (`ledger.json`, written by `gtfo state` and `gtfo ledger`) has a row for every
 instance of a state: converted (one row may point at several objects, and
 several rows at one), deposed, in-cluster, terraform-only, gap. A composed
