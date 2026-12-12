@@ -64,6 +64,9 @@ type MapComponent struct {
 	Source string `json:"source,omitempty"`
 	// DependsOn are order-only edges inside the StackInstance.
 	DependsOn []string `json:"dependsOn,omitempty"`
+	// Merged keeps what each merged-in Component ran: the target's Package
+	// and Source are its own.
+	Merged []MapMerged `json:"merged,omitempty"`
 	// Wires are inputs that read another Component's output in the same
 	// StackInstance: a reference, not a literal.
 	Wires []MapWire `json:"wires,omitempty"`
@@ -71,6 +74,15 @@ type MapComponent struct {
 	// name only a Component of its own StackTemplate, so these stay literal,
 	// marked pinned-external, with the producer to refresh them from.
 	External []MapExternal `json:"external,omitempty"`
+}
+
+// MapMerged is a Component a merge folded into another.
+type MapMerged struct {
+	Name           string   `json:"name"`
+	Units          []string `json:"units"`
+	Package        string   `json:"package"`
+	PackageVersion string   `json:"packageVersion,omitempty"`
+	Source         string   `json:"source,omitempty"`
 }
 
 // MapWire is an input read from another Component's output.
@@ -153,12 +165,14 @@ func Structure(estate string, units []*TGUnit, estateDir string) (*StructureMap,
 	stackOf := map[string]*MapStack{} // unit dir -> stack
 	compOf := map[string]*MapComponent{}
 	unitOf := map[string]*TGUnit{}
+	stackNames := map[string]bool{}
+	compNames := map[*MapStack]map[string]bool{}
 	for _, u := range sorted {
 		dir, file := stackDir(u.Rel, stackFiles)
 		st := stacks[dir]
 		if st == nil {
 			env, _, _ := strings.Cut(dir, "/")
-			st = &MapStack{Name: sanitize(strings.ReplaceAll(dir, "/", "-")), Environment: sanitize(env)}
+			st = &MapStack{Name: unused(stackNames, sanitize(strings.ReplaceAll(dir, "/", "-"))), Environment: sanitize(env)}
 			if file {
 				st.Stack = dir + "/terragrunt.stack.hcl"
 			}
@@ -169,6 +183,10 @@ func Structure(estate string, units []*TGUnit, estateDir string) (*StructureMap,
 		if name == "" {
 			name = sanitize(filepath.Base(u.Dir))
 		}
+		if compNames[st] == nil {
+			compNames[st] = map[string]bool{}
+		}
+		name = unused(compNames[st], name)
 		pkg := packageOf(u)
 		c := &MapComponent{Name: name, Units: []string{u.Rel}, Package: pkg, Source: sourceOf(u)}
 		st.Components = append(st.Components, c)
@@ -236,6 +254,17 @@ func Structure(estate string, units []*TGUnit, estateDir string) (*StructureMap,
 	}
 	sort.Slice(m.Stacks, func(i, j int) bool { return m.Stacks[i].Name < m.Stacks[j].Name })
 	return m, nil
+}
+
+// unused takes name, or name with the first number that makes it one no
+// earlier unit (in path order) took: two paths can sanitize to one name.
+func unused(taken map[string]bool, name string) string {
+	n := name
+	for i := 2; taken[n]; i++ {
+		n = fitName(name, fmt.Sprintf("-%d", i))
+	}
+	taken[n] = true
+	return n
 }
 
 // stackDir is the directory whose terragrunt.stack.hcl holds a unit (the
@@ -415,6 +444,8 @@ func (m *StructureMap) Apply() {
 }
 
 func (m *StructureMap) mergeInto(st *MapStack, into, c *MapComponent) {
+	into.Merged = append(into.Merged, MapMerged{Name: c.Name, Units: c.Units, Package: c.Package, PackageVersion: c.PackageVersion, Source: c.Source})
+	into.Merged = append(into.Merged, c.Merged...)
 	into.Units = append(into.Units, c.Units...)
 	for _, d := range c.DependsOn {
 		if d != into.Name {

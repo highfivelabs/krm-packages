@@ -151,6 +151,7 @@
             "required": ["name", "state", "values"],
             "properties": {
               "name": { "type": "string" },
+              "unit": { "type": "string", "description": "The Terragrunt unit's path, when the instance is one." },
               "state": { "type": "string" },
               "tool": { "enum": ["terraform", "opentofu"] },
               "form": { "enum": ["state", "show-json", "module-source"] },
