@@ -434,7 +434,7 @@ func TestProgressiveRootConfigIsNotAUnit(t *testing.T) {
 	child := "include \"root\" { path = find_in_parent_folders() }\n"
 	tr := newTree(t, map[string]string{"live": "inputs = {}\n", "live/dev/vpc": child})
 	if m := tr.ok("live"); len(m.Imported) != 1 || m.Imported[0] != "dev/vpc" {
-		t.Errorf("units %v, root %s", m.Imported, m.Root)
+		t.Errorf("units %v, root %s", m.Imported, m.Base)
 	}
 }
 
@@ -462,11 +462,11 @@ func TestProgressiveDuplicateID(t *testing.T) {
 	}
 }
 
-// A map that records no root cannot be grown from some other directory.
+// A map that records no base cannot be grown from some other directory.
 func TestProgressiveMapWithoutRoot(t *testing.T) {
 	tr := devTree(t)
 	m := tr.ok("live")
-	m.Root = ""
+	m.Base = ""
 	for _, c := range m.Stacks[0].Components {
 		c.ID, c.Derived = "", ""
 	}
@@ -477,7 +477,7 @@ func TestProgressiveMapWithoutRoot(t *testing.T) {
 	}
 	tr.write("import/map.yaml", string(b))
 	err = cmdStructure([]string{"--estate", filepath.Join(tr.dir, "live/dev/vpc"), "--out", tr.mapPath})
-	if err == nil || !strings.Contains(err.Error(), "--root") {
+	if err == nil || !strings.Contains(err.Error(), "--base-dir") {
 		t.Fatalf("err %v", err)
 	}
 	if after, _ := os.ReadFile(tr.mapPath); string(after) != string(b) {
@@ -494,5 +494,41 @@ func TestProgressiveOlderMapOutsideDependency(t *testing.T) {
 	m, _ := tr.run("live/dev/app")
 	if strings.Contains(findings(m), "edited by hand") {
 		t.Fatalf("findings %s", findings(m))
+	}
+}
+
+// Running again over a map keeps its overrides and answers without --map.
+func TestProgressiveKeepsOverridesAndAnswers(t *testing.T) {
+	tr := devTree(t)
+	tr.ok("live")
+	tr.append("answers:\n  region: us\noverrides:\n- rename: {component: app, to: web}\n")
+	tr.ok("live")
+	m := tr.ok("live")
+	if m.Answers["region"] != "us" || len(m.Overrides) != 1 || comp(t, m, "dev/app").Name != "web" {
+		t.Errorf("answers %v, overrides %v", m.Answers, m.Overrides)
+	}
+}
+
+// Nothing on a command line is ignored: an argument no command takes is
+// refused before anything is read or written.
+func TestStrayArgumentRefused(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "out")
+	for name, run := range map[string]func() error{
+		"state":      func() error { return cmdState([]string{"stray", "--out", out}) },
+		"krm":        func() error { return cmdKRM([]string{"stray", "--out", out}) },
+		"terragrunt": func() error { return cmdTerragrunt([]string{"stray", "--out", out}) },
+		"names":      func() error { return cmdNames([]string{"stray", "--assets", "x"}) },
+		"synth":      func() error { return cmdSynth([]string{"stray", "--out", out}) },
+		"compose":    func() error { _, err := cmdCompose([]string{"stray", "--out", out}); return err },
+		"structure":  func() error { return cmdStructure([]string{"stray", "--out", out}) },
+		"units":      func() error { _, err := cmdUnits([]string{"stray", "--out", out}); return err },
+		"ledger":     func() error { return cmdLedger([]string{"stray", "--out", out}) },
+	} {
+		if err := run(); err == nil || !strings.Contains(err.Error(), `"stray"`) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	if _, err := os.Stat(out); !os.IsNotExist(err) {
+		t.Errorf("something was written: %v", err)
 	}
 }

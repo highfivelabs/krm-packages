@@ -25,28 +25,28 @@ import (
 
 // ImportOptions say what one step imports.
 type ImportOptions struct {
-	// Root is the directory the units' paths are relative to, and Dir the
+	// Base is the directory the units' paths are relative to, and Dir the
 	// directory imported, inside it.
-	Root, Dir string
+	Base, Dir string
 	// Prev is the map of the steps before, nil for the first.
 	Prev *StructureMap
 }
 
-// ReadUnits reads the units at these paths under root, each path relative to
-// root. A directory with no terragrunt.hcl any more is left out.
-func ReadUnits(root string, rels []string, opt TerragruntOptions) ([]*TGUnit, error) {
-	root, err := filepath.Abs(root)
+// ReadUnits reads the units at these paths under base, each path relative to
+// base. A directory with no terragrunt.hcl any more is left out.
+func ReadUnits(base string, rels []string, opt TerragruntOptions) ([]*TGUnit, error) {
+	base, err := filepath.Abs(base)
 	if err != nil {
 		return nil, err
 	}
 	r := &tgReader{opt: opt, cache: map[string]cty.Value{}}
 	var out []*TGUnit
 	for _, rel := range rels {
-		c := filepath.Join(root, filepath.FromSlash(rel), "terragrunt.hcl")
+		c := filepath.Join(base, filepath.FromSlash(rel), "terragrunt.hcl")
 		if _, err := os.Stat(c); os.IsNotExist(err) {
 			continue
 		}
-		u, err := r.readUnit(root, c)
+		u, err := r.readUnit(base, c)
 		if err != nil {
 			return nil, err
 		}
@@ -61,16 +61,16 @@ func ReadImport(opt ImportOptions, tg TerragruntOptions) ([]*TGUnit, error) {
 	if err != nil {
 		return nil, err
 	}
-	root, err := filepath.Abs(opt.Root)
+	base, err := filepath.Abs(opt.Base)
 	if err != nil {
 		return nil, err
 	}
 	have := map[string]bool{}
 	var rels []string
 	for _, u := range found {
-		rel := relTo(root, u.Dir)
+		rel := relTo(base, u.Dir)
 		if rel == ".." || strings.HasPrefix(rel, "../") {
-			return nil, fmt.Errorf("%s is outside the map's root %s: start the map with --root", u.Dir, root)
+			return nil, fmt.Errorf("%s is outside the map's base %s: start the map with --base-dir", u.Dir, base)
 		}
 		have[rel] = true
 		rels = append(rels, rel)
@@ -83,7 +83,7 @@ func ReadImport(opt ImportOptions, tg TerragruntOptions) ([]*TGUnit, error) {
 		}
 	}
 	sort.Strings(rels)
-	return ReadUnits(root, rels, tg)
+	return ReadUnits(base, rels, tg)
 }
 
 func (m *StructureMap) unitPaths() []string {
@@ -99,17 +99,17 @@ func (m *StructureMap) unitPaths() []string {
 
 // Structure writes the default structure of a read estate: a first step.
 func Structure(estate string, units []*TGUnit, estateDir string) (*StructureMap, error) {
-	m, err := Import(units, ImportOptions{Root: estateDir, Dir: estateDir})
+	m, err := Import(units, ImportOptions{Base: estateDir, Dir: estateDir})
 	if err != nil {
 		return nil, err
 	}
-	m.Estate, m.Root = estate, ""
+	m.Estate, m.Base = estate, ""
 	return m, nil
 }
 
 // Import is the map after one step. units are ReadImport's.
 func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
-	root, err := filepath.Abs(opt.Root)
+	base, err := filepath.Abs(opt.Base)
 	if err != nil {
 		return nil, err
 	}
@@ -127,9 +127,9 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 			return nil, err
 		}
 	}
-	legacy := opt.Prev != nil && opt.Prev.Root == ""
+	legacy := opt.Prev != nil && opt.Prev.Base == ""
 	m.Findings = nil
-	m.root, m.units = root, map[string]*TGUnit{}
+	m.base, m.units = base, map[string]*TGUnit{}
 	for _, u := range units {
 		m.units[u.Rel] = u
 	}
@@ -244,12 +244,12 @@ func (m *StructureMap) addUnits(units []*TGUnit, dir string, removed map[string]
 		}
 	}
 	sort.Slice(scope, func(i, j int) bool { return scope[i].Rel < scope[j].Rel })
-	stackPath, err := stackFiles(m.root, dir, scope)
+	stackPath, err := stackFiles(m.base, dir, scope)
 	if err != nil {
 		return err
 	}
 	lone := len(scope) == 1 && scope[0].Dir == dir
-	dirRel := relTo(m.root, dir)
+	dirRel := relTo(m.base, dir)
 	groups := map[string]*group{}
 	for _, u := range scope {
 		rel := logicalPath(u.Rel)
@@ -466,12 +466,12 @@ func containsStack(l []*MapStack, s *MapStack) bool {
 	return false
 }
 
-// stackFiles are the terragrunt.stack.hcl files above the units, up to root,
+// stackFiles are the terragrunt.stack.hcl files above the units, up to base,
 // and under dir, by the logical path of the directory each names.
-func stackFiles(root, dir string, units []*TGUnit) (map[string]string, error) {
+func stackFiles(base, dir string, units []*TGUnit) (map[string]string, error) {
 	out := map[string]string{}
 	add := func(p string) {
-		rel := relTo(root, filepath.Dir(p))
+		rel := relTo(base, filepath.Dir(p))
 		file := rel + "/terragrunt.stack.hcl"
 		d := logicalPath(rel)
 		if was := out[d]; d != "." && (was == "" || len(file) < len(was)) {
@@ -494,7 +494,7 @@ func stackFiles(root, dir string, units []*TGUnit) (map[string]string, error) {
 		return nil, err
 	}
 	for _, u := range units {
-		for d := filepath.Dir(u.Dir); d != root && strings.HasPrefix(d, root); d = filepath.Dir(d) {
+		for d := filepath.Dir(u.Dir); d != base && strings.HasPrefix(d, base); d = filepath.Dir(d) {
 			p := filepath.Join(d, "terragrunt.stack.hcl")
 			if _, err := os.Stat(p); err == nil {
 				add(p)
@@ -582,7 +582,7 @@ func (m *StructureMap) refreshSources() {
 				if u == nil || merged[rel] {
 					continue
 				}
-				src := sourceOf(u, m.root)
+				src := sourceOf(u, m.base)
 				if c.Package == "" || c.Package == packageOf(c.Source, logicalPath(rel)) {
 					c.Package = packageOf(src, logicalPath(rel))
 				}
@@ -635,7 +635,7 @@ func (m *StructureMap) derive() {
 				edge := func(depDir, input, output string, order bool) {
 					to, ok := unitAt[depDir]
 					if !ok {
-						to = relTo(m.root, depDir)
+						to = relTo(m.base, depDir)
 					}
 					dst := compOf[to]
 					switch {

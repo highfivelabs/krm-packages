@@ -569,9 +569,9 @@ gtfo structure --estate live/dev     --out import/map.yaml  # combine them
   StackTemplate and StackInstance, and wires them from the dependency blocks.
   Delete a stack's `lone` line to keep it apart. A lone stack you renamed is
   the one the others join, and stays apart if they already have a stack.
-- Unit paths are relative to the map's `root`, which never moves: the git
+- Unit paths are relative to the map's `base`, which never moves: the git
   repository for a map started at one unit's directory, else the directory
-  imported. `--root` sets it for a new map. `--states` directories follow the
+  imported. `--base-dir` sets it for a new map. `--states` directories follow the
   same paths.
 - Stack and Component names, environments, grouping and Packages are kept as
   the map has them, however you edited it. A Component's `id`, and its
@@ -585,6 +585,10 @@ gtfo structure --estate live/dev     --out import/map.yaml  # combine them
 - A dependency on a unit that is not imported is a finding until you import
   it, or accept that its value stays pinned:
   `- accept: {unit: live/dev/vpc}` under `overrides:`.
+
+A run into an `--out` of `state`, `krm` or `terragrunt` also removes the
+manifests an earlier run wrote and this one did not (`.gtfo-files` lists
+them), and nothing else. An argument no flag takes is refused.
 
 Each run prints what it added, moved and renamed, and exits 1 while a finding
 is left unaccepted.

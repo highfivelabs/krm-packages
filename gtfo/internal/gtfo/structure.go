@@ -29,9 +29,9 @@ import (
 // StructureMap is import/map.yaml.
 type StructureMap struct {
 	Estate string `json:"estate"`
-	// Root is the directory every unit path is relative to, itself relative
+	// Base is the directory every unit path is relative to, itself relative
 	// to the map's directory. It does not move as an import grows.
-	Root   string      `json:"root,omitempty"`
+	Base   string      `json:"base,omitempty"`
 	Stacks []*MapStack `json:"stacks"`
 	// Overrides change the default; each is one line a reviewer sees.
 	Overrides []MapOverride `json:"overrides,omitempty"`
@@ -49,7 +49,7 @@ type StructureMap struct {
 
 	// units are the units read, by path: what the edges are derived from.
 	units map[string]*TGUnit
-	root  string // the absolute Root
+	base  string // the absolute Base
 }
 
 // MapStack is one StackTemplate and its StackInstance.

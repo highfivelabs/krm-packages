@@ -266,7 +266,7 @@ func (m *StructureMap) split(o *SplitOverride, fail failf) {
 	}
 	if n.Package == "" {
 		if u := m.units[units[0]]; u != nil {
-			n.Source = sourceOf(u, m.root)
+			n.Source = sourceOf(u, m.base)
 		}
 		n.Package = packageOf(n.Source, logicalPath(units[0]))
 	}

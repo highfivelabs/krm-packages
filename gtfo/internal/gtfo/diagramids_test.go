@@ -80,7 +80,7 @@ func TestImportKeepsNamesWhenAnEarlierUnitArrives(t *testing.T) {
 	writeTG(t, root, "dev/net_a/terragrunt.hcl", "inputs = {}\n")
 	step := func(prev *StructureMap) *StructureMap {
 		t.Helper()
-		opt := ImportOptions{Root: root, Dir: root, Prev: prev}
+		opt := ImportOptions{Base: root, Dir: root, Prev: prev}
 		units, err := ReadImport(opt, TerragruntOptions{})
 		if err != nil {
 			t.Fatal(err)
@@ -89,7 +89,7 @@ func TestImportKeepsNamesWhenAnEarlierUnitArrives(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		m.Root = "."
+		m.Base = "."
 		return m
 	}
 	first := step(nil)

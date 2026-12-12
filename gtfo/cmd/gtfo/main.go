@@ -80,7 +80,7 @@ func usage() {
   gtfo state   --kcc DIR --state FILE --out DIR [--root DIR --tfvars FILE --catalog DIR --modules-json FILE] [--name N --team T --env E --target T --namespace NS --version V --kcc-version V]
   gtfo terragrunt --kcc DIR --estate DIR [--states DIR] [--state UNIT=FILE] [--source-map URL=DIR] [--getenv NAME=VALUE] [--modules-json UNIT=FILE] --out DIR [same Bundt flags]
                      (a Terragrunt estate, read statically: each unit's state, its module calls graduated to catalog charts)
-  gtfo structure --estate DIR [--map FILE] [--out FILE] [--root DIR] [--getenv NAME=VALUE]
+  gtfo structure --estate DIR [--map FILE] [--out FILE] [--base-dir DIR] [--getenv NAME=VALUE]
                      (import a unit or a tree, read statically, into import/map.yaml: a Component per unit, a Package per
                       module source, a StackTemplate and StackInstance per stack. The map is the import's state: run again on
                       another unit or a parent directory and it grows, keeping your edits and applying its overrides;
@@ -177,7 +177,9 @@ func cmdState(args []string) error {
 	fs.StringVar(&modulesJSON, "modules-json", "", "terraform init's .terraform/modules/modules.json (default: under --root when there)")
 	var b bundtFlags
 	b.register(fs)
-	fs.Parse(args)
+	if err := parseFlags(fs, args); err != nil {
+		return err
+	}
 	if kccDir == "" || statePath == "" {
 		return fmt.Errorf("--kcc and --state are required")
 	}
@@ -225,7 +227,9 @@ func cmdKRM(args []string) error {
 	fs.StringVar(&in, "krm", "", "Config Connector YAML: config-connector export's or bulk-export's output")
 	var b bundtFlags
 	b.register(fs)
-	fs.Parse(args)
+	if err := parseFlags(fs, args); err != nil {
+		return err
+	}
 	if in == "" {
 		return fmt.Errorf("--krm is required")
 	}
@@ -261,7 +265,9 @@ func cmdTerragrunt(args []string) error {
 	fs.StringVar(&catalog, "catalog", "", "the catalog repository's root (default: found from the working directory)")
 	var b bundtFlags
 	b.register(fs)
-	fs.Parse(args)
+	if err := parseFlags(fs, args); err != nil {
+		return err
+	}
 	if kccDir == "" || estate == "" {
 		return fmt.Errorf("--kcc and --estate are required")
 	}
@@ -304,6 +310,18 @@ func cmdTerragrunt(args []string) error {
 		return err
 	}
 	return summarize(e.Result, bundle)
+}
+
+// parseFlags parses a command's flags and refuses any argument left over, so
+// that nothing on the line is silently ignored.
+func parseFlags(fs *flag.FlagSet, args []string) error {
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() > 0 {
+		return fmt.Errorf("unexpected argument %q: %s takes flags only; nothing was done", fs.Arg(0), fs.Name())
+	}
+	return nil
 }
 
 type multiFlag []string
@@ -353,6 +371,9 @@ func summarizeTo(w io.Writer, res *gtfo.Result, b *gtfo.Bundle) error {
 		}
 	}
 	fmt.Fprintln(w)
+	if len(b.Removed) > 0 {
+		fmt.Fprintf(w, "removed %d files an earlier run wrote and this one did not: %s\n", len(b.Removed), strings.Join(b.Removed, ", "))
+	}
 	for _, s := range b.Blocked {
 		fmt.Fprintln(w, "blocked: "+s)
 	}
@@ -366,7 +387,9 @@ func cmdNames(args []string) error {
 	fs := flag.NewFlagSet("names", flag.ExitOnError)
 	var assets string
 	fs.StringVar(&assets, "assets", "", "a JSON array of Cloud Asset Inventory assets")
-	fs.Parse(args)
+	if err := parseFlags(fs, args); err != nil {
+		return err
+	}
 	as, err := gtfo.ReadAssets(assets)
 	if err != nil {
 		return err
@@ -414,7 +437,9 @@ func cmdSynth(args []string) error {
 	fs.StringVar(&opt.Project, "project", "", "the provider's default project, for resources whose project the plan leaves unknown")
 	fs.StringVar(&out, "out", "", "where to write the synthetic state")
 	fs.StringVar(&opt.Work, "work", "", "a scratch directory to plan in (default: a new temporary one)")
-	fs.Parse(args)
+	if err := parseFlags(fs, args); err != nil {
+		return err
+	}
 	if opt.Root == "" || out == "" {
 		return fmt.Errorf("--root and --out are required")
 	}
@@ -455,7 +480,9 @@ func cmdCompose(args []string) (int, error) {
 	fs.StringVar(&o.Environment, "env", "", "the environment's name as it appears in names and labels (prod), when it does")
 	fs.StringVar(&o.CodeName, "codeName", "", "the stack codename the names start with (default: derived from the names)")
 	fs.StringVar(&o.Version, "version", "0.1.0", "the charts' version")
-	fs.Parse(args)
+	if err := parseFlags(fs, args); err != nil {
+		return 0, err
+	}
 	if kccDir == "" || len(states) == 0 && fleet == "" && source == "" || o.Out == "" {
 		return 0, fmt.Errorf("--kcc, --state (or --fleet, or --source) and --out are required")
 	}
@@ -607,7 +634,9 @@ func cmdUnits(args []string) (int, error) {
 	var team string
 	fs.StringVar(&team, "team", "platform", "the Team the StackInstances belong to")
 	fs.StringVar(&opt.Out, "out", "", "output directory: one chart per Package, and bundt/ documents")
-	_ = fs.Parse(args)
+	if err := parseFlags(fs, args); err != nil {
+		return 0, err
+	}
 	if kccDir == "" || mapPath == "" || opt.Out == "" {
 		return 0, fmt.Errorf("--kcc, --map and --out are required")
 	}
@@ -698,7 +727,9 @@ func cmdLedger(args []string) error {
 	fs.Var(&states, "state", "UNIT=FILE: one unit's state (repeatable)")
 	fs.StringVar(&charts, "charts", "", "the composed charts' directory (*/chartspec.yaml); a chart is named for its Package")
 	fs.StringVar(&out, "out", "", "where ledger.json is written")
-	_ = fs.Parse(args)
+	if err := parseFlags(fs, args); err != nil {
+		return err
+	}
 	if kccDir == "" || mapPath == "" || out == "" {
 		return fmt.Errorf("--kcc, --map and --out are required")
 	}
