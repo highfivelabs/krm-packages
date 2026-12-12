@@ -77,6 +77,9 @@ func usage() {
                      (the default structure of a Terragrunt estate, read statically, as import/map.yaml: a Component per unit,
                       a Package per module source, a StackTemplate and StackInstance per stack; with --map, its overrides applied;
                       exit 1 when a finding is left)
+  gtfo structure diagram [--map FILE] [--out PATH] [--estate DIR] [--ledger [UNIT=]FILE] [--getenv NAME=VALUE] [--json]
+                     (the map as PATH.excalidraw and PATH.svg, beside the map by default; --ledger and --estate fill in
+                     each Component's resources; --json prints the same structure)
   gtfo krm     --krm DIR|FILE --out DIR [same Bundt flags]
   gtfo synth   --root DIR --tfvars FILE --out STATE [--terraform BIN --project P]
                      (a synthetic state: Terraform plans the root module offline, repeatedly)
@@ -571,6 +574,9 @@ func isDir(p string) bool {
 
 // cmdStructure writes import/map.yaml for a Terragrunt estate.
 func cmdStructure(args []string) error {
+	if len(args) > 0 && args[0] == "diagram" {
+		return cmdDiagram(args[1:], os.Stdout)
+	}
 	fs := flag.NewFlagSet("structure", flag.ExitOnError)
 	var estate, mapPath, out string
 	var getenv multiFlag
