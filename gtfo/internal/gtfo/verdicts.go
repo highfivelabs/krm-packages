@@ -68,7 +68,11 @@ func (l *Ledger) Assign(m *StructureMap) {
 				if e.Order {
 					st = "pinned-external"
 				}
-				l.Edges = append(l.Edges, LedgerEdge{From: from, To: e.Stack + "/" + e.Unit, Input: e.Input, Output: e.Output, Status: st})
+				to := e.Unit
+				if _, p := m.Component(e.Unit); p != nil {
+					to = p.Name
+				}
+				l.Edges = append(l.Edges, LedgerEdge{From: from, To: e.Stack + "/" + to, Input: e.Input, Output: e.Output, Status: st})
 			}
 		}
 	}
@@ -82,6 +86,8 @@ func (l *Ledger) Assign(m *StructureMap) {
 func (l *Ledger) Merge(o *Ledger) {
 	l.Rows = append(l.Rows, o.Rows...)
 	l.Edges = append(l.Edges, o.Edges...)
+	l.Missing = append(l.Missing, o.Missing...)
+	l.Unplaced = append(l.Unplaced, o.Unplaced...)
 }
 
 // Check gives the verdicts. state is what the offline proof said (nil: it
@@ -117,6 +123,10 @@ func (l *Ledger) accounting() Verdict {
 		sort.Strings(un)
 		return Verdict{Status: Fail, Reason: fmt.Sprintf("%d instances have no disposition: %s", len(un), strings.Join(first(un, 5), ", ")), Detail: d}
 	}
+	if len(l.Missing) > 0 {
+		d["units_without_state"] = len(l.Missing)
+		return Verdict{Status: Unknown, Reason: fmt.Sprintf("no state was read for %d units, so their instances are not counted: %s", len(l.Missing), strings.Join(first(l.Missing, 5), ", ")), Detail: d}
+	}
 	return Verdict{Status: Pass, Detail: d}
 }
 
@@ -136,10 +146,9 @@ func (l *Ledger) mapping() Verdict {
 			d["one_to_many"]++
 		}
 		for _, t := range r.To {
-			k := t.Kind + "/" + t.Name
-			if t.Chart != "" {
-				k = t.Chart + "/" + t.ID
-			}
+			// A destination is an object of one stack: two stacks hold
+			// their own, though the names are alike.
+			k := r.Stack + "/" + t.Scope + "/" + t.Kind + "/" + t.Name
 			if owner[k] == nil {
 				owner[k] = map[string]bool{}
 			}
@@ -160,6 +169,7 @@ func (l *Ledger) mapping() Verdict {
 			bad = append(bad, fmt.Sprintf("%s is owned by %s", k, strings.Join(cs, " and ")))
 		}
 	}
+	bad = append(bad, l.Unplaced...)
 	if len(l.Rows) == 0 {
 		return Verdict{Status: Unknown, Reason: "the ledger holds no rows", Detail: d}
 	}
