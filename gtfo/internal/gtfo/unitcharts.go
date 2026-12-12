@@ -11,6 +11,7 @@ package gtfo
 
 import (
 	"fmt"
+	"path/filepath"
 	"sort"
 	"strings"
 )
@@ -91,7 +92,7 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 				out.Notes = append(out.Notes, fmt.Sprintf("%s: no state for unit %s: the chart is not proved against it", pkg, rel))
 				continue
 			}
-			insts = append(insts, &FleetInstance{Name: unitInstanceName(rel), StatePath: path})
+			insts = append(insts, &FleetInstance{Name: sanitize(strings.ReplaceAll(rel, "/", "-")), Unit: rel, StatePath: path})
 		}
 		if len(insts) == 0 {
 			out.Blocked = append(out.Blocked, pkg+": no state of any of its units")
@@ -128,5 +129,32 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 		out.Findings = append(out.Findings, res.Findings...)
 		out.Blocked = append(out.Blocked, res.Blocked...)
 	}
+	stale, err := staleCharts(opt.Out, out.Charts)
+	if err != nil {
+		return nil, err
+	}
+	for _, d := range stale {
+		out.Notes = append(out.Notes, d+" holds a chart an earlier run composed and this one did not write: remove it before using the directory (gtfo ledger --charts reads it)")
+	}
 	return out, nil
+}
+
+// staleCharts are the directories under out holding a unit chart this run
+// did not write. Nothing is removed: a person may have edited one.
+func staleCharts(out string, charts []*FleetComposed) ([]string, error) {
+	written := map[string]bool{}
+	for _, c := range charts {
+		written[c.Dir] = true
+	}
+	paths, err := filepath.Glob(filepath.Join(out, "*", "chartspec.yaml"))
+	if err != nil {
+		return nil, err
+	}
+	var stale []string
+	for _, p := range paths {
+		if !written[filepath.Dir(p)] {
+			stale = append(stale, filepath.Dir(p))
+		}
+	}
+	return stale, nil
 }
