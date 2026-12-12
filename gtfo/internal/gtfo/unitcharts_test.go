@@ -246,3 +246,33 @@ func TestDeclareSecrets(t *testing.T) {
 		t.Errorf("a field that takes no reference: %v", b)
 	}
 }
+
+// The chart's own file holds each output's check; a blocked chart is in the
+// report; a merge of two modules blocks rather than composing one as the
+// other; a state for no unit is refused.
+func TestComposeUnitsReportsWhatItCannotDo(t *testing.T) {
+	r, out := composeUnitEstate(t, "")
+	b, err := os.ReadFile(filepath.Join(out, r.Charts[0].Spec.Chart.Name, "chartspec.yaml"))
+	if err != nil || !strings.Contains(string(b), "check: equal") {
+		t.Errorf("chartspec.yaml holds no output check: %v", err)
+	}
+	if got := FleetReport(&FleetResult{Blocked: []string{"c: no adapter"}}); !strings.Contains(got, "c: no adapter") {
+		t.Errorf("the report leaves out what is blocked:\n%s", got)
+	}
+	k, err := LoadKCC("testdata/kcc")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root, units, m := unitEstate(t, "")
+	m.Stacks[0].Components[0].Merged = []MapMerged{{Name: "x", Package: "other", Units: []string{"dev/logs"}}}
+	u, err := ComposeUnits(m, units, k, UnitChartOptions{Out: filepath.Join(root, "charts"), StateDir: filepath.Join(root, "states")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(u.Blocked) != 1 || !strings.Contains(u.Blocked[0], "other modules") {
+		t.Errorf("blocked %v", u.Blocked)
+	}
+	if _, err := ComposeUnits(m, units, k, UnitChartOptions{Out: filepath.Join(root, "c2"), States: map[string]string{"dev/lgos": "x"}}); err == nil {
+		t.Error("a state for no unit was accepted")
+	}
+}

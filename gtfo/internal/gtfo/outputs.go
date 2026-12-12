@@ -187,10 +187,10 @@ func resolveOutput(spec *ChartSpec, m *Module, k *KCC, prefix string, x hclsynta
 
 // checkOutputs compares each declared module output with what every
 // instance's state recorded for it. One that differs anywhere is taken out
-// (a wrong output is worse than none) and the chart is to be written again.
-func checkOutputs(spec *ChartSpec, dir string, members []*fleetMember, refs map[string]outputRef) (changed bool, err error) {
+// (a wrong output is worse than none).
+func checkOutputs(spec *ChartSpec, dir string, members []*fleetMember, refs map[string]outputRef) error {
 	if len(refs) == 0 {
-		return false, nil
+		return nil
 	}
 	defaults := map[string]any{}
 	for _, v := range spec.Values {
@@ -206,7 +206,7 @@ func checkOutputs(spec *ChartSpec, dir string, members []*fleetMember, refs map[
 		}
 		rendered, err := renderChart(dir, "r", "default", values)
 		if err != nil {
-			return false, fmt.Errorf("%s: %w", m.inst.Name, err)
+			return fmt.Errorf("%s: %w", m.inst.Name, err)
 		}
 		ev := evalOutputs(dir, deepCopy(defaults).(map[string]any), values, rendered, nil, nil)
 		for name, ref := range refs {
@@ -245,7 +245,6 @@ func checkOutputs(spec *ChartSpec, dir string, members []*fleetMember, refs map[
 	for _, o := range spec.Outputs {
 		if why, ok := drop[o.Name]; ok {
 			spec.Findings = append(spec.Findings, SpecFinding{Resource: "output." + o.Name, Reason: why})
-			changed = true
 			continue
 		}
 		o.Check = verdict[o.Name]
@@ -253,7 +252,7 @@ func checkOutputs(spec *ChartSpec, dir string, members []*fleetMember, refs map[
 	}
 	spec.Outputs = keep
 	sort.Slice(spec.Outputs, func(i, j int) bool { return spec.Outputs[i].Name < spec.Outputs[j].Name })
-	return changed, nil
+	return nil
 }
 
 func outputsEqual(a, b any) bool {

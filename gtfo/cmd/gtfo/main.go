@@ -541,7 +541,10 @@ func composeFleet(k *gtfo.KCC, manifest string, states, schemas []string, minIns
 	if err := os.WriteFile(filepath.Join(o.Out, "fleet.json"), append(b, '\n'), 0o644); err != nil {
 		return 0, err
 	}
-	bad := 0
+	bad := len(r.Blocked)
+	for _, x := range r.Blocked {
+		fmt.Println("blocked: " + x)
+	}
 	for _, c := range r.Charts {
 		mark := "ok"
 		if !c.Verify.OK() {
@@ -688,7 +691,7 @@ func cmdUnits(args []string) (int, error) {
 		return 0, err
 	}
 	report := gtfo.FleetReport(&r.FleetResult)
-	for _, n := range append(append([]string(nil), r.Blocked...), r.Notes...) {
+	for _, n := range r.Notes {
 		report += "\n- " + n + "\n"
 	}
 	if err := os.MkdirAll(opt.Out, 0o755); err != nil {
