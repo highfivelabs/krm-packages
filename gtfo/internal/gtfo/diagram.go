@@ -139,6 +139,8 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 	comps := map[string]*DiagramComponent{} // by ID
 	mapped := map[string]*MapComponent{}
 	unitComp := map[string]*DiagramComponent{}
+	named := map[string]string{}      // stack@env/name -> ID
+	instanceOf := map[string]string{} // ID -> stack@env/
 	// A Component's ID always names its environment, so it does not change
 	// when its StackTemplate gains another StackInstance.
 	seenInstance := map[string]bool{}
@@ -158,10 +160,18 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 		mc := append([]*MapComponent(nil), s.Components...)
 		sort.SliceStable(mc, func(i, j int) bool { return mc[i].Name < mc[j].Name })
 		for _, c := range mc {
-			id := "component:" + s.Name + "@" + s.Environment + "/" + c.Name
-			if comps[id] != nil {
+			id := "component:" + c.ID
+			if c.ID == "" {
+				id = "component:" + s.Name + "@" + s.Environment + "/" + c.Name
+			}
+			if named[s.Name+"@"+s.Environment+"/"+c.Name] != "" {
 				return nil, fmt.Errorf("the map has two Components %s/%s", s.Name, c.Name)
 			}
+			if comps[id] != nil {
+				return nil, fmt.Errorf("the map has the ID %s twice", c.ID)
+			}
+			named[s.Name+"@"+s.Environment+"/"+c.Name] = id
+			instanceOf[id] = s.Name + "@" + s.Environment + "/"
 			dc := &DiagramComponent{ID: id, Name: c.Name, Stack: s.Name, Units: append([]string(nil), c.Units...),
 				Package: c.Package, PackageVersion: c.PackageVersion, Status: StatusImportOnly}
 			sort.Strings(dc.Units)
@@ -200,7 +210,7 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 	}
 	// sibling is the ID of a Component of the same StackInstance.
 	sibling := func(c *DiagramComponent, name string) string {
-		return strings.TrimSuffix(c.ID, c.Name) + name
+		return named[instanceOf[c.ID]+name]
 	}
 	for _, in := range allInstances(d) {
 		for _, dc := range in.Components {
@@ -225,6 +235,9 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 			}
 			for _, e := range c.External {
 				p := unitComp[e.Unit]
+				if p == nil && e.Stack == "" {
+					continue // not imported: the map's findings say so
+				}
 				if p == nil {
 					d.Findings = append(d.Findings, fmt.Sprintf("%s/%s: reads unit %s, which no Component holds", dc.Stack, dc.Name, e.Unit))
 					continue
@@ -419,11 +432,22 @@ func addResources(d *Diagram, comps map[string]*DiagramComponent, unitComp map[s
 		}
 		return out
 	}
+	ids := map[string]bool{}
 	for _, in := range allInstances(d) {
 		for _, c := range in.Components {
 			// add puts one resource in c; an address is prefixed with its
 			// unit when c holds several.
 			add := func(unit string, res *DiagramResource) {
+				// The ID names the unit, not the Component, so it stays when
+				// the Component gains units or moves.
+				res.ID = "resource:" + unit + "/" + res.Address
+				if unit == "" {
+					res.ID = "resource:" + strings.TrimPrefix(c.ID, "component:") + "//" + res.Address
+				}
+				for i, base := 2, res.ID; ids[res.ID]; i++ {
+					res.ID = fmt.Sprintf("%s#%d", base, i)
+				}
+				ids[res.ID] = true
 				if len(c.Units) > 1 && unit != "" {
 					res.Address = unit + ": " + res.Address
 				}
@@ -448,11 +472,18 @@ func addResources(d *Diagram, comps map[string]*DiagramComponent, unitComp map[s
 					for _, r := range append(append([]*LedgerRow(nil), unitless...), byUnit[u]...) {
 						known[address(r)] = r
 					}
+					inState := map[string]bool{}
 					for _, res := range stateResources(st) {
+						inState[res.Address] = true
 						if r := known[res.Address]; r != nil {
 							res.Flags = flags(r)
 						}
 						add(u, res)
+					}
+					for _, r := range byUnit[u] {
+						if !inState[address(r)] {
+							d.Findings = append(d.Findings, fmt.Sprintf("ledger: row %s of unit %s is not in its state and is not drawn", address(r), u))
+						}
 					}
 				}
 			}
@@ -482,7 +513,6 @@ func addResources(d *Diagram, comps map[string]*DiagramComponent, unitComp map[s
 			}
 			sort.SliceStable(c.Resources, func(i, j int) bool { return c.Resources[i].Address < c.Resources[j].Address })
 			for _, r := range c.Resources {
-				r.ID = "resource:" + strings.TrimPrefix(c.ID, "component:") + "/" + r.Address
 				r.Name = r.Address
 			}
 		}

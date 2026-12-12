@@ -40,6 +40,10 @@ func MarshalDocs(docs []map[string]any) ([]byte, error) {
 //	bundt/record.yaml              the Environment and the StackInstance, which adopts (a second plan)
 //	report.md                      what became what, and what was not carried
 func Write(dir string, res *Result, b *Bundle, header string) error {
+	before, err := writtenBefore(dir)
+	if err != nil {
+		return err
+	}
 	for _, d := range []string{"krm", "bundt", "packages"} {
 		if err := os.MkdirAll(filepath.Join(dir, d), 0o755); err != nil {
 			return err
@@ -58,7 +62,7 @@ func Write(dir string, res *Result, b *Bundle, header string) error {
 			return err
 		}
 		for i, o := range c.Objects {
-			f := filepath.Join(md, fmt.Sprintf("%03d-%s-%s.yaml", i, strings.ToLower(o.Kind), o.Name()))
+			f := filepath.Join(md, manifestName(i, o))
 			if err := writeDocs(f, []map[string]any{o.Obj}); err != nil {
 				return err
 			}
@@ -72,7 +76,11 @@ func Write(dir string, res *Result, b *Bundle, header string) error {
 			return err
 		}
 	}
-	return os.WriteFile(filepath.Join(dir, "report.md"), []byte(Report(res, b, header)), 0o644)
+	if err := os.WriteFile(filepath.Join(dir, "report.md"), []byte(Report(res, b, header)), 0o644); err != nil {
+		return err
+	}
+	b.Removed, err = removeStale(dir, before, componentFiles(b))
+	return err
 }
 
 // Adopt gives what Bundt delivers on the import: for a graduated

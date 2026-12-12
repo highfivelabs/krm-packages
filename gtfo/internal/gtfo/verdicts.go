@@ -72,7 +72,7 @@ func (l *Ledger) Assign(m *StructureMap) {
 				if _, p := m.Component(e.Unit); p != nil {
 					to = p.Name
 				}
-				l.Edges = append(l.Edges, LedgerEdge{From: from, To: e.Stack + "/" + to, Input: e.Input, Output: e.Output, Status: st})
+				l.Edges = append(l.Edges, LedgerEdge{From: from, To: orDefault(e.Stack, "not-imported") + "/" + to, Input: e.Input, Output: e.Output, Status: st})
 			}
 		}
 	}

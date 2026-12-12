@@ -58,6 +58,8 @@ type Component struct {
 
 // Bundle is what the converter writes for Bundt.
 type Bundle struct {
+	// Removed are the files of an earlier run that Write removed.
+	Removed    []string
 	Components []*Component
 	// Catalog holds the Packages and the StackTemplate (published by one plan).
 	Catalog []map[string]any

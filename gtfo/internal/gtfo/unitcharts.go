@@ -36,6 +36,9 @@ type UnitCharts struct {
 	Notes []string
 	// Units is where each unit (by path) went.
 	Units map[string]*UnitInstance
+	// Reused are the chart directories an earlier run proved from the same
+	// inputs, left as they are.
+	Reused map[string]bool
 }
 
 // UnitInstance is a unit's instance in its Package's chart.
@@ -53,7 +56,7 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 		byRel[u.Rel] = u
 	}
 	pkgUnits := map[string][]string{}
-	out := &UnitCharts{Units: map[string]*UnitInstance{}}
+	out := &UnitCharts{Units: map[string]*UnitInstance{}, Reused: map[string]bool{}}
 	if err := unknownStates(m, opt.States); err != nil {
 		return nil, err
 	}
@@ -113,8 +116,21 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 		if err := loadFleet(insts); err != nil {
 			return nil, err
 		}
+		moduleDir := ""
+		if unread == "" && len(dirs) == 1 {
+			moduleDir = sortedKeys(dirs)[0]
+		}
+		inputs := proofInputs(pkg, opt.Version+" "+unread, insts, moduleDir, k)
+		notes := len(out.Notes)
 		var mod *Module
-		switch {
+		var res *FleetResult
+		switch kept := readProof(opt.Out, pkg, inputs); {
+		case kept != nil:
+			res = kept.result(opt.Out)
+			out.Notes = append(out.Notes, kept.Notes...)
+			for _, c := range res.Charts {
+				out.Reused[c.Dir] = true
+			}
 		case unread != "":
 			out.Notes = append(out.Notes, fmt.Sprintf("%s: the module %s is not read (map it to a checkout with --source-map), so values follow the states alone, not the module's variables, and it declares no module outputs", pkg, unread))
 		case len(dirs) > 1:
@@ -130,12 +146,17 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 				mod = nil
 			}
 		}
-		res, err := ComposeFleet(insts, k, FleetOptions{Out: opt.Out, Single: pkg, Source: mod, Version: opt.Version})
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", pkg, err)
-		}
-		if len(res.Charts) > 1 {
-			out.Notes = append(out.Notes, fmt.Sprintf("%s: its instances differ too much for one chart: %d were written", pkg, len(res.Charts)))
+		if res == nil {
+			var err error
+			if res, err = ComposeFleet(insts, k, FleetOptions{Out: opt.Out, Single: pkg, Source: mod, Version: opt.Version}); err != nil {
+				return nil, fmt.Errorf("%s: %w", pkg, err)
+			}
+			if len(res.Charts) > 1 {
+				out.Notes = append(out.Notes, fmt.Sprintf("%s: its instances differ too much for one chart: %d were written", pkg, len(res.Charts)))
+			}
+			if err := writeProof(opt.Out, pkg, inputs, res, out.Notes[notes:]); err != nil {
+				return nil, err
+			}
 		}
 		// loadFleet named the instances; each is in one chart.
 		for i, in := range insts {
