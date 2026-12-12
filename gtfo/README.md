@@ -478,6 +478,29 @@ The others are synthetic (`internal/gtfo/testdata/terragrunt/README.md`).
 `TestTerragruntMatchesRenderJSON` checks the static reading against
 `terragrunt render-json`.
 
+## Unit charts: `gtfo units`
+
+`gtfo units --kcc DIR --estate DIR --map import/map.yaml --states DIR --out
+charts` writes one chart per Package of the map, from the states of every
+unit that runs it and the module those units run, and proves it against each
+state. A registry or git module is read from a `--source-map` checkout;
+nothing is fetched. Without it the values follow the states alone.
+
+- **Values** follow the module's declared variables. `chartspec.yaml` names
+  the value that carries each one, or says why none does (no state shows
+  where it goes, so it could not be bound).
+- **Secrets** are never read. A sensitive variable has no value and its
+  default is not kept. A sensitive argument of a resource becomes a value
+  `{secretRef: {name, key}}` through an adapter whose shape the kind's CRD
+  confirms (`internal/gtfo/secrets.go`: Config Connector's SQL user and root
+  passwords and Secret Manager secret data). Any other blocks the chart.
+- **Outputs** are the module's `output` blocks as CEL over the chart's
+  resources and values: one attribute of one resource, a variable, or the
+  same through a child module. Each is checked against what the states
+  recorded: `equal` (the render gives it), `captured` (a status field) or
+  `unknown`. One that differs is not declared. Templates, functions, locals,
+  loops and sensitive outputs are not declared, each with a finding.
+
 ## The structure map and the ledger (BND-469)
 
 `gtfo structure --estate DIR --out import/map.yaml` writes how a Terragrunt

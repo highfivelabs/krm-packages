@@ -55,7 +55,8 @@
           "uses": { "type": "integer", "minimum": 0 },
           "evidence": { "enum": ["varies", "constant", "count", "for_each", "toggle", "house-rule", "computed"], "description": "Why a fleet chart exposes the value." },
           "itemFields": { "type": "object", "additionalProperties": { "type": "string" }, "description": "A list value's element fields and their JSON types." },
-          "enum": { "type": "array", "description": "The values a declared variable's validation allows (contains([...], var.x))." }
+          "enum": { "type": "array", "description": "The values a declared variable's validation allows (contains([...], var.x))." },
+          "secret": { "type": "boolean", "description": "The value holds {secretRef: {name, key}}, never a secret." }
         }
       },
       "allOf": [
@@ -85,6 +86,10 @@
           "address": { "type": "string", "description": "The Terraform resource block it comes from (fleet mode)." },
           "forEach": { "type": "string", "description": "A list value: the resource renders once per element; its object may hold ${each.key} and ${each.<field>}." },
           "when": { "type": "string", "description": "A boolean value: the resource renders only when it is true." },
+          "secrets": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": false, "required": ["value", "field"], "properties": { "value": { "type": "string" }, "field": { "type": "string" } } }
+          },
           "object": {
             "type": "object",
             "required": ["apiVersion", "kind", "metadata"]
@@ -100,7 +105,9 @@
         "required": ["name", "value"],
         "properties": {
           "name": { "type": "string" },
-          "value": { "type": "string", "description": "CEL over resources (by hfl.dev/id) and inputs." }
+          "value": { "type": "string", "description": "CEL over resources (by hfl.dev/id) and inputs." },
+          "description": { "type": "string" },
+          "check": { "enum": ["equal", "captured", "unknown"] }
         }
       }
     },
@@ -256,7 +263,9 @@
               "default": {},
               "description": { "type": "string" },
               "allowed": { "type": "array" },
-              "status": { "enum": ["varies", "constant", "unobserved"] },
+              "status": { "enum": ["varies", "constant", "unobserved", "sensitive"] },
+              "value": { "type": "string", "description": "The chart value that carries it." },
+              "notExposed": { "type": "string", "description": "Why no value carries it." },
               "observed": { "type": "object", "description": "Each instance's value, read back from its state." },
               "from": { "type": "string" },
               "structural": { "type": "boolean" },

@@ -143,6 +143,12 @@ func FleetReport(r *FleetResult) string {
 			fmt.Fprintf(&b, "- `%s` (%s, %s): %s\n", f.Source, f.Type, f.Class, f.Reason)
 		}
 	}
+	if len(r.Blocked) > 0 {
+		b.WriteString("\n## Blocked\n\nNo chart was written for these.\n\n")
+		for _, x := range r.Blocked {
+			fmt.Fprintf(&b, "- %s\n", x)
+		}
+	}
 	return b.String()
 }
 
@@ -151,6 +157,8 @@ type FleetQuestions struct {
 	APIVersion string         `json:"apiVersion"`
 	Kind       string         `json:"kind"`
 	Charts     []FleetSummary `json:"charts"`
+	// Blocked says what kept a chart from being written.
+	Blocked []string `json:"blocked,omitempty"`
 }
 
 // FleetSummary is one chart in fleet.json.
@@ -170,7 +178,7 @@ type FleetSummary struct {
 // Summary is the machine-readable fleet result: charts, findings and the
 // questions an agent can ask the customer (BND-61).
 func (r *FleetResult) Summary() FleetQuestions {
-	out := FleetQuestions{APIVersion: ChartSpecAPIVersion, Kind: "FleetComposition"}
+	out := FleetQuestions{APIVersion: ChartSpecAPIVersion, Kind: "FleetComposition", Blocked: r.Blocked}
 	for _, c := range r.Charts {
 		s := FleetSummary{Chart: c.Spec.Chart.Name, Call: orDefault(c.Spec.Source.Call, "root"), Flavor: c.Spec.Fleet.Flavor, Grouping: c.Spec.Fleet.Grouping,
 			Source: c.Spec.Fleet.Source, Ref: c.Spec.Fleet.Ref, Verified: c.Verify.OK(), Findings: c.Spec.Findings, Questions: c.Spec.Questions}

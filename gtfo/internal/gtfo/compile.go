@@ -213,6 +213,9 @@ func valuesSchema(spec *ChartSpec) map[string]any {
 				p = pp
 			}
 		}
+		if v.Secret {
+			p = secretSchema(v.Description)
+		}
 		if v.Name == "names" {
 			var ids []any
 			for _, r := range spec.Resources {
@@ -415,6 +418,19 @@ func (c tctx) template(r SpecRes, nameDefaults map[string]string) ([]byte, error
 		args := fmt.Sprintf("dict \"root\" $ \"provider\" %q \"id\" %q \"apiVersion\" %q \"kind\" %q", r.Provider, r.ID, str(obj["apiVersion"]), str(obj["kind"]))
 		md["annotations"] = token(fmt.Sprintf("{{ toJson (merge (dict %s) (include \"hfl-common.deletionPolicy.annotationMap\" (%s) | fromJson)) }}", strings.Join(parts, " "), args))
 	}
+	secretTokens := map[string]string{}
+	if len(r.Secrets) > 0 {
+		sp, _ := o["spec"].(map[string]any)
+		if sp == nil {
+			sp = map[string]any{}
+			o["spec"] = sp
+		}
+		for i, sec := range r.Secrets {
+			t := fmt.Sprintf("HFLSECRET%06dX", i)
+			secretTokens[t] = sec.Value
+			sp[sec.Field] = t
+		}
+	}
 	cp := walk(o)
 	b, err := yaml.Marshal(cp)
 	if err != nil {
@@ -426,6 +442,17 @@ func (c tctx) template(r SpecRes, nameDefaults map[string]string) ([]byte, error
 			return nil, fmt.Errorf("lost template token %s", t)
 		}
 		s = strings.ReplaceAll(s, t, e)
+	}
+	if len(secretTokens) > 0 {
+		n := 0
+		s = secretLine.ReplaceAllStringFunc(s, func(line string) string {
+			m := secretLine.FindStringSubmatch(line)
+			n++
+			return secretBlock(m[1], m[2], c.root, secretTokens[m[3]])
+		})
+		if n != len(secretTokens) {
+			return nil, fmt.Errorf("lost a secret field")
+		}
 	}
 	return []byte(s), nil
 }

@@ -104,6 +104,9 @@ type SpecValue struct {
 	// Enum is the values a declared variable's validation allows
 	// (contains([...], var.x)).
 	Enum []any `json:"enum,omitempty"`
+	// Secret marks a value that holds {secretRef: {name, key}}, never a
+	// secret itself.
+	Secret bool `json:"secret,omitempty"`
 }
 
 // SpecRes is one resource: a normalized object whose bound fields hold
@@ -135,6 +138,8 @@ type SpecRes struct {
 	ForEach string `json:"forEach,omitempty"`
 	// When names a boolean value: the resource renders only when it holds.
 	When string `json:"when,omitempty"`
+	// Secrets are spec fields filled from Secret references.
+	Secrets []SpecSecret `json:"secrets,omitempty"`
 }
 
 // SpecOutput is a CEL expression over resources (by hfl.dev/id) and inputs,
@@ -142,6 +147,11 @@ type SpecRes struct {
 type SpecOutput struct {
 	Name  string `json:"name"`
 	Value string `json:"value"`
+	// Description is the module's own; Check is how the value compares
+	// with the states' recorded outputs (OutputEqual, OutputCaptured or
+	// OutputUnknown).
+	Description string `json:"description,omitempty"`
+	Check       string `json:"check,omitempty"`
 }
 
 // SpecFinding is something the composer could not decide, or a caveat.
