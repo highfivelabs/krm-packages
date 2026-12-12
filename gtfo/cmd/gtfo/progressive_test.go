@@ -437,3 +437,62 @@ func TestProgressiveRootConfigIsNotAUnit(t *testing.T) {
 		t.Errorf("units %v, root %s", m.Imported, m.Root)
 	}
 }
+
+// A refused merge does not take a hand edit with it.
+func TestProgressiveRefusedMergeKeepsEdit(t *testing.T) {
+	dep := func(on string) string {
+		return "dependencies { paths = [\"../" + on + "\"] }\n"
+	}
+	tr := newTree(t, map[string]string{"live/dev/a": dep("x"), "live/dev/b": vpcHCL, "live/dev/x": dep("b"), "live/dev/app": appHCL, "live/dev/vpc": vpcHCL})
+	tr.ok("live")
+	tr.edit("input: network", "input: subnetwork")
+	tr.append("overrides:\n- merge: {into: a, components: [b]}\n")
+	m, _ := tr.run("live")
+	if w := comp(t, m, "dev/app").Wires; len(w) != 1 || w[0].Input != "subnetwork" {
+		t.Fatalf("the edit is gone: %+v (%s)", w, findings(m))
+	}
+}
+
+func TestProgressiveDuplicateID(t *testing.T) {
+	tr := devTree(t)
+	m := tr.ok("live")
+	tr.edit("id: "+comp(t, m, "dev/vpc").ID, "id: "+comp(t, m, "dev/app").ID)
+	if m, blocked := tr.run("live"); !blocked || !strings.Contains(findings(m), "id") {
+		t.Fatalf("findings %s", findings(m))
+	}
+}
+
+// A map that records no root cannot be grown from some other directory.
+func TestProgressiveMapWithoutRoot(t *testing.T) {
+	tr := devTree(t)
+	m := tr.ok("live")
+	m.Root = ""
+	for _, c := range m.Stacks[0].Components {
+		c.ID, c.Derived = "", ""
+	}
+	m.Imported = nil
+	b, err := m.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tr.write("import/map.yaml", string(b))
+	err = cmdStructure([]string{"--estate", filepath.Join(tr.dir, "live/dev/vpc"), "--out", tr.mapPath})
+	if err == nil || !strings.Contains(err.Error(), "--root") {
+		t.Fatalf("err %v", err)
+	}
+	if after, _ := os.ReadFile(tr.mapPath); string(after) != string(b) {
+		t.Errorf("the map was written:\n%s", after)
+	}
+	tr.ok("live")
+}
+
+// An older map lists no edge to a unit outside its tree; that is no hand
+// edit.
+func TestProgressiveOlderMapOutsideDependency(t *testing.T) {
+	tr := devTree(t)
+	tr.write("import/map.yaml", "estate: e\nstacks:\n- name: root\n  environment: app\n  components:\n  - name: app\n    package: org-app-google\n    source: tfr:///org/app/google?version=1\n    units: [.]\n")
+	m, _ := tr.run("live/dev/app")
+	if strings.Contains(findings(m), "edited by hand") {
+		t.Fatalf("findings %s", findings(m))
+	}
+}

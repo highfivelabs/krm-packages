@@ -69,6 +69,9 @@ func cmdStructure(args []string) error {
 	if root, err = filepath.Abs(root); err != nil {
 		return err
 	}
+	if prev != nil && prev.Root == "" && !anyUnitUnder(root, prev) {
+		return fmt.Errorf("%s records no root and none of its units is under %s: pass --root, the directory it was made from", mapPath, root)
+	}
 	tg := gtfo.TerragruntOptions{Env: map[string]string{}}
 	for _, g := range getenv {
 		k, v, _ := strings.Cut(g, "=")
@@ -197,6 +200,26 @@ func readMapUnits(m *gtfo.StructureMap, mapPath, estate string, tg gtfo.Terragru
 		}
 	}
 	return gtfo.ReadUnits(root, rels, tg)
+}
+
+// anyUnitUnder says whether one of the map's units is under root.
+func anyUnitUnder(root string, m *gtfo.StructureMap) bool {
+	n := 0
+	for _, s := range m.Stacks {
+		for _, c := range s.Components {
+			for _, u := range c.Units {
+				n++
+				if u != "." && isUnit(filepath.Join(root, filepath.FromSlash(u))) {
+					return true
+				}
+				if u == "." {
+					_, err := os.Stat(filepath.Join(root, "terragrunt.hcl"))
+					return err == nil
+				}
+			}
+		}
+	}
+	return n == 0
 }
 
 // isUnit says whether a directory is one unit's: it has a terragrunt.hcl and

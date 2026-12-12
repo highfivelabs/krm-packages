@@ -567,7 +567,8 @@ gtfo structure --estate live/dev     --out import/map.yaml  # combine them
 - A unit imported on its own gets a stack of its own, marked `lone`. An
   import of a parent directory combines the lone stacks it groups into one
   StackTemplate and StackInstance, and wires them from the dependency blocks.
-  Delete a stack's `lone` line to keep it apart.
+  Delete a stack's `lone` line to keep it apart. A lone stack you renamed is
+  the one the others join, and stays apart if they already have a stack.
 - Unit paths are relative to the map's `root`, which never moves: the git
   repository for a map started at one unit's directory, else the directory
   imported. `--root` sets it for a new map. `--states` directories follow the

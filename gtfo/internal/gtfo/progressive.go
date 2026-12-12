@@ -135,7 +135,7 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 	}
 
 	// What a person changed of what gtfo derived, before anything moves.
-	edited := map[*MapComponent]MapComponent{}
+	edited := map[string]MapComponent{}
 	for _, s := range m.Stacks {
 		for _, c := range s.Components {
 			if c.ID == "" {
@@ -144,7 +144,7 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 			if c.Derived == derivedOf(c) || c.Derived == "" && !legacy {
 				continue
 			}
-			edited[c] = *c
+			edited[c.ID] = *c
 		}
 	}
 	m.checkShape()
@@ -175,7 +175,7 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 			m.find(s.Name, "cycle", "stack %s has a dependency cycle among %s, and Bundt blocks a cycle: merge or move them", s.Name, strings.Join(cyc, ", "))
 		}
 	}
-	m.keepEdits(edited)
+	m.keepEdits(edited, legacy)
 
 	seen := map[string]bool{}
 	for u := range removed {
@@ -200,7 +200,7 @@ func (m *StructureMap) find(source, typ, format string, args ...any) {
 
 // checkShape reports what a hand edit can break.
 func (m *StructureMap) checkShape() {
-	units, stacks := map[string]bool{}, map[string]bool{}
+	units, stacks, ids := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, s := range m.Stacks {
 		if k := s.Name + "@" + s.Environment; stacks[k] {
 			m.find(s.Name, "map", "the map has stack %s twice for environment %s", s.Name, s.Environment)
@@ -213,6 +213,10 @@ func (m *StructureMap) checkShape() {
 				m.find(s.Name, "map", "stack %s has two Components named %s", s.Name, c.Name)
 			}
 			names[c.Name] = true
+			if ids[c.ID] {
+				m.find(s.Name, "map", "two Components have the id %s: delete the id of the copied one", c.ID)
+			}
+			ids[c.ID] = true
 			for _, u := range c.Units {
 				if units[u] {
 					m.find(u, "map", "two Components hold %s: a state belongs to one", u)
@@ -723,12 +727,12 @@ func derivedOf(c *MapComponent) string {
 // keepEdits puts back what a person changed of what gtfo derives, and says
 // so: gtfo cannot take it as an input. An edit that agrees with the units
 // now is nothing to report.
-func (m *StructureMap) keepEdits(edited map[*MapComponent]MapComponent) {
+func (m *StructureMap) keepEdits(edited map[string]MapComponent, legacy bool) {
 	for _, s := range m.Stacks {
 		for _, c := range s.Components {
 			fresh := derivedOf(c)
-			was, ok := edited[c]
-			if !ok || derivedOf(&was) == fresh {
+			was, ok := edited[c.ID]
+			if !ok || derivedOf(&was) == fresh || legacy && was.Derived == "" && derivedOf(&was) == derivedOf(asBefore(c)) {
 				c.Derived = fresh
 				continue
 			}
@@ -739,4 +743,17 @@ func (m *StructureMap) keepEdits(edited map[*MapComponent]MapComponent) {
 			m.find(c.Units[0], "edit", "the source, dependsOn, wires or external of %s/%s were edited by hand, and gtfo derives them from the units: the edit is kept. Change the unit instead, or delete the Component's derived line to take gtfo's", s.Name, c.Name)
 		}
 	}
+}
+
+// asBefore is a Component as a map written before progressive import had it:
+// no edge to a unit that is in no stack.
+func asBefore(c *MapComponent) *MapComponent {
+	old := *c
+	old.External = nil
+	for _, e := range c.External {
+		if e.Stack != "" {
+			old.External = append(old.External, e)
+		}
+	}
+	return &old
 }

@@ -64,7 +64,11 @@ func proofInputs(pkg, version string, insts []*FleetInstance, moduleDir string, 
 	_ = enc.Encode([]string{thisBinary(), pkg, version, moduleDir})
 	for _, in := range insts {
 		res := ConvertState(in.State, k, Options{DeletionPolicy: "abandon"})
-		if err := enc.Encode([]any{in.Name, in.Unit, in.State, in.Source, in.Ref, in.Modules, res.Objects}); err != nil {
+		state, err := os.ReadFile(in.StatePath)
+		if err != nil {
+			return ""
+		}
+		if err := enc.Encode([]any{in.Name, in.Unit, state, in.Source, in.Ref, in.Modules, res.Objects}); err != nil {
 			return ""
 		}
 	}
