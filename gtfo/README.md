@@ -530,6 +530,10 @@ estate becomes Bundt documents, read statically (no cluster, no cloud):
   Component's output) or an order-only `dependsOn`. An edge that leaves its
   StackInstance stays literal and is marked `pinned-external`, since a
   reference may name only a Component of its own StackTemplate.
+- Names come from paths in the tree: Terragrunt's generated
+  `.terragrunt-stack` folders name nothing, a name cut at 63 characters ends
+  in a hash of the whole name, and a local module written as a path of this
+  machine is written relative to the tree.
 - Two units of one stack whose names sanitize alike get numbered names
   (`net-a`, `net-a-2`). A merge keeps each merged Component's Package and
   Source under `merged`.
@@ -546,6 +550,48 @@ unit path and owned by the map's Component, and, with `--charts`, each
 object's chart and resource ID. A unit with no state keeps `accounting`
 `UNKNOWN`; an object its Package's chart does not hold fails `mapping`. A
 destination is keyed by stack, project, kind and name.
+
+### The map as a diagram (BND-472)
+
+```sh
+gtfo structure diagram --map import/map.yaml [--estate DIR] [--states DIR]
+  [--state UNIT=FILE] [--source-map URL=DIR] [--ledger UNIT=ledger.json]
+```
+
+writes `import/map.excalidraw` and `import/map.svg`, offline: each
+StackTemplate, its StackInstance per environment, its Components (Package,
+and `import-only` or `qualified`) and their Terraform resources. Arrows point
+from the producer to the consumer: solid for a wired output, dashed for order
+only, thick orange for an edge that leaves its StackInstance
+(`pinned-external`). Red marks what needs a look: `unmapped` (no kind, or
+unaccounted), `split` (one resource, several objects), `shared` (an object two
+Components own) and `cycle`.
+
+- The map is the source of truth and the diagram a view of it: the same
+  inputs draw the same bytes, so regroup by editing the map and drawing again.
+- Resources come, unit by unit, from the best layer given, and each says
+  which (`[state]`, `[ledger]`, `[module]`):
+  - `--states DIR` (holding `<unit path>/terraform.tfstate`) and
+    `--state UNIT=FILE`: the state's instances with their live IDs. A
+    sensitive ID is left out.
+  - `--ledger`: the instances of its rows. Its flags also mark the resources
+    a state lists.
+  - `--estate`: the resource blocks of each unit's module, when the unit has
+    neither. A remote module is read from a checkout named with
+    `--source-map URL=DIR`, and is otherwise named, not read.
+- Every box and arrow has a short name a person can say (a Component's name,
+  a resource's address, an arrow's `e-1a2b`) and an ID in its Excalidraw
+  `customData`, such as `component:dev-gcp@dev/vpc`. `--json` prints the same
+  structure.
+- A Component's ID names its StackTemplate, environment and name, so it
+  stays when the StackTemplate gains another environment. An arrow's name
+  takes more than four digits only when two arrows would share them.
+- In Excalidraw each box holds one text bound to it, so a text you change
+  says which box it belongs to.
+- A Package is `import-only` until the map says otherwise: a `package`
+  override may set `use.status: qualified`.
+
+Editing the diagram does not change the map yet.
 
 The ledger (`ledger.json`, written by `gtfo state` and `gtfo ledger`) has a row for every
 instance of a state: converted (one row may point at several objects, and

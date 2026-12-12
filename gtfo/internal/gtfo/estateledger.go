@@ -121,6 +121,36 @@ func ReadChartSpecs(dir string) (map[string]*ChartSpec, error) {
 	return out, nil
 }
 
+// ReadUnitStates reads the state of each of the map's units that has one:
+// the file given for it, else <dir>/<unit path>/terraform.tfstate.
+func ReadUnitStates(m *StructureMap, dir string, given map[string]string) (map[string]*State, error) {
+	if dir != "" {
+		if fi, err := os.Stat(dir); err != nil || !fi.IsDir() {
+			return nil, fmt.Errorf("--states %s: not a directory", dir)
+		}
+	}
+	if err := unknownStates(m, given); err != nil {
+		return nil, err
+	}
+	out := map[string]*State{}
+	for _, s := range m.Stacks {
+		for _, c := range s.Components {
+			for _, u := range c.Units {
+				path := unitStatePath(u, given, dir)
+				if path == "" {
+					continue
+				}
+				st, err := ReadState(path)
+				if err != nil {
+					return nil, fmt.Errorf("%s: %w", u, err)
+				}
+				out[u] = st
+			}
+		}
+	}
+	return out, nil
+}
+
 // unitStatePath is a unit's state file: the one given for it, else
 // <dir>/<unit path>/terraform.tfstate when it is there, else "".
 func unitStatePath(unit string, states map[string]string, dir string) string {
