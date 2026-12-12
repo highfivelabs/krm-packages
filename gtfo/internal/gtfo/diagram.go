@@ -124,7 +124,22 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 	comps := map[string]*DiagramComponent{} // by ID
 	mapped := map[string]*MapComponent{}
 	unitComp := map[string]*DiagramComponent{}
+	// A StackTemplate with several StackInstances names its Components by
+	// environment too, so each box keeps its own ID.
+	instances := map[string]int{}
 	for _, s := range stacks {
+		instances[s.Name]++
+	}
+	seenInstance := map[string]bool{}
+	for _, s := range stacks {
+		key := s.Name
+		if instances[s.Name] > 1 {
+			key += "@" + s.Environment
+		}
+		if seenInstance[s.Name+"@"+s.Environment] {
+			return nil, fmt.Errorf("the map has stack %s twice for environment %s", s.Name, s.Environment)
+		}
+		seenInstance[s.Name+"@"+s.Environment] = true
 		ds := byStack[s.Name]
 		if ds == nil {
 			ds = &DiagramStack{ID: "template:" + s.Name, Name: s.Name}
@@ -136,7 +151,7 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 		mc := append([]*MapComponent(nil), s.Components...)
 		sort.SliceStable(mc, func(i, j int) bool { return mc[i].Name < mc[j].Name })
 		for _, c := range mc {
-			id := "component:" + s.Name + "/" + c.Name
+			id := "component:" + key + "/" + c.Name
 			if comps[id] != nil {
 				return nil, fmt.Errorf("the map has two Components %s/%s", s.Name, c.Name)
 			}
@@ -176,12 +191,16 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 			e.Wires = appendUnique(e.Wires, wire)
 		}
 	}
+	// sibling is the ID of a Component of the same StackInstance.
+	sibling := func(c *DiagramComponent, name string) string {
+		return strings.TrimSuffix(c.ID, c.Name) + name
+	}
 	for _, in := range allInstances(d) {
 		for _, dc := range in.Components {
 			c := mapped[dc.ID]
 			wired := map[string]bool{}
 			for _, w := range c.Wires {
-				from := "component:" + dc.Stack + "/" + w.Component
+				from := sibling(dc, w.Component)
 				if comps[from] == nil {
 					d.Findings = append(d.Findings, fmt.Sprintf("%s/%s: input %s reads %s, which is no Component of the stack", dc.Stack, dc.Name, w.Input, w.Component))
 					continue
@@ -190,7 +209,7 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 				edge(from, dc.ID, "wired", w.Output+" -> "+w.Input)
 			}
 			for _, n := range c.DependsOn {
-				from := "component:" + dc.Stack + "/" + n
+				from := sibling(dc, n)
 				if comps[from] == nil {
 					d.Findings = append(d.Findings, fmt.Sprintf("%s/%s: depends on %s, which is no Component of the stack", dc.Stack, dc.Name, n))
 				} else if !wired[n] {

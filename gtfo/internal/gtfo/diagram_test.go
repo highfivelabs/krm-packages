@@ -255,6 +255,29 @@ func TestDiagramPackageStatus(t *testing.T) {
 	}
 }
 
+// One StackTemplate, a StackInstance per environment, the same Component
+// names in each: every box keeps its own ID and its own edges.
+func TestDiagramInstancePerEnvironment(t *testing.T) {
+	m := diagramMap()
+	prod := *diagramMap().Stacks[0]
+	prod.Environment = "prod"
+	for _, c := range prod.Components {
+		c.Units = []string{"prod/gcp/" + c.Name}
+	}
+	m.Stacks = append(m.Stacks, &prod)
+	d := build(t, m, DiagramOptions{})
+	if len(d.Stacks) != 2 || len(d.Stacks[0].Instances) != 2 {
+		t.Fatalf("want one template with two instances: %+v", d.Stacks)
+	}
+	if id := d.Stacks[0].Instances[1].Components[0].ID; id != "component:dev-gcp@prod/dns" {
+		t.Errorf("prod Component ID %s", id)
+	}
+	if len(d.Edges) != 6 || len(d.Findings) != 0 {
+		t.Errorf("%d edges, findings %v", len(d.Edges), d.Findings)
+	}
+	checkPlacement(t, d)
+}
+
 // tf-infra's real tree, when it is checked out beside this repository.
 func TestDiagramOnTfInfra(t *testing.T) {
 	dir := tfInfraTree(t)
