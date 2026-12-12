@@ -530,6 +530,10 @@ estate becomes Bundt documents, read statically (no cluster, no cloud):
   Component's output) or an order-only `dependsOn`. An edge that leaves its
   StackInstance stays literal and is marked `pinned-external`, since a
   reference may name only a Component of its own StackTemplate.
+- Names come from paths in the tree: Terragrunt's generated
+  `.terragrunt-stack` folders name nothing, a name cut at 63 characters ends
+  in a hash of the whole name, and a local module written as a path of this
+  machine is written relative to the tree.
 - Two units of one stack whose names sanitize alike get numbered names
   (`net-a`, `net-a-2`). A merge keeps each merged Component's Package and
   Source under `merged`.

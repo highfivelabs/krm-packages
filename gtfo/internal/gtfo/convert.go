@@ -769,7 +769,10 @@ func lowerFirst(s string) string {
 var nonName = regexp.MustCompile(`[^a-z0-9-]+`)
 
 // sanitize makes an RFC 1123 label of at most 63 characters.
-func sanitize(s string) string {
+func sanitize(s string) string { return fitName(sanitizeWhole(s), "") }
+
+// sanitizeWhole is sanitize before the name is cut to 63 characters.
+func sanitizeWhole(s string) string {
 	s = strings.ToLower(s)
 	s = nonName.ReplaceAllString(s, "-")
 	s = strings.Trim(s, "-")
@@ -782,7 +785,7 @@ func sanitize(s string) string {
 	if s[0] >= '0' && s[0] <= '9' {
 		s = "n" + s
 	}
-	return fitName(s, "")
+	return s
 }
 
 func fitName(s, suffix string) string {
