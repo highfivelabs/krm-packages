@@ -24,6 +24,15 @@ type State struct {
 	// show-json (`terraform show -json` / `tofu show -json`, which has no
 	// per-instance dependencies).
 	Form string `json:"-"`
+	// Outputs are the root module's outputs as the last apply recorded
+	// them. A sensitive one's value is never read.
+	Outputs map[string]StateOutput `json:"outputs"`
+}
+
+// StateOutput is one recorded root output.
+type StateOutput struct {
+	Value     any  `json:"value"`
+	Sensitive bool `json:"sensitive"`
 }
 
 // StateResource is one resource block of a state, with its instances.
@@ -48,6 +57,15 @@ type StateInstance struct {
 	// Deposed is set on an instance create_before_destroy left behind:
 	// replaced, and waiting to be destroyed. It is not converted.
 	Deposed string `json:"deposed,omitempty"`
+}
+
+func (s *State) redactOutputs() {
+	for n, o := range s.Outputs {
+		if o.Sensitive {
+			o.Value = nil
+			s.Outputs[n] = o
+		}
+	}
 }
 
 // ReadState reads and checks a state file.

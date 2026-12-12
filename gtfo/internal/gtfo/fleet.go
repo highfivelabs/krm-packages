@@ -159,6 +159,8 @@ type FleetComposed struct {
 type FleetResult struct {
 	Charts   []*FleetComposed
 	Findings []Finding
+	// Blocked says what kept a chart from being written.
+	Blocked []string
 }
 
 type fleetMember struct {
@@ -252,6 +254,16 @@ func ComposeFleet(insts []*FleetInstance, k *KCC, opt FleetOptions) (*FleetResul
 			if err != nil {
 				return out, fmt.Errorf("%s: %w", name, err)
 			}
+			if blocked := declareSecrets(spec, k, fl.members); len(blocked) > 0 {
+				for _, b := range blocked {
+					out.Blocked = append(out.Blocked, name+": "+b)
+				}
+				continue
+			}
+			var outputs map[string]outputRef
+			if mod := opt.Source; mod != nil && fl.members[0].callKey == "" {
+				outputs = declareOutputs(spec, mod, k)
+			}
 			dir := filepath.Join(opt.Out, name)
 			if err := Compile(spec, dir); err != nil {
 				return out, fmt.Errorf("%s: compile: %w", name, err)
@@ -259,6 +271,15 @@ func ComposeFleet(insts []*FleetInstance, k *KCC, opt FleetOptions) (*FleetResul
 			objs := map[string][]*Object{}
 			for _, m := range fl.members {
 				objs[m.inst.Name] = m.objs
+			}
+			changed, err := checkOutputs(spec, dir, fl.members, outputs)
+			if err != nil {
+				return out, fmt.Errorf("%s: outputs: %w", name, err)
+			}
+			if changed {
+				if err := Compile(spec, dir); err != nil {
+					return out, fmt.Errorf("%s: compile: %w", name, err)
+				}
 			}
 			v := VerifyFleet(spec, dir, objs)
 			if err := os.WriteFile(filepath.Join(dir, "verify.md"), []byte(FleetVerifyReport(v)), 0o644); err != nil {
@@ -602,6 +623,7 @@ func composeFlavor(name string, fl *fleetFlavor, opt FleetOptions) (*ChartSpec, 
 	}
 	f.countUses()
 	f.sourceFindings()
+	f.accountForVariables()
 	if spec.ModuleSource != nil {
 		spec.ModuleSource.Cases = opt.cases
 	}

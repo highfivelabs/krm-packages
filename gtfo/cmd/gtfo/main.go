@@ -38,6 +38,11 @@ func main() {
 		err = cmdTerragrunt(os.Args[2:])
 	case "structure":
 		err = cmdStructure(os.Args[2:])
+	case "units":
+		var bad int
+		if bad, err = cmdUnits(os.Args[2:]); err == nil && bad > 0 {
+			os.Exit(1)
+		}
 	case "krm":
 		err = cmdKRM(os.Args[2:])
 	case "names":
@@ -82,6 +87,8 @@ func usage() {
                      (a synthetic state: Terraform plans the root module offline, repeatedly)
   gtfo names   --assets FILE      (full resource names for config-connector export)
   gtfo compare A.yaml B.yaml      (exit 1 when they differ)
+  gtfo units --kcc DIR --estate DIR --map FILE [--states DIR] [--state UNIT=FILE] [--source-map URL=DIR] [--getenv NAME=VALUE] [--version V] --out DIR
+                     (one chart per Package of the map, proved against each unit's state: values from the module's variables, secrets as references, the module's outputs)
   gtfo compose --kcc DIR --state FILE --out DIR [--single NAME] [--call C]... [--prefix P --env E --code-name M --version V]
   gtfo compose --kcc DIR (--fleet MANIFEST | --state FILE --state FILE...) --out DIR [--provider-schema FILE]... [--min-instances N] [--single NAME] [--call C]...
   gtfo compose --kcc DIR [--fleet MANIFEST | --state FILE...] --source MODULE_DIR --out DIR   (the module's source as evidence; with no states, from the source alone)
@@ -623,4 +630,83 @@ func cmdStructure(args []string) error {
 		os.Exit(1)
 	}
 	return nil
+}
+
+// cmdUnits composes one chart per Package of the structure map.
+func cmdUnits(args []string) (int, error) {
+	fs := flag.NewFlagSet("units", flag.ExitOnError)
+	var kccDir, estate, mapPath string
+	var states, sourceMap, env, crds multiFlag
+	var opt gtfo.UnitChartOptions
+	fs.StringVar(&kccDir, "kcc", "", "a Config Connector checkout (config/crds/resources and config/servicemappings)")
+	fs.Var(&crds, "crds", "a directory of config-connector-extensions CRDs (repeatable)")
+	fs.StringVar(&estate, "estate", "", "the estate's directory")
+	fs.StringVar(&mapPath, "map", "", "the structure map (gtfo structure)")
+	fs.StringVar(&opt.StateDir, "states", "", "a directory holding each unit's state as <unit path>/terraform.tfstate")
+	fs.Var(&states, "state", "UNIT=FILE: one unit's state (repeatable)")
+	fs.Var(&sourceMap, "source-map", "URL=DIR: read a remote module source from a checkout (repeatable)")
+	fs.Var(&env, "getenv", "NAME=VALUE for get_env (repeatable)")
+	fs.StringVar(&opt.Version, "version", "0.1.0", "the charts' version")
+	fs.StringVar(&opt.Out, "out", "", "output directory: one chart per Package")
+	_ = fs.Parse(args)
+	if kccDir == "" || estate == "" || mapPath == "" || opt.Out == "" {
+		return 0, fmt.Errorf("--kcc, --estate, --map and --out are required")
+	}
+	tg := gtfo.TerragruntOptions{Env: map[string]string{}}
+	opt.States, opt.SourceMap = map[string]string{}, map[string]string{}
+	for _, kv := range []struct {
+		in  multiFlag
+		out map[string]string
+	}{{states, opt.States}, {sourceMap, opt.SourceMap}, {env, tg.Env}} {
+		for _, s := range kv.in {
+			k, v, ok := strings.Cut(s, "=")
+			if !ok {
+				return 0, fmt.Errorf("%q: want NAME=VALUE", s)
+			}
+			kv.out[k] = v
+		}
+	}
+	tg.SourceMap = opt.SourceMap
+	k, err := loadKCC(kccDir, crds)
+	if err != nil {
+		return 0, err
+	}
+	units, err := gtfo.ReadEstate(estate, tg)
+	if err != nil {
+		return 0, err
+	}
+	m, err := gtfo.ReadMap(mapPath)
+	if err != nil {
+		return 0, err
+	}
+	r, err := gtfo.ComposeUnits(m, units, k, opt)
+	if err != nil {
+		return 0, err
+	}
+	report := gtfo.FleetReport(&r.FleetResult)
+	for _, n := range append(append([]string(nil), r.Blocked...), r.Notes...) {
+		report += "\n- " + n + "\n"
+	}
+	if err := os.MkdirAll(opt.Out, 0o755); err != nil {
+		return 0, err
+	}
+	if err := os.WriteFile(filepath.Join(opt.Out, "report.md"), []byte(report), 0o644); err != nil {
+		return 0, err
+	}
+	bad := len(r.Blocked)
+	for _, c := range r.Charts {
+		mark := "ok"
+		if !c.Verify.OK() {
+			mark = "NOT PROVEN"
+			bad++
+		}
+		fmt.Printf("%-40s %2d units %3d resources %3d values %2d outputs  %s\n", c.Spec.Chart.Name, len(c.Spec.Fleet.Instances), len(c.Spec.Resources), len(c.Spec.Values), len(c.Spec.Outputs), mark)
+	}
+	for _, b := range r.Blocked {
+		fmt.Println("blocked: " + b)
+	}
+	for _, n := range r.Notes {
+		fmt.Println("note: " + n)
+	}
+	return bad, nil
 }

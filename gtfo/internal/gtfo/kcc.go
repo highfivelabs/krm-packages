@@ -37,7 +37,8 @@ func (s *Schema) IsRef() bool {
 type CRD struct {
 	Group, Version, Kind string
 	// Spec is nil for a kind with no spec (ComputeSharedVPCHostProject).
-	Spec *Schema
+	Spec   *Schema
+	Status *Schema
 }
 
 // APIVersion is group/version.
@@ -246,7 +247,7 @@ func loadCRD(path string) (*CRD, error) {
 		}
 		c := &CRD{Group: doc.Spec.Group, Version: v.Name, Kind: doc.Spec.Names.Kind}
 		if s := v.Schema.OpenAPIV3Schema; s != nil && s.Properties != nil {
-			c.Spec = s.Properties["spec"]
+			c.Spec, c.Status = s.Properties["spec"], s.Properties["status"]
 		}
 		return c, nil
 	}

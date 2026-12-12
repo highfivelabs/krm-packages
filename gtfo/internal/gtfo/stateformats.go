@@ -56,6 +56,7 @@ func ParseState(b []byte) (*State, error) {
 	}
 	s.Form = "state"
 	s.Tool = toolOf(s.Resources)
+	s.redactOutputs()
 	return &s, nil
 }
 
@@ -64,7 +65,8 @@ type showJSON struct {
 	FormatVersion    string `json:"format_version"`
 	TerraformVersion string `json:"terraform_version"`
 	Values           *struct {
-		RootModule showModule `json:"root_module"`
+		RootModule showModule             `json:"root_module"`
+		Outputs    map[string]StateOutput `json:"outputs"`
 	} `json:"values"`
 }
 
@@ -124,6 +126,8 @@ func parseShowJSON(b []byte, fv string) (*State, error) {
 		}
 	}
 	walk(sj.Values.RootModule)
+	s.Outputs = sj.Values.Outputs
+	s.redactOutputs()
 	s.Tool = toolOf(s.Resources)
 	return s, nil
 }

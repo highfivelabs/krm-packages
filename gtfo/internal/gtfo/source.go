@@ -203,7 +203,7 @@ func (m *Module) Infer(st *State) *Inference {
 					v = c
 				}
 				if old, ok := o.s.vals[name]; ok {
-					if !old.RawEquals(v) {
+					if mv := o.s.m.Variable(name); !old.RawEquals(v) && (mv == nil || !mv.Sensitive) {
 						inf.Conflicts = append(inf.Conflicts, SpecFinding{Resource: o.where, Reason: fmt.Sprintf("gives var.%s %s, but %s gives %s: the state does not match the source", name, ctyText(v), o.s.from[name], ctyText(old))})
 					}
 					continue
@@ -220,6 +220,9 @@ func (m *Module) Infer(st *State) *Inference {
 		}
 	}
 	for name, v := range root.vals {
+		if mv := m.Variable(name); mv != nil && mv.Sensitive {
+			continue
+		}
 		inf.Values[name] = ctyToAny(v)
 		inf.From[name] = root.from[name]
 	}
