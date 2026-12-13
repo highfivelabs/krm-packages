@@ -1,0 +1,31 @@
+edges: null
+estate: no-pattern
+stacks:
+- id: template:dev-infra
+  instances:
+  - components:
+    - id: component:dev-infra@dev/network
+      name: network
+      package: modules-network
+      stack: dev-infra
+      status: import-only
+      units:
+      - dev/infra/network
+    environment: dev
+    id: instance:dev-infra/dev
+    name: dev-infra
+  name: dev-infra
+- id: template:prod-infra
+  instances:
+  - components:
+    - id: component:prod-infra@prod/dns
+      name: dns
+      package: prod-infra-dns
+      stack: prod-infra
+      status: import-only
+      units:
+      - prod/infra/dns
+    environment: prod
+    id: instance:prod-infra/prod
+    name: prod-infra
+  name: prod-infra

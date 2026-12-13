@@ -46,21 +46,21 @@ type Verdicts struct {
 func (l *Ledger) Assign(m *StructureMap) {
 	for _, r := range l.Rows {
 		if st, c := m.Component(r.State); c != nil {
-			r.Stack, r.Component = st.Name, c.Name
+			r.Stack, r.Component = st.Reference(), c.Name
 		}
 	}
 	l.Edges = nil
 	for _, s := range m.Stacks {
 		for _, c := range s.Components {
-			from := s.Name + "/" + c.Name
+			from := s.Reference() + "/" + c.Name
 			wired := map[string]bool{}
 			for _, w := range c.Wires {
 				wired[w.Component] = true
-				l.Edges = append(l.Edges, LedgerEdge{From: from, To: s.Name + "/" + w.Component, Input: w.Input, Output: w.Output, Status: "referenced"})
+				l.Edges = append(l.Edges, LedgerEdge{From: from, To: s.Reference() + "/" + w.Component, Input: w.Input, Output: w.Output, Status: "referenced"})
 			}
 			for _, d := range c.DependsOn {
 				if !wired[d] {
-					l.Edges = append(l.Edges, LedgerEdge{From: from, To: s.Name + "/" + d, Status: "ordered"})
+					l.Edges = append(l.Edges, LedgerEdge{From: from, To: s.Reference() + "/" + d, Status: "ordered"})
 				}
 			}
 			for _, e := range c.External {

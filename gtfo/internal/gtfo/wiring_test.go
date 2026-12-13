@@ -147,3 +147,45 @@ func TestWireRemovesStaleAndBlocksUnproven(t *testing.T) {
 		t.Errorf("documents %d, blocked %v", len(w.Import), w.Blocked)
 	}
 }
+
+func TestWireSharedTemplateKeepsPerInstanceValues(t *testing.T) {
+	for _, allProven := range []bool{true, false} {
+		out := &Wiring{Import: map[string][]map[string]any{}, Plan: map[string][]map[string]any{}}
+		instances := []*instanceWiring{}
+		for _, env := range []string{"qa", "prod"} {
+			in := &instanceWiring{
+				stack: &MapStack{Name: "web-db", Instance: env, Environment: env, Labels: map[string]string{"account": env}},
+				components: map[string]any{
+					"web": map[string]any{"package": map[string]any{"name": "web"}, "dependsOn": anyList([]string{"db"})},
+				},
+				values: map[string]map[string]any{"web": {"endpoint": env + "-db"}},
+				inputs: map[string]map[string]any{"web": {}},
+			}
+			if allProven || env == "qa" {
+				in.inputs["web"]["endpoint"] = "${components.db.outputs.endpoint}"
+				in.edges = []WireResult{{Component: "web", Value: "endpoint", Status: WireCaptured}}
+			}
+			instances = append(instances, in)
+		}
+		out.addTemplate("web-db", instances, WiringOptions{Team: "platform", Version: "0.1.0"}, ImportedEnvironment)
+		docs := out.Import["web-db"]
+		if len(docs) != 3 || docs[0]["kind"] != "StackTemplate" || docs[1]["kind"] != "StackInstance" || docs[2]["kind"] != "StackInstance" {
+			t.Fatalf("documents: %v", docs)
+		}
+		for i, env := range []string{"qa", "prod"} {
+			if doc := docs[i+1]; dig(doc, "metadata", "name") != env ||
+				dig(doc, "metadata", "scope") != "platform/"+env || doc["metadata"].(map[string]any)["labels"].(map[string]string)["account"] != env ||
+				dig(doc, "spec", "components", "web", "inputs", "endpoint") != env+"-db" {
+				t.Fatalf("instance %s: %v", env, doc)
+			}
+		}
+		plan := out.Plan["web-db"]
+		got := dig(docs[0], "spec", "components", "web", "inputs", "endpoint")
+		if allProven && (len(plan) != 2 || got == nil || dig(plan[0], "spec", "components", "web", "inputs", "endpoint") != nil) {
+			t.Fatalf("shared reference %v, plan %v", got, plan)
+		}
+		if !allProven && (len(plan) != 0 || got != nil || out.Edges[0].Status != WireLiteral) {
+			t.Fatalf("unsafe shared reference %v, plan %v, edges %v", got, plan, out.Edges)
+		}
+	}
+}

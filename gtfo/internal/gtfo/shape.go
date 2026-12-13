@@ -1,0 +1,395 @@
+// Copyright 2026 High Five Labs
+// SPDX-License-Identifier: Apache-2.0
+
+package gtfo
+
+import (
+	"fmt"
+	"path"
+	"slices"
+	"sort"
+	"strings"
+)
+
+// A shape is the multiset of module sources and the directed, labeled
+// dependency graph within a directory. Names and paths locate its units but
+// do not participate in the comparison.
+type shape struct {
+	*group
+	packages []string
+	edges    map[[2]int][]shapeEdge
+}
+
+type shapeComponent struct {
+	name, pkg string
+}
+
+type shapeEdge struct {
+	input, output string
+	order         bool
+}
+
+func packageIdentity(u *TGUnit) string {
+	if u.Source == "" {
+		return u.Dir
+	}
+	if isLocalSource(u.Source) {
+		return localSource(u.Dir, u.Source)
+	}
+	src, _, _ := strings.Cut(u.Source, "?")
+	return strings.TrimSuffix(src, "//")
+}
+
+func makeShape(g *group, edges map[string][]unitEdge) *shape {
+	s := &shape{group: g, edges: map[[2]int][]shapeEdge{}}
+	index := map[string]int{}
+	for i, u := range g.units {
+		index[u.Rel] = i
+		s.packages = append(s.packages, packageIdentity(u))
+	}
+	for i, u := range g.units {
+		for _, e := range edges[u.Rel] {
+			j, in := index[e.to]
+			if !in || i == j {
+				continue
+			}
+			k := [2]int{i, j}
+			label := shapeEdge{input: e.input, output: e.output, order: e.order}
+			if !slices.Contains(s.edges[k], label) {
+				s.edges[k] = append(s.edges[k], label)
+			}
+		}
+	}
+	return s
+}
+
+// matchShape gives each unit in a its counterpart in b. For a near match,
+// b has exactly one extra unit and the graph among its remaining units
+// must match in both directions. An ambiguous or expensive comparison can
+// safely fall back to separate stacks.
+func matchShape(a, b *shape, extra int) []int {
+	if len(b.units)-len(a.units) != extra {
+		return nil
+	}
+	pool := map[string][]int{}
+	for j, pkg := range b.packages {
+		pool[pkg] = append(pool[pkg], j)
+	}
+	for _, pkg := range a.packages {
+		if len(pool[pkg]) == 0 {
+			return nil
+		}
+	}
+	order := make([]int, len(a.units))
+	for i := range order {
+		order[i] = i
+	}
+	sort.SliceStable(order, func(i, j int) bool {
+		return len(pool[a.packages[order[i]]]) < len(pool[a.packages[order[j]]])
+	})
+	used, matched := make([]bool, len(b.units)), make([]int, len(a.units))
+	sameEdges := func(i, k, j, l int) bool {
+		want, got := a.edges[[2]int{i, k}], b.edges[[2]int{j, l}]
+		return len(want) == len(got) && !slices.ContainsFunc(want, func(e shapeEdge) bool {
+			return !slices.Contains(got, e)
+		})
+	}
+	budget := 10000
+	var search func(int) bool
+	search = func(depth int) bool {
+		if depth == len(order) {
+			return true
+		}
+		i := order[depth]
+		for _, j := range pool[a.packages[i]] {
+			budget--
+			if budget < 0 {
+				return false
+			}
+			if used[j] || slices.ContainsFunc(order[:depth], func(k int) bool {
+				return !sameEdges(i, k, j, matched[k]) || !sameEdges(k, i, matched[k], j)
+			}) {
+				continue
+			}
+			matched[i], used[j] = j, true
+			if search(depth + 1) {
+				return true
+			}
+			used[j] = false
+		}
+		return false
+	}
+	if !search(0) {
+		return nil
+	}
+	return matched
+}
+
+func isEnvironment(dir string) bool { return envNames[strings.ToLower(path.Base(dir))] }
+
+func shapePeers(a, b *shape) bool {
+	// Environment directories can repeat across accounts and regions.
+	return path.Dir(a.dir) == path.Dir(b.dir) || isEnvironment(a.dir) && isEnvironment(b.dir)
+}
+
+func (m *StructureMap) shapeGroups(units []*TGUnit, scope, labelBase string) []*group {
+	direct, candidates := map[string]*group{}, map[string]*group{}
+	unitAt := map[string]bool{}
+	edges := map[string][]unitEdge{}
+	for _, u := range units {
+		rel := logicalPath(u.Rel)
+		unitAt[rel] = true
+		edges[u.Rel] = m.unitEdges(u)
+		dir := path.Dir(rel)
+		if rel == scope {
+			dir = scope
+		}
+		if direct[dir] == nil {
+			direct[dir] = &group{dir: dir, name: groupName(dir)}
+		}
+		direct[dir].units = append(direct[dir].units, u)
+		// A named environment can be a unit itself. Otherwise compare
+		// enclosing directories, so roles sharing a module in one stack
+		// do not become independent instances just because of that module.
+		start := dir
+		if isEnvironment(rel) {
+			start = rel
+		}
+		for d := start; d != scope && d != "."; d = path.Dir(d) {
+			if candidates[d] == nil {
+				candidates[d] = &group{dir: d, name: groupName(d)}
+			}
+			candidates[d].units = append(candidates[d].units, u)
+		}
+	}
+	var peers []*shape
+	for _, dir := range sortedKeys(candidates) {
+		g := candidates[dir]
+		if len(g.units) == 1 && direct[dir] == nil && !isEnvironment(dir) {
+			continue
+		}
+		if mixedTiers(m.groupKinds(g)) {
+			continue
+		}
+		peers = append(peers, makeShape(g, edges))
+	}
+	sort.SliceStable(peers, func(i, j int) bool {
+		a, b := peers[i], peers[j]
+		if isEnvironment(a.dir) != isEnvironment(b.dir) {
+			return isEnvironment(a.dir)
+		}
+		if len(a.units) != len(b.units) {
+			return len(a.units) > len(b.units)
+		}
+		return strings.Count(a.dir, "/") > strings.Count(b.dir, "/")
+	})
+	used := map[string]bool{}
+	available := func(s *shape) bool {
+		return !slices.ContainsFunc(s.units, func(u *TGUnit) bool { return used[u.Rel] })
+	}
+	take := func(g *group) {
+		for _, u := range g.units {
+			used[u.Rel] = true
+		}
+	}
+	takenNames := map[string]bool{}
+	for _, s := range m.Stacks {
+		takenNames[s.Name] = true
+	}
+	var groups []*group
+	for i, a := range peers {
+		if !available(a) {
+			continue
+		}
+		matches := map[*shape][]int{}
+		for _, b := range peers[i+1:] {
+			if !available(b) || !shapePeers(a, b) || overlaps(a, b) {
+				continue
+			}
+			if match := matchShape(a, b, 0); match != nil {
+				matches[b] = match
+			}
+		}
+		if len(matches) == 0 {
+			continue
+		}
+		name, names := m.templateFor(a, matches, peers, takenNames)
+		setInstance(a, name, names, a.units, m.Environment, labelBase)
+		take(a.group)
+		groups = append(groups, a.group)
+		for _, b := range peers[i+1:] {
+			match := matches[b]
+			if match == nil || !available(b) {
+				continue
+			}
+			ordered := make([]*TGUnit, len(match))
+			for i, j := range match {
+				ordered[i] = b.units[j]
+			}
+			setInstance(b, name, names, ordered, m.Environment, labelBase)
+			take(b.group)
+			groups = append(groups, b.group)
+		}
+		for _, b := range peers {
+			if available(b) && shapePeers(a, b) && matchShape(a, b, 1) != nil {
+				m.advise(b.dir, "near-match", "one extra unit compared with template %s: review the extra unit before sharing the template", name)
+				take(b.group)
+				groups = append(groups, m.singleton(b.group))
+			}
+		}
+	}
+	for _, dir := range sortedKeys(direct) {
+		g := direct[dir]
+		g.units = slices.DeleteFunc(g.units, func(u *TGUnit) bool { return used[u.Rel] })
+		if len(g.units) == 0 {
+			continue
+		}
+		units := g.units
+		g.units = nil
+		for _, u := range units {
+			rel := logicalPath(u.Rel)
+			if rel != dir && !unitAt[dir] && !mixedTiers(m.unitKinds[u.Rel]) {
+				g.units = append(g.units, u)
+				continue
+			}
+			groups = append(groups, m.singleton(&group{dir: rel, name: groupName(rel), units: []*TGUnit{u}}))
+		}
+		if len(g.units) > 0 {
+			groups = append(groups, m.singleton(g))
+		}
+	}
+	return groups
+}
+
+func overlaps(a, b *shape) bool {
+	return strings.HasPrefix(a.dir, b.dir+"/") || strings.HasPrefix(b.dir, a.dir+"/")
+}
+
+func (m *StructureMap) templateFor(a *shape, matches map[*shape][]int, peers []*shape, taken map[string]bool) (string, []shapeComponent) {
+	// Reuse the names of a previously mapped instance when extending its
+	// template. Existing Components and hand edits stay in their stacks.
+	for _, b := range peers {
+		match := matches[b]
+		if b != a && match == nil {
+			continue
+		}
+		names := make([]shapeComponent, len(a.units))
+		var template *MapStack
+		for i := range names {
+			j := i
+			if match != nil {
+				j = match[i]
+			}
+			s, c := m.Component(b.units[j].Rel)
+			if s == nil || s.Instance == "" || len(s.Components) != len(names) || (template != nil && template != s) {
+				template = nil
+				break
+			}
+			template, names[i] = s, shapeComponent{name: c.Name, pkg: c.Package}
+		}
+		if template != nil {
+			return template.Name, names
+		}
+	}
+	names := make([]shapeComponent, len(a.units))
+	var packages []string
+	components := map[string]bool{}
+	for i, u := range a.units {
+		names[i] = shapeComponent{
+			name: unused(components, groupComponentName(a.dir, u)),
+			pkg:  packageOf(sourceOf(u, m.base), logicalPath(u.Rel)),
+		}
+		name := moduleName(orDefault(u.Source, u.Dir))
+		if structTfr.MatchString(u.Source) {
+			name = packageOf(u.Source, u.Rel)
+		}
+		packages = appendUnique(packages, name)
+	}
+	sort.Strings(packages)
+	return unused(taken, pathName(strings.Join(packages, "-"))), names
+}
+
+func setInstance(s *shape, name string, names []shapeComponent, ordered []*TGUnit, fallbackEnv, labelBase string) {
+	s.name, s.instance = name, pathName(path.Base(s.dir))
+	s.env = envOf(s.dir, s.units)
+	if isEnvironment(s.dir) {
+		s.env = sanitize(path.Base(s.dir))
+	}
+	if s.env == ImportedEnvironment {
+		s.env = fallbackEnv
+	}
+	s.labels = stackLabels(path.Join(labelBase, s.dir))
+	s.components = map[string]shapeComponent{}
+	for i, u := range ordered {
+		s.components[u.Rel] = names[i]
+	}
+}
+
+func stackLabels(dir string) map[string]string {
+	above := path.Dir(dir)
+	if above == "." {
+		return nil
+	}
+	parts := strings.Split(above, "/")
+	region := -1
+	for i, name := range slices.Backward(parts) {
+		if regionShapeRE.MatchString(name) {
+			region = i
+			break
+		}
+	}
+	account := len(parts) - 1
+	if region >= 0 {
+		account = region - 1
+	}
+	labels := map[string]string{}
+	for i, name := range parts {
+		key := fmt.Sprintf("path-%d", i+1)
+		switch i {
+		case region:
+			key = "region"
+		case account:
+			key = "account"
+		}
+		labels[key] = pathName(name)
+	}
+	return labels
+}
+
+func (m *StructureMap) singleton(g *group) *group {
+	if env := envOf(g.dir, nil); m.Environment == ImportedEnvironment && env != ImportedEnvironment {
+		g.env = env
+	}
+	if mixedTiers(m.groupKinds(g)) {
+		m.advise(g.dir, "mixed-tiers", "network foundation and application resources appear in this directory: kept one StackInstance; review lifecycle tiers before splitting")
+	}
+	return g
+}
+
+func (m *StructureMap) groupKinds(g *group) []string {
+	var kinds []string
+	for _, u := range g.units {
+		kinds = append(kinds, m.unitKinds[u.Rel]...)
+		if u.Source != "" {
+			kinds = append(kinds, moduleName(u.Source))
+		}
+	}
+	return kinds
+}
+
+// Names are enough to flag a possible mix, but only authoritative lifecycle
+// tier data can justify splitting a root.
+func mixedTiers(kinds []string) bool {
+	var network, app bool
+	for _, k := range kinds {
+		app = app || strings.HasSuffix(k, "-app")
+		switch k {
+		case "vpc", "google_compute_network", "aws_vpc", "azurerm_virtual_network":
+			network = true
+		case "app", "google_cloud_run_service", "google_cloud_run_v2_service", "aws_lambda_function",
+			"azurerm_linux_web_app", "azurerm_windows_web_app", "kubernetes_deployment", "kubernetes_deployment_v1":
+			app = true
+		}
+	}
+	return network && app
+}

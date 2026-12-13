@@ -10,6 +10,7 @@ import (
 
 func TestRemoteStateWiring(t *testing.T) {
 	base := writeEstate(t, map[string]string{
+		"terragrunt.stack.hcl": "",
 		"vpc/terragrunt.hcl": `remote_state {
   backend = "s3"
   config = { bucket = "test-state", key = "vpc.tfstate", region = "us-east-1" }

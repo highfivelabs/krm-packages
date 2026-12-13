@@ -4,9 +4,9 @@
 package gtfo
 
 // Wiring and literals (BND-469 slice 4, negotiation points 4 and 8). Each
-// stack of the map is a StackTemplate, whose component inputs read the
-// outputs of the Components they depend on, and a StackInstance that lays
-// the literal values each state holds over them: a Component whose inputs
+// template's component inputs read the outputs of the Components they
+// depend on. Each StackInstance overlays the literal values its states hold:
+// a Component whose inputs
 // wait on another renders nothing in a plan, so the first import is
 // reviewed with every value written. A second plan, the StackInstance
 // without the literals on wired inputs, moves them to the references. An
@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 
@@ -66,6 +67,14 @@ type Wiring struct {
 	Blocked []string
 }
 
+type instanceWiring struct {
+	stack          *MapStack
+	components     map[string]any
+	values, inputs map[string]map[string]any
+	pinned         []string
+	edges          []WireResult
+}
+
 // Wire writes the stacks' documents from the map and the units' charts.
 func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOptions) *Wiring {
 	opt.Team = orDefault(m.Team, orDefault(opt.Team, DefaultTeam))
@@ -77,11 +86,10 @@ func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOption
 		byRel[u.Rel] = u
 	}
 	out := &Wiring{Import: map[string][]map[string]any{}, Plan: map[string][]map[string]any{}}
+	templates := map[string][]*instanceWiring{}
 	for _, st := range m.Stacks {
-		tcomps, literals, after := map[string]any{}, map[string]any{}, map[string]any{}
-		var pinned []string
+		in := &instanceWiring{stack: st, components: map[string]any{}, values: map[string]map[string]any{}, inputs: map[string]map[string]any{}}
 		var blocked []string
-		wiredAny := false
 		compUnit := map[string]*UnitInstance{}
 		for _, c := range st.Components {
 			if len(c.Units) != 1 {
@@ -101,7 +109,7 @@ func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOption
 			compUnit[c.Name] = ui
 		}
 		if len(blocked) > 0 {
-			out.Blocked = append(out.Blocked, fmt.Sprintf("stack %s: %s", st.Name, strings.Join(blocked, "; ")))
+			out.Blocked = append(out.Blocked, fmt.Sprintf("stack %s: %s", st.Reference(), strings.Join(blocked, "; ")))
 			continue
 		}
 		for _, c := range st.Components {
@@ -111,17 +119,15 @@ func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOption
 			if len(c.DependsOn) > 0 {
 				tc["dependsOn"] = anyList(c.DependsOn)
 			}
-			inputs, keep := map[string]any{}, copyMap(values)
+			inputs := map[string]any{}
 			for _, w := range c.Wires {
-				r := WireResult{Mechanism: w.Mechanism, Stack: st.Name, Component: c.Name, Input: w.Input, From: st.Name + "/" + w.Component, Output: w.Output, Status: WireLiteral}
+				r := WireResult{Mechanism: w.Mechanism, Stack: st.Reference(), Component: c.Name, Input: w.Input, From: st.Reference() + "/" + w.Component, Output: w.Output, Status: WireLiteral}
 				r.Value, r.Reason = wireInput(byRel[c.Units[0]], ui, compUnit[w.Component], w, values)
 				if r.Reason == "" {
 					r.Status = WireCaptured
 					inputs[r.Value] = "${" + componentRef(w.Component) + ".outputs." + w.Output + "}"
-					delete(keep, r.Value)
-					wiredAny = true
 				}
-				out.Edges = append(out.Edges, r)
+				in.edges = append(in.edges, r)
 			}
 			for _, e := range c.External {
 				to := e.Unit
@@ -129,46 +135,97 @@ func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOption
 					to = p.Name
 				}
 				from := orDefault(e.Stack, "not-imported") // a unit of no stack
-				r := WireResult{Mechanism: e.Mechanism, Stack: st.Name, Component: c.Name, Input: e.Input, From: from + "/" + to, Output: e.Output, Status: WirePinned}
+				r := WireResult{Mechanism: e.Mechanism, Stack: st.Reference(), Component: c.Name, Input: e.Input, From: from + "/" + to, Output: e.Output, Status: WirePinned}
 				if e.Input != "" {
 					r.Value = valueOf(ui, e.Input)
-					pinned = append(pinned, fmt.Sprintf("%s.%s<-%s/%s.%s", c.Name, orDefault(r.Value, e.Input), from, to, e.Output))
+					in.pinned = append(in.pinned, fmt.Sprintf("%s.%s<-%s/%s.%s", c.Name, orDefault(r.Value, e.Input), from, to, e.Output))
 				}
-				out.Edges = append(out.Edges, r)
+				in.edges = append(in.edges, r)
 			}
-			if len(inputs) > 0 {
-				tc["inputs"] = inputs
-			}
-			tcomps[c.Name] = tc
-			if len(values) > 0 {
-				literals[c.Name] = map[string]any{"inputs": values}
-			}
-			if len(keep) > 0 {
-				after[c.Name] = map[string]any{"inputs": keep}
-			}
+			in.inputs[c.Name] = inputs
+			in.components[c.Name] = tc
+			in.values[c.Name] = values
 		}
-		instance := func(comps map[string]any) map[string]any {
-			env := orDefault(st.Environment, orDefault(m.Environment, ImportedEnvironment))
-			md := map[string]any{"name": st.Name, "scope": opt.Team + "/" + env}
-			if len(pinned) > 0 {
-				sort.Strings(pinned)
-				md["annotations"] = map[string]any{"gtfo.hfl.dev/pinned-external": strings.Join(pinned, ",")}
-			}
-			spec := map[string]any{"stackTemplate": map[string]any{"name": st.Name, "version": opt.Version}, "adopt": true, "cloudResources": "keep"}
-			if len(comps) > 0 {
-				spec["components"] = comps
-			}
-			return map[string]any{"apiVersion": bundtAPI, "kind": "StackInstance", "metadata": md, "spec": spec}
-		}
-		out.Import[st.Name] = []map[string]any{
-			{"apiVersion": bundtAPI, "kind": "StackTemplate", "metadata": map[string]any{"name": st.Name}, "spec": map[string]any{"version": opt.Version, "components": tcomps}},
-			instance(literals),
-		}
-		if wiredAny {
-			out.Plan[st.Name] = []map[string]any{instance(after)}
-		}
+		templates[st.Name] = append(templates[st.Name], in)
+	}
+	for _, name := range sortedKeys(templates) {
+		out.addTemplate(name, templates[name], opt, m.Environment)
 	}
 	return out
+}
+
+// addTemplate emits one template for all its proven instances. A reference
+// can live in that template only when every instance proves it.
+func (w *Wiring) addTemplate(name string, instances []*instanceWiring, opt WiringOptions, fallbackEnv string) {
+	first := instances[0]
+	for _, in := range instances[1:] {
+		if !reflect.DeepEqual(first.components, in.components) {
+			w.Blocked = append(w.Blocked, fmt.Sprintf("template %s: instance %s has different Packages or dependencies; give it its own template", name, in.stack.Reference()))
+			return
+		}
+	}
+	hasWiring := false
+	for component, inputs := range first.inputs {
+		for input, expression := range inputs {
+			for _, in := range instances[1:] {
+				if in.inputs[component][input] != expression {
+					delete(inputs, input)
+					break
+				}
+			}
+		}
+		if len(inputs) > 0 {
+			first.components[component].(map[string]any)["inputs"] = inputs
+			hasWiring = true
+		}
+	}
+	w.Import[name] = []map[string]any{{
+		"apiVersion": bundtAPI, "kind": "StackTemplate", "metadata": map[string]any{"name": name},
+		"spec": map[string]any{"version": opt.Version, "components": first.components},
+	}}
+	for _, in := range instances {
+		literals, after := map[string]any{}, map[string]any{}
+		for component, values := range in.values {
+			if len(values) > 0 {
+				literals[component] = map[string]any{"inputs": values}
+				keep := copyMap(values)
+				for input := range first.inputs[component] {
+					delete(keep, input)
+				}
+				if len(keep) > 0 {
+					after[component] = map[string]any{"inputs": keep}
+				}
+			}
+		}
+		for _, e := range in.edges {
+			if e.Status == WireCaptured && first.inputs[e.Component][e.Value] == nil {
+				e.Status, e.Reason = WireLiteral, "the reference is not proven in every StackInstance of the template"
+			}
+			w.Edges = append(w.Edges, e)
+		}
+		w.Import[name] = append(w.Import[name], in.document(literals, opt, fallbackEnv))
+		if hasWiring {
+			w.Plan[name] = append(w.Plan[name], in.document(after, opt, fallbackEnv))
+		}
+	}
+}
+
+func (in *instanceWiring) document(comps map[string]any, opt WiringOptions, fallbackEnv string) map[string]any {
+	st := in.stack
+	env := orDefault(st.Environment, orDefault(fallbackEnv, ImportedEnvironment))
+	md := map[string]any{"name": st.instanceName(), "scope": opt.Team + "/" + env}
+	if len(st.Labels) > 0 {
+		md["labels"] = st.Labels
+	}
+	if len(in.pinned) > 0 {
+		sort.Strings(in.pinned)
+		md["annotations"] = map[string]any{"gtfo.hfl.dev/pinned-external": strings.Join(in.pinned, ",")}
+	}
+	spec := map[string]any{"stackTemplate": map[string]any{"name": st.Name, "version": opt.Version}, "adopt": true, "cloudResources": "keep"}
+	if len(comps) > 0 {
+		spec["components"] = comps
+	}
+	return map[string]any{"apiVersion": bundtAPI, "kind": "StackInstance", "metadata": md, "spec": spec}
 }
 
 // unitValues are the literal values that render the unit's state: those

@@ -35,7 +35,7 @@ func (m *StructureMap) component(ref string) (*MapStack, *MapComponent, error) {
 		var found *MapComponent
 		n := 0
 		for _, s := range m.Stacks {
-			if stack != "" && s.Name != stack && !slices.Contains(s.Formerly, stack) {
+			if stack != "" && s.Name != stack && s.Reference() != stack && !slices.Contains(s.Formerly, stack) {
 				continue
 			}
 			for _, c := range s.Components {
@@ -46,7 +46,7 @@ func (m *StructureMap) component(ref string) (*MapStack, *MapComponent, error) {
 			}
 		}
 		if n > 1 {
-			return nil, nil, fmt.Errorf("%d Components are named %s: write it as stack/component", n, ref)
+			return nil, nil, fmt.Errorf("%d Components are named %s: use stack/component or instance@environment/component", n, ref)
 		}
 		if n == 1 {
 			return st, found, nil
@@ -57,6 +57,11 @@ func (m *StructureMap) component(ref string) (*MapStack, *MapComponent, error) {
 
 // stack finds one stack by name, now or formerly, preferring environment.
 func (m *StructureMap) stack(name, environment string) (*MapStack, error) {
+	for _, s := range m.Stacks {
+		if s.Instance != "" && s.Reference() == name {
+			return s, nil
+		}
+	}
 	for _, former := range []bool{false, true} {
 		var found []*MapStack
 		for _, s := range m.Stacks {
@@ -64,13 +69,17 @@ func (m *StructureMap) stack(name, environment string) (*MapStack, error) {
 				found = append(found, s)
 			}
 		}
+		var local []*MapStack
 		for _, s := range found {
 			if s.Environment == environment {
-				return s, nil
+				local = append(local, s)
 			}
 		}
+		if len(local) == 1 {
+			return local[0], nil
+		}
 		if len(found) > 1 {
-			return nil, fmt.Errorf("stack %s is in %d environments", name, len(found))
+			return nil, fmt.Errorf("stack %s has %d instances: use instance@environment", name, len(found))
 		}
 		if len(found) == 1 {
 			return found[0], nil
@@ -350,7 +359,7 @@ func (m *StructureMap) rename(o *RenameOverride, fail failf) {
 				stack, name = "", o.Component
 			}
 			for _, s := range m.Stacks {
-				if stack != "" && s.Name != stack && !slices.Contains(s.Formerly, stack) {
+				if stack != "" && s.Name != stack && s.Reference() != stack && !slices.Contains(s.Formerly, stack) {
 					continue
 				}
 				for _, owner := range s.Components {

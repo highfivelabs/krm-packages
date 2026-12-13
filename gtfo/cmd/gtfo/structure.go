@@ -148,11 +148,16 @@ func runStructure(args []string, stdout io.Writer) (err error) {
 			left++
 		}
 	}
+	templates := map[string]bool{}
+	for _, s := range m.Stacks {
+		templates[s.Name] = true
+	}
 	delta := changes(prev, m)
 	if output.structured() {
 		fields := identityFields(m.Team, m.Environment, m.TeamStandIn, m.EnvironmentStandIn)
 		fields["path"], fields["dry_run"] = out, output.dryRun
 		fields["components"], fields["packages"], fields["stacks"], fields["pinned_external"] = c, p, len(m.Stacks), x
+		fields["stack_templates"], fields["stack_instances"] = len(templates), len(m.Stacks)
 		fields["changes"], fields["findings"], fields["unaccepted_findings"] = delta, m.Findings, left
 		fields["next_step"] = "Run gtfo units --map " + out + " with the units' states."
 		if left > 0 {
@@ -166,7 +171,7 @@ func runStructure(args []string, stdout io.Writer) (err error) {
 		if output.dryRun {
 			prefix = "Would write "
 		}
-		fmt.Fprintf(stdout, "%s%s: %d Components, %d Packages, %d stacks, %d pinned-external edges, %d findings, %d accepted\n", prefix, out, c, p, len(m.Stacks), x, left, len(m.Findings)-left)
+		fmt.Fprintf(stdout, "%s%s: %d Components, %d Packages, %d StackTemplates, %d StackInstances, %d pinned-external edges, %d findings, %d accepted\n", prefix, out, c, p, len(templates), len(m.Stacks), x, left, len(m.Findings)-left)
 		printIdentity(stdout, m.Team, m.Environment, m.TeamStandIn, m.EnvironmentStandIn)
 		for _, line := range delta {
 			fmt.Fprintln(stdout, "  "+line)
@@ -193,10 +198,10 @@ func changes(prev, m *gtfo.StructureMap) []string {
 	var out []string
 	for _, s := range m.Stacks {
 		for _, c := range s.Components {
-			at := s.Name + "/" + c.Name
+			at := s.Reference() + "/" + c.Name
 			if prev != nil && len(c.Units) > 0 {
 				if ps, pc := prev.Component(c.Units[0]); pc != nil {
-					was := ps.Name + "/" + pc.Name
+					was := ps.Reference() + "/" + pc.Name
 					switch {
 					case c.ID != pc.ID && pc.ID != "":
 						out = append(out, fmt.Sprintf("split %s out of %s", at, was))

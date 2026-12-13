@@ -1,0 +1,42 @@
+edges: null
+estate: mixed
+findings:
+- 'example-project/us-central1/personal: network foundation and application resources
+  appear in this directory: kept one StackInstance; review lifecycle tiers before
+  splitting'
+- 'example-project/us-central1/rnd-1: network foundation and application resources
+  appear in this directory: kept one StackInstance; review lifecycle tiers before
+  splitting'
+stacks:
+- id: template:example-project-us-central1-personal
+  instances:
+  - components:
+    - flags:
+      - mixed-tiers
+      id: component:example-project-us-central1-personal@imported/personal
+      name: personal
+      package: example-project-us-central1-personal
+      stack: example-project-us-central1-personal
+      status: import-only
+      units:
+      - example-project/us-central1/personal
+    environment: imported
+    id: instance:example-project-us-central1-personal/imported
+    name: example-project-us-central1-personal
+  name: example-project-us-central1-personal
+- id: template:example-project-us-central1-rnd-1
+  instances:
+  - components:
+    - flags:
+      - mixed-tiers
+      id: component:example-project-us-central1-rnd-1@imported/rnd-1
+      name: rnd-1
+      package: example-project-us-central1-rnd-1
+      stack: example-project-us-central1-rnd-1
+      status: import-only
+      units:
+      - example-project/us-central1/rnd-1
+    environment: imported
+    id: instance:example-project-us-central1-rnd-1/imported
+    name: example-project-us-central1-rnd-1
+  name: example-project-us-central1-rnd-1

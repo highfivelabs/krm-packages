@@ -137,8 +137,8 @@ func TestStructureGeneratedStackFolder(t *testing.T) {
 	for unit, want := range map[string][2]string{
 		"prod/svc/.terragrunt-stack/db":             {"prod-svc", "db"},
 		"prod/svc/.terragrunt-stack/roles/task":     {"prod-svc", "roles-task"},
-		"qa/.terragrunt-stack/db":                   {"qa", "db"},
-		"stage/app/.terragrunt-stack/data/database": {"stage-app", "data-database"},
+		"qa/.terragrunt-stack/db":                   {"db", "db"},
+		"stage/app/.terragrunt-stack/data/database": {"db", "db"},
 	} {
 		if got := [2]string{s[unit].Name, c[unit].Name}; got != want {
 			t.Errorf("%s: stack and Component %q, want %q", unit, got, want)
