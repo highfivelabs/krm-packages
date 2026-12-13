@@ -5,6 +5,7 @@ package gtfo
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -156,7 +157,7 @@ func TestStructureComponentNamesAreUnique(t *testing.T) {
 	root := t.TempDir()
 	writeTG(t, root, "dev/gcp/terragrunt.stack.hcl", "")
 	for _, u := range []string{"net/a", "net-a", "net_a"} {
-		writeTG(t, root, "dev/gcp/"+u+"/terragrunt.hcl", "terraform { source = \"tfr:///org/net/google?version=1\" }\ninputs = {}\n")
+		writeTG(t, root, "dev/gcp/.terragrunt-stack/"+u+"/terragrunt.hcl", "terraform { source = \"tfr:///org/net/google?version=1\" }\ninputs = {}\n")
 	}
 	units, err := ReadEstate(root, TerragruntOptions{})
 	if err != nil {
@@ -223,16 +224,29 @@ func shapedEstate(t *testing.T, nUnits, nPkgs, nStacks, nExternal int) string {
 	for i := 0; i < 7 && i < nStacks; i++ {
 		writeTG(t, root, stack(i)+"/terragrunt.stack.hcl", "")
 	}
+	unitPath := func(n int) string {
+		s := n % nStacks
+		dir := stack(s)
+		if s < 7 {
+			dir += "/.terragrunt-stack"
+		}
+		return filepath.Join(root, dir, fmt.Sprintf("u%d", n))
+	}
 	ext := 0
 	for n := 0; n < nUnits; n++ {
 		s := n % nStacks
+		dir := unitPath(n)
 		body := fmt.Sprintf("terraform { source = \"tfr:///org/m%d/google?version=1\" }\n", n%nPkgs)
 		// Units after the first round read a unit of the stack before theirs.
 		if s > 0 && n >= nStacks && ext < nExternal {
 			ext++
-			body += fmt.Sprintf("dependency \"up\" { config_path = \"../../../env%d/cloud/u%d\" }\ninputs = { parent = dependency.up.outputs.id }\n", s-1, s-1)
+			dep, err := filepath.Rel(dir, unitPath(s-1))
+			if err != nil {
+				t.Fatal(err)
+			}
+			body += fmt.Sprintf("dependency \"up\" { config_path = %q }\ninputs = { parent = dependency.up.outputs.id }\n", filepath.ToSlash(dep))
 		}
-		writeTG(t, root, fmt.Sprintf("%s/u%d/terragrunt.hcl", stack(s), n), body)
+		writeTG(t, root, relTo(root, filepath.Join(dir, "terragrunt.hcl")), body)
 	}
 	if ext != nExternal {
 		t.Fatalf("made %d external edges, want %d", ext, nExternal)

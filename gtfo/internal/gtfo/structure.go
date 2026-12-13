@@ -19,9 +19,9 @@ import (
 
 // The structure map (import/map.yaml): how a Terragrunt estate becomes
 // Bundt documents. The default is one Component per Terragrunt unit, its
-// module as one Package, and the wiring layer (a terragrunt.stack.hcl, or
-// for plain roots the directory two levels down) as one StackTemplate with
-// one StackInstance, for the environment its path names. Never a Component
+// module as one Package, one StackInstance per authored stack or inferred
+// directory, and a shared StackTemplate when Packages and wiring repeat.
+// Never a Component
 // or a Package per resource. The default is written out in full, so an
 // override is a visible difference, and every later step reads this file
 // (BND-469, negotiation points 1, 3, 8 and 9).
@@ -53,15 +53,18 @@ type StructureMap struct {
 	base        string // the absolute Base
 	stateReads  map[string][]remoteRead
 	stateOwners map[string]string
+	unitKinds   map[string][]string
 }
 
-// MapStack is one StackTemplate and its StackInstance.
+// MapStack is a StackInstance and the name of its StackTemplate.
 type MapStack struct {
-	// Name is the StackTemplate's and the StackInstance's name.
-	Name        string `json:"name"`
-	Environment string `json:"environment"`
-	// Stack is the stack file, relative to the estate; empty for a plain
-	// root (units with no stack file above them).
+	// Name names the StackTemplate. Instance defaults to Name on older maps
+	// and on stacks with one instance.
+	Name        string            `json:"name"`
+	Instance    string            `json:"instance,omitempty"`
+	Environment string            `json:"environment"`
+	Labels      map[string]string `json:"labels,omitempty"`
+	// Stack is the stack file, relative to the estate, for generated units.
 	Stack string `json:"stack,omitempty"`
 	// Lone marks the stack of one unit imported on its own, which an import
 	// of its parent directory combines with its neighbors. It holds the name
@@ -71,6 +74,33 @@ type MapStack struct {
 	// Formerly are the names a rename override took away.
 	Formerly   []string        `json:"formerly,omitempty"`
 	Components []*MapComponent `json:"components"`
+}
+
+func (s *MapStack) instanceName() string {
+	return orDefault(s.Instance, s.Name)
+}
+
+// instanceScope identifies one StackInstance in its Environment.
+func (s *MapStack) instanceScope() string {
+	return s.instanceName() + "@" + s.Environment
+}
+
+// instanceKey keeps the IDs used by older maps and distinguishes instances
+// of the same template even when they share an Environment.
+func (s *MapStack) instanceKey() string {
+	key := s.Name + "@" + s.Environment
+	if s.Instance != "" {
+		key += ":" + s.Instance
+	}
+	return key
+}
+
+// Reference is used to address a stack in an override or a report.
+func (s *MapStack) Reference() string {
+	if s.Instance == "" {
+		return s.Name
+	}
+	return s.instanceScope()
 }
 
 // MapComponent is one Terragrunt unit (or several, merged).
@@ -231,14 +261,6 @@ func unused(taken map[string]bool, name string) string {
 	}
 	taken[n] = true
 	return n
-}
-
-func path_dir(p string) string {
-	i := strings.LastIndex(p, "/")
-	if i < 0 {
-		return ""
-	}
-	return p[:i]
 }
 
 func relTo(root, dir string) string {

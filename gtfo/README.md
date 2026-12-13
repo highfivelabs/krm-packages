@@ -511,12 +511,11 @@ The ledger is rebuilt from the states each time.
 
 ### Wiring and literals
 
-`gtfo units` also writes `bundt/<stack>.yaml`: a StackTemplate per stack,
-whose component inputs read the outputs of the Components they depend on,
-and a StackInstance that lays each state's literal values over them, so the
-first plan renders every Component. `bundt/wiring/<stack>.yaml` is that
-StackInstance without the literals on the wired inputs: plan it after the
-adoption. An input is wired only when it is exactly one dependency output,
+`gtfo units` writes `bundt/<template>.yaml` with one StackTemplate and
+its StackInstances. Each StackInstance lays its states' literal values
+over the template inputs so the first plan renders every Component.
+`bundt/wiring/<template>.yaml` contains the StackInstances without the
+literals on the inputs wired in every instance. Plan those after adoption. An input is wired only when it is exactly one dependency output,
 the producer's Package declares it, and the producer's state shows the value
 the consumer's state holds. Terraform expressions such as a module argument
 that reads remote state stay literal until there is a proven binding to a
@@ -534,9 +533,25 @@ running Terragrunt, Terraform or OpenTofu.
 - One Component per unit, with the state of that root.
 - One Package per module source (never per resource, never per version; the
   module's version is provenance in `source`).
-- One StackTemplate and StackInstance per stack: the nearest
-  `terragrunt.stack.hcl`, or for plain roots the first two path segments
-  below the directory imported.
+- One StackInstance per directory that repeats a shape. Sibling
+  directories with the same Packages and the same internal dependency
+  edges share one StackTemplate. Environment directories such as `qa`,
+  `stage` and `prod` can match across accounts and regions. The directory
+  names its instance and, if it names an environment, its Environment.
+  Ancestor directories supply instance labels such as `account` and
+  `region`. Package versions and literal inputs can vary across instances.
+  Matching directories with different explicit Teams stay separate and get
+  an advisory finding.
+- A directory with one extra unit gets its own StackInstance and an
+  advisory finding naming the suggested template. Where no shape repeats, live units in
+  the same containing directory form one singleton StackInstance. A
+  root with signs of mixed network and application tiers stays together
+  and gets an advisory finding. A `modules/` directory supplies Packages through
+  units that use its modules.
+- A single root imported on its own keeps its own stack. The nearest
+  `terragrunt.stack.hcl` keeps the units under its `.terragrunt-stack/`
+  directory in one stack, including when the file is at the selected tree's
+  root. Existing maps keep their grouping and edits when rerun.
 - Terragrunt `dependency` and `dependencies` blocks become wires or order-only
   edges. A `terraform_remote_state` data source becomes a wire when its backend
   location uniquely matches an imported root in the same stack. The producer
@@ -555,18 +570,22 @@ running Terragrunt, Terraform or OpenTofu.
   (`net-a`, `net-a-2`). A merge keeps each merged Component's Package and
   Source under `merged`.
 
-**Team and Environment** are chosen when the import starts and recorded in
-the map for later steps. The Team comes from a `teams/<name>` or
-`team-<name>` directory, or a Git repository name such as `payments-infra`
-or `terraform-payments`. Otherwise the Team is `default`.
+**Team and default Environment** are chosen when the import starts and
+recorded in the map for later steps. A directory's `OWNERS` file can name
+a `team`, and `CODEOWNERS` can name an explicit GitHub team covering the
+unit directory. gtfo uses file ownership when it names the same Team for
+every selected unit. Otherwise it checks a `teams/<name>` or `team-<name>`
+directory, then a repository name such as `payments-infra`, then uses
+`default`.
 
-The Environment comes from the units when they agree. Terragrunt checks
+The default Environment comes from the units when they agree. Terragrunt checks
 `values.environment` or `values.env` first, then an `environment`, `env`,
 `environment_name` or `env_name` input, then a local of that name. Otherwise
 gtfo uses the last segment of the import directory or common unit path that
 names an environment, such as `dev`, `qa`, `staging`, `prod` or `sandbox`.
-If none does, it uses `imported`. The namespace is `<team>-<env>`.
-The summary identifies stand-ins. Before the first apply, set the intended
+If none does, it uses `imported`. Each inferred instance can record its
+own Environment. Its namespace is `<team>-<env>`. The summary identifies
+stand-ins for the import's defaults. Before the first apply, set the intended
 `team` and `environment` in the map and update the environment on any
 already-created stack that should move. Moving the namespace after the
 first apply re-adopts every object.
@@ -617,7 +636,8 @@ finding is left unaccepted.
 
 `structure`, `structure diagram`, `units` and `terragrunt` take
 `-o text|json|yaml` (also `--output`). `--json` is shorthand for `-o json`.
-Structured results include `format_version`. Use `--dry-run` to preview the
+Structured results include `format_version`. The structure summary reports
+`stack_templates` and `stack_instances`. Use `--dry-run` to preview the
 destination writes.
 
 ### Overrides
@@ -635,7 +655,9 @@ overrides:
 - accept: {unit: dev/dns}                   # optionally component: web
 ```
 
-A Component is named `component` or `stack/component`. Overrides are applied
+A Component is named `component` or `stack/component`. When a template
+has several instances, address one with `instance@environment/component`
+and use `instance@environment` as a move target. Overrides are applied
 in order on every run and settle: one already done changes nothing. Removing
 one does not undo it, and the next run says so. An override that names
 nothing is a finding.
@@ -655,7 +677,7 @@ gtfo structure diagram --map import/map.yaml [--estate DIR] [--states DIR]
 ```
 
 writes `import/map.excalidraw` and `import/map.svg`, offline: each
-StackTemplate, its StackInstance per environment, its Components (Package,
+StackTemplate, its StackInstances and their Environment and labels, its Components (Package,
 and `import-only` or `qualified`) and their Terraform resources. Arrows point
 from the producer to the consumer: solid for a wired output, dashed for order
 only, thick orange for an edge that leaves its StackInstance

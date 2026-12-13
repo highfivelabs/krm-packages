@@ -1,0 +1,96 @@
+edges:
+- from: component:asg-alb-service-mysql@prod:prod/mysql
+  id: edge:asg-alb-service-mysql@prod:prod/mysql>asg-alb-service-mysql@prod:prod/webserver-cluster:wired
+  kind: wired
+  mechanisms:
+  - dependency
+  name: e-d4f1
+  to: component:asg-alb-service-mysql@prod:prod/webserver-cluster
+  wires:
+  - endpoint -> db_endpoint
+- from: component:asg-alb-service-mysql@qa:qa/mysql
+  id: edge:asg-alb-service-mysql@qa:qa/mysql>asg-alb-service-mysql@qa:qa/webserver-cluster:wired
+  kind: wired
+  mechanisms:
+  - dependency
+  name: e-fac8
+  to: component:asg-alb-service-mysql@qa:qa/webserver-cluster
+  wires:
+  - endpoint -> db_endpoint
+- from: component:asg-alb-service-mysql@stage:stage/mysql
+  id: edge:asg-alb-service-mysql@stage:stage/mysql>asg-alb-service-mysql@stage:stage/webserver-cluster:wired
+  kind: wired
+  mechanisms:
+  - dependency
+  name: e-5283
+  to: component:asg-alb-service-mysql@stage:stage/webserver-cluster
+  wires:
+  - endpoint -> db_endpoint
+estate: gruntwork
+stacks:
+- id: template:asg-alb-service-mysql
+  instances:
+  - components:
+    - id: component:asg-alb-service-mysql@prod:prod/mysql
+      name: mysql
+      package: terragrunt-infrastructure-modules-example-modules-mysql
+      stack: asg-alb-service-mysql
+      status: import-only
+      units:
+      - prod/us-east-1/prod/mysql
+    - id: component:asg-alb-service-mysql@prod:prod/webserver-cluster
+      name: webserver-cluster
+      package: terragrunt-infrastructure-modules-example-modules-asg-al-df2a91
+      stack: asg-alb-service-mysql
+      status: import-only
+      units:
+      - prod/us-east-1/prod/webserver-cluster
+    environment: prod
+    id: instance:asg-alb-service-mysql/prod/prod
+    labels:
+      account: prod
+      region: us-east-1
+    name: prod
+  - components:
+    - id: component:asg-alb-service-mysql@qa:qa/mysql
+      name: mysql
+      package: terragrunt-infrastructure-modules-example-modules-mysql
+      stack: asg-alb-service-mysql
+      status: import-only
+      units:
+      - non-prod/us-east-1/qa/mysql
+    - id: component:asg-alb-service-mysql@qa:qa/webserver-cluster
+      name: webserver-cluster
+      package: terragrunt-infrastructure-modules-example-modules-asg-al-df2a91
+      stack: asg-alb-service-mysql
+      status: import-only
+      units:
+      - non-prod/us-east-1/qa/webserver-cluster
+    environment: qa
+    id: instance:asg-alb-service-mysql/qa/qa
+    labels:
+      account: non-prod
+      region: us-east-1
+    name: qa
+  - components:
+    - id: component:asg-alb-service-mysql@stage:stage/mysql
+      name: mysql
+      package: terragrunt-infrastructure-modules-example-modules-mysql
+      stack: asg-alb-service-mysql
+      status: import-only
+      units:
+      - non-prod/us-east-1/stage/mysql
+    - id: component:asg-alb-service-mysql@stage:stage/webserver-cluster
+      name: webserver-cluster
+      package: terragrunt-infrastructure-modules-example-modules-asg-al-df2a91
+      stack: asg-alb-service-mysql
+      status: import-only
+      units:
+      - non-prod/us-east-1/stage/webserver-cluster
+    environment: stage
+    id: instance:asg-alb-service-mysql/stage/stage
+    labels:
+      account: non-prod
+      region: us-east-1
+    name: stage
+  name: asg-alb-service-mysql

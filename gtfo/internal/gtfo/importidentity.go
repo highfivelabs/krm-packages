@@ -4,6 +4,7 @@
 package gtfo
 
 import (
+	"path"
 	"path/filepath"
 	"strings"
 )
@@ -25,6 +26,17 @@ func (m ImportIdentity) Namespace() string {
 
 // Resolve fills the Team and Environment from the first import.
 func (m *ImportIdentity) Resolve(dir, repo string, units []*TGUnit) {
+	m.resolve(dir, dir, repo, units)
+}
+
+func (m *ImportIdentity) resolve(dir, base, repo string, units []*TGUnit) {
+	root := base
+	if filepath.IsAbs(repo) {
+		root = repo
+	}
+	scopePath := func(p string) string {
+		return path.Join(filepath.Base(root), relTo(root, p))
+	}
 	var scope []*TGUnit
 	for _, u := range units {
 		rel := relTo(dir, u.Dir)
@@ -33,11 +45,14 @@ func (m *ImportIdentity) Resolve(dir, repo string, units []*TGUnit) {
 		}
 		// Include the base directory itself in the environment evidence.
 		copy := *u
-		copy.Rel = filepath.ToSlash(u.Dir)
+		copy.Rel = scopePath(u.Dir)
 		scope = append(scope, &copy)
 	}
 	if m.Team == "" {
-		m.Team = importTeam(dir, repo, scope)
+		m.Team = ownersTeam(root, scope)
+		if m.Team == "" {
+			m.Team = importTeam(scopePath(dir), repo, scope)
+		}
 		m.TeamStandIn = m.Team == ""
 		if m.TeamStandIn {
 			m.Team = DefaultTeam
@@ -47,7 +62,7 @@ func (m *ImportIdentity) Resolve(dir, repo string, units []*TGUnit) {
 		m.TeamStandIn = false
 	}
 	if m.Environment == "" {
-		m.Environment = envOf(filepath.ToSlash(dir), scope)
+		m.Environment = envOf(scopePath(dir), scope)
 		m.EnvironmentStandIn = m.Environment == ImportedEnvironment
 		for _, u := range scope {
 			if u.Env != "" && sanitize(u.Env) == m.Environment {

@@ -129,14 +129,14 @@ func TestStructureIsDeterministicAndReadsBack(t *testing.T) {
 func miniEstate(t *testing.T) (string, []*TGUnit) {
 	root := t.TempDir()
 	writeTG(t, root, "dev/gcp/terragrunt.stack.hcl", "")
-	writeTG(t, root, "dev/gcp/projects/p/terragrunt.hcl", "terraform { source = \"git::https://example.com/org/mods.git//project?ref=v1\" }\ninputs = { name = \"p\" }\n")
-	writeTG(t, root, "dev/gcp/networks/n/terragrunt.hcl", `
+	writeTG(t, root, "dev/gcp/.terragrunt-stack/projects/p/terragrunt.hcl", "terraform { source = \"git::https://example.com/org/mods.git//project?ref=v1\" }\ninputs = { name = \"p\" }\n")
+	writeTG(t, root, "dev/gcp/.terragrunt-stack/networks/n/terragrunt.hcl", `
 terraform { source = "tfr:///org/net/google?version=1.2.3" }
 dependency "project" { config_path = "../../projects/p" }
-dependency "folder" { config_path = "../../../../global/gcp/folders" }
+dependency "folder" { config_path = "../../../../../global/gcp/folders" }
 inputs = { project_id = dependency.project.outputs.project_id, parent = dependency.folder.outputs.id }
 `)
-	writeTG(t, root, "dev/gcp/networks/m/terragrunt.hcl", `
+	writeTG(t, root, "dev/gcp/.terragrunt-stack/networks/m/terragrunt.hcl", `
 terraform { source = "tfr:///org/net/google?version=9.9.9" }
 dependencies { paths = ["../n"] }
 inputs = { name = "m" }
@@ -204,11 +204,11 @@ func TestStructureOverrides(t *testing.T) {
 		{Merge: &MergeOverride{Into: "networks-n", Components: []string{"nope"}}},
 	}
 	m.Apply()
-	_, n := m.Component("dev/gcp/networks/m")
+	_, n := m.Component("dev/gcp/.terragrunt-stack/networks/m")
 	if n == nil || n.Name != "networks-n" || len(n.Units) != 2 {
 		t.Fatalf("merge: %+v", n)
 	}
-	if _, pc := m.Component("dev/gcp/projects/p"); pc.Package != "project-v2" {
+	if _, pc := m.Component("dev/gcp/.terragrunt-stack/projects/p"); pc.Package != "project-v2" {
 		t.Errorf("package override: %q", pc.Package)
 	}
 	if len(n.DependsOn) != 1 || n.DependsOn[0] != "projects-p" {
@@ -249,7 +249,7 @@ func TestStructurePackageOverrideKeepsVersion(t *testing.T) {
 	p.Use.Version = "1.4.0"
 	m.Overrides = []MapOverride{{Package: p}}
 	m.Apply()
-	_, c := m.Component("dev/gcp/projects/p")
+	_, c := m.Component("dev/gcp/.terragrunt-stack/projects/p")
 	if c.Package != "project-v2" || c.PackageVersion != "1.4.0" {
 		t.Errorf("package %q version %q, want project-v2 1.4.0", c.Package, c.PackageVersion)
 	}
@@ -258,7 +258,7 @@ func TestStructurePackageOverrideKeepsVersion(t *testing.T) {
 	if err := yaml.UnmarshalStrict(b, &back); err != nil {
 		t.Fatal(err)
 	}
-	if _, c := back.Component("dev/gcp/projects/p"); c.PackageVersion != "1.4.0" {
+	if _, c := back.Component("dev/gcp/.terragrunt-stack/projects/p"); c.PackageVersion != "1.4.0" {
 		t.Errorf("the version did not survive the round trip: %q", c.PackageVersion)
 	}
 }

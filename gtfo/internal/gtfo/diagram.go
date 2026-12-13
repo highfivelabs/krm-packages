@@ -36,11 +36,12 @@ type DiagramStack struct {
 	Instances []*DiagramInstance `json:"instances"`
 }
 
-// DiagramInstance is a StackInstance, one per environment.
+// DiagramInstance is a StackInstance in an environment.
 type DiagramInstance struct {
 	ID          string              `json:"id"`
 	Name        string              `json:"name"`
 	Environment string              `json:"environment"`
+	Labels      map[string]string   `json:"labels,omitempty"`
 	Components  []*DiagramComponent `json:"components"`
 }
 
@@ -134,7 +135,7 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 		if stacks[i].Name != stacks[j].Name {
 			return stacks[i].Name < stacks[j].Name
 		}
-		return stacks[i].Environment < stacks[j].Environment
+		return stacks[i].instanceKey() < stacks[j].instanceKey()
 	})
 	byStack := map[string]*DiagramStack{}
 	comps := map[string]*DiagramComponent{} // by ID
@@ -146,33 +147,37 @@ func BuildDiagram(m *StructureMap, opt DiagramOptions) (*Diagram, error) {
 	// when its StackTemplate gains another StackInstance.
 	seenInstance := map[string]bool{}
 	for _, s := range stacks {
-		if seenInstance[s.Name+"@"+s.Environment] {
-			return nil, fmt.Errorf("the map has stack %s twice for environment %s", s.Name, s.Environment)
+		if seenInstance[s.instanceScope()] {
+			return nil, fmt.Errorf("the map has StackInstance %s twice for environment %s", s.instanceName(), s.Environment)
 		}
-		seenInstance[s.Name+"@"+s.Environment] = true
+		seenInstance[s.instanceScope()] = true
 		ds := byStack[s.Name]
 		if ds == nil {
 			ds = &DiagramStack{ID: "template:" + s.Name, Name: s.Name}
 			byStack[s.Name] = ds
 			d.Stacks = append(d.Stacks, ds)
 		}
-		in := &DiagramInstance{ID: "instance:" + s.Name + "/" + s.Environment, Name: s.Name, Environment: s.Environment}
+		id := "instance:" + s.Name + "/" + s.Environment
+		if s.Instance != "" {
+			id += "/" + s.Instance
+		}
+		in := &DiagramInstance{ID: id, Name: s.instanceName(), Environment: s.Environment, Labels: s.Labels}
 		ds.Instances = append(ds.Instances, in)
 		mc := append([]*MapComponent(nil), s.Components...)
 		sort.SliceStable(mc, func(i, j int) bool { return mc[i].Name < mc[j].Name })
 		for _, c := range mc {
 			id := "component:" + c.ID
 			if c.ID == "" {
-				id = "component:" + s.Name + "@" + s.Environment + "/" + c.Name
+				id = "component:" + s.instanceKey() + "/" + c.Name
 			}
-			if named[s.Name+"@"+s.Environment+"/"+c.Name] != "" {
+			if named[s.instanceKey()+"/"+c.Name] != "" {
 				return nil, fmt.Errorf("the map has two Components %s/%s", s.Name, c.Name)
 			}
 			if comps[id] != nil {
 				return nil, fmt.Errorf("the map has the ID %s twice", c.ID)
 			}
-			named[s.Name+"@"+s.Environment+"/"+c.Name] = id
-			instanceOf[id] = s.Name + "@" + s.Environment + "/"
+			named[s.instanceKey()+"/"+c.Name] = id
+			instanceOf[id] = s.instanceKey() + "/"
 			dc := &DiagramComponent{ID: id, Name: c.Name, Stack: s.Name, Units: append([]string(nil), c.Units...),
 				Package: c.Package, PackageVersion: c.PackageVersion, Status: StatusImportOnly}
 			sort.Strings(dc.Units)
@@ -397,6 +402,8 @@ func addResources(d *Diagram, comps map[string]*DiagramComponent, unitComp map[s
 		for _, in := range allInstances(d) {
 			for _, c := range in.Components {
 				named[c.Stack+"/"+c.Name] = append(named[c.Stack+"/"+c.Name], c)
+				ref := in.Name + "@" + in.Environment + "/" + c.Name
+				named[ref] = append(named[ref], c)
 			}
 		}
 		lost := map[string][]string{} // state -> addresses

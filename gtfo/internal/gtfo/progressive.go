@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -75,6 +76,9 @@ func ReadImport(opt ImportOptions, tg TerragruntOptions) ([]*TGUnit, error) {
 	base, err := filepath.Abs(opt.Base)
 	if err != nil {
 		return nil, err
+	}
+	if slices.Contains(strings.Split(relTo(orDefault(opt.Repository, base), opt.Dir), "/"), "modules") {
+		return nil, fmt.Errorf("%s is in a modules library: import a root that uses the module", opt.Dir)
 	}
 	have := map[string]bool{}
 	var rels []string
@@ -145,7 +149,7 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 		m.units[u.Rel] = u
 	}
 
-	m.ImportIdentity.Resolve(dir, opt.Repository, units)
+	m.ImportIdentity.resolve(dir, base, opt.Repository, units)
 	m.stateReads, m.stateOwners, err = m.readStateLinks(opt.SourceMap)
 	if err != nil {
 		return nil, err
@@ -156,7 +160,7 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 	for _, s := range m.Stacks {
 		for _, c := range s.Components {
 			if c.ID == "" {
-				c.ID = s.Name + "@" + s.Environment + "/" + c.Name
+				c.ID = s.instanceKey() + "/" + c.Name
 			}
 			if c.Derived == derivedOf(c) || c.Derived == "" && !legacy {
 				continue
@@ -181,9 +185,7 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 		}
 	}
 
-	if err := m.addUnits(units, dir, removed); err != nil {
-		return nil, err
-	}
+	m.addUnits(units, dir, opt.Repository, removed)
 	m.refreshSources()
 	m.applyOverrides()
 	m.derive()
@@ -207,7 +209,7 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 		if m.Stacks[i].Name != m.Stacks[j].Name {
 			return m.Stacks[i].Name < m.Stacks[j].Name
 		}
-		return m.Stacks[i].Environment < m.Stacks[j].Environment
+		return m.Stacks[i].instanceKey() < m.Stacks[j].instanceKey()
 	})
 	return m, nil
 }
@@ -216,12 +218,16 @@ func (m *StructureMap) find(source, typ, format string, args ...any) {
 	m.Findings = append(m.Findings, StructureFinding{Source: source, Type: typ, Reason: fmt.Sprintf(format, args...)})
 }
 
+func (m *StructureMap) advise(source, typ, format string, args ...any) {
+	m.Findings = append(m.Findings, StructureFinding{Source: source, Type: typ, Reason: fmt.Sprintf(format, args...), Accepted: true})
+}
+
 // checkShape reports what a hand edit can break.
 func (m *StructureMap) checkShape() {
 	units, stacks, ids := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, s := range m.Stacks {
-		if k := s.Name + "@" + s.Environment; stacks[k] {
-			m.find(s.Name, "map", "the map has stack %s twice for environment %s", s.Name, s.Environment)
+		if k := s.instanceScope(); stacks[k] {
+			m.find(s.Name, "map", "the map has StackInstance %s twice for environment %s", s.instanceName(), s.Environment)
 		} else {
 			stacks[k] = true
 		}
@@ -245,16 +251,18 @@ func (m *StructureMap) checkShape() {
 	}
 }
 
-// group is the stack the default structure of the directory imported gives
-// some of its units.
+// group is the default StackInstance for a set of units.
 type group struct {
 	name, dir, stackFile string
 	units                []*TGUnit
+	instance, env        string
+	labels               map[string]string
+	components           map[string]shapeComponent
 }
 
-// addUnits puts the units under dir that the map lacks into stacks, and
-// combines the lone stacks dir's structure groups.
-func (m *StructureMap) addUnits(units []*TGUnit, dir string, removed map[string]bool) error {
+// addUnits puts new units into stacks and combines lone stacks where the
+// selected estate groups them.
+func (m *StructureMap) addUnits(units []*TGUnit, dir, repository string, removed map[string]bool) {
 	var scope []*TGUnit
 	for _, u := range units {
 		if r := relTo(dir, u.Dir); r != ".." && !strings.HasPrefix(r, "../") && !removed[u.Rel] {
@@ -262,58 +270,50 @@ func (m *StructureMap) addUnits(units []*TGUnit, dir string, removed map[string]
 		}
 	}
 	sort.Slice(scope, func(i, j int) bool { return scope[i].Rel < scope[j].Rel })
-	stackPath, err := stackFiles(m.base, dir, scope)
-	if err != nil {
-		return err
-	}
-	lone := len(scope) == 1 && scope[0].Dir == dir
-	dirRel := relTo(m.base, dir)
-	groups := map[string]*group{}
+	stackFiles := map[string]bool{}
+	var plain []*TGUnit
+	authored := map[string]*group{}
 	for _, u := range scope {
+		file := stackAbove(m.base, u.Rel, stackFiles)
+		if file == "" {
+			plain = append(plain, u)
+			continue
+		}
+		if authored[file] == nil {
+			d := orDefault(logicalPath(path.Dir(file)), ".")
+			authored[file] = &group{dir: d, name: groupName(d), stackFile: file}
+		}
+		authored[file].units = append(authored[file].units, u)
+	}
+	for _, file := range sortedKeys(authored) {
+		m.addGroup(authored[file], false)
+	}
+	if len(scope) == 1 && len(plain) == 1 && plain[0].Dir == dir {
+		u := plain[0]
 		rel := logicalPath(u.Rel)
-		g := &group{}
-		if lone {
-			g.dir = rel
-		} else if d := stackAbove(rel, stackPath); d != "" {
-			g.dir, g.stackFile = d, stackPath[d]
-		} else {
-			// The first two levels below the directory imported.
-			below := logicalPath(relTo(dir, u.Dir))
-			parts := strings.Split(below, "/")
-			keep := min(len(parts)-1, 2)
-			g.dir = join(logicalPath(dirRel), strings.Join(parts[:max(keep, 0)], "/"))
+		name := pathName(rel)
+		if rel == "." {
+			name = pathName(filepath.Base(u.Dir))
 		}
-		g.name = pathName(g.dir)
-		if g.dir == "." {
-			g.name = "root"
-			if lone {
-				g.name = pathName(filepath.Base(u.Dir))
-			}
-		}
-		if was := groups[g.dir]; was != nil {
-			g = was
-		} else {
-			groups[g.dir] = g
-		}
-		g.units = append(g.units, u)
+		m.addGroup(&group{dir: rel, name: name, units: plain}, true)
+		return
 	}
-	for _, k := range sortedKeys(groups) {
-		m.addGroup(groups[k], lone)
+	labelBase := "."
+	if filepath.IsAbs(repository) {
+		if rel := relTo(repository, m.base); rel != ".." && !strings.HasPrefix(rel, "../") {
+			labelBase = logicalPath(rel)
+		}
 	}
-	return nil
+	for _, g := range m.shapeGroups(plain, logicalPath(relTo(m.base, dir)), labelBase, repository) {
+		m.addGroup(g, false)
+	}
 }
 
-func join(a, b string) string {
-	switch {
-	case a == "" || a == ".":
-		if b == "" {
-			return "."
-		}
-		return b
-	case b == "" || b == ".":
-		return a
+func groupName(dir string) string {
+	if dir == "." {
+		return "root"
 	}
-	return a + "/" + b
+	return pathName(dir)
 }
 
 // addGroup places one group's new units, and brings its lone stacks together.
@@ -337,8 +337,10 @@ func (m *StructureMap) addGroup(g *group, lone bool) {
 			inStack[s] = true
 			if s.Lone != "" {
 				alone = append(alone, s)
-			} else {
+			} else if s.Instance == "" || g.instance != "" {
 				grouped = append(grouped, s)
+			} else if len(g.units) > len(s.Components) {
+				m.advise(g.dir, "shape-change", "this directory no longer matches template %s: newly imported units stay separate; review the instance before changing the template", s.Name)
 			}
 		}
 	}
@@ -360,7 +362,7 @@ func (m *StructureMap) addGroup(g *group, lone bool) {
 		if target == nil && len(grouped) == 1 {
 			target = grouped[0]
 		}
-		together := len(existing)+len(fresh) > 1
+		together := g.instance != "" || len(existing)+len(fresh) > 1
 		var renamed []*MapStack
 		for _, s := range alone {
 			if loneName(s) == s.Name {
@@ -383,7 +385,7 @@ func (m *StructureMap) addGroup(g *group, lone bool) {
 			m.find(g.dir, "combine", "the stacks %s were each renamed, so they are not combined: move their Components into one with a move override", strings.Join(names, " and "))
 		}
 		if target == nil {
-			if len(fresh) == 0 && (!together || len(combine) < 2) {
+			if len(fresh) == 0 && (!together || g.instance == "" && len(combine) < 2) {
 				return
 			}
 			var keepEnvironment string
@@ -403,7 +405,7 @@ func (m *StructureMap) addGroup(g *group, lone bool) {
 			if len(combine) == 0 && len(fresh) == 0 {
 				return
 			}
-			target = m.newStack(g, orDefault(keepEnvironment, m.Environment))
+			target = m.newStack(g, orDefault(keepEnvironment, orDefault(g.env, m.Environment)))
 		}
 	}
 	for _, s := range combine {
@@ -416,6 +418,17 @@ func (m *StructureMap) addGroup(g *group, lone bool) {
 			continue
 		}
 		for _, c := range s.Components {
+			if len(c.Units) == 1 {
+				unit := c.Units[0]
+				slot := g.components[unit]
+				if slot.name != "" && c.Name == groupComponentName(logicalPath(unit), m.units[unit]) && c.Name != slot.name {
+					c.Formerly = appendUnique(c.Formerly, c.Name)
+					c.Name = slot.name
+				}
+				if slot.pkg != "" && c.Package == packageOf(c.Source, logicalPath(unit)) {
+					c.Package = slot.pkg
+				}
+			}
 			if was := c.Name; hasName(target, c.Name) {
 				c.Name = unused(namesOf(target), c.Name)
 				c.Formerly = append(c.Formerly, was)
@@ -427,17 +440,16 @@ func (m *StructureMap) addGroup(g *group, lone bool) {
 	}
 	ids := m.ids()
 	for _, u := range fresh {
-		name := strings.TrimPrefix(strings.TrimPrefix(logicalPath(u.Rel), g.dir), "/")
-		if lone || name == "" || name == "." {
-			name = filepath.Base(u.Dir)
-		}
-		name = unused(namesOf(target), pathName(name))
-		id := target.Name + "@" + target.Environment + "/" + name
+		name := unused(namesOf(target), orDefault(g.components[u.Rel].name, groupComponentName(g.dir, u)))
+		id := target.instanceKey() + "/" + name
 		for i := 2; ids[id]; i++ {
-			id = fmt.Sprintf("%s@%s/%s-%d", target.Name, target.Environment, name, i)
+			id = fmt.Sprintf("%s/%s-%d", target.instanceKey(), name, i)
 		}
 		ids[id] = true
-		target.Components = append(target.Components, &MapComponent{Name: name, ID: id, Units: []string{u.Rel}})
+		target.Components = append(target.Components, &MapComponent{
+			Name: name, ID: id, Units: []string{u.Rel},
+			Source: sourceOf(u, m.base), Package: g.components[u.Rel].pkg,
+		})
 	}
 }
 
@@ -446,12 +458,37 @@ func loneName(s *MapStack) string {
 	return name
 }
 
+func groupComponentName(dir string, u *TGUnit) string {
+	name := strings.TrimPrefix(logicalPath(u.Rel), dir+"/")
+	if dir == "." {
+		name = logicalPath(u.Rel)
+	}
+	if name == "." || logicalPath(u.Rel) == dir {
+		name = filepath.Base(u.Dir)
+	}
+	return pathName(name)
+}
+
 func (m *StructureMap) newStack(g *group, env string) *MapStack {
 	name := g.name
-	for i := 2; m.stackNamed(name) != nil; i++ {
-		name = fitName(g.name, fmt.Sprintf("-%d", i))
+	if g.instance == "" {
+		for i := 2; m.stackNamed(name) != nil; i++ {
+			name = fitName(g.name, fmt.Sprintf("-%d", i))
+		}
 	}
-	s := &MapStack{Name: name, Environment: env, Stack: g.stackFile}
+	instance := g.instance
+	if instance != "" {
+		taken := map[string]bool{}
+		for _, s := range m.Stacks {
+			if s.Environment == env {
+				taken[s.instanceName()] = true
+			}
+		}
+		if taken[instance] {
+			instance = unused(taken, pathName(g.dir))
+		}
+	}
+	s := &MapStack{Name: name, Instance: instance, Environment: env, Labels: g.labels, Stack: g.stackFile}
 	m.Stacks = append(m.Stacks, s)
 	return s
 }
@@ -509,49 +546,22 @@ func containsStack(l []*MapStack, s *MapStack) bool {
 	return false
 }
 
-// stackFiles are the terragrunt.stack.hcl files above the units, up to base,
-// and under dir, by the logical path of the directory each names.
-func stackFiles(base, dir string, units []*TGUnit) (map[string]string, error) {
-	out := map[string]string{}
-	add := func(p string) {
-		rel := relTo(base, filepath.Dir(p))
-		file := rel + "/terragrunt.stack.hcl"
-		d := logicalPath(rel)
-		if was := out[d]; d != "." && (was == "" || len(file) < len(was)) {
-			out[d] = file
+// stackAbove finds the nearest stack file whose generated directory contains
+// the unit. Use the physical path so a stack cannot claim a plain sibling.
+func stackAbove(base, rel string, stackFiles map[string]bool) string {
+	for d := path.Dir(rel); d != "."; d = path.Dir(d) {
+		if path.Base(d) != ".terragrunt-stack" {
+			continue
 		}
-	}
-	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
-		if err != nil {
-			return err
+		file := path.Join(path.Dir(d), "terragrunt.stack.hcl")
+		exists, checked := stackFiles[file]
+		if !checked {
+			info, err := os.Stat(filepath.Join(base, filepath.FromSlash(file)))
+			exists = err == nil && !info.IsDir()
+			stackFiles[file] = exists
 		}
-		if d.IsDir() && (d.Name() == ".terragrunt-cache" || d.Name() == ".terraform" || d.Name() == ".git") {
-			return filepath.SkipDir
-		}
-		if !d.IsDir() && d.Name() == "terragrunt.stack.hcl" {
-			add(p)
-		}
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	for _, u := range units {
-		for d := filepath.Dir(u.Dir); d != base && strings.HasPrefix(d, base); d = filepath.Dir(d) {
-			p := filepath.Join(d, "terragrunt.stack.hcl")
-			if _, err := os.Stat(p); err == nil {
-				add(p)
-			}
-		}
-	}
-	return out, nil
-}
-
-// stackAbove is the nearest directory above a unit that a stack file names.
-func stackAbove(rel string, stackFiles map[string]string) string {
-	for d := path_dir(rel); d != "." && d != ""; d = path_dir(d) {
-		if stackFiles[d] != "" {
-			return d
+		if exists {
+			return file
 		}
 	}
 	return ""
@@ -667,7 +677,7 @@ func (m *StructureMap) derive() {
 					case dst == nil || stackOf[dst] != s:
 						e := MapExternal{Input: input, Unit: to, Output: output, Order: order, Status: WirePinned}
 						if dst != nil {
-							e.Stack = stackOf[dst].Name
+							e.Stack = stackOf[dst].Reference()
 						}
 						ext[e] = mergeMechanism(ext[e], mechanism)
 					case order:
@@ -679,8 +689,7 @@ func (m *StructureMap) derive() {
 						deps[dst.Name] = true
 					}
 				}
-				dependency := func(dir, input, output, mechanism string, order bool) {
-					to := relTo(m.base, dir)
+				dependency := func(to, input, output, mechanism string, order bool) {
 					edge(to, input, output, mechanism, order)
 					k := [2]string{rel, to}
 					if compOf[to] != nil || reported[k] {
@@ -700,38 +709,21 @@ func (m *StructureMap) derive() {
 						m.find(rel, "dependency", "depends on %s, which is not imported: import it, or keep the value pinned with the override `- accept: {unit: %s}`", to, to)
 					}
 				}
-				byName := map[string]*TGDependency{}
-				for _, d := range u.Dependencies {
-					byName[d.Name] = d
-				}
-				wired := map[string]bool{}
-				for _, w := range inputWires(u) {
-					if d := byName[w.dep]; d != nil {
-						wired[d.Dir] = true
-						dependency(d.Dir, w.input, w.output, "dependency", false)
-					}
-				}
-				for _, d := range u.Dependencies {
-					if !wired[d.Dir] {
-						dependency(d.Dir, "", "", "dependency", true)
-					}
-				}
-				for _, p := range u.DependsOn {
-					dependency(p, "", "", "dependencies", true)
-				}
-				for _, r := range m.stateReads[rel] {
-					to := m.stateOwners[r.location]
-					input := orDefault(r.input, r.address)
-					if to == "" || compOf[to] == nil {
-						k := [2]string{rel, r.address}
-						to = r.address
+				for _, e := range m.unitEdges(u) {
+					switch {
+					case e.remoteAddress == "":
+						dependency(e.to, e.input, e.output, e.mechanism, e.order)
+					case compOf[e.to] != nil:
+						edge(e.to, e.input, e.output, e.mechanism, e.order)
+					default:
+						k := [2]string{rel, e.remoteAddress}
 						if !reported[k] {
 							reported[k] = true
 							m.Findings = append(m.Findings, StructureFinding{Source: rel, Type: RemoteStateMechanism, Accepted: true,
-								Reason: fmt.Sprintf("%s has no unique imported backend match: the value stays pinned", to)})
+								Reason: fmt.Sprintf("%s has no unique imported backend match: the value stays pinned", e.remoteAddress)})
 						}
+						edge(e.remoteAddress, e.input, e.output, e.mechanism, e.order)
 					}
-					edge(to, input, r.output, RemoteStateMechanism, false)
 				}
 			}
 			if !read {
@@ -767,6 +759,41 @@ func (m *StructureMap) derive() {
 			m.find(fmt.Sprintf("overrides[%d]", i), "override", "accept: no Component depends on %s", a.Unit)
 		}
 	}
+}
+
+type unitEdge struct {
+	to, input, output, mechanism, remoteAddress string
+	order                                       bool
+}
+
+// unitEdges is the dependency evidence used for grouping and for deriving
+// the map's wires. Its destinations are unit paths relative to the base.
+func (m *StructureMap) unitEdges(u *TGUnit) []unitEdge {
+	byName := map[string]*TGDependency{}
+	for _, d := range u.Dependencies {
+		byName[d.Name] = d
+	}
+	var edges []unitEdge
+	wired := map[string]bool{}
+	for _, w := range inputWires(u) {
+		if d := byName[w.dep]; d != nil {
+			wired[d.Dir] = true
+			edges = append(edges, unitEdge{to: relTo(m.base, d.Dir), input: w.input, output: w.output, mechanism: "dependency"})
+		}
+	}
+	for _, d := range u.Dependencies {
+		if !wired[d.Dir] {
+			edges = append(edges, unitEdge{to: relTo(m.base, d.Dir), mechanism: "dependency", order: true})
+		}
+	}
+	for _, p := range u.DependsOn {
+		edges = append(edges, unitEdge{to: relTo(m.base, p), mechanism: "dependencies", order: true})
+	}
+	for _, r := range m.stateReads[u.Rel] {
+		edges = append(edges, unitEdge{to: m.stateOwners[r.location], input: orDefault(r.input, r.address),
+			output: r.output, mechanism: RemoteStateMechanism, remoteAddress: r.address})
+	}
+	return edges
 }
 
 func mergeMechanism(a, b string) string {

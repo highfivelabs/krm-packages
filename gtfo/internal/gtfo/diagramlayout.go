@@ -412,6 +412,9 @@ func layoutDiagram(d *Diagram) *layout {
 			}
 			cy = bottomY
 			title := "StackInstance " + in.Name + " · env " + in.Environment
+			for _, key := range sortedKeys(in.Labels) {
+				title += " · " + key + " " + in.Labels[key]
+			}
 			iw := max(cx+cw+right-ix, left+textW(title, sizeBody)+pad)
 			titleAt = max(titleAt, pad+left)
 			ih := cy - iy - gap + pad

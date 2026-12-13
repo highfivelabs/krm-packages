@@ -119,7 +119,7 @@ func ReadEstate(dir string, opt TerragruntOptions) ([]*TGUnit, error) {
 		if err != nil {
 			return err
 		}
-		if d.IsDir() && (d.Name() == ".terragrunt-cache" || d.Name() == ".terraform" || d.Name() == ".git" || d.Name() == ".worktrees") {
+		if d.IsDir() && (d.Name() == "modules" || d.Name() == ".terragrunt-cache" || d.Name() == ".terraform" || d.Name() == ".git" || d.Name() == ".worktrees") {
 			return filepath.SkipDir
 		}
 		if !d.IsDir() && d.Name() == "terragrunt.hcl" {

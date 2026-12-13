@@ -23,6 +23,7 @@ type remoteRead struct {
 }
 
 type rootConfig struct {
+	kinds    []string
 	backend  string
 	reads    []remoteRead
 	children []string
@@ -109,6 +110,8 @@ func readRootConfig(dir string) (rootConfig, error) {
 				}
 				out.backend = backendLocation(dir, backend.Labels[0], config, "default")
 			}
+		case "resource":
+			out.kinds = appendUnique(out.kinds, b.Labels[0])
 		case "module":
 			src, _ := staticAttr(blockAttrs(b.Body, "source"), "source")
 			if isLocalSource(src) {
@@ -275,6 +278,7 @@ func (m *StructureMap) readStateLinks(sources map[string]string) (map[string][]r
 	owners := map[string]string{}
 	ambiguous := map[string]bool{}
 	cache := map[string]rootConfig{}
+	m.unitKinds = map[string][]string{}
 	for _, rel := range sortedKeys(m.units) {
 		u := m.units[rel]
 		dir := unitModuleDir(u, sources)
@@ -297,6 +301,7 @@ func (m *StructureMap) readStateLinks(sources map[string]string) (map[string][]r
 			owners[location] = rel
 		}
 		reads[rel] = cfg.reads
+		m.unitKinds[rel] = cfg.kinds
 	}
 	for location, isAmbiguous := range ambiguous {
 		if isAmbiguous {
