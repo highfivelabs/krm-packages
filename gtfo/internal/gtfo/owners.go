@@ -21,16 +21,23 @@ func ownersTeam(root string, units []*TGUnit) string {
 	rules := readCodeOwners(root)
 	team := ""
 	for i, u := range units {
-		owner := directoryOwner(root, u.Dir)
-		if owner == "" && len(rules) > 0 {
-			owner = codeOwner(root, u.Dir, rules)
-		}
+		owner := fileOwner(root, u.Dir, rules)
 		if owner == "" || i > 0 && owner != team {
 			return ""
 		}
 		team = owner
 	}
 	return team
+}
+
+func fileOwner(root, dir string, rules []ownerRule) string {
+	if owner := directoryOwner(root, dir); owner != "" {
+		return owner
+	}
+	if len(rules) > 0 {
+		return codeOwner(root, dir, rules)
+	}
+	return ""
 }
 
 func directoryOwner(root, dir string) string {

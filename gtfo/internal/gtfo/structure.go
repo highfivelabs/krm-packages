@@ -64,8 +64,7 @@ type MapStack struct {
 	Instance    string            `json:"instance,omitempty"`
 	Environment string            `json:"environment"`
 	Labels      map[string]string `json:"labels,omitempty"`
-	// Stack is the stack file, relative to the estate; empty for a plain
-	// root (units with no stack file above them).
+	// Stack is the stack file, relative to the estate, for generated units.
 	Stack string `json:"stack,omitempty"`
 	// Lone marks the stack of one unit imported on its own, which an import
 	// of its parent directory combines with its neighbors. It holds the name
@@ -262,14 +261,6 @@ func unused(taken map[string]bool, name string) string {
 	}
 	taken[n] = true
 	return n
-}
-
-func path_dir(p string) string {
-	i := strings.LastIndex(p, "/")
-	if i < 0 {
-		return ""
-	}
-	return p[:i]
 }
 
 func relTo(root, dir string) string {

@@ -185,9 +185,7 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 		}
 	}
 
-	if err := m.addUnits(units, dir, opt.Repository, removed); err != nil {
-		return nil, err
-	}
+	m.addUnits(units, dir, opt.Repository, removed)
 	m.refreshSources()
 	m.applyOverrides()
 	m.derive()
@@ -264,7 +262,7 @@ type group struct {
 
 // addUnits puts new units into stacks and combines lone stacks where the
 // selected estate groups them.
-func (m *StructureMap) addUnits(units []*TGUnit, dir, repository string, removed map[string]bool) error {
+func (m *StructureMap) addUnits(units []*TGUnit, dir, repository string, removed map[string]bool) {
 	var scope []*TGUnit
 	for _, u := range units {
 		if r := relTo(dir, u.Dir); r != ".." && !strings.HasPrefix(r, "../") && !removed[u.Rel] {
@@ -272,34 +270,33 @@ func (m *StructureMap) addUnits(units []*TGUnit, dir, repository string, removed
 		}
 	}
 	sort.Slice(scope, func(i, j int) bool { return scope[i].Rel < scope[j].Rel })
-	stackPath, err := stackFiles(m.base, dir, scope)
-	if err != nil {
-		return err
+	stackFiles := map[string]bool{}
+	var plain []*TGUnit
+	authored := map[string]*group{}
+	for _, u := range scope {
+		file := stackAbove(m.base, u.Rel, stackFiles)
+		if file == "" {
+			plain = append(plain, u)
+			continue
+		}
+		if authored[file] == nil {
+			d := orDefault(logicalPath(path.Dir(file)), ".")
+			authored[file] = &group{dir: d, name: groupName(d), stackFile: file}
+		}
+		authored[file].units = append(authored[file].units, u)
 	}
-	if len(scope) == 1 && scope[0].Dir == dir {
-		u := scope[0]
+	for _, file := range sortedKeys(authored) {
+		m.addGroup(authored[file], false)
+	}
+	if len(scope) == 1 && len(plain) == 1 && plain[0].Dir == dir {
+		u := plain[0]
 		rel := logicalPath(u.Rel)
 		name := pathName(rel)
 		if rel == "." {
 			name = pathName(filepath.Base(u.Dir))
 		}
-		m.addGroup(&group{dir: rel, name: name, units: scope}, true)
-		return nil
-	}
-	var plain []*TGUnit
-	authored := map[string]*group{}
-	for _, u := range scope {
-		if d := stackAbove(logicalPath(u.Rel), stackPath); d != "" {
-			if authored[d] == nil {
-				authored[d] = &group{dir: d, name: groupName(d), stackFile: stackPath[d]}
-			}
-			authored[d].units = append(authored[d].units, u)
-		} else {
-			plain = append(plain, u)
-		}
-	}
-	for _, d := range sortedKeys(authored) {
-		m.addGroup(authored[d], false)
+		m.addGroup(&group{dir: rel, name: name, units: plain}, true)
+		return
 	}
 	labelBase := "."
 	if filepath.IsAbs(repository) {
@@ -307,10 +304,9 @@ func (m *StructureMap) addUnits(units []*TGUnit, dir, repository string, removed
 			labelBase = logicalPath(rel)
 		}
 	}
-	for _, g := range m.shapeGroups(plain, logicalPath(relTo(m.base, dir)), labelBase) {
+	for _, g := range m.shapeGroups(plain, logicalPath(relTo(m.base, dir)), labelBase, repository) {
 		m.addGroup(g, false)
 	}
-	return nil
 }
 
 func groupName(dir string) string {
@@ -550,53 +546,23 @@ func containsStack(l []*MapStack, s *MapStack) bool {
 	return false
 }
 
-// stackFiles are the terragrunt.stack.hcl files above the units, up to base,
-// and under dir, by the logical path of the directory each names.
-func stackFiles(base, dir string, units []*TGUnit) (map[string]string, error) {
-	out := map[string]string{}
-	add := func(p string) {
-		rel := relTo(base, filepath.Dir(p))
-		file := path.Join(rel, "terragrunt.stack.hcl")
-		d := logicalPath(rel)
-		if was := out[d]; was == "" || len(file) < len(was) {
-			out[d] = file
+// stackAbove finds the nearest stack file whose generated directory contains
+// the unit. Use the physical path so a stack cannot claim a plain sibling.
+func stackAbove(base, rel string, stackFiles map[string]bool) string {
+	for d := path.Dir(rel); d != "."; d = path.Dir(d) {
+		if path.Base(d) != ".terragrunt-stack" {
+			continue
 		}
-	}
-	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
-		if err != nil {
-			return err
+		file := path.Join(path.Dir(d), "terragrunt.stack.hcl")
+		exists, checked := stackFiles[file]
+		if !checked {
+			info, err := os.Stat(filepath.Join(base, filepath.FromSlash(file)))
+			exists = err == nil && !info.IsDir()
+			stackFiles[file] = exists
 		}
-		if d.IsDir() && (d.Name() == ".terragrunt-cache" || d.Name() == ".terraform" || d.Name() == ".git" || d.Name() == ".worktrees" || d.Name() == "modules") {
-			return filepath.SkipDir
+		if exists {
+			return file
 		}
-		if !d.IsDir() && d.Name() == "terragrunt.stack.hcl" {
-			add(p)
-		}
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	for _, u := range units {
-		for d := filepath.Dir(u.Dir); d != base && strings.HasPrefix(d, base); d = filepath.Dir(d) {
-			p := filepath.Join(d, "terragrunt.stack.hcl")
-			if _, err := os.Stat(p); err == nil {
-				add(p)
-			}
-		}
-	}
-	return out, nil
-}
-
-// stackAbove is the nearest directory above a unit that a stack file names.
-func stackAbove(rel string, stackFiles map[string]string) string {
-	for d := path_dir(rel); d != ""; d = path_dir(d) {
-		if stackFiles[d] != "" {
-			return d
-		}
-	}
-	if rel != "." && stackFiles["."] != "" {
-		return "."
 	}
 	return ""
 }

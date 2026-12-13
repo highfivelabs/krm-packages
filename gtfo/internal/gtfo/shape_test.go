@@ -173,3 +173,227 @@ func TestStackLabelsUseAncestorAboveRegionAsAccount(t *testing.T) {
 		t.Fatalf("labels: %v", got)
 	}
 }
+
+const (
+	shapeDB  = `terraform { source = "github.com/example/catalog//db" }`
+	shapeWeb = `terraform { source = "github.com/example/catalog//web" }`
+)
+
+func readShapeImport(t *testing.T, opt ImportOptions) *StructureMap {
+	t.Helper()
+	units, err := ReadImport(opt, TerragruntOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := Import(units, opt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+func TestShapeKeepsDifferentTeamsSeparate(t *testing.T) {
+	for _, tc := range []struct {
+		name, prefix string
+		owners       map[string]string
+	}{
+		{
+			name:   "CODEOWNERS",
+			owners: map[string]string{".github/CODEOWNERS": "/payments/ @example/payments\n/search/ @example/search\n"},
+		},
+		{
+			name: "OWNERS",
+			owners: map[string]string{
+				".github/CODEOWNERS": "* @example/platform\n",
+				"payments/OWNERS":    "team: payments\n",
+				"search/OWNERS":      "team: search\n",
+			},
+		},
+		{name: "team directories", prefix: "teams/"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := writeEstate(t, tc.owners)
+			for _, team := range []string{"payments", "search"} {
+				dir := tc.prefix + team + "/dev/"
+				writeTG(t, root, dir+"db/terragrunt.hcl", shapeDB)
+				writeTG(t, root, dir+"web/terragrunt.hcl", shapeWeb)
+			}
+			m := readShapeImport(t, ImportOptions{Base: root, Dir: root, Repository: root})
+			payments, _ := m.Component(tc.prefix + "payments/dev/db")
+			search, _ := m.Component(tc.prefix + "search/dev/db")
+			if len(m.Stacks) != 2 || payments == nil || search == nil || payments.Name == search.Name ||
+				payments.Instance != "" || search.Instance != "" {
+				t.Fatalf("want separate singleton stacks, got payments=%+v search=%+v", payments, search)
+			}
+			for _, team := range []string{"payments", "search"} {
+				db, _ := m.Component(tc.prefix + team + "/dev/db")
+				web, _ := m.Component(tc.prefix + team + "/dev/web")
+				if db != web || len(db.Components) != 2 {
+					t.Errorf("%s units do not share a singleton: db=%+v web=%+v", team, db, web)
+				}
+			}
+			if len(m.Findings) != 1 || m.Findings[0].Type != "team-boundary" || !m.Findings[0].Accepted ||
+				!strings.Contains(m.Findings[0].Reason, "payments/dev") || !strings.Contains(m.Findings[0].Reason, "search/dev") {
+				t.Errorf("want advisory finding naming both directories, got %+v", m.Findings)
+			}
+		})
+	}
+}
+
+func TestShapeTemplateKeepsOwnersOfPreviouslyImportedInstances(t *testing.T) {
+	root := writeEstate(t, map[string]string{
+		"east/qa/db/terragrunt.hcl": shapeDB,
+		"west/qa/db/terragrunt.hcl": shapeDB,
+		"west/OWNERS":               "team: payments\n",
+	})
+	opt := ImportOptions{Base: root, Dir: root}
+	opt.Prev = readShapeImport(t, opt)
+	east, _ := opt.Prev.Component("east/qa/db")
+	west, _ := opt.Prev.Component("west/qa/db")
+	if east == nil || west == nil || east.Name != west.Name || east.Instance == "" {
+		t.Fatalf("expected existing shared template, got east=%+v west=%+v", east, west)
+	}
+
+	writeTG(t, root, "east/prod/db/terragrunt.hcl", shapeDB)
+	writeTG(t, root, "east/prod/OWNERS", "team: search\n")
+	opt.Dir = filepath.Join(root, "east")
+	m := readShapeImport(t, opt)
+	prod, _ := m.Component("east/prod/db")
+	if prod == nil || prod.Name == east.Name || prod.Instance != "" ||
+		len(m.Findings) != 1 || m.Findings[0].Type != "team-boundary" {
+		t.Fatalf("new instance should stay separate from the previous template: prod=%+v findings=%+v", prod, m.Findings)
+	}
+}
+
+func TestShapeKeepsRepeatedMixedTiersOutOfTemplates(t *testing.T) {
+	const vpc = `terraform { source = "github.com/example/catalog//vpc" }`
+	const app = `terraform { source = "github.com/example/catalog//app" }`
+	root := writeEstate(t, map[string]string{
+		"qa/vpc/terragrunt.hcl": vpc, "qa/app/terragrunt.hcl": app,
+		"prod/vpc/terragrunt.hcl": vpc, "prod/app/terragrunt.hcl": app,
+	})
+	m := readShapeImport(t, ImportOptions{Base: root, Dir: root})
+	for _, env := range []string{"qa", "prod"} {
+		vpc, _ := m.Component(env + "/vpc")
+		app, _ := m.Component(env + "/app")
+		if vpc == nil || vpc != app || vpc.Instance != "" || vpc.Name != env || len(vpc.Components) != 2 {
+			t.Errorf("%s should keep its two units in one singleton: vpc=%+v app=%+v", env, vpc, app)
+		}
+	}
+	if len(m.Findings) != 2 {
+		t.Fatalf("want two mixed-tier findings, got %+v", m.Findings)
+	}
+	for _, f := range m.Findings {
+		if f.Type != "mixed-tiers" || !f.Accepted {
+			t.Errorf("unexpected finding: %+v", f)
+		}
+	}
+}
+
+func TestReadImportRejectsScopedModuleLibrary(t *testing.T) {
+	root := writeEstate(t, map[string]string{
+		"modules/db/main.tf": `resource "example_db" "test" {}`,
+	})
+	dir := filepath.Join(root, "modules", "db")
+	if _, err := ReadImport(ImportOptions{Base: dir, Dir: dir, Repository: root}, TerragruntOptions{}); err == nil ||
+		!strings.Contains(err.Error(), "is in a modules library: import a root that uses the module") {
+		t.Fatalf("want module library rejection, got %v", err)
+	}
+}
+
+func TestShapeExtendsOlderTemplateWithItsNames(t *testing.T) {
+	root := writeEstate(t, map[string]string{
+		"qa/db/terragrunt.hcl": shapeDB, "qa/web/terragrunt.hcl": shapeWeb,
+		"stage/db/terragrunt.hcl": shapeDB, "stage/web/terragrunt.hcl": shapeWeb,
+	})
+	opt := ImportOptions{Base: root, Dir: root}
+	opt.Prev = readShapeImport(t, opt)
+	for _, s := range opt.Prev.Stacks {
+		s.Name = "service-template"
+	}
+	for _, env := range []string{"qa", "stage"} {
+		_, db := opt.Prev.Component(env + "/db")
+		_, web := opt.Prev.Component(env + "/web")
+		db.Name, db.Package = "datastore", "sql-package"
+		web.Name, web.Package = "frontend", "http-package"
+	}
+
+	// Prod sorts first and has the inverse unit order of the older
+	// instances, so both names must follow the matched modules.
+	writeTG(t, root, "prod/a-web/terragrunt.hcl", shapeWeb)
+	writeTG(t, root, "prod/z-db/terragrunt.hcl", shapeDB)
+	m := readShapeImport(t, opt)
+	if len(m.Stacks) != 3 {
+		t.Fatalf("want three instances, got %d", len(m.Stacks))
+	}
+	for _, tc := range []struct{ unit, name, pkg string }{
+		{"prod/z-db", "datastore", "sql-package"},
+		{"prod/a-web", "frontend", "http-package"},
+	} {
+		s, c := m.Component(tc.unit)
+		if s == nil || s.Name != "service-template" || s.Instance != "prod" || c.Name != tc.name || c.Package != tc.pkg {
+			t.Errorf("%s did not inherit template names: stack=%+v component=%+v", tc.unit, s, c)
+		}
+	}
+}
+
+func TestImportRestoresMissingLegacyComponentIDs(t *testing.T) {
+	root := writeEstate(t, map[string]string{
+		"qa/db/terragrunt.hcl":    shapeDB,
+		"stage/db/terragrunt.hcl": shapeDB,
+	})
+	opt := ImportOptions{Base: root, Dir: root}
+	opt.Prev = readShapeImport(t, opt)
+	opt.Prev.Base = ""
+	for _, s := range opt.Prev.Stacks {
+		s.Components[0].ID = ""
+	}
+	m := readShapeImport(t, opt)
+	for _, env := range []string{"qa", "stage"} {
+		_, c := m.Component(env + "/db")
+		want := "db@" + env + ":" + env + "/db"
+		if c == nil || c.ID != want {
+			t.Errorf("%s: want restored ID %q, got %+v", env, want, c)
+		}
+	}
+	if len(m.Findings) != 0 {
+		t.Errorf("restoring IDs should avoid duplicate ID findings: %+v", m.Findings)
+	}
+}
+
+func TestShapeUsesDirectoryEnvironmentForInstance(t *testing.T) {
+	const config = shapeDB + "\ninputs = { environment = \"shared\" }\n"
+	root := writeEstate(t, map[string]string{
+		"qa/db/terragrunt.hcl":   config,
+		"prod/db/terragrunt.hcl": config,
+	})
+	m := readShapeImport(t, ImportOptions{Base: root, Dir: root})
+	if m.Environment != "shared" {
+		t.Fatalf("expected the units to supply a default Environment, got %q", m.Environment)
+	}
+	for _, env := range []string{"qa", "prod"} {
+		s, _ := m.Component(env + "/db")
+		if s == nil || s.Instance != env || s.Environment != env {
+			t.Errorf("directory %s should name its own Environment, got %+v", env, s)
+		}
+	}
+}
+
+func TestGruntworkResolvesExposedModuleSources(t *testing.T) {
+	root := filepath.Join("testdata", "structure-shapes", "gruntwork")
+	units, err := ReadEstate(root, TerragruntOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(units) != 6 {
+		t.Fatalf("want six live units, got %d", len(units))
+	}
+	modules := map[string]string{"mysql": "mysql", "webserver-cluster": "asg-alb-service"}
+	for _, u := range units {
+		module := modules[filepath.Base(u.Dir)]
+		want := "git::git@github.com:gruntwork-io/terragrunt-infrastructure-modules-example.git//modules/" + module + "?ref=v0.8.0"
+		if module == "" || u.Source != want || len(u.Findings) != 0 {
+			t.Errorf("%s: resolved source %q, want %q, findings %+v", u.Rel, u.Source, want, u.Findings)
+		}
+	}
+}

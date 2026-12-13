@@ -6,6 +6,7 @@ package gtfo
 import (
 	"fmt"
 	"path"
+	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
@@ -17,6 +18,7 @@ import (
 type shape struct {
 	*group
 	packages []string
+	owners   []string
 	edges    map[[2]int][]shapeEdge
 }
 
@@ -132,7 +134,7 @@ func shapePeers(a, b *shape) bool {
 	return path.Dir(a.dir) == path.Dir(b.dir) || isEnvironment(a.dir) && isEnvironment(b.dir)
 }
 
-func (m *StructureMap) shapeGroups(units []*TGUnit, scope, labelBase string) []*group {
+func (m *StructureMap) shapeGroups(units []*TGUnit, scope, labelBase, repository string) []*group {
 	direct, candidates := map[string]*group{}, map[string]*group{}
 	unitAt := map[string]bool{}
 	edges := map[string][]unitEdge{}
@@ -162,6 +164,10 @@ func (m *StructureMap) shapeGroups(units []*TGUnit, scope, labelBase string) []*
 			candidates[d].units = append(candidates[d].units, u)
 		}
 	}
+	var owners map[string][]string
+	if len(candidates) > 1 {
+		owners = m.shapeUnitOwners(repository)
+	}
 	var peers []*shape
 	for _, dir := range sortedKeys(candidates) {
 		g := candidates[dir]
@@ -171,7 +177,14 @@ func (m *StructureMap) shapeGroups(units []*TGUnit, scope, labelBase string) []*
 		if mixedTiers(m.groupKinds(g)) {
 			continue
 		}
-		peers = append(peers, makeShape(g, edges))
+		s := makeShape(g, edges)
+		for _, u := range g.units {
+			for _, owner := range owners[u.Rel] {
+				s.owners = appendUnique(s.owners, owner)
+			}
+		}
+		sort.Strings(s.owners)
+		peers = append(peers, s)
 	}
 	sort.SliceStable(peers, func(i, j int) bool {
 		a, b := peers[i], peers[j]
@@ -196,18 +209,46 @@ func (m *StructureMap) shapeGroups(units []*TGUnit, scope, labelBase string) []*
 	for _, s := range m.Stacks {
 		takenNames[s.Name] = true
 	}
+	// A pair can also match at an enclosing directory. Report its
+	// ownership conflict once.
+	reported := map[[2]string]bool{}
+	compatible := func(a, b *shape) bool {
+		if len(a.owners) <= 1 && len(b.owners) <= 1 &&
+			(len(a.owners) == 0 || len(b.owners) == 0 || a.owners[0] == b.owners[0]) {
+			return true
+		}
+		key := [2]string{a.units[0].Rel, b.units[0].Rel}
+		if key[0] > key[1] {
+			key[0], key[1] = key[1], key[0]
+		}
+		if !reported[key] {
+			reported[key] = true
+			teams := slices.Clone(a.owners)
+			for _, owner := range b.owners {
+				teams = appendUnique(teams, owner)
+			}
+			sort.Strings(teams)
+			m.advise(b.dir, "team-boundary", "%s and %s span multiple explicit Teams (%s): kept separate from a shared template",
+				a.dir, b.dir, strings.Join(teams, ", "))
+		}
+		return false
+	}
 	var groups []*group
 	for i, a := range peers {
 		if !available(a) {
 			continue
 		}
 		matches := map[*shape][]int{}
+		owner := a
 		for _, b := range peers[i+1:] {
 			if !available(b) || !shapePeers(a, b) || overlaps(a, b) {
 				continue
 			}
-			if match := matchShape(a, b, 0); match != nil {
+			if match := matchShape(a, b, 0); match != nil && compatible(owner, b) {
 				matches[b] = match
+				if len(owner.owners) == 0 && len(b.owners) > 0 {
+					owner = b
+				}
 			}
 		}
 		if len(matches) == 0 {
@@ -231,7 +272,7 @@ func (m *StructureMap) shapeGroups(units []*TGUnit, scope, labelBase string) []*
 			groups = append(groups, b.group)
 		}
 		for _, b := range peers {
-			if available(b) && shapePeers(a, b) && matchShape(a, b, 1) != nil {
+			if available(b) && shapePeers(a, b) && matchShape(a, b, 1) != nil && compatible(owner, b) {
 				m.advise(b.dir, "near-match", "one extra unit compared with template %s: review the extra unit before sharing the template", name)
 				take(b.group)
 				groups = append(groups, m.singleton(b.group))
@@ -259,6 +300,51 @@ func (m *StructureMap) shapeGroups(units []*TGUnit, scope, labelBase string) []*
 		}
 	}
 	return groups
+}
+
+// shapeUnitOwners includes the owners of already mapped instances. A
+// progressive import can reuse a template whose other instances are out of
+// scope for this step, so their ownership is part of the comparison.
+func (m *StructureMap) shapeUnitOwners(repository string) map[string][]string {
+	root := m.base
+	if filepath.IsAbs(repository) {
+		root = repository
+	}
+	rules := readCodeOwners(root)
+	owners := map[string][]string{}
+	for rel, u := range m.units {
+		owner := fileOwner(root, u.Dir, rules)
+		if owner == "" {
+			owner = importTeam(relTo(root, u.Dir), repository, nil)
+		}
+		if owner != "" {
+			owners[rel] = []string{owner}
+		}
+	}
+	templateOwners := map[string][]string{}
+	for _, s := range m.Stacks {
+		if s.Instance == "" {
+			continue
+		}
+		for _, c := range s.Components {
+			for _, rel := range c.Units {
+				for _, owner := range owners[rel] {
+					templateOwners[s.Name] = appendUnique(templateOwners[s.Name], owner)
+				}
+			}
+		}
+	}
+	for _, s := range m.Stacks {
+		if s.Instance == "" {
+			continue
+		}
+		for _, c := range s.Components {
+			for _, rel := range c.Units {
+				owners[rel] = templateOwners[s.Name]
+			}
+		}
+	}
+	return owners
 }
 
 func overlaps(a, b *shape) bool {

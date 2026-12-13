@@ -148,3 +148,42 @@ func TestStructureGeneratedStackFolder(t *testing.T) {
 		t.Errorf("stack file %q", got)
 	}
 }
+
+func TestStructureEmptyRootStackKeepsRepeatedEnvironments(t *testing.T) {
+	const db = "github.com/example/catalog//db"
+	const web = "github.com/example/catalog//web"
+	_, stacks, _ := mapOf(t, map[string]string{
+		"qa/db": db, "qa/web": web,
+		"stage/db": db, "stage/web": web,
+		"prod/db": db, "prod/web": web,
+	}, "terragrunt.stack.hcl")
+
+	for _, env := range []string{"qa", "stage", "prod"} {
+		s := stacks[env+"/db"]
+		if s == nil || s != stacks[env+"/web"] || s.Stack != "" || s.Name != "db-web" ||
+			s.Instance != env || s.Environment != env || len(s.Components) != 2 {
+			t.Errorf("%s should be an instance of db-web with two plain units: %+v", env, s)
+		}
+	}
+}
+
+func TestStructureUsesNearestGenerationDirectory(t *testing.T) {
+	const source = "github.com/example/catalog//db"
+	_, stacks, _ := mapOf(t, map[string]string{
+		".terragrunt-stack/db":                          source,
+		".terragrunt-stack/app/web":                     source,
+		".terragrunt-stack/app/.terragrunt-stack/cache": source,
+		"app/plain": source,
+	}, "terragrunt.stack.hcl", ".terragrunt-stack/app/terragrunt.stack.hcl")
+
+	for unit, want := range map[string]string{
+		".terragrunt-stack/db":                          "terragrunt.stack.hcl",
+		".terragrunt-stack/app/web":                     "terragrunt.stack.hcl",
+		".terragrunt-stack/app/.terragrunt-stack/cache": ".terragrunt-stack/app/terragrunt.stack.hcl",
+		"app/plain": "",
+	} {
+		if s := stacks[unit]; s == nil || s.Stack != want {
+			t.Errorf("%s: want stack file %q, got %+v", unit, want, s)
+		}
+	}
+}

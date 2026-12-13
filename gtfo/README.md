@@ -540,6 +540,8 @@ running Terragrunt, Terraform or OpenTofu.
   names its instance and, if it names an environment, its Environment.
   Ancestor directories supply instance labels such as `account` and
   `region`. Package versions and literal inputs can vary across instances.
+  Matching directories with different explicit Teams stay separate and get
+  an advisory finding.
 - A directory with one extra unit gets its own StackInstance and an
   advisory finding naming the suggested template. Where no shape repeats, live units in
   the same containing directory form one singleton StackInstance. A
@@ -547,10 +549,9 @@ running Terragrunt, Terraform or OpenTofu.
   and gets an advisory finding. A `modules/` directory supplies Packages through
   units that use its modules.
 - A single root imported on its own keeps its own stack. The nearest
-  `terragrunt.stack.hcl` keeps its generated units in one stack, including
-  when the file is at the selected tree's root. An authored file without
-  generated units still needs those units to be present. Existing maps
-  keep their grouping and edits when rerun.
+  `terragrunt.stack.hcl` keeps the units under its `.terragrunt-stack/`
+  directory in one stack, including when the file is at the selected tree's
+  root. Existing maps keep their grouping and edits when rerun.
 - Terragrunt `dependency` and `dependencies` blocks become wires or order-only
   edges. A `terraform_remote_state` data source becomes a wire when its backend
   location uniquely matches an imported root in the same stack. The producer
