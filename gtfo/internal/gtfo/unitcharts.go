@@ -19,7 +19,9 @@ import (
 // UnitChartOptions say where the states and the module sources are.
 type UnitChartOptions struct {
 	Out       string
+	ChartDir  string // defaults to Out; proofs remain relative to Out
 	ReplayOut string // original output path for replaying legacy diagnostics
+	Portable  bool   // keep checkout and output paths out of evidence
 	Version   string
 	// StateDir holds <unit path>/terraform.tfstate; States overrides it
 	// per unit.
@@ -52,6 +54,7 @@ type UnitInstance struct {
 
 // ComposeUnits composes one chart per Package of the map.
 func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions) (*UnitCharts, error) {
+	chartDir := orDefault(opt.ChartDir, opt.Out)
 	byRel := map[string]*TGUnit{}
 	for _, u := range units {
 		byRel[u.Rel] = u
@@ -153,7 +156,7 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 		if m.DecisionDigest != "" {
 			provenance += " " + chart + " " + m.DecisionDigest
 		}
-		inputs := proofInputs(pkg, provenance, insts, moduleDir, k, m.DecisionDigest != "")
+		inputs := proofInputs(pkg, provenance, insts, moduleDir, k, opt.Portable || m.DecisionDigest != "")
 		notes := len(out.Notes)
 		var mod *Module
 		var res *FleetResult
@@ -176,7 +179,7 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 			}
 			if len(mod.Variables) == 0 && len(mod.Resources) == 0 && len(mod.Calls) == 0 {
 				label := sortedKeys(dirs)[0]
-				if m.DecisionDigest != "" {
+				if opt.Portable || m.DecisionDigest != "" {
 					label = "the mapped module"
 				}
 				out.Notes = append(out.Notes, pkg+": "+label+" holds no Terraform: values follow the states alone")
@@ -185,7 +188,7 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 		}
 		if res == nil {
 			var err error
-			if res, err = ComposeFleet(insts, k, FleetOptions{Out: opt.Out, Single: chart, Package: choice.Name, Source: mod, Version: version, reportOut: opt.ReplayOut}); err != nil {
+			if res, err = ComposeFleet(insts, k, FleetOptions{Out: chartDir, Single: chart, Package: choice.Name, Source: mod, Version: version, reportOut: opt.ReplayOut, portableOutput: opt.Portable}); err != nil {
 				return nil, fmt.Errorf("%s: %w", pkg, err)
 			}
 			if len(res.Charts) > 1 {
@@ -209,7 +212,7 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 		out.Findings = append(out.Findings, res.Findings...)
 		out.Blocked = append(out.Blocked, res.Blocked...)
 	}
-	stale, err := staleCharts(opt.Out, out.Charts)
+	stale, err := staleCharts(chartDir, out.Charts)
 	if err != nil {
 		return nil, err
 	}

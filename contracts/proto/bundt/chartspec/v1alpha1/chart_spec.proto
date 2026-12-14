@@ -1,0 +1,191 @@
+// Copyright 2026 High Five Labs
+// SPDX-License-Identifier: Apache-2.0
+
+syntax = "proto3";
+
+package bundt.chartspec.v1alpha1;
+
+import "google/protobuf/struct.proto";
+
+option go_package = "github.com/highfivelabs/krm-packages/contracts/chartspec/v1alpha1;chartspecv1alpha1";
+
+// ChartSpec describes the chart emitted by an import adapter. Open fields
+// carry Kubernetes objects or values whose shape depends on the chart.
+message ChartSpec {
+  string api_version = 1;
+  string kind = 2;
+  Metadata metadata = 3;
+  Source source = 4;
+  Chart chart = 5;
+  repeated ChartValue values = 6;
+  repeated Resource resources = 7;
+  repeated Output outputs = 8;
+  repeated Finding findings = 9;
+  repeated Local locals = 10;
+  Fleet fleet = 11;
+  repeated Question questions = 12;
+  ModuleSource module_source = 13;
+}
+
+message Metadata {
+  string name = 1;
+  string package = 2;
+}
+
+message Source {
+  string kind = 1;
+  string state = 2;
+  string tool = 3;
+  string form = 4;
+  string terraform_version = 5;
+  string call = 6;
+  repeated string addresses = 7;
+}
+
+message Chart {
+  string name = 1;
+  string version = 2;
+  string description = 3;
+}
+
+message ChartValue {
+  string name = 1;
+  string tier = 2;
+  string type = 3;
+  google.protobuf.Value default = 4;
+  string description = 5;
+  bool identity = 6;
+  int32 uses = 7;
+  string evidence = 8;
+  map<string, string> item_fields = 9;
+  repeated google.protobuf.Value enum = 10;
+  bool secret = 11;
+}
+
+message Resource {
+  string id = 1;
+  string kind = 2;
+  bool stateful = 3;
+  string provider = 4;
+  repeated string identity_fields = 5;
+  string name_default = 6;
+  string address = 7;
+  string for_each = 8;
+  string when = 9;
+  repeated SecretBinding secrets = 10;
+  google.protobuf.Struct object = 11;
+}
+
+message SecretBinding {
+  string value = 1;
+  string field = 2;
+}
+
+message Output {
+  string name = 1;
+  string value = 2;
+  string description = 3;
+  string check = 4;
+}
+
+message Finding {
+  string resource = 1;
+  string reason = 2;
+}
+
+message Local {
+  string name = 1;
+  string fn = 2;
+  string arg = 3;
+}
+
+message Fleet {
+  string flavor = 1;
+  string grouping = 2;
+  string source = 3;
+  string ref = 4;
+  int32 min_instances = 5;
+  string reference = 6;
+  repeated Instance instances = 7;
+  repeated Shape shapes = 8;
+  repeated Field fields = 9;
+}
+
+message Instance {
+  string name = 1;
+  string unit = 2;
+  string state = 3;
+  string tool = 4;
+  string form = 5;
+  string terraform_version = 6;
+  google.protobuf.Struct values = 7;
+}
+
+message Shape {
+  string resource = 1;
+  string address = 2;
+  string shape = 3;
+  string value = 4;
+  map<string, int32> counts = 5;
+}
+
+message Field {
+  string resource = 1;
+  string path = 2;
+  string bucket = 3;
+  string value = 4;
+  string template = 5;
+  int32 distinct = 6;
+  bool provider_fills = 7;
+  string note = 8;
+  string source_expr = 9;
+}
+
+message Question {
+  string id = 1;
+  string kind = 2;
+  string text = 3;
+  repeated QuestionField fields = 4;
+  repeated Option options = 5;
+  string default = 6;
+}
+
+message QuestionField {
+  string resource = 1;
+  string path = 2;
+  google.protobuf.Value value = 3;
+  string template = 4;
+}
+
+message Option {
+  string value = 1;
+  string label = 2;
+}
+
+message ModuleSource {
+  string dir = 1;
+  string module = 2;
+  repeated Variable variables = 3;
+  repeated InputCase cases = 4;
+}
+
+message Variable {
+  string name = 1;
+  string type = 2;
+  bool required = 3;
+  google.protobuf.Value default = 4;
+  string description = 5;
+  repeated google.protobuf.Value allowed = 6;
+  string status = 7;
+  string value = 8;
+  string not_exposed = 9;
+  google.protobuf.Struct observed = 10;
+  string from = 11;
+  bool structural = 12;
+  bool placement = 13;
+}
+
+message InputCase {
+  string name = 1;
+  google.protobuf.Struct inputs = 2;
+}

@@ -148,9 +148,10 @@ type FleetOptions struct {
 
 	// cases and caseFindings are set by ComposeFromSource: the inputs
 	// each synthetic instance was evaluated from.
-	cases        []InputCase
-	caseFindings []SpecFinding
-	reportOut    string
+	cases          []InputCase
+	caseFindings   []SpecFinding
+	reportOut      string
+	portableOutput bool
 }
 
 // FleetComposed is one chart composed from a flavor.
@@ -264,6 +265,9 @@ func ComposeFleet(insts []*FleetInstance, k *KCC, opt FleetOptions) (*FleetResul
 				return out, fmt.Errorf("%s: %w", name, err)
 			}
 			spec.Metadata.Package = opt.Package
+			if opt.portableOutput && spec.ModuleSource != nil && filepath.IsAbs(spec.ModuleSource.Dir) {
+				spec.ModuleSource.Dir = filepath.Base(spec.ModuleSource.Dir)
+			}
 			if blocked := declareSecrets(spec, k, fl.members); len(blocked) > 0 {
 				for _, b := range blocked {
 					out.Blocked = append(out.Blocked, name+": "+b)
@@ -293,7 +297,7 @@ func ComposeFleet(insts []*FleetInstance, k *KCC, opt FleetOptions) (*FleetResul
 			}
 			v := VerifyFleet(spec, dir, objs)
 			switch {
-			case opt.Package != "":
+			case opt.Package != "" || opt.portableOutput:
 				v.renameDiagnosticPath(dir, name)
 			case opt.reportOut != "":
 				v.renameDiagnosticPath(dir, filepath.Join(opt.reportOut, name))

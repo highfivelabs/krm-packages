@@ -833,3 +833,30 @@ kind's CRD schema (`internal/gtfo/bykind.go`): each configured attribute goes to
 the field named for it, and what has no field is reported as a gap. Which kind a
 type has comes from krm-registry's `terraform-kinds.json`. Both are embedded;
 `hack/kinds.sh` refreshes them.
+
+## Exporting an import bundle
+
+`gtfo bundle` derives a new directory from the estate and its
+[.gtfo decisions](schema/gtfo.v1.json). A bundle has a versioned
+ProtoJSON manifest, file roles and SHA-256 digests. It is the file
+input for the planned `bnt import` command. See the
+[public contract and consumer instructions](../contracts/README.md).
+
+```sh
+go run ./cmd/gtfo bundle --estate ./live --out ./import-bundle \
+  --kcc ../config-connector --states ./states --diagram
+```
+
+Use `--state UNIT=FILE` for individual states, `--source-map URL=DIR`
+for local module checkouts, and `--repository HTTPS_URL` to record
+the source repository. A source-only run can omit `--kcc` and the
+state options. `--out` takes a new directory. Exit 1 means gtfo
+wrote a draft bundle for review. Exit 2 means generation failed.
+
+The six [survey fixtures](cmd/gtfo/testdata/bundles) use the pinned
+public trees and their BND-516 decision overlays. They are source-only
+drafts, including the authored-stack estate awaiting generated units.
+The CLI tests also build a state-backed synthetic import with a chart,
+Package, stack documents and a proof. Replay the surveys into a new
+directory with `gtfo/hack/bundle-fixtures.sh NEW_OUT` from the repository
+root.

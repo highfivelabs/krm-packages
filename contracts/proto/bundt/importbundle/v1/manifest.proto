@@ -1,0 +1,70 @@
+// Copyright 2026 High Five Labs
+// SPDX-License-Identifier: Apache-2.0
+
+syntax = "proto3";
+
+package bundt.importbundle.v1;
+
+option go_package = "github.com/highfivelabs/krm-packages/contracts/importbundle/v1;importbundlev1";
+
+// Manifest is manifest.json at the root of a gtfo import bundle.
+message Manifest {
+  uint32 format_version = 1;
+  string gtfo_version = 2;
+  Provenance provenance = 3;
+  BundleStatus status = 4;
+  repeated Artifact artifacts = 5;
+}
+
+// Provenance describes inputs. Source adapters may supply different values
+// here without changing how the consumer imports the artifacts.
+message Provenance {
+  string source_kind = 1;
+  string repository = 2;
+  string revision = 3;
+  Decisions decisions = 4;
+  repeated Evidence evidence = 5;
+}
+
+message Decisions {
+  uint32 format_version = 1;
+  string gtfo_version = 2;
+  string digest = 3;
+}
+
+// Evidence records the declared digest of an evidence manifest for a unit
+// or scope. Its contents and local paths remain outside the bundle.
+message Evidence {
+  string scope = 1;
+  string digest = 2;
+}
+
+enum BundleStatus {
+  BUNDLE_STATUS_UNSPECIFIED = 0;
+  BUNDLE_STATUS_DRAFT = 1;
+  BUNDLE_STATUS_READY_FOR_PLANNING = 2;
+}
+
+message Artifact {
+  string path = 1;
+  // Lowercase sha256:<64 hex digits> of the exact file bytes.
+  string digest = 2;
+  // A multi-document YAML file can carry both stack document kinds.
+  repeated ArtifactKind kinds = 3;
+}
+
+enum ArtifactKind {
+  ARTIFACT_KIND_UNSPECIFIED = 0;
+  ARTIFACT_KIND_MAP = 1;
+  ARTIFACT_KIND_CHART_SPEC = 2;
+  ARTIFACT_KIND_HELM_CHART = 3;
+  ARTIFACT_KIND_PACKAGE = 4;
+  ARTIFACT_KIND_STACK_TEMPLATE = 5;
+  ARTIFACT_KIND_STACK_INSTANCE = 6;
+  ARTIFACT_KIND_WIRING = 7;
+  ARTIFACT_KIND_LEDGER = 8;
+  ARTIFACT_KIND_PROOF = 9;
+  ARTIFACT_KIND_DIAGRAM = 10;
+  ARTIFACT_KIND_REPORT = 11;
+  ARTIFACT_KIND_WIRING_PLAN = 12;
+}

@@ -1,0 +1,102 @@
+{
+  "rows": null,
+  "edges": [
+    {
+      "from": "acme-prod-eu-central-1/alb",
+      "to": "acme-prod-eu-central-1/acm",
+      "input": "https_listeners",
+      "output": "this_acm_certificate_arn",
+      "status": "referenced"
+    },
+    {
+      "from": "acme-prod-eu-central-1/alb",
+      "to": "acme-prod-eu-central-1/alb-security-group",
+      "input": "security_groups",
+      "output": "this_security_group_id",
+      "status": "referenced"
+    },
+    {
+      "from": "acme-prod-eu-central-1/alb",
+      "to": "acme-prod-eu-central-1/vpc",
+      "input": "subnets",
+      "output": "public_subnets",
+      "status": "referenced"
+    },
+    {
+      "from": "acme-prod-eu-central-1/alb",
+      "to": "acme-prod-eu-central-1/vpc",
+      "input": "vpc_id",
+      "output": "vpc_id",
+      "status": "referenced"
+    },
+    {
+      "from": "acme-prod-eu-central-1/alb-security-group",
+      "to": "acme-prod-eu-central-1/vpc",
+      "input": "vpc_id",
+      "output": "vpc_id",
+      "status": "referenced"
+    },
+    {
+      "from": "acme-prod-eu-central-1/vpc",
+      "to": "acme-prod-eu-central-1/aws-data",
+      "status": "ordered"
+    },
+    {
+      "from": "acme-prod-global/iam-assumable-roles",
+      "to": "acme-prod-global/iam-account",
+      "status": "ordered"
+    },
+    {
+      "from": "acme-serverless/api-gateway",
+      "to": "acme-serverless/lambda",
+      "input": "integrations",
+      "output": "this_lambda_function_arn",
+      "status": "referenced"
+    }
+  ],
+  "missing": [
+    "acme-master/eu-central-1/ecr-repositories/acme-api",
+    "acme-master/eu-central-1/ecr-repositories/acme-launcher",
+    "acme-master/eu-west-1/s3-bucket-artifacts",
+    "acme-master/global/iam-account",
+    "acme-master/global/organizations",
+    "acme-prod/eu-central-1/acm",
+    "acme-prod/eu-central-1/alb",
+    "acme-prod/eu-central-1/alb-security-group",
+    "acme-prod/eu-central-1/aws-data",
+    "acme-prod/eu-central-1/vpc",
+    "acme-prod/global/iam-account",
+    "acme-prod/global/iam-assumable-roles",
+    "acme-prod/us-east-1/acm",
+    "acme-serverless/api-gateway",
+    "acme-serverless/lambda",
+    "acme-serverless/tmp"
+  ],
+  "verdicts": {
+    "accounting": {
+      "status": "UNKNOWN",
+      "reason": "the ledger holds no rows",
+      "detail": {
+        "rows": 0,
+        "unaccounted": 0
+      }
+    },
+    "mapping": {
+      "status": "UNKNOWN",
+      "reason": "the ledger holds no rows",
+      "detail": {
+        "many_to_one": 0,
+        "one_to_many": 0
+      }
+    },
+    "state_no_op": {
+      "status": "UNKNOWN",
+      "reason": "the prepared render was not compared with the state"
+    },
+    "live_no_op": {
+      "status": "UNKNOWN",
+      "reason": "needs a cluster and a cloud; not run"
+    }
+  },
+  "overall": "UNKNOWN"
+}

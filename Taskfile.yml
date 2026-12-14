@@ -193,6 +193,7 @@ tasks:
         if [ -n "$out" ]; then echo "$out"; echo "gofmt needed"; exit 1; fi
       - cd tools && go vet ./...
       - task: tools-test
+      - task: import-contracts-test
       - task: gtfo-test
       - task: test
       - task: test-fake-krm
@@ -250,6 +251,16 @@ tasks:
     deps: [asox-snapshot]
     cmds:
       - '{{.OFFLOAD}} run --machine e2-standard-8 --hours 2 -- env ASOX_TARBALL={{.ASOX_TARBALL}} MOCK_CHARTS="{{.MOCK_CHARTS}}" hack/azure-mock.sh'
+
+  import-contracts-test:
+    desc: Vet and test the public ProtoJSON import bundle contract
+    dir: contracts
+    cmds:
+      - |
+        out="$(gofmt -l .)"
+        if [ -n "$out" ]; then echo "$out"; echo "gofmt needed"; exit 1; fi
+      - go vet ./...
+      - go test ./...
 
   gtfo-test:
     desc: gofmt, vet and the Go tests of gtfo's converter (gtfo/), the equivalence of each fixture's module calls with their charts included (FIXTURES=dir of root modules, default gtfo/fixtures)

@@ -48,6 +48,8 @@ func main() {
 		err = cmdTerragrunt(args[1:])
 	case "structure":
 		err = cmdStructure(args[1:])
+	case "bundle":
+		err = runBundle(args[1:], os.Stdout)
 	case "check":
 		err = runCheck(args[1:], os.Stdout)
 	case "units":
@@ -101,6 +103,8 @@ func usage() {
                      [--ledger [UNIT=]FILE] [--getenv NAME=VALUE] [--json]
                      (the map as PATH.excalidraw and PATH.svg, beside the map by default; each unit's resources come from its
                      state, with live IDs, else from --ledger, else from the module --estate finds; --json prints the same structure)
+  gtfo bundle --estate DIR --out DIR [--kcc DIR --states DIR --state UNIT=FILE --diagram]
+                     (generate a versioned import bundle from source and .gtfo files)
   gtfo check --estate DIR [--map FILE] [--diagram] [--units DIR --kcc DIR]
                      (regenerate the map and selected outputs from source and .gtfo files; exit 1 on drift)
   gtfo krm     --krm DIR|FILE --out DIR [same Bundt flags]

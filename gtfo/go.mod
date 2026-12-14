@@ -8,6 +8,7 @@ require (
 	github.com/google/cel-go v0.26.1
 	github.com/hashicorp/hcl/v2 v2.25.0
 	github.com/highfivelabs/catalog/tools v0.0.0
+	github.com/highfivelabs/krm-packages/contracts v0.0.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/zclconf/go-cty v1.20.0
 	github.com/zclconf/go-cty-yaml v1.1.0
@@ -37,3 +38,5 @@ require (
 )
 
 replace github.com/highfivelabs/catalog/tools => ../tools
+
+replace github.com/highfivelabs/krm-packages/contracts => ../contracts
