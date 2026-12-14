@@ -1,0 +1,52 @@
+base: ../repos/terraform-terragrunt-azure-example
+environment: imported
+environmentStandIn: true
+estate: terraform-terragrunt-azure-example
+imported:
+- environments/daily/us/app
+- environments/daily/us/networking
+- environments/daily/us/resource-group
+stacks:
+- components:
+  - dependsOn:
+    - us-networking
+    - us-resource-group
+    derived: 4dc31748539e
+    id: environments-daily@imported/us-app
+    name: us-app
+    orders:
+    - component: us-networking
+      mechanism: dependencies
+    - component: us-resource-group
+      mechanism: dependencies
+    package: app
+    source: ./modules//app
+    units:
+    - environments/daily/us/app
+    wires:
+    - component: us-networking
+      input: subnet_id
+      mechanism: dependency
+      output: app_subnet_id
+  - dependsOn:
+    - us-resource-group
+    derived: d5f7c68e0750
+    id: environments-daily@imported/us-networking
+    name: us-networking
+    orders:
+    - component: us-resource-group
+      mechanism: dependencies
+    package: networking
+    source: ./modules//networking
+    units:
+    - environments/daily/us/networking
+  - derived: 0a07549d057e
+    id: environments-daily@imported/us-resource-group
+    name: us-resource-group
+    package: resource-group
+    source: ./modules//resource-group
+    units:
+    - environments/daily/us/resource-group
+  environment: imported
+  name: environments-daily
+team: terragrunt-azure-example

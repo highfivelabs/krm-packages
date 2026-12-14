@@ -1,0 +1,213 @@
+base: ../repos/terragrunt-reference-architecture
+environment: imported
+environmentStandIn: true
+estate: terragrunt-reference-architecture
+imported:
+- acme-master/eu-central-1/ecr-repositories/acme-api
+- acme-master/eu-central-1/ecr-repositories/acme-launcher
+- acme-master/eu-west-1/s3-bucket-artifacts
+- acme-master/global/iam-account
+- acme-master/global/organizations
+- acme-prod/eu-central-1/acm
+- acme-prod/eu-central-1/alb
+- acme-prod/eu-central-1/alb-security-group
+- acme-prod/eu-central-1/aws-data
+- acme-prod/eu-central-1/vpc
+- acme-prod/global/iam-account
+- acme-prod/global/iam-assumable-roles
+- acme-prod/us-east-1/acm
+- acme-serverless/api-gateway
+- acme-serverless/lambda
+- acme-serverless/tmp
+stacks:
+- components:
+  - derived: 45df5d3c0822
+    id: acme-master-eu-central-1-ecr-repositories@imported/acme-api
+    name: acme-api
+    package: terraform-aws-ecr-cross-account
+    source: git::git@github.com:doingcloudright/terraform-aws-ecr-cross-account.git?ref=1.0.1
+    units:
+    - acme-master/eu-central-1/ecr-repositories/acme-api
+  - derived: 45df5d3c0822
+    id: acme-master-eu-central-1-ecr-repositories@imported/acme-launcher
+    name: acme-launcher
+    package: terraform-aws-ecr-cross-account
+    source: git::git@github.com:doingcloudright/terraform-aws-ecr-cross-account.git?ref=1.0.1
+    units:
+    - acme-master/eu-central-1/ecr-repositories/acme-launcher
+  environment: imported
+  name: acme-master-eu-central-1-ecr-repositories
+- components:
+  - derived: ffd28df6e61a
+    id: acme-master-eu-west-1@imported/s3-bucket-artifacts
+    name: s3-bucket-artifacts
+    package: terraform-aws-s3-bucket
+    source: git::git@github.com:terraform-aws-modules/terraform-aws-s3-bucket.git?ref=v1.6.0
+    units:
+    - acme-master/eu-west-1/s3-bucket-artifacts
+  environment: imported
+  name: acme-master-eu-west-1
+- components:
+  - derived: e37ca71c2922
+    id: acme-master-global@imported/iam-account
+    name: iam-account
+    package: terraform-aws-iam-modules-iam-account
+    source: git::git@github.com:terraform-aws-modules/terraform-aws-iam.git//modules/iam-account?ref=v2.9.0
+    units:
+    - acme-master/global/iam-account
+  - derived: ecb91410ee30
+    id: acme-master-global@imported/organizations
+    name: organizations
+    package: modules-organizations
+    source: ../modules/organizations
+    units:
+    - acme-master/global/organizations
+  environment: imported
+  name: acme-master-global
+- components:
+  - derived: 037d631e5fce
+    id: acme-prod-eu-central-1@imported/acm
+    name: acm
+    package: terraform-aws-acm
+    source: git::git@github.com:terraform-aws-modules/terraform-aws-acm.git?ref=v2.5.0
+    units:
+    - acme-prod/eu-central-1/acm
+  - dependsOn:
+    - acm
+    - alb-security-group
+    - vpc
+    derived: 54110c01d6bc
+    id: acme-prod-eu-central-1@imported/alb
+    name: alb
+    orders:
+    - component: acm
+      mechanism: dependencies
+    - component: alb-security-group
+      mechanism: dependencies
+    - component: vpc
+      mechanism: dependencies
+    package: terraform-aws-alb
+    source: git::git@github.com:terraform-aws-modules/terraform-aws-alb.git?ref=v5.4.0
+    units:
+    - acme-prod/eu-central-1/alb
+    wires:
+    - component: acm
+      input: https_listeners
+      mechanism: dependency
+      output: this_acm_certificate_arn
+    - component: alb-security-group
+      input: security_groups
+      mechanism: dependency
+      output: this_security_group_id
+    - component: vpc
+      input: subnets
+      mechanism: dependency
+      output: public_subnets
+    - component: vpc
+      input: vpc_id
+      mechanism: dependency
+      output: vpc_id
+  - dependsOn:
+    - vpc
+    derived: 7da042438837
+    id: acme-prod-eu-central-1@imported/alb-security-group
+    name: alb-security-group
+    orders:
+    - component: vpc
+      mechanism: dependencies
+    package: terraform-aws-security-group
+    source: git::git@github.com:terraform-aws-modules/terraform-aws-security-group.git?ref=v3.1.0
+    units:
+    - acme-prod/eu-central-1/alb-security-group
+    wires:
+    - component: vpc
+      input: vpc_id
+      mechanism: dependency
+      output: vpc_id
+  - derived: ebd08bb2fb8c
+    id: acme-prod-eu-central-1@imported/aws-data
+    name: aws-data
+    package: modules-aws-data
+    source: ../modules/aws-data
+    units:
+    - acme-prod/eu-central-1/aws-data
+  - dependsOn:
+    - aws-data
+    derived: 0c2eca138565
+    id: acme-prod-eu-central-1@imported/vpc
+    name: vpc
+    orders:
+    - component: aws-data
+      mechanism: dependencies,dependency
+    package: terraform-aws-vpc
+    source: git::git@github.com:terraform-aws-modules/terraform-aws-vpc.git?ref=v2.18.0
+    units:
+    - acme-prod/eu-central-1/vpc
+  environment: imported
+  name: acme-prod-eu-central-1
+- components:
+  - derived: e37ca71c2922
+    id: acme-prod-global@imported/iam-account
+    name: iam-account
+    package: terraform-aws-iam-modules-iam-account
+    source: git::git@github.com:terraform-aws-modules/terraform-aws-iam.git//modules/iam-account?ref=v2.9.0
+    units:
+    - acme-prod/global/iam-account
+  - dependsOn:
+    - iam-account
+    derived: 5cc9e0b5b26b
+    id: acme-prod-global@imported/iam-assumable-roles
+    name: iam-assumable-roles
+    orders:
+    - component: iam-account
+      mechanism: dependencies
+    package: terraform-aws-iam-modules-iam-assumable-roles
+    source: git::git@github.com:terraform-aws-modules/terraform-aws-iam.git//modules/iam-assumable-roles?ref=v2.9.0
+    units:
+    - acme-prod/global/iam-assumable-roles
+  environment: imported
+  name: acme-prod-global
+- components:
+  - derived: 037d631e5fce
+    id: acme-prod-us-east-1@imported/acm
+    name: acm
+    package: terraform-aws-acm
+    source: git::git@github.com:terraform-aws-modules/terraform-aws-acm.git?ref=v2.5.0
+    units:
+    - acme-prod/us-east-1/acm
+  environment: imported
+  name: acme-prod-us-east-1
+- components:
+  - dependsOn:
+    - lambda
+    derived: 4fb086429dfd
+    id: acme-serverless@imported/api-gateway
+    name: api-gateway
+    orders:
+    - component: lambda
+      mechanism: dependencies
+    package: terraform-aws-apigateway-v2
+    source: git::git@github.com:terraform-aws-modules/terraform-aws-apigateway-v2.git?ref=master
+    units:
+    - acme-serverless/api-gateway
+    wires:
+    - component: lambda
+      input: integrations
+      mechanism: dependency
+      output: this_lambda_function_arn
+  - derived: 7bc21e22a3eb
+    id: acme-serverless@imported/lambda
+    name: lambda
+    package: terraform-aws-lambda
+    source: git::git@github.com:terraform-aws-modules/terraform-aws-lambda.git?ref=master
+    units:
+    - acme-serverless/lambda
+  - derived: 4ece9f836cf2
+    id: acme-serverless@imported/tmp
+    name: tmp
+    package: acme-serverless-tmp
+    units:
+    - acme-serverless/tmp
+  environment: imported
+  name: acme-serverless
+team: reference-architecture

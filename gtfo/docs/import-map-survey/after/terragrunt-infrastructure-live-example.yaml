@@ -1,0 +1,76 @@
+base: ../repos/terragrunt-infrastructure-live-example
+environment: imported
+environmentStandIn: true
+estate: terragrunt-infrastructure-live-example
+imported:
+- non-prod/us-east-1/qa/mysql
+- non-prod/us-east-1/qa/webserver-cluster
+- non-prod/us-east-1/stage/mysql
+- non-prod/us-east-1/stage/webserver-cluster
+- prod/us-east-1/prod/mysql
+- prod/us-east-1/prod/webserver-cluster
+stacks:
+- components:
+  - derived: fe372261f5eb
+    id: asg-alb-service-mysql@prod:prod/mysql
+    name: mysql
+    package: terragrunt-infrastructure-modules-example-modules-mysql
+    source: git::git@github.com:gruntwork-io/terragrunt-infrastructure-modules-example.git//modules/mysql?ref=v0.8.0
+    units:
+    - prod/us-east-1/prod/mysql
+  - derived: 5868ab93e2d3
+    id: asg-alb-service-mysql@prod:prod/webserver-cluster
+    name: webserver-cluster
+    package: terragrunt-infrastructure-modules-example-modules-asg-al-df2a91
+    source: git::git@github.com:gruntwork-io/terragrunt-infrastructure-modules-example.git//modules/asg-alb-service?ref=v0.8.0
+    units:
+    - prod/us-east-1/prod/webserver-cluster
+  environment: prod
+  instance: prod
+  labels:
+    account: prod
+    region: us-east-1
+  name: asg-alb-service-mysql
+- components:
+  - derived: fe372261f5eb
+    id: asg-alb-service-mysql@qa:qa/mysql
+    name: mysql
+    package: terragrunt-infrastructure-modules-example-modules-mysql
+    source: git::git@github.com:gruntwork-io/terragrunt-infrastructure-modules-example.git//modules/mysql?ref=v0.8.0
+    units:
+    - non-prod/us-east-1/qa/mysql
+  - derived: 5868ab93e2d3
+    id: asg-alb-service-mysql@qa:qa/webserver-cluster
+    name: webserver-cluster
+    package: terragrunt-infrastructure-modules-example-modules-asg-al-df2a91
+    source: git::git@github.com:gruntwork-io/terragrunt-infrastructure-modules-example.git//modules/asg-alb-service?ref=v0.8.0
+    units:
+    - non-prod/us-east-1/qa/webserver-cluster
+  environment: qa
+  instance: qa
+  labels:
+    account: non-prod
+    region: us-east-1
+  name: asg-alb-service-mysql
+- components:
+  - derived: fe372261f5eb
+    id: asg-alb-service-mysql@stage:stage/mysql
+    name: mysql
+    package: terragrunt-infrastructure-modules-example-modules-mysql
+    source: git::git@github.com:gruntwork-io/terragrunt-infrastructure-modules-example.git//modules/mysql?ref=v0.8.0
+    units:
+    - non-prod/us-east-1/stage/mysql
+  - derived: 5868ab93e2d3
+    id: asg-alb-service-mysql@stage:stage/webserver-cluster
+    name: webserver-cluster
+    package: terragrunt-infrastructure-modules-example-modules-asg-al-df2a91
+    source: git::git@github.com:gruntwork-io/terragrunt-infrastructure-modules-example.git//modules/asg-alb-service?ref=v0.8.0
+    units:
+    - non-prod/us-east-1/stage/webserver-cluster
+  environment: stage
+  instance: stage
+  labels:
+    account: non-prod
+    region: us-east-1
+  name: asg-alb-service-mysql
+team: infrastructure-live-example

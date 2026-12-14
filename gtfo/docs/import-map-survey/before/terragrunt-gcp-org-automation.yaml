@@ -1,0 +1,1674 @@
+base: ../repos/terragrunt-gcp-org-automation
+environment: non-production
+estate: terragrunt-gcp-org-automation
+findings:
+- reason: 'depends on live/non-production/development/functions/fn-dev-01/global/europe-west2/cloud-sql/postgres-main,
+    which is not imported: import it, or keep the value pinned with the override `-
+    accept: {unit: live/non-production/development/functions/fn-dev-01/global/europe-west2/cloud-sql/postgres-main}`'
+  source: live/non-production/development/functions/fn-dev-01/global/cloud-dns/fn-dev-01-example-io
+  type: dependency
+- reason: 'depends on live/non-production/development/platform/dp-dev-01/europe-west2/private-service-access,
+    which is not imported: import it, or keep the value pinned with the override `-
+    accept: {unit: live/non-production/development/platform/dp-dev-01/europe-west2/private-service-access}`'
+  source: live/non-production/development/platform/dp-dev-01/europe-west2/cloud-sql/sql-server-main
+  type: dependency
+- reason: 'depends on live/non-production/development/platform/dp-dev-01/europe-west2/external-ips/sql-server,
+    which is not imported: import it, or keep the value pinned with the override `-
+    accept: {unit: live/non-production/development/platform/dp-dev-01/europe-west2/external-ips/sql-server}`'
+  source: live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01/vm
+  type: dependency
+- reason: 'depends on live/non-production/development/platform/dp-dev-01/secrets/sql-server-admin-password,
+    which is not imported: import it, or keep the value pinned with the override `-
+    accept: {unit: live/non-production/development/platform/dp-dev-01/secrets/sql-server-admin-password}`'
+  source: live/non-production/development/platform/dp-dev-01/europe-west2/compute/sql-server-01/vm
+  type: dependency
+- reason: 'depends on live/non-production/development/platform/dp-dev-01/europe-west2/buckets/vm-scripts,
+    which is not imported: import it, or keep the value pinned with the override `-
+    accept: {unit: live/non-production/development/platform/dp-dev-01/europe-west2/buckets/vm-scripts}`'
+  source: live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01
+  type: dependency
+- reason: 'depends on live/non-production/development/platform/dp-dev-01/europe-west2/buckets/static-content,
+    which is not imported: import it, or keep the value pinned with the override `-
+    accept: {unit: live/non-production/development/platform/dp-dev-01/europe-west2/buckets/static-content}`'
+  source: live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01
+  type: dependency
+- reason: 'depends on live/non-production/development/platform/dp-dev-01/europe-west2/external-ips/web-server-ip,
+    which is not imported: import it, or keep the value pinned with the override `-
+    accept: {unit: live/non-production/development/platform/dp-dev-01/europe-west2/external-ips/web-server-ip}`'
+  source: live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01/vm
+  type: dependency
+- reason: 'depends on live/non-production/hub/vpn-gateway/iam-service-accounts/vpn-server,
+    which is not imported: import it, or keep the value pinned with the override `-
+    accept: {unit: live/non-production/hub/vpn-gateway/iam-service-accounts/vpn-server}`'
+  source: live/non-production/hub/vpn-gateway/europe-west2/buckets/vm-backups
+  type: dependency
+- reason: 'depends on live/non-production/hub/vpn-gateway/iam-service-accounts/vpn-server,
+    which is not imported: import it, or keep the value pinned with the override `-
+    accept: {unit: live/non-production/hub/vpn-gateway/iam-service-accounts/vpn-server}`'
+  source: live/non-production/hub/vpn-gateway/europe-west2/buckets/vm-scripts
+  type: dependency
+- reason: 'depends on live/non-production/hub/vpn-gateway/iam-service-accounts/vpn-server,
+    which is not imported: import it, or keep the value pinned with the override `-
+    accept: {unit: live/non-production/hub/vpn-gateway/iam-service-accounts/vpn-server}`'
+  source: live/non-production/hub/vpn-gateway/europe-west2/compute/vpn-server
+  type: dependency
+imported:
+- live/non-production/development/folder
+- live/non-production/development/folder-iam-bindings
+- live/non-production/development/functions/fn-dev-01/artifact-registry/container-images
+- live/non-production/development/functions/fn-dev-01/cloud-armor/cloud-run-lb-policy
+- live/non-production/development/functions/fn-dev-01/europe-west2/certificate-manager/api-lb-cert
+- live/non-production/development/functions/fn-dev-01/europe-west2/cloud-run/api-service
+- live/non-production/development/functions/fn-dev-01/europe-west2/cloud-run/webhook-handler
+- live/non-production/development/functions/fn-dev-01/europe-west2/cloud-sql/postgres-main
+- live/non-production/development/functions/fn-dev-01/europe-west2/load-balancer/cloud-run-services
+- live/non-production/development/functions/fn-dev-01/europe-west2/networking/cloud-nat
+- live/non-production/development/functions/fn-dev-01/europe-west2/networking/cloud-router
+- live/non-production/development/functions/fn-dev-01/europe-west2/networking/external-ips/cloud-run-lb
+- live/non-production/development/functions/fn-dev-01/europe-west2/networking/external-ips/nat-gateway
+- live/non-production/development/functions/fn-dev-01/europe-west2/networking/firewall-rules/allow-admin-vpn-full
+- live/non-production/development/functions/fn-dev-01/europe-west2/networking/firewall-rules/deny-all-ingress
+- live/non-production/development/functions/fn-dev-01/europe-west2/networking/private-service-access
+- live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-api-key
+- live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-db-password
+- live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-db-user
+- live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-deployer-key
+- live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-github-ghcr
+- live/non-production/development/functions/fn-dev-01/global/cloud-dns/fn-dev-01-example-io
+- live/non-production/development/functions/fn-dev-01/iam-bindings
+- live/non-production/development/functions/fn-dev-01/iam-service-accounts/cr-deployer
+- live/non-production/development/functions/fn-dev-01/iam-service-accounts/cr-runner
+- live/non-production/development/functions/fn-dev-01/project
+- live/non-production/development/functions/fn-dev-01/vpc-network
+- live/non-production/development/functions/folder
+- live/non-production/development/functions/folder-iam-bindings
+- live/non-production/development/platform/dp-dev-01/cloud-armor/example-policy
+- live/non-production/development/platform/dp-dev-01/europe-west2/artifact-registry/container-images
+- live/non-production/development/platform/dp-dev-01/europe-west2/bigquery/landing-example
+- live/non-production/development/platform/dp-dev-01/europe-west2/buckets/compute-logs
+- live/non-production/development/platform/dp-dev-01/europe-west2/certificate-manager/example-cert
+- live/non-production/development/platform/dp-dev-01/europe-west2/cloud-run/api-service
+- live/non-production/development/platform/dp-dev-01/europe-west2/cloud-sql/postgres-main
+- live/non-production/development/platform/dp-dev-01/europe-west2/cloud-sql/sql-server-main
+- live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01
+- live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01/iam-bindings
+- live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01/vm
+- live/non-production/development/platform/dp-dev-01/europe-west2/compute/sql-server-01/vm
+- live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01
+- live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01/iam-bindings
+- live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01/vm
+- live/non-production/development/platform/dp-dev-01/europe-west2/gke/cluster-01
+- live/non-production/development/platform/dp-dev-01/europe-west2/gke/cluster-01/bootstrap-argocd
+- live/non-production/development/platform/dp-dev-01/europe-west2/networking/cloud-nat
+- live/non-production/development/platform/dp-dev-01/europe-west2/networking/cloud-router
+- live/non-production/development/platform/dp-dev-01/europe-west2/networking/external-ips/nat-gateway
+- live/non-production/development/platform/dp-dev-01/europe-west2/networking/firewall-rules/allow-admin-vpn-full
+- live/non-production/development/platform/dp-dev-01/europe-west2/networking/firewall-rules/deny-all-ingress
+- live/non-production/development/platform/dp-dev-01/europe-west2/networking/private-service-access
+- live/non-production/development/platform/dp-dev-01/europe-west2/secrets/gke-argocd-oauth-client-secret
+- live/non-production/development/platform/dp-dev-01/europe-west2/secrets/gke-github-ghcr
+- live/non-production/development/platform/dp-dev-01/global/cloud-dns/dp-dev-01-example-io
+- live/non-production/development/platform/dp-dev-01/global/cloud-dns/peering/example
+- live/non-production/development/platform/dp-dev-01/iam-bindings
+- live/non-production/development/platform/dp-dev-01/iam-workload-identity/cluster-01-example
+- live/non-production/development/platform/dp-dev-01/project
+- live/non-production/development/platform/dp-dev-01/vpc-network
+- live/non-production/development/platform/folder
+- live/non-production/development/platform/folder-iam-bindings
+- live/non-production/hub/dns-hub/global/cloud-dns/example-zone
+- live/non-production/hub/dns-hub/iam-bindings
+- live/non-production/hub/dns-hub/project
+- live/non-production/hub/folder
+- live/non-production/hub/folder-iam-bindings
+- live/non-production/hub/network-hub/iam-bindings
+- live/non-production/hub/network-hub/project
+- live/non-production/hub/pki-hub/europe-west2/buckets/pki-crl
+- live/non-production/hub/pki-hub/europe-west2/certificate-authority-service/root-ca
+- live/non-production/hub/pki-hub/iam-bindings
+- live/non-production/hub/pki-hub/project
+- live/non-production/hub/vpn-gateway/europe-west2/buckets/vm-backups
+- live/non-production/hub/vpn-gateway/europe-west2/buckets/vm-scripts
+- live/non-production/hub/vpn-gateway/europe-west2/compute/vpn-server
+- live/non-production/hub/vpn-gateway/europe-west2/compute/vpn-server/vm
+- live/non-production/hub/vpn-gateway/europe-west2/networking/external-ips/vpn-server
+- live/non-production/hub/vpn-gateway/europe-west2/networking/firewall-rules
+- live/non-production/hub/vpn-gateway/europe-west2/networking/internal-ips/vpn-server
+- live/non-production/hub/vpn-gateway/global/cloud-dns/peering/example
+- live/non-production/hub/vpn-gateway/global/networking/vpc-peering/example
+- live/non-production/hub/vpn-gateway/iam-bindings
+- live/non-production/hub/vpn-gateway/project
+- live/non-production/hub/vpn-gateway/secrets/vpn-admin-password
+- live/non-production/hub/vpn-gateway/vpc-network
+- live/non-production/org-iam-bindings
+stacks:
+- components:
+  - derived: 9dd03db14322
+    id: live-non-production@non-production/development-folder
+    name: development-folder
+    package: terraform-google-folders
+    source: git::https://github.com/terraform-google-modules/terraform-google-folders.git//?ref=v5.0.0
+    units:
+    - live/non-production/development/folder
+  - dependsOn:
+    - development-folder
+    derived: 63e35ff020ed
+    id: live-non-production@non-production/development-folder-iam-bindings
+    name: development-folder-iam-bindings
+    orders:
+    - component: development-folder
+      mechanism: dependency
+    package: terraform-google-iam-modules-folders-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/folders_iam?ref=v8.1.0
+    units:
+    - live/non-production/development/folder-iam-bindings
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    derived: 3fa95f97444f
+    id: live-non-production@non-production/development-functions-fn-dev-01-artifact-registry-contai-6b1ab1
+    name: development-functions-fn-dev-01-artifact-registry-contai-6b1ab1
+    package: terraform-google-artifact-registry
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-artifact-registry.git//?ref=v0.8.2
+    units:
+    - live/non-production/development/functions/fn-dev-01/artifact-registry/container-images
+    wires:
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    derived: 777d48db8cb2
+    id: live-non-production@non-production/development-functions-fn-dev-01-cloud-armor-cloud-run-lb-policy
+    name: development-functions-fn-dev-01-cloud-armor-cloud-run-lb-policy
+    package: terraform-google-cloud-armor
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-cloud-armor.git?ref=v7.0.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/cloud-armor/cloud-run-lb-policy
+    wires:
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    derived: a7bb412d3b26
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-certificate-d97542
+    name: development-functions-fn-dev-01-europe-west2-certificate-d97542
+    package: cloud-foundation-fabric-modules-certificate-manager
+    source: git::https://github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/certificate-manager?ref=v47.0.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/certificate-manager/api-lb-cert
+    wires:
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-functions-fn-dev-01-europe-west2-cloud-sql-p-28945d
+    - development-functions-fn-dev-01-iam-service-accounts-cr-runner
+    - development-functions-fn-dev-01-project
+    - development-functions-fn-dev-01-vpc-network
+    derived: 89b854d2ed96
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-cloud-run-a-210e0c
+    name: development-functions-fn-dev-01-europe-west2-cloud-run-a-210e0c
+    package: terraform-google-cloud-run-modules-v2
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-cloud-run.git//modules/v2?ref=v0.22.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/cloud-run/api-service
+    wires:
+    - component: development-functions-fn-dev-01-europe-west2-cloud-sql-p-28945d
+      input: cloud_sql_connections
+      mechanism: dependency
+      output: instance_connection_name
+    - component: development-functions-fn-dev-01-europe-west2-cloud-sql-p-28945d
+      input: env_vars
+      mechanism: dependency
+      output: instance_connection_name
+    - component: development-functions-fn-dev-01-project
+      input: env_vars
+      mechanism: dependency
+      output: project_id
+    - component: development-functions-fn-dev-01-project
+      input: image
+      mechanism: dependency
+      output: project_id
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+    - component: development-functions-fn-dev-01-iam-service-accounts-cr-runner
+      input: service_account
+      mechanism: dependency
+      output: email
+    - component: development-functions-fn-dev-01-vpc-network
+      input: vpc_access
+      mechanism: dependency
+      output: network_name
+  - dependsOn:
+    - development-functions-fn-dev-01-iam-service-accounts-cr-runner
+    - development-functions-fn-dev-01-project
+    - development-functions-fn-dev-01-vpc-network
+    derived: efca708871ba
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-cloud-run-w-9a312a
+    name: development-functions-fn-dev-01-europe-west2-cloud-run-w-9a312a
+    package: terraform-google-cloud-run-modules-v2
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-cloud-run.git//modules/v2?ref=v0.22.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/cloud-run/webhook-handler
+    wires:
+    - component: development-functions-fn-dev-01-project
+      input: env_vars
+      mechanism: dependency
+      output: project_id
+    - component: development-functions-fn-dev-01-project
+      input: image
+      mechanism: dependency
+      output: project_id
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+    - component: development-functions-fn-dev-01-iam-service-accounts-cr-runner
+      input: service_account
+      mechanism: dependency
+      output: email
+    - component: development-functions-fn-dev-01-vpc-network
+      input: vpc_access
+      mechanism: dependency
+      output: network_name
+  - dependsOn:
+    - development-functions-fn-dev-01-europe-west2-networking-c530ab
+    - development-functions-fn-dev-01-project
+    - development-functions-fn-dev-01-vpc-network
+    derived: 52e78b3168be
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-cloud-sql-p-28945d
+    name: development-functions-fn-dev-01-europe-west2-cloud-sql-p-28945d
+    orders:
+    - component: development-functions-fn-dev-01-europe-west2-networking-c530ab
+      mechanism: dependency
+    package: terraform-google-sql-db-modules-postgresql
+    source: git::https://github.com/terraform-google-modules/terraform-google-sql-db.git//modules/postgresql?ref=v26.2.1
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/cloud-sql/postgres-main
+    wires:
+    - component: development-functions-fn-dev-01-vpc-network
+      input: private_network
+      mechanism: dependency
+      output: network_self_link
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-functions-fn-dev-01-cloud-armor-cloud-run-lb-policy
+    - development-functions-fn-dev-01-europe-west2-certificate-d97542
+    - development-functions-fn-dev-01-europe-west2-cloud-run-a-210e0c
+    - development-functions-fn-dev-01-europe-west2-cloud-run-w-9a312a
+    - development-functions-fn-dev-01-europe-west2-networking-fed76c
+    - development-functions-fn-dev-01-project
+    derived: deab46d8653a
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-load-balanc-d10046
+    name: development-functions-fn-dev-01-europe-west2-load-balanc-d10046
+    orders:
+    - component: development-functions-fn-dev-01-europe-west2-networking-fed76c
+      mechanism: dependency
+    package: live-non-production-development-functions-fn-dev-01-euro-313b7e
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/load-balancer/cloud-run-services
+    wires:
+    - component: development-functions-fn-dev-01-cloud-armor-cloud-run-lb-policy
+      input: backends
+      mechanism: dependency
+      output: policy_self_link
+    - component: development-functions-fn-dev-01-europe-west2-cloud-run-a-210e0c
+      input: backends
+      mechanism: dependency
+      output: service_name
+    - component: development-functions-fn-dev-01-europe-west2-cloud-run-w-9a312a
+      input: backends
+      mechanism: dependency
+      output: service_name
+    - component: development-functions-fn-dev-01-europe-west2-certificate-d97542
+      input: certificate_map
+      mechanism: dependency
+      output: certificate_map_id
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-functions-fn-dev-01-europe-west2-networking-81f1df
+    - development-functions-fn-dev-01-europe-west2-networking-bf4ebc
+    - development-functions-fn-dev-01-project
+    derived: c9308bce3b89
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-networking-384952
+    name: development-functions-fn-dev-01-europe-west2-networking-384952
+    package: terraform-google-cloud-nat
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-nat.git//?ref=v5.4.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/networking/cloud-nat
+    wires:
+    - component: development-functions-fn-dev-01-project
+      input: name
+      mechanism: dependency
+      output: project_name
+    - component: development-functions-fn-dev-01-europe-west2-networking-81f1df
+      input: nat_ips
+      mechanism: dependency
+      output: self_links
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+    - component: development-functions-fn-dev-01-europe-west2-networking-bf4ebc
+      input: router
+      mechanism: dependency
+      output: router.name
+    - component: development-functions-fn-dev-01-project
+      input: source_subnets_list
+      mechanism: dependency
+      output: project_name
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    - development-functions-fn-dev-01-vpc-network
+    derived: 4a4a9005e96b
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-networking-bf4ebc
+    name: development-functions-fn-dev-01-europe-west2-networking-bf4ebc
+    package: terraform-google-cloud-router
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-router.git//?ref=v7.1.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/networking/cloud-router
+    wires:
+    - component: development-functions-fn-dev-01-project
+      input: name
+      mechanism: dependency
+      output: project_name
+    - component: development-functions-fn-dev-01-vpc-network
+      input: network
+      mechanism: dependency
+      output: network_name
+    - component: development-functions-fn-dev-01-project
+      input: project
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    derived: 62601b896e51
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-networking-fed76c
+    name: development-functions-fn-dev-01-europe-west2-networking-fed76c
+    orders:
+    - component: development-functions-fn-dev-01-project
+      mechanism: dependency
+    package: live-non-production-development-functions-fn-dev-01-euro-3d2e82
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/networking/external-ips/cloud-run-lb
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    derived: 62601b896e51
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-networking-81f1df
+    name: development-functions-fn-dev-01-europe-west2-networking-81f1df
+    orders:
+    - component: development-functions-fn-dev-01-project
+      mechanism: dependency
+    package: live-non-production-development-functions-fn-dev-01-euro-94135b
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/networking/external-ips/nat-gateway
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    - development-functions-fn-dev-01-vpc-network
+    derived: a263d1510e42
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-networking-64cc5f
+    name: development-functions-fn-dev-01-europe-west2-networking-64cc5f
+    package: live-non-production-development-functions-fn-dev-01-euro-140477
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/networking/firewall-rules/allow-admin-vpn-full
+    wires:
+    - component: development-functions-fn-dev-01-vpc-network
+      input: network_name
+      mechanism: dependency
+      output: network_name
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    - development-functions-fn-dev-01-vpc-network
+    derived: 5f1cbcf9a9b8
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-networking-b70a78
+    name: development-functions-fn-dev-01-europe-west2-networking-b70a78
+    orders:
+    - component: development-functions-fn-dev-01-project
+      mechanism: dependency
+    - component: development-functions-fn-dev-01-vpc-network
+      mechanism: dependency
+    package: live-non-production-development-functions-fn-dev-01-euro-a6b60f
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/networking/firewall-rules/deny-all-ingress
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    - development-functions-fn-dev-01-vpc-network
+    derived: b33da2236698
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-networking-c530ab
+    name: development-functions-fn-dev-01-europe-west2-networking-c530ab
+    package: terraform-google-private-service-access
+    source: git::https://github.com/Coalfire-CF/terraform-google-private-service-access.git//?ref=main
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/networking/private-service-access
+    wires:
+    - component: development-functions-fn-dev-01-vpc-network
+      input: network
+      mechanism: dependency
+      output: network_name
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-functions-fn-dev-01-iam-service-accounts-cr-runner
+    - development-functions-fn-dev-01-project
+    derived: acfbf0867598
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-secrets-cr-api-key
+    name: development-functions-fn-dev-01-europe-west2-secrets-cr-api-key
+    orders:
+    - component: development-functions-fn-dev-01-iam-service-accounts-cr-runner
+      mechanism: dependency
+    - component: development-functions-fn-dev-01-project
+      mechanism: dependency
+    package: terraform-google-secret-manager
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-secret-manager.git//?ref=v0.8.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-api-key
+  - dependsOn:
+    - development-functions-fn-dev-01-iam-service-accounts-cr-runner
+    - development-functions-fn-dev-01-project
+    derived: acfbf0867598
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-secrets-cr-ee4e69
+    name: development-functions-fn-dev-01-europe-west2-secrets-cr-ee4e69
+    orders:
+    - component: development-functions-fn-dev-01-iam-service-accounts-cr-runner
+      mechanism: dependency
+    - component: development-functions-fn-dev-01-project
+      mechanism: dependency
+    package: terraform-google-secret-manager
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-secret-manager.git//?ref=v0.8.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-db-password
+  - dependsOn:
+    - development-functions-fn-dev-01-iam-service-accounts-cr-runner
+    - development-functions-fn-dev-01-project
+    derived: acfbf0867598
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-secrets-cr-db-user
+    name: development-functions-fn-dev-01-europe-west2-secrets-cr-db-user
+    orders:
+    - component: development-functions-fn-dev-01-iam-service-accounts-cr-runner
+      mechanism: dependency
+    - component: development-functions-fn-dev-01-project
+      mechanism: dependency
+    package: terraform-google-secret-manager
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-secret-manager.git//?ref=v0.8.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-db-user
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    derived: cde81c9d6bbc
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-secrets-cr-730819
+    name: development-functions-fn-dev-01-europe-west2-secrets-cr-730819
+    orders:
+    - component: development-functions-fn-dev-01-project
+      mechanism: dependency
+    package: terraform-google-secret-manager
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-secret-manager.git//?ref=v0.8.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-deployer-key
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    derived: cde81c9d6bbc
+    id: live-non-production@non-production/development-functions-fn-dev-01-europe-west2-secrets-cr-3fe755
+    name: development-functions-fn-dev-01-europe-west2-secrets-cr-3fe755
+    orders:
+    - component: development-functions-fn-dev-01-project
+      mechanism: dependency
+    package: terraform-google-secret-manager
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-secret-manager.git//?ref=v0.8.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-github-ghcr
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    - development-functions-fn-dev-01-vpc-network
+    derived: a930a35388cc
+    external:
+    - mechanism: dependency
+      order: true
+      stack: ""
+      status: pinned-external
+      unit: live/non-production/development/functions/fn-dev-01/global/europe-west2/cloud-sql/postgres-main
+    id: live-non-production@non-production/development-functions-fn-dev-01-global-cloud-dns-fn-dev-b39815
+    name: development-functions-fn-dev-01-global-cloud-dns-fn-dev-b39815
+    package: terraform-google-cloud-dns
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-dns.git?ref=v6.0.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/global/cloud-dns/fn-dev-01-example-io
+    wires:
+    - component: development-functions-fn-dev-01-vpc-network
+      input: private_visibility_config_networks
+      mechanism: dependency
+      output: network_self_link
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    derived: ab84beafb755
+    id: live-non-production@non-production/development-functions-fn-dev-01-iam-bindings
+    name: development-functions-fn-dev-01-iam-bindings
+    package: terraform-google-iam-modules-projects-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/projects_iam?ref=v8.1.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/iam-bindings
+    wires:
+    - component: development-functions-fn-dev-01-project
+      input: projects
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    derived: 4959689b34a5
+    id: live-non-production@non-production/development-functions-fn-dev-01-iam-service-accounts-cr-a356f4
+    name: development-functions-fn-dev-01-iam-service-accounts-cr-a356f4
+    package: terraform-google-service-accounts-modules-simple-sa
+    source: git::https://github.com/terraform-google-modules/terraform-google-service-accounts.git//modules/simple-sa?ref=v4.7.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/iam-service-accounts/cr-deployer
+    wires:
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    derived: 4959689b34a5
+    id: live-non-production@non-production/development-functions-fn-dev-01-iam-service-accounts-cr-runner
+    name: development-functions-fn-dev-01-iam-service-accounts-cr-runner
+    package: terraform-google-service-accounts-modules-simple-sa
+    source: git::https://github.com/terraform-google-modules/terraform-google-service-accounts.git//modules/simple-sa?ref=v4.7.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/iam-service-accounts/cr-runner
+    wires:
+    - component: development-functions-fn-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-functions-folder
+    derived: 7b6106fefc94
+    id: live-non-production@non-production/development-functions-fn-dev-01-project
+    name: development-functions-fn-dev-01-project
+    package: terraform-google-project-factory
+    source: git::https://github.com/terraform-google-modules/terraform-google-project-factory.git//?ref=v18.0.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/project
+    wires:
+    - component: development-functions-folder
+      input: folder_id
+      mechanism: dependency
+      output: ids.functions
+  - dependsOn:
+    - development-functions-fn-dev-01-project
+    derived: 3fdf7a392342
+    id: live-non-production@non-production/development-functions-fn-dev-01-vpc-network
+    name: development-functions-fn-dev-01-vpc-network
+    orders:
+    - component: development-functions-fn-dev-01-project
+      mechanism: dependency
+    package: terraform-google-network
+    source: git::https://github.com/terraform-google-modules/terraform-google-network.git//?ref=v12.0.0
+    units:
+    - live/non-production/development/functions/fn-dev-01/vpc-network
+  - dependsOn:
+    - development-folder
+    derived: 556d82fc6db6
+    id: live-non-production@non-production/development-functions-folder
+    name: development-functions-folder
+    orders:
+    - component: development-folder
+      mechanism: dependency
+    package: terraform-google-folders
+    source: git::https://github.com/terraform-google-modules/terraform-google-folders.git//?ref=v5.0.0
+    units:
+    - live/non-production/development/functions/folder
+  - dependsOn:
+    - development-functions-folder
+    derived: 7f0064cb0aed
+    id: live-non-production@non-production/development-functions-folder-iam-bindings
+    name: development-functions-folder-iam-bindings
+    package: terraform-google-iam-modules-folders-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/folders_iam?ref=v8.1.0
+    units:
+    - live/non-production/development/functions/folder-iam-bindings
+    wires:
+    - component: development-functions-folder
+      input: folders
+      mechanism: dependency
+      output: ids.functions
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    derived: 5099d649e2c3
+    id: live-non-production@non-production/development-platform-dp-dev-01-cloud-armor-example-policy
+    name: development-platform-dp-dev-01-cloud-armor-example-policy
+    package: terraform-google-cloud-armor
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-cloud-armor.git?ref=v7.0.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/cloud-armor/example-policy
+    wires:
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    derived: fefb352f741e
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-artifact-reg-7057eb
+    name: development-platform-dp-dev-01-europe-west2-artifact-reg-7057eb
+    package: terraform-google-artifact-registry
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-artifact-registry.git//?ref=v0.8.2
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/artifact-registry/container-images
+    wires:
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    derived: fec290b36ccc
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-bigquery-lan-f90590
+    name: development-platform-dp-dev-01-europe-west2-bigquery-lan-f90590
+    package: terraform-google-bigquery
+    source: git::https://github.com/terraform-google-modules/terraform-google-bigquery.git//?ref=v10.1.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/bigquery/landing-example
+    wires:
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    derived: 39f2d7d7894b
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-buckets-comp-e5ce5e
+    name: development-platform-dp-dev-01-europe-west2-buckets-comp-e5ce5e
+    package: terraform-google-cloud-storage
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-storage.git//?ref=v11.0.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/buckets/compute-logs
+    wires:
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    derived: 068e9d4dcf25
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-certificate-401ba1
+    name: development-platform-dp-dev-01-europe-west2-certificate-401ba1
+    package: cloud-foundation-fabric-modules-certificate-manager
+    source: git::https://github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/certificate-manager?ref=v47.0.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/certificate-manager/example-cert
+    wires:
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: aca4ec08631e
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-cloud-run-ap-9f7801
+    name: development-platform-dp-dev-01-europe-west2-cloud-run-ap-9f7801
+    package: terraform-google-cloud-run-modules-v2
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-cloud-run.git//modules/v2?ref=v0.22.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/cloud-run/api-service
+    wires:
+    - component: development-platform-dp-dev-01-project
+      input: env_vars
+      mechanism: dependency
+      output: project_id
+    - component: development-platform-dp-dev-01-project
+      input: image
+      mechanism: dependency
+      output: project_id
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+    - component: development-platform-dp-dev-01-vpc-network
+      input: vpc_access
+      mechanism: dependency
+      output: network_name
+  - dependsOn:
+    - development-platform-dp-dev-01-europe-west2-networking-p-48e1b9
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: 0715f3aa6daf
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-cloud-sql-po-ef3817
+    name: development-platform-dp-dev-01-europe-west2-cloud-sql-po-ef3817
+    orders:
+    - component: development-platform-dp-dev-01-europe-west2-networking-p-48e1b9
+      mechanism: dependency
+    package: terraform-google-sql-db-modules-postgresql
+    source: git::https://github.com/terraform-google-modules/terraform-google-sql-db.git//modules/postgresql?ref=v26.2.1
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/cloud-sql/postgres-main
+    wires:
+    - component: development-platform-dp-dev-01-vpc-network
+      input: private_network
+      mechanism: dependency
+      output: network_self_link
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: efa1d7f1a306
+    external:
+    - mechanism: dependency
+      order: true
+      stack: ""
+      status: pinned-external
+      unit: live/non-production/development/platform/dp-dev-01/europe-west2/private-service-access
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-cloud-sql-sq-1c7967
+    name: development-platform-dp-dev-01-europe-west2-cloud-sql-sq-1c7967
+    orders:
+    - component: development-platform-dp-dev-01-project
+      mechanism: dependency
+    - component: development-platform-dp-dev-01-vpc-network
+      mechanism: dependency
+    package: terraform-google-sql-db-modules-mssql
+    source: git::https://github.com/terraform-google-modules/terraform-google-sql-db.git//modules/mssql?ref=v26.2.1
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/cloud-sql/sql-server-main
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: 288f82544ee4
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-compute-linu-19ef44
+    name: development-platform-dp-dev-01-europe-west2-compute-linu-19ef44
+    orders:
+    - component: development-platform-dp-dev-01-project
+      mechanism: dependency
+    - component: development-platform-dp-dev-01-vpc-network
+      mechanism: dependency
+    package: terraform-google-vm-modules-instance-template
+    source: git::https://github.com/terraform-google-modules/terraform-google-vm.git//modules/instance_template?ref=v13.2.4
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01
+  - dependsOn:
+    - development-platform-dp-dev-01-europe-west2-compute-linu-19ef44
+    - development-platform-dp-dev-01-project
+    derived: 03727683a9d2
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-compute-linu-b0bb6a
+    name: development-platform-dp-dev-01-europe-west2-compute-linu-b0bb6a
+    orders:
+    - component: development-platform-dp-dev-01-project
+      mechanism: dependency
+    package: terraform-google-iam-modules-projects-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/projects_iam?ref=v8.1.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01/iam-bindings
+    wires:
+    - component: development-platform-dp-dev-01-europe-west2-compute-linu-19ef44
+      input: bindings
+      mechanism: dependency
+      output: service_account_email
+  - dependsOn:
+    - development-platform-dp-dev-01-europe-west2-compute-linu-19ef44
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: a0938fcfd13f
+    external:
+    - mechanism: dependency
+      order: true
+      stack: ""
+      status: pinned-external
+      unit: live/non-production/development/platform/dp-dev-01/europe-west2/external-ips/sql-server
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-compute-linu-913c60
+    name: development-platform-dp-dev-01-europe-west2-compute-linu-913c60
+    orders:
+    - component: development-platform-dp-dev-01-europe-west2-compute-linu-19ef44
+      mechanism: dependency
+    - component: development-platform-dp-dev-01-project
+      mechanism: dependency
+    - component: development-platform-dp-dev-01-vpc-network
+      mechanism: dependency
+    package: terraform-google-vm-modules-compute-instance
+    source: git::https://github.com/terraform-google-modules/terraform-google-vm.git//modules/compute_instance?ref=v13.2.4
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01/vm
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: 89ea78c3c33b
+    external:
+    - mechanism: dependency
+      order: true
+      stack: ""
+      status: pinned-external
+      unit: live/non-production/development/platform/dp-dev-01/secrets/sql-server-admin-password
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-compute-sql-18d555
+    name: development-platform-dp-dev-01-europe-west2-compute-sql-18d555
+    orders:
+    - component: development-platform-dp-dev-01-vpc-network
+      mechanism: dependency
+    package: terraform-google-vm-modules-compute-instance
+    source: git::https://github.com/terraform-google-modules/terraform-google-vm.git//modules/compute_instance?ref=v13.2.4
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/compute/sql-server-01/vm
+    wires:
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+    - component: development-platform-dp-dev-01-project
+      input: service_account
+      mechanism: dependency
+      output: service_account_email
+  - dependsOn:
+    - development-platform-dp-dev-01-vpc-network
+    derived: d7ca88a19859
+    external:
+    - mechanism: dependency
+      order: true
+      stack: ""
+      status: pinned-external
+      unit: live/non-production/development/platform/dp-dev-01/europe-west2/buckets/static-content
+    - mechanism: dependency
+      order: true
+      stack: ""
+      status: pinned-external
+      unit: live/non-production/development/platform/dp-dev-01/europe-west2/buckets/vm-scripts
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-compute-web-440546
+    name: development-platform-dp-dev-01-europe-west2-compute-web-440546
+    package: terraform-google-vm-modules-instance-template
+    source: git::https://github.com/terraform-google-modules/terraform-google-vm.git//modules/instance_template?ref=v13.2.4
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01
+    wires:
+    - component: development-platform-dp-dev-01-vpc-network
+      input: network
+      mechanism: dependency
+      output: network_name
+  - dependsOn:
+    - development-platform-dp-dev-01-europe-west2-compute-web-440546
+    derived: e860d08ba159
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-compute-web-08877d
+    name: development-platform-dp-dev-01-europe-west2-compute-web-08877d
+    package: terraform-google-iam-modules-projects-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/projects_iam?ref=v8.1.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01/iam-bindings
+    wires:
+    - component: development-platform-dp-dev-01-europe-west2-compute-web-440546
+      input: bindings
+      mechanism: dependency
+      output: service_account_email
+  - dependsOn:
+    - development-platform-dp-dev-01-europe-west2-compute-web-440546
+    derived: 99aca5eb4749
+    external:
+    - input: access_config
+      mechanism: dependency
+      output: addresses['web-server-ip']
+      stack: ""
+      status: pinned-external
+      unit: live/non-production/development/platform/dp-dev-01/europe-west2/external-ips/web-server-ip
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-compute-web-41945f
+    name: development-platform-dp-dev-01-europe-west2-compute-web-41945f
+    package: terraform-google-vm-modules-compute-instance
+    source: git::https://github.com/terraform-google-modules/terraform-google-vm.git//modules/compute_instance?ref=v13.2.4
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01/vm
+    wires:
+    - component: development-platform-dp-dev-01-europe-west2-compute-web-440546
+      input: instance_template
+      mechanism: dependency
+      output: self_link
+  - dependsOn:
+    - development-platform-dp-dev-01-europe-west2-networking-e-c7240c
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: 7c5fbdeda1e3
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-gke-cluster-01
+    name: development-platform-dp-dev-01-europe-west2-gke-cluster-01
+    orders:
+    - component: development-platform-dp-dev-01-europe-west2-networking-e-c7240c
+      mechanism: dependency
+    package: terraform-google-kubernetes-engine-modules-private-cluster
+    source: git::https://github.com/terraform-google-modules/terraform-google-kubernetes-engine.git//modules/private-cluster?ref=v41.0.2
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/gke/cluster-01
+    wires:
+    - component: development-platform-dp-dev-01-vpc-network
+      input: network
+      mechanism: dependency
+      output: network_name
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+    - component: development-platform-dp-dev-01-vpc-network
+      input: subnetwork
+      mechanism: dependency
+      output: network_name
+  - dependsOn:
+    - development-platform-dp-dev-01-europe-west2-gke-cluster-01
+    - development-platform-dp-dev-01-project
+    derived: 2ce7ec21ece3
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-gke-cluster-9b59ab
+    name: development-platform-dp-dev-01-europe-west2-gke-cluster-9b59ab
+    package: live-non-production-development-platform-dp-dev-01-europ-ca1408
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/gke/cluster-01/bootstrap-argocd
+    wires:
+    - component: development-platform-dp-dev-01-europe-west2-gke-cluster-01
+      input: cluster_ca_cert
+      mechanism: dependency
+      output: ca_certificate
+    - component: development-platform-dp-dev-01-europe-west2-gke-cluster-01
+      input: cluster_endpoint
+      mechanism: dependency
+      output: endpoint
+    - component: development-platform-dp-dev-01-europe-west2-gke-cluster-01
+      input: cluster_name
+      mechanism: dependency
+      output: name
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-europe-west2-networking-c-26d3aa
+    - development-platform-dp-dev-01-europe-west2-networking-e-c7240c
+    - development-platform-dp-dev-01-project
+    derived: a2b80c56f8c8
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-networking-c-4204ab
+    name: development-platform-dp-dev-01-europe-west2-networking-c-4204ab
+    package: terraform-google-cloud-nat
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-nat.git//?ref=v5.4.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/networking/cloud-nat
+    wires:
+    - component: development-platform-dp-dev-01-project
+      input: name
+      mechanism: dependency
+      output: project_name
+    - component: development-platform-dp-dev-01-europe-west2-networking-e-c7240c
+      input: nat_ips
+      mechanism: dependency
+      output: self_links
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+    - component: development-platform-dp-dev-01-europe-west2-networking-c-26d3aa
+      input: router
+      mechanism: dependency
+      output: router.name
+    - component: development-platform-dp-dev-01-project
+      input: source_subnets_list
+      mechanism: dependency
+      output: project_name
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: 2e517a5bfa89
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-networking-c-26d3aa
+    name: development-platform-dp-dev-01-europe-west2-networking-c-26d3aa
+    package: terraform-google-cloud-router
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-router.git//?ref=v7.1.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/networking/cloud-router
+    wires:
+    - component: development-platform-dp-dev-01-project
+      input: name
+      mechanism: dependency
+      output: project_name
+    - component: development-platform-dp-dev-01-vpc-network
+      input: network
+      mechanism: dependency
+      output: network_name
+    - component: development-platform-dp-dev-01-project
+      input: project
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    derived: 44b6bc791545
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-networking-e-c7240c
+    name: development-platform-dp-dev-01-europe-west2-networking-e-c7240c
+    orders:
+    - component: development-platform-dp-dev-01-project
+      mechanism: dependency
+    package: live-non-production-development-platform-dp-dev-01-europ-065511
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/networking/external-ips/nat-gateway
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: 771add822613
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-networking-f-f72959
+    name: development-platform-dp-dev-01-europe-west2-networking-f-f72959
+    package: live-non-production-development-platform-dp-dev-01-europ-9c5bb4
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/networking/firewall-rules/allow-admin-vpn-full
+    wires:
+    - component: development-platform-dp-dev-01-vpc-network
+      input: network_name
+      mechanism: dependency
+      output: network_name
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: 324fde6a9b03
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-networking-f-00d8ac
+    name: development-platform-dp-dev-01-europe-west2-networking-f-00d8ac
+    orders:
+    - component: development-platform-dp-dev-01-project
+      mechanism: dependency
+    - component: development-platform-dp-dev-01-vpc-network
+      mechanism: dependency
+    package: live-non-production-development-platform-dp-dev-01-europ-b8ec07
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/networking/firewall-rules/deny-all-ingress
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: 0f4dff606943
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-networking-p-48e1b9
+    name: development-platform-dp-dev-01-europe-west2-networking-p-48e1b9
+    package: terraform-google-private-service-access
+    source: git::https://github.com/Coalfire-CF/terraform-google-private-service-access.git//?ref=main
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/networking/private-service-access
+    wires:
+    - component: development-platform-dp-dev-01-vpc-network
+      input: network
+      mechanism: dependency
+      output: network_name
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    derived: f652b16a40d5
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-secrets-gke-4ceaf4
+    name: development-platform-dp-dev-01-europe-west2-secrets-gke-4ceaf4
+    orders:
+    - component: development-platform-dp-dev-01-project
+      mechanism: dependency
+    package: terraform-google-secret-manager
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-secret-manager.git//?ref=v0.8.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/secrets/gke-argocd-oauth-client-secret
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    derived: f652b16a40d5
+    id: live-non-production@non-production/development-platform-dp-dev-01-europe-west2-secrets-gke-f1149b
+    name: development-platform-dp-dev-01-europe-west2-secrets-gke-f1149b
+    orders:
+    - component: development-platform-dp-dev-01-project
+      mechanism: dependency
+    package: terraform-google-secret-manager
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-secret-manager.git//?ref=v0.8.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/europe-west2/secrets/gke-github-ghcr
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: f81bec9474c4
+    id: live-non-production@non-production/development-platform-dp-dev-01-global-cloud-dns-dp-dev-0-adab41
+    name: development-platform-dp-dev-01-global-cloud-dns-dp-dev-0-adab41
+    package: terraform-google-cloud-dns
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-dns.git?ref=v6.0.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/global/cloud-dns/dp-dev-01-example-io
+    wires:
+    - component: development-platform-dp-dev-01-vpc-network
+      input: private_visibility_config_networks
+      mechanism: dependency
+      output: network_self_link
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    - development-platform-dp-dev-01-vpc-network
+    derived: f81bec9474c4
+    id: live-non-production@non-production/development-platform-dp-dev-01-global-cloud-dns-peering-example
+    name: development-platform-dp-dev-01-global-cloud-dns-peering-example
+    package: terraform-google-cloud-dns
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-dns.git?ref=v6.0.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/global/cloud-dns/peering/example
+    wires:
+    - component: development-platform-dp-dev-01-vpc-network
+      input: private_visibility_config_networks
+      mechanism: dependency
+      output: network_self_link
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    derived: ea755047f2dc
+    id: live-non-production@non-production/development-platform-dp-dev-01-iam-bindings
+    name: development-platform-dp-dev-01-iam-bindings
+    package: terraform-google-iam-modules-projects-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/projects_iam?ref=v8.1.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/iam-bindings
+    wires:
+    - component: development-platform-dp-dev-01-project
+      input: projects
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-dp-dev-01-europe-west2-gke-cluster-01
+    - development-platform-dp-dev-01-project
+    derived: 5914eef08d21
+    id: live-non-production@non-production/development-platform-dp-dev-01-iam-workload-identity-clu-484b63
+    name: development-platform-dp-dev-01-iam-workload-identity-clu-484b63
+    package: terraform-google-kubernetes-engine-modules-workload-identity
+    source: git::https://github.com/terraform-google-modules/terraform-google-kubernetes-engine.git//modules/workload-identity?ref=v41.0.2
+    units:
+    - live/non-production/development/platform/dp-dev-01/iam-workload-identity/cluster-01-example
+    wires:
+    - component: development-platform-dp-dev-01-europe-west2-gke-cluster-01
+      input: description
+      mechanism: dependency
+      output: name
+    - component: development-platform-dp-dev-01-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - development-platform-folder
+    derived: c69c3830f0b4
+    id: live-non-production@non-production/development-platform-dp-dev-01-project
+    name: development-platform-dp-dev-01-project
+    package: terraform-google-project-factory
+    source: git::https://github.com/terraform-google-modules/terraform-google-project-factory.git//?ref=v18.0.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/project
+    wires:
+    - component: development-platform-folder
+      input: folder_id
+      mechanism: dependency
+      output: ids.platform
+  - dependsOn:
+    - development-platform-dp-dev-01-project
+    derived: 52d38700c7c9
+    id: live-non-production@non-production/development-platform-dp-dev-01-vpc-network
+    name: development-platform-dp-dev-01-vpc-network
+    orders:
+    - component: development-platform-dp-dev-01-project
+      mechanism: dependency
+    package: terraform-google-network
+    source: git::https://github.com/terraform-google-modules/terraform-google-network.git//?ref=v12.0.0
+    units:
+    - live/non-production/development/platform/dp-dev-01/vpc-network
+  - dependsOn:
+    - development-folder
+    derived: 556d82fc6db6
+    id: live-non-production@non-production/development-platform-folder
+    name: development-platform-folder
+    orders:
+    - component: development-folder
+      mechanism: dependency
+    package: terraform-google-folders
+    source: git::https://github.com/terraform-google-modules/terraform-google-folders.git//?ref=v5.0.0
+    units:
+    - live/non-production/development/platform/folder
+  - dependsOn:
+    - development-platform-folder
+    derived: 4a32a90d8ad5
+    id: live-non-production@non-production/development-platform-folder-iam-bindings
+    name: development-platform-folder-iam-bindings
+    package: terraform-google-iam-modules-folders-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/folders_iam?ref=v8.1.0
+    units:
+    - live/non-production/development/platform/folder-iam-bindings
+    wires:
+    - component: development-platform-folder
+      input: folders
+      mechanism: dependency
+      output: ids.platform
+  - dependsOn:
+    - hub-dns-hub-project
+    - hub-vpn-gateway-vpc-network
+    derived: 314d0cc22cbf
+    id: live-non-production@non-production/hub-dns-hub-global-cloud-dns-example-zone
+    name: hub-dns-hub-global-cloud-dns-example-zone
+    package: terraform-google-cloud-dns
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-dns.git?ref=v6.0.0
+    units:
+    - live/non-production/hub/dns-hub/global/cloud-dns/example-zone
+    wires:
+    - component: hub-vpn-gateway-vpc-network
+      input: private_visibility_config_networks
+      mechanism: dependency
+      output: network_self_link
+    - component: hub-dns-hub-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - hub-dns-hub-project
+    derived: 8ce1a05842d5
+    id: live-non-production@non-production/hub-dns-hub-iam-bindings
+    name: hub-dns-hub-iam-bindings
+    package: terraform-google-iam-modules-projects-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/projects_iam?ref=v8.1.0
+    units:
+    - live/non-production/hub/dns-hub/iam-bindings
+    wires:
+    - component: hub-dns-hub-project
+      input: projects
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - hub-folder
+    derived: 8cdf3a6dab2c
+    id: live-non-production@non-production/hub-dns-hub-project
+    name: hub-dns-hub-project
+    package: terraform-google-project-factory
+    source: git::https://github.com/terraform-google-modules/terraform-google-project-factory.git//?ref=v18.0.0
+    units:
+    - live/non-production/hub/dns-hub/project
+    wires:
+    - component: hub-folder
+      input: folder_id
+      mechanism: dependency
+      output: ids.hub
+  - derived: 9dd03db14322
+    id: live-non-production@non-production/hub-folder
+    name: hub-folder
+    package: terraform-google-folders
+    source: git::https://github.com/terraform-google-modules/terraform-google-folders.git//?ref=v5.0.0
+    units:
+    - live/non-production/hub/folder
+  - dependsOn:
+    - hub-folder
+    derived: 44d51127fb12
+    id: live-non-production@non-production/hub-folder-iam-bindings
+    name: hub-folder-iam-bindings
+    orders:
+    - component: hub-folder
+      mechanism: dependency
+    package: terraform-google-iam-modules-folders-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/folders_iam?ref=v8.1.0
+    units:
+    - live/non-production/hub/folder-iam-bindings
+  - dependsOn:
+    - hub-network-hub-project
+    derived: 8ae8c979432d
+    id: live-non-production@non-production/hub-network-hub-iam-bindings
+    name: hub-network-hub-iam-bindings
+    package: terraform-google-iam-modules-projects-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/projects_iam?ref=v8.1.0
+    units:
+    - live/non-production/hub/network-hub/iam-bindings
+    wires:
+    - component: hub-network-hub-project
+      input: projects
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - hub-folder
+    derived: 965d5e80b111
+    id: live-non-production@non-production/hub-network-hub-project
+    name: hub-network-hub-project
+    orders:
+    - component: hub-folder
+      mechanism: dependency
+    package: terraform-google-project-factory
+    source: git::https://github.com/terraform-google-modules/terraform-google-project-factory.git//?ref=v18.0.0
+    units:
+    - live/non-production/hub/network-hub/project
+  - dependsOn:
+    - hub-pki-hub-project
+    derived: c17e066b13d5
+    id: live-non-production@non-production/hub-pki-hub-europe-west2-buckets-pki-crl
+    name: hub-pki-hub-europe-west2-buckets-pki-crl
+    package: terraform-google-cloud-storage
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-storage.git//?ref=v11.0.0
+    units:
+    - live/non-production/hub/pki-hub/europe-west2/buckets/pki-crl
+    wires:
+    - component: hub-pki-hub-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - hub-pki-hub-europe-west2-buckets-pki-crl
+    - hub-pki-hub-project
+    derived: 810d111d6ed2
+    id: live-non-production@non-production/hub-pki-hub-europe-west2-certificate-authority-service-root-ca
+    name: hub-pki-hub-europe-west2-certificate-authority-service-root-ca
+    orders:
+    - component: hub-pki-hub-europe-west2-buckets-pki-crl
+      mechanism: dependency
+    package: cloud-foundation-fabric-modules-certificate-authority-service
+    source: git::https://github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/certificate-authority-service?ref=v47.0.0
+    units:
+    - live/non-production/hub/pki-hub/europe-west2/certificate-authority-service/root-ca
+    wires:
+    - component: hub-pki-hub-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - hub-pki-hub-project
+    derived: fa972b5369cc
+    id: live-non-production@non-production/hub-pki-hub-iam-bindings
+    name: hub-pki-hub-iam-bindings
+    package: terraform-google-iam-modules-projects-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/projects_iam?ref=v8.1.0
+    units:
+    - live/non-production/hub/pki-hub/iam-bindings
+    wires:
+    - component: hub-pki-hub-project
+      input: projects
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - hub-folder
+    derived: 965d5e80b111
+    id: live-non-production@non-production/hub-pki-hub-project
+    name: hub-pki-hub-project
+    orders:
+    - component: hub-folder
+      mechanism: dependency
+    package: terraform-google-project-factory
+    source: git::https://github.com/terraform-google-modules/terraform-google-project-factory.git//?ref=v18.0.0
+    units:
+    - live/non-production/hub/pki-hub/project
+  - dependsOn:
+    - hub-vpn-gateway-project
+    derived: 56da0d10eb04
+    external:
+    - input: admins
+      mechanism: dependency
+      output: iam_email
+      stack: ""
+      status: pinned-external
+      unit: live/non-production/hub/vpn-gateway/iam-service-accounts/vpn-server
+    id: live-non-production@non-production/hub-vpn-gateway-europe-west2-buckets-vm-backups
+    name: hub-vpn-gateway-europe-west2-buckets-vm-backups
+    package: terraform-google-cloud-storage
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-storage.git//?ref=v11.0.0
+    units:
+    - live/non-production/hub/vpn-gateway/europe-west2/buckets/vm-backups
+    wires:
+    - component: hub-vpn-gateway-project
+      input: names
+      mechanism: dependency
+      output: project_name
+    - component: hub-vpn-gateway-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - hub-vpn-gateway-project
+    derived: dc43a12fc49d
+    external:
+    - input: viewers
+      mechanism: dependency
+      output: iam_email
+      stack: ""
+      status: pinned-external
+      unit: live/non-production/hub/vpn-gateway/iam-service-accounts/vpn-server
+    id: live-non-production@non-production/hub-vpn-gateway-europe-west2-buckets-vm-scripts
+    name: hub-vpn-gateway-europe-west2-buckets-vm-scripts
+    package: terraform-google-cloud-storage
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-storage.git//?ref=v11.0.0
+    units:
+    - live/non-production/hub/vpn-gateway/europe-west2/buckets/vm-scripts
+    wires:
+    - component: hub-vpn-gateway-project
+      input: names
+      mechanism: dependency
+      output: project_name
+    - component: hub-vpn-gateway-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - hub-vpn-gateway-europe-west2-buckets-vm-scripts
+    - hub-vpn-gateway-europe-west2-networking-internal-ips-vpn-server
+    - hub-vpn-gateway-project
+    - hub-vpn-gateway-secrets-vpn-admin-password
+    - hub-vpn-gateway-vpc-network
+    derived: a3e72bc1dca6
+    external:
+    - mechanism: dependency
+      order: true
+      stack: ""
+      status: pinned-external
+      unit: live/non-production/hub/vpn-gateway/iam-service-accounts/vpn-server
+    id: live-non-production@non-production/hub-vpn-gateway-europe-west2-compute-vpn-server
+    name: hub-vpn-gateway-europe-west2-compute-vpn-server
+    orders:
+    - component: hub-vpn-gateway-europe-west2-buckets-vm-scripts
+      mechanism: dependency
+    - component: hub-vpn-gateway-europe-west2-networking-internal-ips-vpn-server
+      mechanism: dependency
+    - component: hub-vpn-gateway-project
+      mechanism: dependency
+    - component: hub-vpn-gateway-secrets-vpn-admin-password
+      mechanism: dependency
+    - component: hub-vpn-gateway-vpc-network
+      mechanism: dependency
+    package: terraform-google-vm-modules-instance-template
+    source: git::https://github.com/terraform-google-modules/terraform-google-vm.git//modules/instance_template?ref=v13.2.4
+    units:
+    - live/non-production/hub/vpn-gateway/europe-west2/compute/vpn-server
+  - dependsOn:
+    - hub-vpn-gateway-europe-west2-compute-vpn-server
+    - hub-vpn-gateway-europe-west2-networking-external-ips-vpn-server
+    - hub-vpn-gateway-europe-west2-networking-internal-ips-vpn-server
+    - hub-vpn-gateway-project
+    - hub-vpn-gateway-vpc-network
+    derived: 8d5353651974
+    id: live-non-production@non-production/hub-vpn-gateway-europe-west2-compute-vpn-server-vm
+    name: hub-vpn-gateway-europe-west2-compute-vpn-server-vm
+    orders:
+    - component: hub-vpn-gateway-europe-west2-compute-vpn-server
+      mechanism: dependency
+    - component: hub-vpn-gateway-europe-west2-networking-external-ips-vpn-server
+      mechanism: dependency
+    - component: hub-vpn-gateway-europe-west2-networking-internal-ips-vpn-server
+      mechanism: dependency
+    - component: hub-vpn-gateway-project
+      mechanism: dependency
+    - component: hub-vpn-gateway-vpc-network
+      mechanism: dependency
+    package: terraform-google-vm-modules-compute-instance
+    source: git::https://github.com/terraform-google-modules/terraform-google-vm.git//modules/compute_instance?ref=v13.2.4
+    units:
+    - live/non-production/hub/vpn-gateway/europe-west2/compute/vpn-server/vm
+  - dependsOn:
+    - hub-vpn-gateway-project
+    - hub-vpn-gateway-vpc-network
+    derived: 19b369f8b6c0
+    id: live-non-production@non-production/hub-vpn-gateway-europe-west2-networking-external-ips-vpn-server
+    name: hub-vpn-gateway-europe-west2-networking-external-ips-vpn-server
+    orders:
+    - component: hub-vpn-gateway-vpc-network
+      mechanism: dependency
+    package: live-non-production-hub-vpn-gateway-europe-west2-network-c91a7f
+    units:
+    - live/non-production/hub/vpn-gateway/europe-west2/networking/external-ips/vpn-server
+    wires:
+    - component: hub-vpn-gateway-project
+      input: names
+      mechanism: dependency
+      output: project_name
+    - component: hub-vpn-gateway-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - hub-vpn-gateway-project
+    - hub-vpn-gateway-vpc-network
+    derived: 0e800987710a
+    id: live-non-production@non-production/hub-vpn-gateway-europe-west2-networking-firewall-rules
+    name: hub-vpn-gateway-europe-west2-networking-firewall-rules
+    package: live-non-production-hub-vpn-gateway-europe-west2-network-38f461
+    units:
+    - live/non-production/hub/vpn-gateway/europe-west2/networking/firewall-rules
+    wires:
+    - component: hub-vpn-gateway-vpc-network
+      input: network_name
+      mechanism: dependency
+      output: network_name
+    - component: hub-vpn-gateway-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - hub-vpn-gateway-project
+    - hub-vpn-gateway-vpc-network
+    derived: bbb503adcb2f
+    id: live-non-production@non-production/hub-vpn-gateway-europe-west2-networking-internal-ips-vpn-server
+    name: hub-vpn-gateway-europe-west2-networking-internal-ips-vpn-server
+    orders:
+    - component: hub-vpn-gateway-project
+      mechanism: dependency
+    - component: hub-vpn-gateway-vpc-network
+      mechanism: dependency
+    package: terraform-google-address
+    source: git::https://github.com/terraform-google-modules/terraform-google-address.git//?ref=v3.2.0
+    units:
+    - live/non-production/hub/vpn-gateway/europe-west2/networking/internal-ips/vpn-server
+  - dependsOn:
+    - development-platform-dp-dev-01-vpc-network
+    - hub-vpn-gateway-project
+    - hub-vpn-gateway-vpc-network
+    derived: 7a8f10cbc349
+    id: live-non-production@non-production/hub-vpn-gateway-global-cloud-dns-peering-example
+    name: hub-vpn-gateway-global-cloud-dns-peering-example
+    package: terraform-google-cloud-dns
+    source: git::https://github.com/terraform-google-modules/terraform-google-cloud-dns.git?ref=v6.0.0
+    units:
+    - live/non-production/hub/vpn-gateway/global/cloud-dns/peering/example
+    wires:
+    - component: hub-vpn-gateway-vpc-network
+      input: private_visibility_config_networks
+      mechanism: dependency
+      output: network_self_link
+    - component: hub-vpn-gateway-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+    - component: development-platform-dp-dev-01-vpc-network
+      input: target_network
+      mechanism: dependency
+      output: network_self_link
+  - dependsOn:
+    - development-platform-dp-dev-01-vpc-network
+    - hub-vpn-gateway-vpc-network
+    derived: ce4c44bbf65c
+    id: live-non-production@non-production/hub-vpn-gateway-global-networking-vpc-peering-example
+    name: hub-vpn-gateway-global-networking-vpc-peering-example
+    package: terraform-google-network-modules-network-peering
+    source: git::https://github.com/terraform-google-modules/terraform-google-network.git//modules/network-peering?ref=v12.0.0
+    units:
+    - live/non-production/hub/vpn-gateway/global/networking/vpc-peering/example
+    wires:
+    - component: hub-vpn-gateway-vpc-network
+      input: local_network
+      mechanism: dependency
+      output: network_self_link
+    - component: development-platform-dp-dev-01-vpc-network
+      input: peer_network
+      mechanism: dependency
+      output: network_self_link
+  - dependsOn:
+    - hub-vpn-gateway-project
+    derived: dc1ac8d68f97
+    id: live-non-production@non-production/hub-vpn-gateway-iam-bindings
+    name: hub-vpn-gateway-iam-bindings
+    package: terraform-google-iam-modules-projects-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/projects_iam?ref=v8.1.0
+    units:
+    - live/non-production/hub/vpn-gateway/iam-bindings
+    wires:
+    - component: hub-vpn-gateway-project
+      input: projects
+      mechanism: dependency
+      output: project_id
+  - dependsOn:
+    - hub-folder
+    derived: 965d5e80b111
+    id: live-non-production@non-production/hub-vpn-gateway-project
+    name: hub-vpn-gateway-project
+    orders:
+    - component: hub-folder
+      mechanism: dependency
+    package: terraform-google-project-factory
+    source: git::https://github.com/terraform-google-modules/terraform-google-project-factory.git//?ref=v18.0.0
+    units:
+    - live/non-production/hub/vpn-gateway/project
+  - dependsOn:
+    - hub-vpn-gateway-project
+    derived: 0b267322c030
+    id: live-non-production@non-production/hub-vpn-gateway-secrets-vpn-admin-password
+    name: hub-vpn-gateway-secrets-vpn-admin-password
+    orders:
+    - component: hub-vpn-gateway-project
+      mechanism: dependency
+    package: terraform-google-secret-manager
+    source: git::https://github.com/GoogleCloudPlatform/terraform-google-secret-manager.git//?ref=v0.8.0
+    units:
+    - live/non-production/hub/vpn-gateway/secrets/vpn-admin-password
+  - dependsOn:
+    - hub-vpn-gateway-project
+    derived: 6ec9800f468b
+    id: live-non-production@non-production/hub-vpn-gateway-vpc-network
+    name: hub-vpn-gateway-vpc-network
+    package: terraform-google-network
+    source: git::https://github.com/terraform-google-modules/terraform-google-network.git//?ref=v12.0.0
+    units:
+    - live/non-production/hub/vpn-gateway/vpc-network
+    wires:
+    - component: hub-vpn-gateway-project
+      input: network_name
+      mechanism: dependency
+      output: project_id
+    - component: hub-vpn-gateway-project
+      input: project_id
+      mechanism: dependency
+      output: project_id
+  - derived: f5c3bb9fbc49
+    id: live-non-production@non-production/org-iam-bindings
+    name: org-iam-bindings
+    package: terraform-google-iam-modules-organizations-iam
+    source: git::https://github.com/terraform-google-modules/terraform-google-iam.git//modules/organizations_iam?ref=v8.1.0
+    units:
+    - live/non-production/org-iam-bindings
+  environment: non-production
+  name: live-non-production
+team: gcp-org-automation
