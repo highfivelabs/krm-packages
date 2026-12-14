@@ -1,0 +1,24 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+*/ -}}
+---
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerNodePool
+metadata:
+  name: {{ include "hfl-common.name" (dict "root" $ "id" "nodepool" "component" "gke-default" "apiVersion" "container.cnrm.cloud.google.com/v1beta1" "kind" "ContainerNodePool") }}
+  {{- with include "hfl-common.labels" (dict "root" $) | fromJson }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  annotations:
+    {{- include "hfl-common.annotations" (dict "root" $ "provider" "kcc" "id" "nodepool" "apiVersion" "container.cnrm.cloud.google.com/v1beta1" "kind" "ContainerNodePool") | nindent 4 }}
+spec:
+  location: {{ .Values.region }}
+  clusterRef: {{ include "hfl-common.ref" (dict "root" $ "id" "cluster" "component" "gke" "apiVersion" "container.cnrm.cloud.google.com/v1beta1" "kind" "ContainerCluster") }}
+  nodeCount: {{ .Values.nodeCount }}
+  nodeConfig:
+    machineType: {{ .Values.machineType }}
+    serviceAccountRef: {{ include "hfl-common.ref" (dict "root" $ "id" "nodes-sa" "component" "nodes" "apiVersion" "iam.cnrm.cloud.google.com/v1beta1" "kind" "IAMServiceAccount") }}
+    workloadMetadataConfig:
+      mode: GKE_METADATA
