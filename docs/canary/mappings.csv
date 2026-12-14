@@ -1,0 +1,117 @@
+terraform_type,owner,api_group,kind,field,reason
+aws_iam_role_policy_attachment,ack-extensions,iam.aws.hfl.dev,RolePolicyAttachment,,Standalone attachment avoids giving the whole role policy list one owner
+aws_organizations_account,ack,organizations.services.k8s.aws,Account,,The account itself takes precedence over its placement companion
+azurerm_kubernetes_cluster,aso,containerservice.azure.com,ManagedCluster,,ASO kind for Microsoft.ContainerService/managedClusters
+azurerm_kubernetes_cluster_node_pool,aso,containerservice.azure.com,ManagedClustersAgentPool,,ASO child kind for Microsoft.ContainerService/managedClusters/agentPools
+google_access_context_manager_access_level,config-connector,accesscontextmanager.cnrm.cloud.google.com,AccessContextManagerAccessLevel,,Registry candidate that owns the Terraform object in the base controller
+google_access_context_manager_access_policy_iam_binding,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_access_context_manager_access_policy_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_access_context_manager_service_perimeter,config-connector,accesscontextmanager.cnrm.cloud.google.com,AccessContextManagerServicePerimeter,,Registry candidate that owns the Terraform object in the base controller
+google_api_gateway_api_config,config-connector,apigateway.cnrm.cloud.google.com,APIGatewayAPIConfig,,Registry candidate that owns the Terraform object in the base controller
+google_api_gateway_gateway,config-connector,apigateway.cnrm.cloud.google.com,APIGatewayGateway,,Registry candidate that owns the Terraform object in the base controller
+google_artifact_registry_repository,config-connector,artifactregistry.cnrm.cloud.google.com,ArtifactRegistryRepository,,Registry candidate that owns the Terraform object in the base controller
+google_artifact_registry_repository_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_artifact_registry_repository_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_backup_dr_management_server,config-connector,backupdr.cnrm.cloud.google.com,BackupDRManagementServer,,Registry candidate that owns the Terraform object in the base controller
+google_biglake_database,config-connector,bigquerybiglake.cnrm.cloud.google.com,BigLakeDatabase,,Registry candidate that owns the Terraform object in the base controller
+google_biglake_table,config-connector,bigquerybiglake.cnrm.cloud.google.com,BigLakeTable,,Registry candidate that owns the Terraform object in the base controller
+google_bigquery_dataset,config-connector,bigquery.cnrm.cloud.google.com,BigQueryDataset,,Registry candidate that owns the Terraform object in the base controller
+google_bigtable_gc_policy,config-connector,bigtable.cnrm.cloud.google.com,BigtableGCPolicy,,Object-level CRD for the corresponding cloud API
+google_bigtable_instance_iam_binding,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_bigtable_table,config-connector,bigtable.cnrm.cloud.google.com,BigtableTable,,Object-level CRD for the corresponding cloud API
+google_billing_account_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,gtfo direct IAM mapping for an external scope
+google_binary_authorization_policy,config-connector,binaryauthorization.cnrm.cloud.google.com,BinaryAuthorizationPolicy,,Object-level CRD for the corresponding cloud API
+google_certificate_manager_certificate_issuance_config,config-connector,certificatemanager.cnrm.cloud.google.com,CertificateManagerCertificateIssuanceConfig,,Registry candidate that owns the Terraform object in the base controller
+google_cloud_asset_project_feed,config-connector,cloudasset.cnrm.cloud.google.com,CloudAssetProjectFeed,,Object-level CRD for the corresponding cloud API
+google_cloud_run_v2_service,config-connector,run.cnrm.cloud.google.com,RunService,,Registry candidate that owns the Terraform object in the base controller
+google_cloud_run_v2_service_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_compute_firewall_policy,config-connector,compute.cnrm.cloud.google.com,ComputeFirewallPolicy,,Registry candidate that owns the Terraform object in the base controller
+google_compute_firewall_policy_association,config-connector,compute.cnrm.cloud.google.com,ComputeFirewallPolicyAssociation,,Object-level CRD for the corresponding cloud API
+google_compute_firewall_policy_rule,config-connector,compute.cnrm.cloud.google.com,ComputeFirewallPolicyRule,,Registry candidate that owns the Terraform object in the base controller
+google_compute_instance_group,config-connector,compute.cnrm.cloud.google.com,ComputeInstanceGroup,,Registry candidate that owns the Terraform object in the base controller
+google_compute_instance_iam_binding,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_compute_network,config-connector,compute.cnrm.cloud.google.com,ComputeNetwork,,Registry candidate that owns the Terraform object in the base controller
+google_compute_network_attachment,config-connector,compute.cnrm.cloud.google.com,ComputeNetworkAttachment,,Registry candidate that owns the Terraform object in the base controller
+google_compute_network_firewall_policy,config-connector,compute.cnrm.cloud.google.com,ComputeNetworkFirewallPolicy,,Registry candidate that owns the Terraform object in the base controller
+google_compute_network_firewall_policy_rule,config-connector,compute.cnrm.cloud.google.com,ComputeNetworkFirewallPolicyRule,,Registry candidate that owns the Terraform object in the base controller
+google_compute_network_peering,config-connector,compute.cnrm.cloud.google.com,ComputeNetworkPeering,,Registry candidate that owns the Terraform object in the base controller
+google_compute_organization_security_policy,config-connector,compute.cnrm.cloud.google.com,ComputeOrganizationSecurityPolicy,,Registry candidate that owns the Terraform object in the base controller
+google_compute_region_network_firewall_policy,config-connector-extensions,compute.gcp.hfl.dev,ComputeRegionNetworkFirewallPolicy,,Regional API object is distinct from the global kind
+google_compute_region_network_firewall_policy_association,config-connector-extensions,compute.gcp.hfl.dev,ComputeRegionNetworkFirewallPolicyAssociation,,Regional API object is distinct from the global kind
+google_compute_region_network_firewall_policy_rule,config-connector-extensions,compute.gcp.hfl.dev,ComputeRegionNetworkFirewallPolicyRule,,Regional API object is distinct from the global kind
+google_compute_region_security_policy,config-connector-extensions,compute.gcp.hfl.dev,ComputeRegionSecurityPolicy,,Regional API object is distinct from the global kind
+google_compute_router,config-connector,compute.cnrm.cloud.google.com,ComputeRouter,,Registry candidate that owns the Terraform object in the base controller
+google_compute_security_policy,config-connector,compute.cnrm.cloud.google.com,ComputeSecurityPolicy,,Registry candidate that owns the Terraform object in the base controller
+google_compute_service_attachment,config-connector,compute.cnrm.cloud.google.com,ComputeServiceAttachment,,Registry candidate that owns the Terraform object in the base controller
+google_compute_subnetwork,config-connector,compute.cnrm.cloud.google.com,ComputeSubnetwork,,Registry candidate that owns the Terraform object in the base controller
+google_compute_subnetwork_iam_binding,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_compute_subnetwork_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_compute_vpn_tunnel,config-connector,compute.cnrm.cloud.google.com,ComputeVPNTunnel,,Registry candidate that owns the Terraform object in the base controller
+google_container_analysis_note,config-connector,containeranalysis.cnrm.cloud.google.com,ContainerAnalysisNote,,Registry candidate that owns the Terraform object in the base controller
+google_container_cluster,config-connector,container.cnrm.cloud.google.com,ContainerCluster,,Registry candidate that owns the Terraform object in the base controller
+google_container_node_pool,config-connector,container.cnrm.cloud.google.com,ContainerNodePool,,Registry candidate that owns the Terraform object in the base controller
+google_data_catalog_policy_tag_iam_binding,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,IAM target used by the checked-in migration gallery
+google_data_catalog_policy_tag_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,IAM target used by the checked-in migration gallery
+google_data_catalog_taxonomy_iam_binding,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,IAM target used by the checked-in migration gallery
+google_data_catalog_taxonomy_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,IAM target used by the checked-in migration gallery
+google_dataplex_asset,config-connector,dataplex.cnrm.cloud.google.com,DataplexAsset,,Registry candidate that owns the Terraform object in the base controller
+google_dataplex_lake,config-connector,dataplex.cnrm.cloud.google.com,DataplexLake,,Registry candidate that owns the Terraform object in the base controller
+google_dataplex_zone,config-connector,dataplex.cnrm.cloud.google.com,DataplexZone,,Registry candidate that owns the Terraform object in the base controller
+google_dataproc_cluster_iam_binding,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,IAM target used by the checked-in migration gallery
+google_dataproc_cluster_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,IAM target used by the checked-in migration gallery
+google_dns_managed_zone_iam_binding,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_dns_policy,config-connector,dns.cnrm.cloud.google.com,DNSPolicy,,Registry candidate that owns the Terraform object in the base controller
+google_folder_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_folder_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_gke_backup_backup_channel,config-connector,gkebackup.cnrm.cloud.google.com,GKEBackupBackupChannel,,Registry candidate that owns the Terraform object in the base controller
+google_gke_backup_backup_plan,config-connector,gkebackup.cnrm.cloud.google.com,GKEBackupBackupPlan,,Registry candidate that owns the Terraform object in the base controller
+google_gke_backup_restore_channel,config-connector,gkebackup.cnrm.cloud.google.com,GKEBackupRestoreChannel,,Registry candidate that owns the Terraform object in the base controller
+google_gke_backup_restore_plan,config-connector,gkebackup.cnrm.cloud.google.com,GKEBackupRestorePlan,,Registry candidate that owns the Terraform object in the base controller
+google_gke_hub_membership,config-connector,gkehub.cnrm.cloud.google.com,GKEHubMembership,,Registry candidate that owns the Terraform object in the base controller
+google_iap_tunnel_instance_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,gtfo direct IAM mapping for IAP
+google_iap_tunnel_instance_iam_member,config-connector-extensions,iam.gcp.hfl.dev,IAMMember,,gtfo direct IAM mapping for IAP
+google_iap_web_cloud_run_service_iam_member,config-connector-extensions,iam.gcp.hfl.dev,IAMMember,,gtfo direct IAM mapping for IAP
+google_kms_crypto_key,config-connector,kms.cnrm.cloud.google.com,KMSCryptoKey,,Registry candidate that owns the Terraform object in the base controller
+google_kms_crypto_key_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_kms_crypto_key_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_kms_key_ring_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_kms_key_ring_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_kms_key_ring_import_job,config-connector,kms.cnrm.cloud.google.com,KMSKeyRingImportJob,,Registry candidate that owns the Terraform object in the base controller
+google_logging_project_sink,config-connector,logging.cnrm.cloud.google.com,LoggingLogSink,,Registry candidate that owns the Terraform object in the base controller
+google_monitoring_alert_policy,config-connector,monitoring.cnrm.cloud.google.com,MonitoringAlertPolicy,,Registry candidate that owns the Terraform object in the base controller
+google_network_security_gateway_security_policy,config-connector,networksecurity.cnrm.cloud.google.com,NetworkSecurityGatewaySecurityPolicy,,Registry candidate that owns the Terraform object in the base controller
+google_network_security_gateway_security_policy_rule,config-connector-extensions,networksecurity.gcp.hfl.dev,NetworkSecurityGatewaySecurityPolicyRule,,Gateway policy rule kind rendered by the net-swp chart
+google_network_security_tls_inspection_policy,config-connector,networksecurity.cnrm.cloud.google.com,NetworkSecurityTLSInspectionPolicy,,Registry candidate that owns the Terraform object in the base controller
+google_network_security_url_lists,config-connector,networksecurity.cnrm.cloud.google.com,NetworkSecurityURLList,,Registry candidate that owns the Terraform object in the base controller
+google_network_services_gateway,config-connector,networkservices.cnrm.cloud.google.com,NetworkServicesGateway,,Registry candidate that owns the Terraform object in the base controller
+google_organization_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,gtfo direct IAM mapping for an external scope
+google_organization_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,gtfo direct IAM mapping for an external scope
+google_privateca_ca_pool,config-connector,privateca.cnrm.cloud.google.com,PrivateCACAPool,,Registry candidate that owns the Terraform object in the base controller
+google_privateca_certificate_authority,config-connector,privateca.cnrm.cloud.google.com,PrivateCACertificateAuthority,,Registry candidate that owns the Terraform object in the base controller
+google_project_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_project_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_pubsub_subscription,config-connector,pubsub.cnrm.cloud.google.com,PubSubSubscription,,Registry candidate that owns the Terraform object in the base controller
+google_pubsub_subscription_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_pubsub_subscription_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_pubsub_topic,config-connector,pubsub.cnrm.cloud.google.com,PubSubTopic,,Registry candidate that owns the Terraform object in the base controller
+google_pubsub_topic_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_pubsub_topic_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_scc_v2_project_mute_config,config-connector,securitycenter.cnrm.cloud.google.com,SecurityCenterMuteConfig,,Registry candidate that owns the Terraform object in the base controller
+google_secret_manager_regional_secret,config-connector-extensions,secretmanager.gcp.hfl.dev,SecretManagerSecret,,Regional support in the extension SecretManagerSecret CRD
+google_secret_manager_regional_secret_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,Extension IAM registry supports regional secret references
+google_secret_manager_regional_secret_iam_member,config-connector-extensions,iam.gcp.hfl.dev,IAMMember,,Extension IAM registry supports regional secret references
+google_secret_manager_secret,config-connector,secretmanager.cnrm.cloud.google.com,SecretManagerSecret,,Registry candidate that owns the Terraform object in the base controller
+google_secret_manager_secret_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_secret_manager_secret_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_service_account_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_service_account_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_service_directory_namespace_iam_binding,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_service_directory_service_iam_binding,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_sourcerepo_repository_iam_binding,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_sourcerepo_repository_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_sql_user,config-connector,sql.cnrm.cloud.google.com,SQLUser,,Registry candidate that owns the Terraform object in the base controller
+google_storage_bucket,config-connector,storage.cnrm.cloud.google.com,StorageBucket,,Registry candidate that owns the Terraform object in the base controller
+google_storage_bucket_iam_binding,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_storage_bucket_iam_member,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,Pinned Config Connector service mapping and gtfo IAM conversion
+google_tags_location_tag_binding,config-connector,tags.cnrm.cloud.google.com,TagsLocationTagBinding,,Registry candidate that owns the Terraform object in the base controller
+google_tags_tag_binding,config-connector,tags.cnrm.cloud.google.com,TagsTagBinding,,Registry candidate that owns the Terraform object in the base controller
