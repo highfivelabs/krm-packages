@@ -7,7 +7,7 @@ description: >-
   grants, as AWS Controllers for Kubernetes (ACK) objects. A port of
   terraform-aws-modules' kms module.
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "terraform-aws-kms-v4.2.2"
 kubeVersion: ">=1.27.0-0"
@@ -15,6 +15,10 @@ keywords: [aws, ack, kms, terraform-aws-modules]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-aws-modules/terraform-aws-kms/tree/d25e459bd43d8d0bdff7c250ba6b237a12be7381
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-aws-kms
   hfl.dev/source-version: v4.2.2

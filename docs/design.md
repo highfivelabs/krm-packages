@@ -1035,6 +1035,20 @@ concrete Package that meets the test.
   (`spec.source: {oci, digest}`, packages.md R11), with
   `spec.version` equal to the chart's version. The prefix keeps Google
   Cloud's `kms` apart from AWS's.
+- **Shared Helm library (BND-52).** Catalog charts pin `hfl-common` by
+  exact version in `Chart.yaml` and `Chart.lock`. The closed values
+  schemas allow Helm's `hfl-common` dependency key so Helm can propagate
+  `global`. Run `task tools`, then
+  `bin/catalogtool chart-deps charts/<cloud>/<chart>` before rendering a
+  source checkout or running `helm package`. The command builds local
+  subcharts before bundling them into their wrapper. The packaged chart
+  includes the library and renders offline.
+- **Deletion policy during a cutover.** Catalog charts keep their existing
+  default of deleting cloud resources. Composed charts write explicit
+  `abandon` entries for each stateful resource. The Bundt planner uses the
+  ephemeral `global.bundt.deletionPolicy: abandon` values layer for charts
+  that support the hfl-common contract. It uses provider-specific
+  post-render annotations for other charts.
 - **Semver, the chart's own**, not fabric's:
   - major: a values file that worked no longer renders the same objects
     (a value renamed, removed or retyped), a cloud resource would be
@@ -1064,6 +1078,16 @@ concrete Package that meets the test.
   pushed for a Template, and there is no parent artifact that refers to
   its charts. Charts are the catalog's only OCI artifacts.
 
+```mermaid
+flowchart LR
+  OCI["Public OCI library"] -->|Pinned hfl-common| Builder["Catalog chart build"]
+  Sources["Catalog chart source"] --> Builder
+  Builder --> Archive["Chart archive with hfl-common"]
+  Archive --> Renderer["Bundt's offline renderer"]
+```
+
+Catalog builds bundle the library before releasing a chart.
+
 ## From Terraform
 
 What a team does to move a fabric module to a Bundt component:
@@ -1088,8 +1112,8 @@ hand are no longer removed), until gap 1 is closed.
 Three layers. Only the first runs on a laptop. The entry points are
 tasks (`task --list`).
 
-1. **Render**, `task test`, every change, a few seconds: shared helper
-   copies match; `helm lint`; the Package document matches the chart and
+1. **Render**, `task test`, every change: chart dependencies are pulled
+   at their locked versions and provider helper copies match; `helm lint`; the Package document matches the chart and
    every output is bare CEL that compiles; each test case renders to its
    golden file, and every object in it has an `hfl.dev/id` no other object
    shares (`catalogtool ids`); every render validates with `kubeconform -strict` against JSON

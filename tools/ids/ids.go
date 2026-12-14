@@ -28,6 +28,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/highfivelabs/catalog/tools/chartdeps"
 	"gopkg.in/yaml.v3"
 )
 
@@ -45,6 +46,9 @@ type object struct {
 // Check renders each test case of the chart in chartDir and returns the
 // problems found.
 func Check(chartDir string) ([]string, error) {
+	if err := chartdeps.Build(chartDir); err != nil {
+		return nil, err
+	}
 	chart := filepath.Base(chartDir)
 	cases, _ := filepath.Glob(filepath.Join(chartDir, "tests", "*.values.yaml"))
 	if len(cases) == 0 {

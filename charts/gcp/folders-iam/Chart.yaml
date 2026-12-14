@@ -8,7 +8,7 @@ description: >-
   objects. A port of terraform-google-modules' iam module's folders_iam
   submodule (with its helper).
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "iam-v8.3.0"
 kubeVersion: ">=1.27.0-0"
@@ -16,6 +16,10 @@ keywords: [gcp, config-connector, iam, folders, terraform-google-modules]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-google-modules/terraform-google-iam/tree/9b9eacfa2b4f849b5ef183cf5124b1e72aa72363/modules/folders_iam
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-google-iam/modules/folders_iam
   hfl.dev/source-version: v8.3.0

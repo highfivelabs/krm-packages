@@ -11,7 +11,7 @@ description: >-
   definitions and application auto scaling, as AWS Controllers for Kubernetes
   (ACK) objects. A port of terraform-aws-modules' ecs module.
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "terraform-aws-ecs-v7.6.1"
 kubeVersion: ">=1.27.0-0"
@@ -19,6 +19,10 @@ keywords: [aws, ack, ecs, fargate, autoscaling, terraform-aws-modules]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-aws-modules/terraform-aws-ecs/tree/60b428812ddcffe48abc6af0988fe826c89da961
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-aws-ecs
   hfl.dev/source-version: v7.6.1

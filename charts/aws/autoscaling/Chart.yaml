@@ -9,7 +9,7 @@ description: >-
   Controllers for Kubernetes (ACK) objects. A port of terraform-aws-modules'
   autoscaling module (its root).
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "terraform-aws-autoscaling-v9.3.2"
 kubeVersion: ">=1.27.0-0"
@@ -17,6 +17,10 @@ keywords: [aws, ack, autoscaling, ec2, launch-template, terraform-aws-modules]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-aws-modules/terraform-aws-autoscaling/tree/f90a581bcca0bab571022a021db155f2860e9b32
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-aws-autoscaling
   hfl.dev/source-version: v9.3.2

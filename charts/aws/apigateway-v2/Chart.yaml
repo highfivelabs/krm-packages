@@ -8,7 +8,7 @@ description: >-
   Controllers for Kubernetes (ACK) objects. A port of terraform-aws-modules'
   apigateway-v2 module.
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "terraform-aws-apigateway-v2-v6.1.1"
 kubeVersion: ">=1.27.0-0"
@@ -16,6 +16,10 @@ keywords: [aws, ack, apigateway, apigatewayv2, http-api, websocket, terraform-aw
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-aws-modules/terraform-aws-apigateway-v2/tree/95e6a1d56d6d761ec12c89b36b29aad03a421b2f
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-aws-apigateway-v2
   hfl.dev/source-version: v6.1.1

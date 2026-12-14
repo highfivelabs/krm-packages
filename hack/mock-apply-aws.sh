@@ -426,7 +426,7 @@ run_chart() {
   local out="${OUT}/${BACKEND}/${chart}" rows="${OUT}/${BACKEND}/${chart}.rows"
   mkdir -p "${out}"; : >"${rows}"; chart_failed=0
   kubectl create namespace "${ns}" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
-  if grep -q '^dependencies:' "${dir}/Chart.yaml"; then helm dependency build "${dir}" >/dev/null; fi
+  bin/catalogtool chart-deps "${dir}"
   needs="${dir}/tests/mock.needs.yaml"
   sets=()
   if [[ -f "${needs}" ]]; then

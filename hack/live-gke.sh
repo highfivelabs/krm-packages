@@ -121,6 +121,7 @@ cp hack/live/realcloud.go.txt "${CCE_DIR}/cmd/realcloud/main.go"
 source hack/cce-manager.sh
 cce_build_manager
 (cd tools && go build -o "${ROOT}/bin/catalogtool" ./catalogtool)
+bin/catalogtool chart-deps charts/gcp/net-vpc charts/gcp/gke-cluster charts/gcp/gke-nodepool
 
 export KUBECONFIG="${OUT}/kubeconfig"
 kind create cluster --name catalog-live-gke --kubeconfig "${KUBECONFIG}" --wait 120s

@@ -7,8 +7,8 @@
 # as a dependency and renders one object per provider; each
 # lib/hfl-common/tests/<case>.values.yaml must render and match
 # tests/golden/<case>.yaml, and each tests/<case>.fail.yaml must fail with
-# the message on its first line ("# expect: ..."). Every copy of the
-# library (hack/sync-lib.sh) must be the canonical one.
+# the message on its first line ("# expect: ..."). Catalog charts use a pinned
+# OCI dependency, and gtfo's embedded copy must match the source.
 #
 #   hack/test-lib.sh            the library's tests
 #   UPDATE=1 hack/test-lib.sh   rewrite the golden files
@@ -22,11 +22,11 @@ fail=0; passed=0
 bad() { echo "FAIL $*"; fail=$((fail + 1)); }
 ok() { passed=$((passed + 1)); }
 
-# The copies: every chart's, and the one gtfo compose writes into every
-# composed chart.
+# Check the pin for each chart, and the copy gtfo embeds in composed charts.
+(cd tools && go build -o "${ROOT}/bin/catalogtool" ./catalogtool)
 for c in charts/*/*/Chart.yaml; do
   d="$(dirname "$c")"
-  if cmp -s "${LIB}" "${d}/templates/_hfl-common.tpl"; then ok; else bad "${d}: templates/_hfl-common.tpl differs from ${LIB} (run hack/sync-lib.sh)"; fi
+  if out="$(bin/catalogtool library-pin "${d}" 2>&1)"; then ok; else bad "${d}: ${out}"; fi
 done
 if cmp -s "${LIB}" gtfo/internal/gtfo/hflcommon/_hfl-common.tpl; then ok; else bad "gtfo/internal/gtfo/hflcommon/_hfl-common.tpl differs from ${LIB} (run hack/sync-lib.sh)"; fi
 # The placement block's schema fragment: gtfo's copy, and the test chart's

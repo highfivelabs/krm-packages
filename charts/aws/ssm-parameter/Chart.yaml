@@ -6,7 +6,7 @@ description: >-
   An SSM Parameter Store parameter, as an AWS Controllers for Kubernetes
   (ACK) object. A port of terraform-aws-modules' ssm-parameter module.
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "terraform-aws-ssm-parameter-v2.1.2"
 kubeVersion: ">=1.27.0-0"
@@ -14,6 +14,10 @@ keywords: [aws, ack, ssm, terraform-aws-modules]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-aws-modules/terraform-aws-ssm-parameter/tree/c798b114a38a36d278e2ba74550bf52f9b944563
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-aws-ssm-parameter
   hfl.dev/source-version: v2.1.2

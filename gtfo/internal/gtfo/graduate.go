@@ -16,6 +16,7 @@ import (
 
 	"github.com/google/cel-go/cel"
 	"github.com/google/cel-go/ext"
+	"github.com/highfivelabs/catalog/tools/chartdeps"
 	"github.com/highfivelabs/catalog/tools/convert"
 	"sigs.k8s.io/yaml"
 )
@@ -177,7 +178,12 @@ func graduateConverted(cres *convert.Result, res *Result, st *State, opt Graduat
 			continue
 		}
 		gr.Effective = eff.(map[string]any)
-		rendered, err := renderChart(filepath.Join(opt.Catalog, c.Chart.Dir), c.Name, opt.Namespace, gr.Effective)
+		dir := filepath.Join(opt.Catalog, c.Chart.Dir)
+		if err := chartdeps.Build(dir); err != nil {
+			gr.Err = err.Error()
+			continue
+		}
+		rendered, err := renderChart(dir, c.Name, opt.Namespace, gr.Effective)
 		if err != nil {
 			gr.Err = err.Error()
 			continue
@@ -188,7 +194,7 @@ func graduateConverted(cres *convert.Result, res *Result, st *State, opt Graduat
 			if _, ok := c.Chart.Values["resource_ids"]; ok {
 				gr.Import = append(gr.Import, convert.Pair{Key: "resource_ids", Value: ids})
 				gr.Effective["resource_ids"] = ids
-				if rendered, err = renderChart(filepath.Join(opt.Catalog, c.Chart.Dir), c.Name, opt.Namespace, gr.Effective); err != nil {
+				if rendered, err = renderChart(dir, c.Name, opt.Namespace, gr.Effective); err != nil {
 					gr.Err = err.Error()
 					continue
 				}

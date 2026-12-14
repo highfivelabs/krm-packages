@@ -8,7 +8,7 @@ description: >-
   groups and Fargate profiles, as AWS Controllers for Kubernetes (ACK)
   objects. A port of terraform-aws-modules' eks module (its root).
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "terraform-aws-eks-v21.29.0"
 kubeVersion: ">=1.27.0-0"
@@ -16,6 +16,10 @@ keywords: [aws, ack, eks, kubernetes, cluster, node-group, terraform-aws-modules
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-aws-modules/terraform-aws-eks/tree/91f11ea01656c26b8e6b8eb1b74f19863f60056c
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-aws-eks
   hfl.dev/source-version: v21.29.0

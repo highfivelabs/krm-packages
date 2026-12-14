@@ -37,6 +37,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/highfivelabs/catalog/tools/chartdeps"
 	"gopkg.in/yaml.v3"
 )
 
@@ -103,6 +104,9 @@ func Sets(chartDir, p string) ([]string, error) {
 	}
 	out := []string{"namePrefix=" + p}
 	for _, d := range c.Dependencies {
+		if d.Name == chartdeps.Library {
+			continue
+		}
 		key := d.Name
 		if d.Alias != "" {
 			key = d.Alias
@@ -170,6 +174,9 @@ func objects(rendered []byte) ([]object, error) {
 
 // Check runs the convention's checks on one chart and returns the problems.
 func Check(chartDir string) ([]string, error) {
+	if err := chartdeps.Build(chartDir); err != nil {
+		return nil, err
+	}
 	chart := filepath.Base(chartDir)
 	var problems []string
 	bad := func(format string, a ...any) { problems = append(problems, chart+": "+fmt.Sprintf(format, a...)) }

@@ -9,7 +9,7 @@ description: >-
   aso-extensions objects. A port of the Azure Verified Module
   avm-res-web-site.
 type: application
-version: 0.7.0
+version: 0.7.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "avm-v0.24.1"
 kubeVersion: ">=1.27.0-0"
@@ -17,6 +17,10 @@ keywords: [azure, azure-service-operator, web, app-service, web-app, function-ap
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/Azure/terraform-azurerm-avm-res-web-site/tree/56c704e9f44002a46a71226d3c19f3915e1865c0
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-azurerm-avm-res-web-site
   hfl.dev/source-version: v0.24.1

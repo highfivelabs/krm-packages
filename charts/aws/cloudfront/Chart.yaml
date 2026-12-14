@@ -8,7 +8,7 @@ description: >-
   as AWS Controllers for Kubernetes (ACK) objects. A port of
   terraform-aws-modules' cloudfront module.
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "terraform-aws-cloudfront-v6.7.1"
 kubeVersion: ">=1.27.0-0"
@@ -16,6 +16,10 @@ keywords: [aws, ack, cloudfront, cdn, terraform-aws-modules]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-aws-modules/terraform-aws-cloudfront/tree/5b9a0a480220b84f29f02d84ff71dd5340953f68
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-aws-cloudfront
   hfl.dev/source-version: v6.7.1

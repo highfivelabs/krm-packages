@@ -8,7 +8,7 @@ description: >-
   Connector objects. A port of terraform-google-modules' network module,
   modules/hierarchical-firewall-policy.
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "network-v18.3.1"
 kubeVersion: ">=1.27.0-0"
@@ -16,6 +16,10 @@ keywords: [gcp, config-connector, firewall, network, terraform-google-modules]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-google-modules/terraform-google-network/tree/91352bed3014ddbfb323d979b6413a90e7253acf/modules/hierarchical-firewall-policy
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-google-network/modules/hierarchical-firewall-policy
   hfl.dev/source-version: v18.3.1
