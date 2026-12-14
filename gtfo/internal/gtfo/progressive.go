@@ -188,6 +188,7 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 	m.addUnits(units, dir, opt.Repository, removed)
 	m.refreshSources()
 	m.applyOverrides()
+	m.reportMixedTemplates()
 	m.derive()
 	for _, s := range m.Stacks {
 		if cyc := componentCycle(s); len(cyc) > 0 {
@@ -306,6 +307,7 @@ func (m *StructureMap) addUnits(units []*TGUnit, dir, repository string, removed
 	}
 	for _, g := range m.shapeGroups(plain, logicalPath(relTo(m.base, dir)), labelBase, repository) {
 		m.addGroup(g, false)
+		m.reportMixedSingleton(g)
 	}
 }
 

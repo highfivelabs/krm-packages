@@ -19,6 +19,7 @@ type shape struct {
 	*group
 	packages []string
 	owners   []string
+	mixed    bool
 	edges    map[[2]int][]shapeEdge
 }
 
@@ -174,10 +175,8 @@ func (m *StructureMap) shapeGroups(units []*TGUnit, scope, labelBase, repository
 		if len(g.units) == 1 && direct[dir] == nil && !isEnvironment(dir) {
 			continue
 		}
-		if mixedTiers(m.groupKinds(g)) {
-			continue
-		}
 		s := makeShape(g, edges)
+		s.mixed = mixedTiers(m.groupKinds(g))
 		for _, u := range g.units {
 			for _, owner := range owners[u.Rel] {
 				s.owners = appendUnique(s.owners, owner)
@@ -271,8 +270,12 @@ func (m *StructureMap) shapeGroups(units []*TGUnit, scope, labelBase, repository
 			take(b.group)
 			groups = append(groups, b.group)
 		}
+		// A possible lifecycle split needs review before suggesting a near match.
+		if a.mixed {
+			continue
+		}
 		for _, b := range peers {
-			if available(b) && shapePeers(a, b) && matchShape(a, b, 1) != nil && compatible(owner, b) {
+			if !b.mixed && available(b) && shapePeers(a, b) && matchShape(a, b, 1) != nil && compatible(owner, b) {
 				m.advise(b.dir, "near-match", "one extra unit compared with template %s: review the extra unit before sharing the template", name)
 				take(b.group)
 				groups = append(groups, m.singleton(b.group))
@@ -446,19 +449,56 @@ func (m *StructureMap) singleton(g *group) *group {
 	if env := envOf(g.dir, nil); m.Environment == ImportedEnvironment && env != ImportedEnvironment {
 		g.env = env
 	}
-	if mixedTiers(m.groupKinds(g)) {
-		m.advise(g.dir, "mixed-tiers", "network foundation and application resources appear in this directory: kept one StackInstance; review lifecycle tiers before splitting")
-	}
 	return g
+}
+
+func (m *StructureMap) reportMixedSingleton(g *group) {
+	if !mixedTiers(m.groupKinds(g)) {
+		return
+	}
+	stack, _ := m.Component(g.units[0].Rel)
+	if stack == nil || stack.Instance != "" {
+		return
+	}
+	for _, u := range g.units[1:] {
+		if other, _ := m.Component(u.Rel); other != stack {
+			return
+		}
+	}
+	m.advise(g.dir, "mixed-tiers", "network foundation and application resources appear in this directory: kept one StackInstance; review lifecycle tiers before splitting")
+}
+
+func (m *StructureMap) reportMixedTemplates() {
+	reported := map[string]bool{}
+	for _, stack := range m.Stacks {
+		if stack.Instance == "" || reported[stack.Name] {
+			continue
+		}
+		var kinds []string
+		for _, component := range stack.Components {
+			for _, rel := range component.Units {
+				kinds = m.appendUnitKinds(kinds, rel)
+			}
+		}
+		if mixedTiers(kinds) {
+			m.advise(stack.Name, "mixed-tiers", "network foundation and application resources share this StackTemplate; review lifecycle tiers before splitting")
+			reported[stack.Name] = true
+		}
+	}
 }
 
 func (m *StructureMap) groupKinds(g *group) []string {
 	var kinds []string
 	for _, u := range g.units {
-		kinds = append(kinds, m.unitKinds[u.Rel]...)
-		if u.Source != "" {
-			kinds = append(kinds, moduleName(u.Source))
-		}
+		kinds = m.appendUnitKinds(kinds, u.Rel)
+	}
+	return kinds
+}
+
+func (m *StructureMap) appendUnitKinds(kinds []string, rel string) []string {
+	kinds = append(kinds, m.unitKinds[rel]...)
+	if u := m.units[rel]; u != nil && u.Source != "" {
+		kinds = append(kinds, moduleName(u.Source))
 	}
 	return kinds
 }
