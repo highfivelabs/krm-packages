@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -424,8 +425,16 @@ func (m *StructureMap) Component(unit string) (*MapStack, *MapComponent) {
 	return nil, nil
 }
 
-// Encode is the map as YAML.
-func (m *StructureMap) Encode() ([]byte, error) { return yaml.Marshal(m) }
+// Encode is the map as YAML. Display-only links stay out of the file so
+// existing versions that read the map with strict decoding can still open it.
+func (m *StructureMap) Encode() ([]byte, error) {
+	saved := *m
+	saved.Findings = slices.Clone(m.Findings)
+	for i := range saved.Findings {
+		saved.Findings[i].Guide = ""
+	}
+	return yaml.Marshal(&saved)
+}
 
 // ReadMap reads import/map.yaml.
 func ReadMap(path string) (*StructureMap, error) {

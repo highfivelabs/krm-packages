@@ -69,6 +69,16 @@ module "service" {
 	if !strings.Contains(string(got), `"guide":"`+guide+`"`) {
 		t.Errorf("remote state finding has no guide link: %s", got)
 	}
+	encoded, err := m.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(encoded), "guide:") {
+		t.Errorf("the saved map contains a display-only guide link: %s", encoded)
+	}
+	if m.Findings[0].Guide != guide {
+		t.Errorf("encoding the map changed the displayed finding: %+v", m.Findings[0])
+	}
 }
 
 func TestRemoteStateAmbiguousOrUnknownBackendStaysPinned(t *testing.T) {

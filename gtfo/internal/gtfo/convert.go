@@ -63,7 +63,10 @@ type Finding struct {
 
 const migrationGuide = "https://github.com/highfivelabs/krm-packages/blob/main/gtfo/docs/what-changes-when-you-move-from-terraform.md"
 
-const dataSourceReason = "a data source reads; there is nothing to adopt"
+const (
+	dataSourceReason = "a data source reads; there is nothing to adopt"
+	deposedReason    = "a deposed instance (create_before_destroy replaced it; Terraform or OpenTofu destroys it on the next apply): not adopted"
+)
 
 // guideURL links a finding about a migration difference to the guide.
 func (f Finding) guideURL() string {
@@ -71,7 +74,7 @@ func (f Finding) guideURL() string {
 	case f.Reason == dataSourceReason:
 		return migrationGuide + "#data-sources"
 	case f.Class == "gap", f.Class == "refused", f.Class == "in-cluster", f.Class == "terraform-only",
-		strings.HasPrefix(f.Reason, "a deposed instance "):
+		f.Reason == deposedReason:
 		return migrationGuide + "#conversion-gaps"
 	default:
 		return ""
@@ -212,7 +215,7 @@ func ConvertState(st *State, k *KCC, opt Options) *Result {
 	}
 	res.Findings = append(res.Findings, azureSubscriptionNote(res.Objects)...)
 	for _, a := range st.DeposedAddresses() {
-		res.Findings = append(res.Findings, Finding{a, "", "note", "a deposed instance (create_before_destroy replaced it; Terraform or OpenTofu destroys it on the next apply): not adopted"})
+		res.Findings = append(res.Findings, Finding{a, "", "note", deposedReason})
 	}
 	if st.Form == "show-json" {
 		res.Findings = append(res.Findings, Finding{"", "", "note", "read from show -json, which records no per-instance dependencies: components' dependsOn comes only from references"})

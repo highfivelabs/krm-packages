@@ -121,7 +121,7 @@ gke has not run live yet. The non-live shapes are validated
 Read [What changes when you move from Terraform](docs/what-changes-when-you-move-from-terraform.md)
 before your first import. It covers data sources, updates, field ownership
 and how to review gtfo's proposed grouping. Related findings in the
-conversion report and structure map link to the relevant section.
+conversion report and structure command output link to the relevant section.
 
 ## The converter
 
