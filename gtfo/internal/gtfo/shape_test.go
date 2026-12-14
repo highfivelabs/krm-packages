@@ -265,29 +265,56 @@ func TestShapeTemplateKeepsOwnersOfPreviouslyImportedInstances(t *testing.T) {
 	}
 }
 
-func TestShapeKeepsRepeatedMixedTiersOutOfTemplates(t *testing.T) {
+func TestShapeSharesTemplateForRepeatedMixedTiers(t *testing.T) {
 	const vpc = `terraform { source = "github.com/example/catalog//vpc" }`
-	const app = `terraform { source = "github.com/example/catalog//app" }`
+	const app = `terraform { source = "github.com/example/catalog//app" }
+dependency "network" { config_path = "../vpc" }
+inputs = { network_id = dependency.network.outputs.id }
+`
 	root := writeEstate(t, map[string]string{
 		"qa/vpc/terragrunt.hcl": vpc, "qa/app/terragrunt.hcl": app,
+		"stage/vpc/terragrunt.hcl": vpc, "stage/app/terragrunt.hcl": app,
 		"prod/vpc/terragrunt.hcl": vpc, "prod/app/terragrunt.hcl": app,
 	})
-	m := readShapeImport(t, ImportOptions{Base: root, Dir: root})
-	for _, env := range []string{"qa", "prod"} {
+	opt := ImportOptions{Base: root, Dir: root}
+	m := readShapeImport(t, opt)
+	if len(m.Stacks) != 3 {
+		t.Fatalf("want three StackInstances, got %+v", m.Stacks)
+	}
+	const template = "app-vpc"
+	for _, env := range []string{"qa", "stage", "prod"} {
 		vpc, _ := m.Component(env + "/vpc")
 		app, _ := m.Component(env + "/app")
-		if vpc == nil || vpc != app || vpc.Instance != "" || vpc.Name != env || len(vpc.Components) != 2 {
-			t.Errorf("%s should keep its two units in one singleton: vpc=%+v app=%+v", env, vpc, app)
+		if vpc == nil || vpc != app || vpc.Instance != env || vpc.Environment != env ||
+			vpc.Name != template || len(vpc.Components) != 2 {
+			t.Errorf("%s should have an instance of %s with both units: vpc=%+v app=%+v", env, template, vpc, app)
 		}
 	}
-	if len(m.Findings) != 2 {
-		t.Fatalf("want two mixed-tier findings, got %+v", m.Findings)
-	}
-	for _, f := range m.Findings {
-		if f.Type != "mixed-tiers" || !f.Accepted {
-			t.Errorf("unexpected finding: %+v", f)
+
+	checkFinding := func(m *StructureMap) {
+		t.Helper()
+		if len(m.Findings) != 1 || m.Findings[0].Type != "mixed-tiers" ||
+			m.Findings[0].Source != template || !m.Findings[0].Accepted {
+			t.Errorf("want one mixed-tier advisory on %s, got %+v", template, m.Findings)
 		}
 	}
+	checkFinding(m)
+	opt.Prev, opt.Dir = m, filepath.Join(root, "qa")
+	checkFinding(readShapeImport(t, opt))
+
+	t.Run("different explicit owners", func(t *testing.T) {
+		writeTG(t, root, "qa/OWNERS", "team: application\n")
+		writeTG(t, root, "stage/OWNERS", "team: application\n")
+		writeTG(t, root, "prod/OWNERS", "team: platform\n")
+		m := readShapeImport(t, ImportOptions{Base: root, Dir: root})
+		qa, _ := m.Component("qa/vpc")
+		stage, _ := m.Component("stage/vpc")
+		prod, _ := m.Component("prod/vpc")
+		if len(m.Stacks) != 3 || qa == nil || stage == nil || prod == nil ||
+			qa.Name != template || stage.Name != template || prod.Name != "prod" || prod.Instance != "" {
+			t.Fatalf("want qa and stage to share a template and prod to stay separate: qa=%+v stage=%+v prod=%+v", qa, stage, prod)
+		}
+	})
 }
 
 func TestReadImportRejectsScopedModuleLibrary(t *testing.T) {

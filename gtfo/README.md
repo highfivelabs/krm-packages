@@ -541,13 +541,14 @@ running Terragrunt, Terraform or OpenTofu.
   Ancestor directories supply instance labels such as `account` and
   `region`. Package versions and literal inputs can vary across instances.
   Matching directories with different explicit Teams stay separate and get
-  an advisory finding.
-- A directory with one extra unit gets its own StackInstance and an
-  advisory finding naming the suggested template. Where no shape repeats, live units in
-  the same containing directory form one singleton StackInstance. A
-  root with signs of mixed network and application tiers stays together
-  and gets an advisory finding. A `modules/` directory supplies Packages through
-  units that use its modules.
+  an advisory finding. Exact repeats that mix network and application tiers
+  share a StackTemplate with one advisory on the template.
+- A directory that is a near match with one extra unit gets its own
+  StackInstance and an advisory naming the suggested template. Near-match
+  suggestions apply to shapes without a mixed-tier advisory. Where no shape
+  repeats, live units in the same containing directory form one singleton
+  StackInstance. A mixed-tier singleton stays together and gets an advisory.
+  A `modules/` directory supplies Packages through units that use its modules.
 - A single root imported on its own keeps its own stack. The nearest
   `terragrunt.stack.hcl` keeps the units under its `.terragrunt-stack/`
   directory in one stack, including when the file is at the selected tree's
