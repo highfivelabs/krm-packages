@@ -4,9 +4,13 @@
 package gtfo
 
 import (
+	"errors"
+	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"sigs.k8s.io/yaml"
@@ -61,26 +65,24 @@ func directoryOwner(root, dir string) string {
 }
 
 type ownerRule struct {
-	path *regexp.Regexp
-	team string
+	path   *regexp.Regexp
+	team   string
+	owners []string
+}
+
+func codeOwnerFiles(dir string) []string {
+	files := rootFiles(dir)
+	config := filepath.Join(dir, "terragrunt.hcl")
+	if stat, err := os.Stat(config); err == nil && stat.Mode().IsRegular() {
+		files = append(files, config)
+	}
+	return files
 }
 
 func codeOwner(root, dir string, rules []ownerRule) string {
-	files := rootFiles(dir)
-	config := filepath.Join(dir, "terragrunt.hcl")
-	if _, err := os.Stat(config); err == nil {
-		files = append(files, config)
-	}
 	team := ""
-	for i, file := range files {
-		owner := ""
-		rel := relTo(root, file)
-		for j := len(rules) - 1; j >= 0; j-- {
-			if rules[j].path.MatchString(rel) {
-				owner = rules[j].team
-				break
-			}
-		}
+	for i, file := range codeOwnerFiles(dir) {
+		owner := matchingOwnerRule(relTo(root, file), rules).team
 		if owner == "" || i > 0 && owner != team {
 			return ""
 		}
@@ -89,11 +91,36 @@ func codeOwner(root, dir string, rules []ownerRule) string {
 	return team
 }
 
+func matchingOwnerRule(file string, rules []ownerRule) ownerRule {
+	for i := len(rules) - 1; i >= 0; i-- {
+		if rules[i].path.MatchString(file) {
+			return rules[i]
+		}
+	}
+	return ownerRule{}
+}
+
 func readCodeOwners(root string) []ownerRule {
+	_, rules, _ := loadCodeOwners(root)
+	return rules
+}
+
+func loadCodeOwners(root string) (string, []ownerRule, error) {
 	for _, file := range []string{".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS"} {
-		raw, err := os.ReadFile(filepath.Join(root, file))
-		if err != nil {
+		location := filepath.Join(root, file)
+		info, err := os.Lstat(location)
+		if errors.Is(err, fs.ErrNotExist) {
 			continue
+		}
+		if err != nil {
+			return file, nil, err
+		}
+		if !info.Mode().IsRegular() {
+			return file, nil, fmt.Errorf("expected a regular file")
+		}
+		raw, err := os.ReadFile(location)
+		if err != nil {
+			return file, nil, err
 		}
 		var rules []ownerRule
 		for line := range strings.SplitSeq(string(raw), "\n") {
@@ -109,11 +136,16 @@ func readCodeOwners(root string) []ownerRule {
 			if len(fields) == 2 && strings.HasPrefix(fields[1], "@") && strings.Contains(fields[1], "/") {
 				team = explicitTeam(fields[1])
 			}
-			rules = append(rules, ownerRule{pattern, team})
+			owners := make([]string, 0, len(fields)-1)
+			for _, owner := range fields[1:] {
+				owners = append(owners, strings.ToLower(owner))
+			}
+			slices.Sort(owners)
+			rules = append(rules, ownerRule{pattern, team, slices.Compact(owners)})
 		}
-		return rules
+		return file, rules, nil
 	}
-	return nil
+	return "", nil, nil
 }
 
 var teamSlug = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9-]*$`)

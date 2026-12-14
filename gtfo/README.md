@@ -625,7 +625,11 @@ first apply re-adopts every object.
 A repository with a root `.gtfo` generates a fresh map from its source and
 directory decisions each time. The root pins `formatVersion: 1` and
 `gtfoVersion`. Commit the decisions and generated artifacts together. Use
-the pinned build for generation and replay.
+the pinned build for generation and replay. Check rejects any explicit
+`gtfoVersion` that differs from the running build. Proposed patches use the
+release version, a clean Git revision (`git:<commit>`), or the executable
+digest (`sha256:<digest>`) when build metadata cannot identify a release or
+clean checkout.
 
 - The root supplies organization defaults such as `team`, `owners` and
   `namePrefix`. A module directory supplies its `package` name, chart name,
@@ -652,7 +656,7 @@ paths and supplies its subset when the stack has no `include`. Settings
 inherit by key with the nearest file taking precedence. A descendant can
 narrow an inherited boundary. Distinct instances may claim disjoint
 directories. Overlapping selectors, competing claims and widened inherited
-boundaries are errors. Use `CODEOWNERS` to assign reviews for each boundary.
+boundaries are errors.
 
 `gtfo structure` reports inferred choices as a unified `.gtfo` patch on
 standard output. JSON and YAML output carry it in `decision_patch`.
@@ -672,6 +676,13 @@ beside it, and `--units` for a dedicated output directory previously generated
 by `gtfo units`. Pass the same paths, source maps, input captures and versions
 used to generate the artifacts. Check compares bytes and reports changed,
 missing and extra files without updating them.
+
+When the repository has a [CODEOWNERS file](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners),
+each declared StackInstance's `.gtfo` and its units' Terraform, OpenTofu or
+Terragrunt configuration files should have the same nonempty owner set.
+Check uses the last matching rule for each path. Missing or different
+ownership warns by default. Pass `--strict-codeowners` to fail the check on
+these findings.
 
 See the [v1 schema](schema/gtfo.v1.json) and the
 [survey design and examples](../docs/design/gtfo-files.md).
