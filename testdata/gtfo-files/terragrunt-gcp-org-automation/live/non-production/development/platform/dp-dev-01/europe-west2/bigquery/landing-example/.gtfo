@@ -1,0 +1,14 @@
+bindings:
+  dataset_id: {value: datasetId, mode: capturedInput}
+  access: {value: datasetAccess, mode: splitObjects}
+objects:
+  google_bigquery_dataset.main:
+    - {group: bigquery.cnrm.cloud.google.com, kind: BigQueryDataset, name: landing}
+rules:
+  - address: google_bigquery_dataset.main
+    block: access
+    identity: [role, principalKind, principal]
+    target: {group: bigquery.cnrm.cloud.google.com, kind: BigQueryDatasetAccess}
+    name: {prefix: landing-access, from: identityHash}
+pending:
+  'google_bigquery_dataset.main#access': [state, accessNormalization]

@@ -1,0 +1,7 @@
+stack:
+  template: stateful-lambda
+  instance: dev
+  environment: dev
+  components: {db: store, roles/lambda-iam-role-to-dynamodb: role, service: service}
+pending:
+  stack: [generatedUnits, artifactDigests, state]

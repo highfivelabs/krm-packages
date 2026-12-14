@@ -1,0 +1,7 @@
+bindings:
+  region: {value: zone, mode: capturedField, field: 'google_compute_instance.my_app_instance#zone'}
+objects:
+  google_compute_instance.my_app_instance:
+    - {group: compute.cnrm.cloud.google.com, kind: ComputeInstance, name: sample-web-vm}
+pending:
+  'google_compute_instance.my_app_instance#zone': [dataSourceResult]
