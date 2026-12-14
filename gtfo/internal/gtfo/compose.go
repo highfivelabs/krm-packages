@@ -50,7 +50,8 @@ type ChartSpec struct {
 }
 
 type SpecMeta struct {
-	Name string `json:"name"`
+	Name    string `json:"name"`
+	Package string `json:"package,omitempty"`
 }
 
 // SpecSource records where the spec came from, for the chart's provenance.

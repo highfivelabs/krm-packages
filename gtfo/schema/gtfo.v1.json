@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hfl.dev/schemas/gtfo/gtfo.v1.json",
+  "title": "gtfo decision file v1",
+  "description": "Local authoring decisions for import bundle artifacts. The root file must declare formatVersion and gtfoVersion. The resolver also checks directory selectors and cross-file ownership.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "gtfoVersion": { "$ref": "#/$defs/text" },
+    "include": { "$ref": "#/$defs/include" },
+    "stack": { "$ref": "#/$defs/stack" },
+    "stacks": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          { "$ref": "#/$defs/stack" },
+          { "required": ["instance"], "anyOf": [{ "required": ["include"] }, { "required": ["components"] }] }
+        ]
+      }
+    },
+    "component": { "$ref": "#/$defs/text" },
+    "componentId": { "$ref": "#/$defs/text" },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "chart": { "$ref": "#/$defs/text" },
+        "version": { "$ref": "#/$defs/text" }
+      }
+    },
+    "status": { "enum": ["draft", "proved", "cut-over"] },
+    "team": { "$ref": "#/$defs/text" },
+    "environment": { "$ref": "#/$defs/text" },
+    "namePrefix": { "$ref": "#/$defs/text" },
+    "owners": { "$ref": "#/$defs/list" },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "manifest": { "$ref": "#/$defs/text" },
+        "digest": { "$ref": "#/$defs/text" },
+        "receipt": { "$ref": "#/$defs/text" }
+      }
+    },
+    "stateOwners": { "$ref": "#/$defs/list" },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value"],
+        "properties": {
+          "value": { "$ref": "#/$defs/text" },
+          "mode": { "enum": ["direct", "capturedInput", "capturedField", "secretRef", "splitObjects"] },
+          "field": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "objects": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "allOf": [{ "$ref": "#/$defs/target" }, { "required": ["name"] }] }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["address", "identity", "target", "name"],
+        "properties": {
+          "address": { "$ref": "#/$defs/text" },
+          "block": { "$ref": "#/$defs/text" },
+          "identity": { "allOf": [{ "$ref": "#/$defs/list" }, { "minItems": 1 }] },
+          "target": { "$ref": "#/$defs/target" },
+          "name": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["prefix", "from"],
+            "properties": {
+              "prefix": { "$ref": "#/$defs/text" },
+              "from": { "const": "identityHash" }
+            }
+          }
+        }
+      }
+    },
+    "sourcePins": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{40}$" } },
+    "pending": { "type": "object", "additionalProperties": { "$ref": "#/$defs/list" } }
+  },
+  "not": { "required": ["stack", "stacks"] },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "list": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "include": { "allOf": [{ "$ref": "#/$defs/list" }, { "minItems": 1 }] },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "instance": { "$ref": "#/$defs/text" },
+        "template": { "$ref": "#/$defs/text" },
+        "environment": { "$ref": "#/$defs/text" },
+        "team": { "$ref": "#/$defs/text" },
+        "include": { "$ref": "#/$defs/include" },
+        "components": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "group": { "$ref": "#/$defs/text" },
+        "kind": { "$ref": "#/$defs/text" },
+        "name": { "$ref": "#/$defs/text" },
+        "namespace": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}

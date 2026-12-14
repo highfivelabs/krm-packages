@@ -22,7 +22,13 @@ func cmdStructure(args []string) error {
 	return runStructure(args, os.Stdout)
 }
 
-func runStructure(args []string, stdout io.Writer) (err error) {
+func runStructure(args []string, stdout io.Writer) error {
+	return structureTo(args, stdout, nil)
+}
+
+// A replay uses the requested destination to compute relative paths but
+// hands the fresh map to check without reading or writing the destination.
+func structureTo(args []string, stdout io.Writer, replay func(*gtfo.StructureMap) error) (err error) {
 	fs := flag.NewFlagSet("structure", flag.ContinueOnError)
 	var output commandOutput
 	output.register(fs, "Import roots into a structure map, or grow an existing map.", "gtfo structure --estate live/dev --out import/map.yaml")
@@ -51,23 +57,31 @@ func runStructure(args []string, stdout io.Writer) (err error) {
 	if out == "-" || mapPath == "-" {
 		return fmt.Errorf("--out and --map require a file path: use --output to read the result on standard output")
 	}
-	if mapPath == "" {
-		if _, err := os.Stat(out); err == nil {
-			mapPath = out
-		}
-	}
 	estate, err = filepath.Abs(estate)
 	if err != nil {
 		return err
 	}
 	repo := gitRoot(estate)
+	decisionRoot := gtfo.DecisionRoot(repo, orElse(base, estate))
+	decisionMode := false
+	if _, err := os.Lstat(filepath.Join(decisionRoot, ".gtfo")); !os.IsNotExist(err) {
+		decisionMode = true
+	}
+	autoMap := mapPath == "" && replay == nil && !decisionMode
+	if autoMap {
+		if _, err := os.Stat(out); err == nil {
+			mapPath = out
+		}
+	}
 	var prev *gtfo.StructureMap
 	comments := false
 	if mapPath != "" {
 		if prev, err = gtfo.ReadMap(mapPath); err != nil {
 			return err
 		}
-		if comments, err = hasComments(mapPath); err != nil {
+		if autoMap && prev.DecisionDigest != "" {
+			prev, mapPath = nil, ""
+		} else if comments, err = hasComments(mapPath); err != nil {
 			return err
 		}
 	}
@@ -87,6 +101,8 @@ func runStructure(args []string, stdout io.Writer) (err error) {
 			return err
 		}
 	case base != "":
+	case decisionMode && decisionRoot == estate:
+		base = estate
 	case prev == nil && hasRootConfig(estate):
 		found, err := gtfo.ReadEstate(estate, tg)
 		if err != nil {
@@ -105,7 +121,11 @@ func runStructure(args []string, stdout io.Writer) (err error) {
 	if prev != nil && prev.Base == "" && !anyUnitUnder(base, prev) {
 		return fmt.Errorf("%s records no base and none of its units is under %s: pass --base-dir, the directory it was made from", mapPath, base)
 	}
-	opt := gtfo.ImportOptions{Base: base, Dir: estate, Prev: prev, Repository: repo, SourceMap: tg.SourceMap}
+	decisions, err := gtfo.ReadDecisions(gtfo.DecisionRoot(repo, base))
+	if err != nil {
+		return err
+	}
+	opt := gtfo.ImportOptions{Base: base, Dir: estate, Prev: prev, Repository: repo, SourceMap: tg.SourceMap, Decisions: decisions}
 	units, err := gtfo.ReadImport(opt, tg)
 	if err != nil {
 		return err
@@ -126,6 +146,13 @@ func runStructure(args []string, stdout io.Writer) (err error) {
 		return err
 	}
 	m.Base = filepath.ToSlash(rel)
+	if replay != nil {
+		return replay(m)
+	}
+	patch, err := m.DecisionPatch()
+	if err != nil {
+		return err
+	}
 	if comments {
 		m.Findings = append(m.Findings, gtfo.StructureFinding{Source: mapPath, Type: "edit", Reason: "the map had comments, which are not kept when it is written"})
 	}
@@ -159,6 +186,9 @@ func runStructure(args []string, stdout io.Writer) (err error) {
 		fields["components"], fields["packages"], fields["stacks"], fields["pinned_external"] = c, p, len(m.Stacks), x
 		fields["stack_templates"], fields["stack_instances"] = len(templates), len(m.Stacks)
 		fields["changes"], fields["findings"], fields["unaccepted_findings"] = delta, m.Findings, left
+		if patch != "" {
+			fields["decision_patch"] = patch
+		}
 		fields["next_step"] = "Run gtfo units --map " + out + " with the units' states."
 		if left > 0 {
 			fields["next_step"] = "Resolve the findings and rerun gtfo structure."
@@ -185,6 +215,10 @@ func runStructure(args []string, stdout io.Writer) (err error) {
 			if f.Guide != "" {
 				fmt.Fprintf(stdout, "    Guide: %s\n", f.Guide)
 			}
+		}
+		if patch != "" {
+			fmt.Fprintln(stdout, "Proposed .gtfo decisions:")
+			fmt.Fprint(stdout, patch)
 		}
 		if left == 0 && !output.quiet && !output.dryRun {
 			fmt.Fprintf(os.Stderr, "Next: run gtfo units --map %q with the units' states.\n", out)
@@ -260,7 +294,11 @@ func readMapUnits(m *gtfo.StructureMap, mapPath, estate string, tg gtfo.Terragru
 			rels = append(rels, c.Units...)
 		}
 	}
-	return gtfo.ReadUnits(base, rels, tg)
+	units, err := gtfo.ReadUnits(base, rels, tg)
+	if err != nil {
+		return nil, err
+	}
+	return units, m.CheckSourcePins(units, tg.SourceMap)
 }
 
 // anyUnitUnder says whether one of the map's units is under base.

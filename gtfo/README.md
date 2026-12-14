@@ -627,9 +627,66 @@ stand-ins for the import's defaults. Before the first apply, set the intended
 already-created stack that should move. Moving the namespace after the
 first apply re-adopts every object.
 
+### Directory decisions (BND-516)
+
+A repository with a root `.gtfo` generates a fresh map from its source and
+directory decisions each time. The root pins `formatVersion: 1` and
+`gtfoVersion`. Commit the decisions and generated artifacts together. Use
+the pinned build for generation and replay.
+
+- The root supplies organization defaults such as `team`, `owners` and
+  `namePrefix`. A module directory supplies its `package` name, chart name,
+  version and optional bindings to its callers. A unit can set its
+  `component` name and stable `componentId`.
+- A file above units sets a StackTemplate and StackInstance boundary. An
+  environment directory can declare its instance there. One file can
+  declare multiple instances using `stacks` and a subset for each entry.
+
+```yaml
+stacks:
+  - template: edge
+    instance: qa-edge
+    include: [qa/**/edge]
+  - template: edge
+    instance: prod-edge
+    include: [prod/**/edge]
+```
+
+Paths and globs are relative to the file. Each match includes its subtree.
+A `**` path segment matches any number of directories. A file-level
+`include` limits all of its entries. A stack's `components` names exact unit
+paths and supplies its subset when the stack has no `include`. Settings
+inherit by key with the nearest file taking precedence. A descendant can
+narrow an inherited boundary. Distinct instances may claim disjoint
+directories. Overlapping selectors, competing claims and widened inherited
+boundaries are errors. Use `CODEOWNERS` to assign reviews for each boundary.
+
+`gtfo structure` reports inferred choices as a unified `.gtfo` patch on
+standard output. JSON and YAML output carry it in `decision_patch`.
+Review that patch before applying it. The v1 schema accepts draft bindings,
+resource rules and evidence references. Packages with those decisions
+report which adapters or proofs they need before emitting adoption artifacts.
+
+```sh
+gtfo structure --estate . --out import/map.yaml
+gtfo structure diagram --estate . --map import/map.yaml
+gtfo check --estate . --map import/map.yaml --diagram
+gtfo check --estate . --map import/map.yaml --units import/units --kcc "$kcc" --states "$states"
+```
+
+Check always replays the map. Use `--diagram` for the Excalidraw and SVG files
+beside it, and `--units` for a dedicated output directory previously generated
+by `gtfo units`. Pass the same paths, source maps, input captures and versions
+used to generate the artifacts. Check compares bytes and reports changed,
+missing and extra files without updating them.
+
+See the [v1 schema](schema/gtfo.v1.json) and the
+[survey design and examples](../docs/design/gtfo-files.md).
+
 ### Importing a step at a time (BND-488)
 
-The map is the state of an import. Run `gtfo structure` again with the same
+In a tree without `.gtfo` files, the map is the state of a progressive import.
+Run `gtfo structure` again with the same
 `--out` (or `--map`) and it grows the map instead of writing it over:
 
 ```sh

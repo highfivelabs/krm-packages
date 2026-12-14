@@ -84,7 +84,7 @@ func Compile(spec *ChartSpec, dir string) error {
 	pkg := map[string]any{
 		"apiVersion": "hfl.dev/v1",
 		"kind":       "Package",
-		"metadata":   map[string]any{"name": "gcp-" + spec.Chart.Name},
+		"metadata":   map[string]any{"name": orDefault(spec.Metadata.Package, "gcp-"+spec.Chart.Name)},
 		"spec": map[string]any{
 			"version":   spec.Chart.Version,
 			"engine":    "helm",

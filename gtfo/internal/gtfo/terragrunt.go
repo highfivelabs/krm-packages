@@ -4,6 +4,7 @@
 package gtfo
 
 import (
+	"errors"
 	"fmt"
 	"github.com/hashicorp/hcl/v2/ext/tryfunc"
 	"math/big"
@@ -106,6 +107,9 @@ const depMark = "\x02"
 
 func depMarker(dep, path string) string { return depMark + dep + "\x1f" + path + depMark }
 
+// ErrNoImportRoots indicates that the source tree has no readable unit roots.
+var ErrNoImportRoots = errors.New("no Terragrunt, Terraform or OpenTofu roots found")
+
 // ReadEstate reads the Terragrunt, Terraform and OpenTofu roots under dir.
 // Included Terragrunt configurations and called local modules are not roots.
 func ReadEstate(dir string, opt TerragruntOptions) ([]*TGUnit, error) {
@@ -174,7 +178,7 @@ func ReadEstate(dir string, opt TerragruntOptions) ([]*TGUnit, error) {
 		out = append(out, u)
 	}
 	if len(out) == 0 {
-		return nil, fmt.Errorf("%s: no Terragrunt, Terraform or OpenTofu roots found", dir)
+		return nil, fmt.Errorf("%s: %w", dir, ErrNoImportRoots)
 	}
 	return out, nil
 }

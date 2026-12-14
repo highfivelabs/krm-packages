@@ -48,6 +48,8 @@ func main() {
 		err = cmdTerragrunt(args[1:])
 	case "structure":
 		err = cmdStructure(args[1:])
+	case "check":
+		err = runCheck(args[1:], os.Stdout)
 	case "units":
 		var bad int
 		if bad, err = cmdUnits(args[1:]); err == nil && bad > 0 {
@@ -99,6 +101,8 @@ func usage() {
                      [--ledger [UNIT=]FILE] [--getenv NAME=VALUE] [--json]
                      (the map as PATH.excalidraw and PATH.svg, beside the map by default; each unit's resources come from its
                      state, with live IDs, else from --ledger, else from the module --estate finds; --json prints the same structure)
+  gtfo check --estate DIR [--map FILE] [--diagram] [--units DIR --kcc DIR]
+                     (regenerate the map and selected outputs from source and .gtfo files; exit 1 on drift)
   gtfo krm     --krm DIR|FILE --out DIR [same Bundt flags]
   gtfo synth   --root DIR --tfvars FILE --out STATE [--terraform BIN --project P]
                      (a synthetic state: Terraform plans the root module offline, repeatedly)
@@ -667,14 +671,18 @@ func isDir(p string) bool {
 // cmdUnits composes one chart per Package of the structure map.
 func cmdUnits(args []string) (int, error) { return runUnits(args, os.Stdout) }
 
-func runUnits(args []string, stdout io.Writer) (bad int, err error) {
+func runUnits(args []string, stdout io.Writer) (int, error) {
+	return unitsTo(args, stdout, "")
+}
+
+func unitsTo(args []string, stdout io.Writer, replayOut string) (bad int, err error) {
 	fs := flag.NewFlagSet("units", flag.ContinueOnError)
 	var output commandOutput
 	output.register(fs, "Compose and verify unit charts and write the Bundt stack documents.", "gtfo units --map import/map.yaml --states states --kcc kcc --out charts")
 	defer output.failure(stdout, fs, &err)
 	var kccDir, estate, mapPath string
 	var states, sourceMap, env, crds multiFlag
-	var opt gtfo.UnitChartOptions
+	opt := gtfo.UnitChartOptions{ReplayOut: replayOut}
 	fs.StringVar(&kccDir, "kcc", "", "a Config Connector checkout (config/crds/resources and config/servicemappings)")
 	fs.Var(&crds, "crds", "a directory of config-connector-extensions CRDs (repeatable)")
 	fs.StringVar(&estate, "estate", "", estateHelp)
