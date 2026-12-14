@@ -519,9 +519,45 @@ func TestProgressiveUnitsReuse(t *testing.T) {
 	if got := read("bundt/live-dev.yaml"); !strings.Contains(got, "scope: default/dev") || !strings.Contains(got, "dependsOn:") {
 		t.Fatalf("combined bundle: %s", got)
 	}
+	tr.append("tfCutover:\n  live/dev/a: [shop-net-tf]\n  live/dev/b: [shop-db-tf]\n" +
+		"overrides:\n- rename: {component: a, to: network}\n- rename: {component: b, to: db}\n")
+	tr.ok("live/dev")
+	if s := units(); strings.Count(s, "proof reused") != 2 {
+		t.Fatalf("cutover should reuse both chart proofs: %s", s)
+	}
+	if got := read("bundt/live-dev.yaml"); !strings.Contains(got, "hfl.dev/tf-cutover: db=shop-db-tf,network=shop-net-tf") {
+		t.Fatalf("bundle did not use the confirmed states and renamed Components: %s", got)
+	}
+	if read("org-bucket-google/chartspec.yaml") != firstChart || read("org-mirror-google/chartspec.yaml") != secondChart {
+		t.Fatal("confirming cutover changed a proven chart")
+	}
 	state("live/dev/a", "demo-logs-2")
 	if s := units(); strings.Count(s, "proof reused") != 1 {
 		t.Errorf("changing one state should reuse only the other proof: %s", s)
+	}
+}
+
+func TestUnitsRejectsInvalidCutoverBeforeWriting(t *testing.T) {
+	for _, tc := range []struct{ mapping, want string }{
+		{"other: [shop-tf]", "unknown unit"},
+		{"vpc: []", "at least one"},
+		{`vpc: [""]`, "invalid state name"},
+		{`vpc: ["shop-tf+other"]`, "invalid state name"},
+		{`vpc: ["shop-tf", "shop-tf"]`, "duplicate state name"},
+	} {
+		t.Run(tc.mapping, func(t *testing.T) {
+			tr := devTree(t)
+			tr.ok("live/dev")
+			tr.append("tfCutover:\n  " + tc.mapping + "\n")
+			out := filepath.Join(tr.dir, "charts")
+			args := []string{"--kcc", "../../internal/gtfo/testdata/kcc", "--map", tr.mapPath, "--out", out}
+			if _, err := runUnits(args, &strings.Builder{}); err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("units error = %v, want %q", err, tc.want)
+			}
+			if _, err := os.Stat(out); !os.IsNotExist(err) {
+				t.Fatalf("output exists after invalid map: %v", err)
+			}
+		})
 	}
 }
 

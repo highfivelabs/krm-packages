@@ -142,18 +142,35 @@ deletionPolicies:            # abandon or delete by resource ID
   storagebucket-assets: abandon   # every stateful resource starts here
 ```
 
-Precedence, first set wins: Bundt's overlay (`global.bundt.forceAbandon`,
-set by the planner at render time, never in the user's values), the
+The chart checks `global.bundt.deletionPolicy: abandon` first, then the
 resource's entry in `deletionPolicies`, `deletionPolicy`, then the kind
 default (stateful kinds abandon, the rest delete; `deletionPolicy: null`
 leaves every resource to it). The values schema names the resources an
-override can be given for and accepts the overlay's key. Verify compares
+override can be given for and accepts the global value. Verify compares
 whether each object keeps its resource with the state, so the zero-diff
 proof covers the deletion policy too. Before this, a stateful kind
 abandoned whatever the values said; now the composer writes that as an
 `abandon` entry in `deletionPolicies` for each stateful resource, so
 `deletionPolicy: delete` still keeps them, and removing an entry lets one
-go (asked in Bundt's `asks/bnd-216-1.md`, DP2).
+go.
+
+### Cutover documents
+
+The estate composer (`gtfo units`) turns the structure map's confirmed
+inventory state names into `hfl.dev/tf-cutover` on each generated
+StackInstance. The annotation travels with both the adoption and wiring
+documents. Bundt's planner uses it to manage the cutover after chart
+rendering. The chart-only command (`gtfo compose`) writes charts and
+their proofs. [Confirm a cutover in the structure map](../README.md#confirm-a-terraform-or-opentofu-cutover).
+
+```mermaid
+flowchart LR
+  A["Structure map<br/>Reviewed grouping and inventory state names"] --> B["gtfo units"]
+  B --> C["Proven charts"]
+  B --> D["Adoption and wiring StackInstances<br/>hfl.dev/tf-cutover"]
+  C --> E["Bundt planner"]
+  D --> E
+```
 
 ## Fleet mode: the interface from many states
 
