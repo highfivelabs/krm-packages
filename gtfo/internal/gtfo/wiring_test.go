@@ -13,7 +13,7 @@ import (
 
 // wireEstate is a logs bucket and a mirror that reads its location in dev,
 // and a prod mirror that reads dev's across the StackInstance.
-func wireEstate(t *testing.T, mirrorLocation string) (*Wiring, *StructureMap) {
+func wireEstate(t *testing.T, mirrorLocation string, cutover map[string][]string) (*Wiring, *StructureMap) {
 	t.Helper()
 	root := t.TempDir()
 	writeTG(t, root, "modules/bucket/main.tf", bucketModule)
@@ -35,6 +35,7 @@ func wireEstate(t *testing.T, mirrorLocation string) (*Wiring, *StructureMap) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	m.TFCutover = cutover
 	k, err := LoadKCC("testdata/kcc")
 	if err != nil {
 		t.Fatal(err)
@@ -66,7 +67,7 @@ func edge(w *Wiring, stack string) WireResult {
 // the StackInstance; the wiring plan drops the literal. An edge that leaves
 // the StackInstance stays literal, pinned-external (BND-469 slice 4).
 func TestWireLiteralsThenReferences(t *testing.T) {
-	w, _ := wireEstate(t, "US")
+	w, _ := wireEstate(t, "US", nil)
 	if e := edge(w, "dev"); e.Status != WireCaptured || e.From != "dev/logs" {
 		t.Fatalf("dev edge %+v", e)
 	}
@@ -74,6 +75,9 @@ func TestWireLiteralsThenReferences(t *testing.T) {
 		t.Errorf("prod edge %+v", e)
 	}
 	tmpl, inst := w.Import["dev"][0], w.Import["dev"][1]
+	if got := dig(inst, "metadata", "annotations", "hfl.dev/tf-cutover"); got != nil {
+		t.Fatalf("an unconfirmed map requested a cutover: %v", got)
+	}
 	value := edge(w, "dev").Value
 	if got := dig(tmpl, "spec", "components", "mirror", "inputs", value); got != "${components.logs.outputs.location}" {
 		t.Errorf("template input %v", got)
@@ -106,12 +110,36 @@ func TestWireLiteralsThenReferences(t *testing.T) {
 // An input whose state differs from the producer's output is not wired: the
 // wiring plan would change it.
 func TestWireKeepsADifferingValueLiteral(t *testing.T) {
-	w, _ := wireEstate(t, "EU")
+	w, _ := wireEstate(t, "EU", nil)
 	if e := edge(w, "dev"); e.Status != WireLiteral || e.Reason == "" {
 		t.Fatalf("dev edge %+v", e)
 	}
 	if len(w.Plan["dev"]) != 0 {
 		t.Error("a wiring plan for nothing")
+	}
+}
+
+func TestWireKeepsCutoverThroughWiring(t *testing.T) {
+	w, _ := wireEstate(t, "US", map[string][]string{
+		"dev/logs":    {"shop-logs-tf"},
+		"dev/mirror":  {"shop-mirror-tf", "legacy-mirror-tf"},
+		"prod/mirror": {"terraform/prod-mirror"},
+	})
+	const want = "logs=shop-logs-tf,mirror=legacy-mirror-tf+shop-mirror-tf"
+	for _, doc := range []map[string]any{w.Import["dev"][1], w.Plan["dev"][0]} {
+		if got := dig(doc, "metadata", "annotations", "hfl.dev/tf-cutover"); got != want {
+			t.Errorf("cutover = %v, want %s", got, want)
+		}
+	}
+	prod := w.Import["prod"][1]
+	if got := dig(prod, "metadata", "annotations", "hfl.dev/tf-cutover"); got != "mirror=terraform/prod-mirror" {
+		t.Errorf("prod cutover = %v", got)
+	}
+	if got := dig(prod, "metadata", "annotations", "gtfo.hfl.dev/pinned-external"); got == nil {
+		t.Error("cutover replaced the pinned-external annotation")
+	}
+	if got := dig(w.Import["dev"][0], "metadata", "annotations", "hfl.dev/tf-cutover"); got != nil {
+		t.Errorf("template carries instance cutover: %v", got)
 	}
 }
 

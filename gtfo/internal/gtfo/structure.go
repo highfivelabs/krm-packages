@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode"
 
 	"github.com/zclconf/go-cty/cty"
 	"sigs.k8s.io/yaml"
@@ -34,6 +35,9 @@ type StructureMap struct {
 	// to the map's directory. It does not move as an import grows.
 	Base   string      `json:"base,omitempty"`
 	Stacks []*MapStack `json:"stacks"`
+	// TFCutover maps a unit path to the confirmed inventory state names
+	// for the resources it contributes to its Component.
+	TFCutover map[string][]string `json:"tfCutover,omitempty"`
 	// Overrides change the default; each is one line a reviewer sees.
 	Overrides []MapOverride `json:"overrides,omitempty"`
 	// Answers settle the converter's questions by id.
@@ -432,6 +436,9 @@ func ReadMap(path string) (*StructureMap, error) {
 	if err := yaml.UnmarshalStrict(b, &m); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
+	if err := m.validateCutover(); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
 	for _, s := range m.Stacks {
 		for _, c := range s.Components {
 			if err := checkPackageStatus(c.PackageStatus); err != nil {
@@ -447,6 +454,54 @@ func ReadMap(path string) (*StructureMap, error) {
 		}
 	}
 	return &m, nil
+}
+
+func (m *StructureMap) validateCutover() error {
+	if len(m.TFCutover) == 0 {
+		return nil
+	}
+	units := map[string][]string{}
+	for _, s := range m.Stacks {
+		for _, c := range s.Components {
+			for _, unit := range c.Units {
+				units[unit] = append(units[unit], c.Name)
+			}
+		}
+	}
+	for _, unit := range sortedKeys(m.TFCutover) {
+		key := fmt.Sprintf("tfCutover[%q]", unit)
+		switch len(units[unit]) {
+		case 0:
+			return fmt.Errorf("%s: unknown unit", key)
+		case 1:
+		default:
+			return fmt.Errorf("%s: more than one Component holds this unit", key)
+		}
+		if name := units[unit][0]; !validCutoverToken(name) {
+			return fmt.Errorf("%s: invalid Component name %q", key, name)
+		}
+		if len(m.TFCutover[unit]) == 0 {
+			return fmt.Errorf("%s: give at least one inventory state name", key)
+		}
+		seen := map[string]bool{}
+		for _, state := range m.TFCutover[unit] {
+			if !validCutoverToken(state) {
+				return fmt.Errorf("%s: invalid state name %q", key, state)
+			}
+			if seen[state] {
+				return fmt.Errorf("%s: duplicate state name %q", key, state)
+			}
+			seen[state] = true
+		}
+	}
+	return nil
+}
+
+// These separators have meaning in hfl.dev/tf-cutover and cannot be
+// escaped. Preserve the rest of the name exactly as inventory records it.
+func validCutoverToken(s string) bool {
+	return s != "" && strings.TrimSpace(s) == s &&
+		!strings.ContainsAny(s, ",=+") && !strings.ContainsFunc(s, unicode.IsControl)
 }
 
 // checkPackageStatus accepts a Package's status: empty, import-only or

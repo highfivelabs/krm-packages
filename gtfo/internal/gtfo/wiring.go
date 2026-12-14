@@ -20,6 +20,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 
@@ -72,6 +73,7 @@ type instanceWiring struct {
 	components     map[string]any
 	values, inputs map[string]map[string]any
 	pinned         []string
+	cutover        string
 	edges          []WireResult
 }
 
@@ -112,9 +114,15 @@ func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOption
 			out.Blocked = append(out.Blocked, fmt.Sprintf("stack %s: %s", st.Reference(), strings.Join(blocked, "; ")))
 			continue
 		}
+		var cutover []string
 		for _, c := range st.Components {
 			ui := compUnit[c.Name]
 			values := unitValues(ui)
+			if states := m.TFCutover[c.Units[0]]; len(states) > 0 {
+				names := slices.Clone(states)
+				sort.Strings(names)
+				cutover = append(cutover, c.Name+"="+strings.Join(names, "+"))
+			}
 			tc := map[string]any{"package": map[string]any{"name": ui.Chart.Spec.Chart.Name, "version": ui.Chart.Spec.Chart.Version}}
 			if len(c.DependsOn) > 0 {
 				tc["dependsOn"] = anyList(c.DependsOn)
@@ -146,6 +154,8 @@ func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOption
 			in.components[c.Name] = tc
 			in.values[c.Name] = values
 		}
+		sort.Strings(cutover)
+		in.cutover = strings.Join(cutover, ",")
 		templates[st.Name] = append(templates[st.Name], in)
 	}
 	for _, name := range sortedKeys(templates) {
@@ -217,9 +227,18 @@ func (in *instanceWiring) document(comps map[string]any, opt WiringOptions, fall
 	if len(st.Labels) > 0 {
 		md["labels"] = st.Labels
 	}
+	annotations := map[string]any{}
 	if len(in.pinned) > 0 {
 		sort.Strings(in.pinned)
-		md["annotations"] = map[string]any{"gtfo.hfl.dev/pinned-external": strings.Join(in.pinned, ",")}
+		annotations["gtfo.hfl.dev/pinned-external"] = strings.Join(in.pinned, ",")
+	}
+	// Both documents carry the request. Applying the wiring document
+	// changes inputs without requesting a cutover close.
+	if in.cutover != "" {
+		annotations["hfl.dev/tf-cutover"] = in.cutover
+	}
+	if len(annotations) > 0 {
+		md["annotations"] = annotations
 	}
 	spec := map[string]any{"stackTemplate": map[string]any{"name": st.Name, "version": opt.Version}, "adopt": true, "cloudResources": "keep"}
 	if len(comps) > 0 {

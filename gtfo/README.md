@@ -524,6 +524,35 @@ chart value. `wiring.json` gives each edge as `captured`,
 StackInstance is annotated with it). The Environments, Teams and Clusters
 the documents name are not written here.
 
+### Confirm a Terraform or OpenTofu cutover
+
+Review the Component boundaries and the inferred dependencies in the
+structure map. Use `gtfo structure diagram --map import/map.yaml` to see
+the Components and StackInstances together, and edit the map if they
+should be grouped differently. After confirming the grouping, add
+`tfCutover` to the map before running `gtfo units`. Each key is a path
+from a Component's `units` list, relative to the map's `base`. Each
+value lists the original state names as inventory records them in
+`managedBy`, including any prefix. Use the same format for Terraform and
+OpenTofu.
+
+```yaml
+tfCutover:
+  prod/db: [shop-db-tf]
+  prod/network: [shop-net-tf]
+```
+
+With Components named `db` and `network`, the generated StackInstance
+carries `hfl.dev/tf-cutover: db=shop-db-tf,network=shop-net-tf`.
+If the proven network chart includes resources from a second original
+state, list both names for its unit. The pair then reads
+`network=shop-legacy-tf+shop-net-tf`. This records the ownership of those
+resources. The chart still has to pass the unit's render proof.
+
+`gtfo units` copies the same request into the adoption and wiring
+documents. A unit without an entry adds no cutover pair. Chart inputs,
+deletion defaults and proofs are independent of the requested cutover.
+
 ## The structure map and the ledger (BND-469)
 
 `gtfo structure --estate DIR --out import/map.yaml` records the Bundt
