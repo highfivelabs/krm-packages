@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"fmt"
 	"os/exec"
+	"path/filepath"
 	"strings"
 )
 
@@ -74,6 +75,20 @@ func VerifyFleet(spec *ChartSpec, dir string, objs map[string][]*Object) *FleetV
 	}
 	v.Collisions, v.Err = collisions(spec, dir)
 	return v
+}
+
+// renameDiagnosticPath keeps the chart identity in Helm's errors when a
+// generated artifact is replayed in a different directory.
+func (v *FleetVerification) renameDiagnosticPath(from, to string) {
+	absolute, err := filepath.Abs(from)
+	if err != nil {
+		absolute = from
+	}
+	replace := strings.NewReplacer(absolute, to, from, to)
+	v.Lint, v.Err = replace.Replace(v.Lint), replace.Replace(v.Err)
+	for i := range v.Instances {
+		v.Instances[i].Err = replace.Replace(v.Instances[i].Err)
+	}
 }
 
 // FleetVerifyReport is the verification as markdown.

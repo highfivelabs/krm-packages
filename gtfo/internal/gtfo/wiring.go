@@ -123,7 +123,7 @@ func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOption
 				sort.Strings(names)
 				cutover = append(cutover, c.Name+"="+strings.Join(names, "+"))
 			}
-			tc := map[string]any{"package": map[string]any{"name": ui.Chart.Spec.Chart.Name, "version": ui.Chart.Spec.Chart.Version}}
+			tc := map[string]any{"package": map[string]any{"name": orDefault(ui.Chart.Spec.Metadata.Package, ui.Chart.Spec.Chart.Name), "version": ui.Chart.Spec.Chart.Version}}
 			if len(c.DependsOn) > 0 {
 				tc["dependsOn"] = anyList(c.DependsOn)
 			}
@@ -223,7 +223,7 @@ func (w *Wiring) addTemplate(name string, instances []*instanceWiring, opt Wirin
 func (in *instanceWiring) document(comps map[string]any, opt WiringOptions, fallbackEnv string) map[string]any {
 	st := in.stack
 	env := orDefault(st.Environment, orDefault(fallbackEnv, ImportedEnvironment))
-	md := map[string]any{"name": st.instanceName(), "scope": opt.Team + "/" + env}
+	md := map[string]any{"name": st.instanceName(), "scope": orDefault(st.Team, opt.Team) + "/" + env}
 	if len(st.Labels) > 0 {
 		md["labels"] = st.Labels
 	}

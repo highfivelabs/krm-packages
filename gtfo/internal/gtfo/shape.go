@@ -13,8 +13,8 @@ import (
 )
 
 // A shape is the multiset of module sources and the directed, labeled
-// dependency graph within a directory. Names and paths locate its units but
-// do not participate in the comparison.
+// dependency graph within a directory. Authored Package identities take
+// precedence over module-derived identities.
 type shape struct {
 	*group
 	packages []string
@@ -43,12 +43,12 @@ func packageIdentity(u *TGUnit) string {
 	return strings.TrimSuffix(src, "//")
 }
 
-func makeShape(g *group, edges map[string][]unitEdge) *shape {
+func (m *StructureMap) makeShape(g *group, edges map[string][]unitEdge) *shape {
 	s := &shape{group: g, edges: map[[2]int][]shapeEdge{}}
 	index := map[string]int{}
 	for i, u := range g.units {
 		index[u.Rel] = i
-		s.packages = append(s.packages, packageIdentity(u))
+		s.packages = append(s.packages, orDefault(m.unitDecisions[u.Rel].Package.Name, packageIdentity(u)))
 	}
 	for i, u := range g.units {
 		for _, e := range edges[u.Rel] {
@@ -175,7 +175,7 @@ func (m *StructureMap) shapeGroups(units []*TGUnit, scope, labelBase, repository
 		if len(g.units) == 1 && direct[dir] == nil && !isEnvironment(dir) {
 			continue
 		}
-		s := makeShape(g, edges)
+		s := m.makeShape(g, edges)
 		s.mixed = mixedTiers(m.groupKinds(g))
 		for _, u := range g.units {
 			for _, owner := range owners[u.Rel] {
@@ -316,7 +316,11 @@ func (m *StructureMap) shapeUnitOwners(repository string) map[string][]string {
 	rules := readCodeOwners(root)
 	owners := map[string][]string{}
 	for rel, u := range m.units {
-		owner := fileOwner(root, u.Dir, rules)
+		if chosen := m.unitDecisions[rel].Owners; chosen != nil {
+			owners[rel] = chosen
+			continue
+		}
+		owner := orDefault(m.unitDecisions[rel].Team, fileOwner(root, u.Dir, rules))
 		if owner == "" {
 			owner = importTeam(relTo(root, u.Dir), repository, nil)
 		}
@@ -384,15 +388,16 @@ func (m *StructureMap) templateFor(a *shape, matches map[*shape][]int, peers []*
 	var packages []string
 	components := map[string]bool{}
 	for i, u := range a.units {
+		d := m.unitDecisions[u.Rel]
 		names[i] = shapeComponent{
-			name: unused(components, groupComponentName(a.dir, u)),
-			pkg:  packageOf(sourceOf(u, m.base), logicalPath(u.Rel)),
+			name: orDefault(d.Component, unused(components, groupComponentName(a.dir, u))),
+			pkg:  orDefault(d.Package.Name, packageOf(sourceOf(u, m.base), logicalPath(u.Rel))),
 		}
 		name := moduleName(orDefault(u.Source, u.Dir))
 		if structTfr.MatchString(u.Source) {
 			name = packageOf(u.Source, u.Rel)
 		}
-		packages = appendUnique(packages, name)
+		packages = appendUnique(packages, orDefault(d.Package.Name, name))
 	}
 	sort.Strings(packages)
 	return unused(taken, pathName(strings.Join(packages, "-"))), names
