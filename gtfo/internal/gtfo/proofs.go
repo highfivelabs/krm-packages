@@ -55,13 +55,17 @@ var thisBinary = sync.OnceValue(func() string {
 
 // proofInputs is a digest of everything a Package's chart is composed from,
 // or "" when gtfo cannot tell, which composes again.
-func proofInputs(pkg, version string, insts []*FleetInstance, moduleDir string, k *KCC) string {
+func proofInputs(pkg, version string, insts []*FleetInstance, moduleDir string, k *KCC, portable bool) string {
 	if thisBinary() == "" {
 		return ""
 	}
 	h := sha256.New()
 	enc := json.NewEncoder(h)
-	_ = enc.Encode([]string{thisBinary(), pkg, version, moduleDir})
+	moduleID := moduleDir
+	if portable {
+		moduleID = ""
+	}
+	_ = enc.Encode([]string{thisBinary(), pkg, version, moduleID})
 	for _, in := range insts {
 		res := ConvertState(in.State, k, Options{DeletionPolicy: "abandon"})
 		state, err := os.ReadFile(in.StatePath)

@@ -129,10 +129,11 @@ type SpecOption struct {
 
 // FleetOptions steer ComposeFleet.
 type FleetOptions struct {
-	Out    string
-	Single string
-	Calls  []string
-	Prefix string
+	Out     string
+	Package string // explicit Package identity for a single chart
+	Single  string
+	Calls   []string
+	Prefix  string
 	// Environment is every instance's environment unless it gives its own.
 	Environment string
 	Version     string
@@ -149,6 +150,7 @@ type FleetOptions struct {
 	// each synthetic instance was evaluated from.
 	cases        []InputCase
 	caseFindings []SpecFinding
+	reportOut    string
 }
 
 // FleetComposed is one chart composed from a flavor.
@@ -242,6 +244,10 @@ func ComposeFleet(insts []*FleetInstance, k *KCC, opt FleetOptions) (*FleetResul
 			continue
 		}
 		flavors := groupFlavors(calls[call])
+		if opt.Package != "" && len(flavors) != 1 {
+			out.Blocked = append(out.Blocked, opt.Package+": its units have incompatible shapes for the chosen Package")
+			continue
+		}
 		for _, fl := range flavors {
 			// A root module with a known source is named for its module
 			// (app-stack), a call for the call.
@@ -257,6 +263,7 @@ func ComposeFleet(insts []*FleetInstance, k *KCC, opt FleetOptions) (*FleetResul
 			if err != nil {
 				return out, fmt.Errorf("%s: %w", name, err)
 			}
+			spec.Metadata.Package = opt.Package
 			if blocked := declareSecrets(spec, k, fl.members); len(blocked) > 0 {
 				for _, b := range blocked {
 					out.Blocked = append(out.Blocked, name+": "+b)
@@ -285,6 +292,12 @@ func ComposeFleet(insts []*FleetInstance, k *KCC, opt FleetOptions) (*FleetResul
 				}
 			}
 			v := VerifyFleet(spec, dir, objs)
+			switch {
+			case opt.Package != "":
+				v.renameDiagnosticPath(dir, name)
+			case opt.reportOut != "":
+				v.renameDiagnosticPath(dir, filepath.Join(opt.reportOut, name))
+			}
 			if err := os.WriteFile(filepath.Join(dir, "verify.md"), []byte(FleetVerifyReport(v)), 0o644); err != nil {
 				return out, err
 			}

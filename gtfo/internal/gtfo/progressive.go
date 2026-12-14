@@ -13,6 +13,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path"
@@ -31,6 +32,7 @@ type ImportOptions struct {
 	Base, Dir  string
 	Repository string
 	SourceMap  map[string]string
+	Decisions  *Decisions
 	// Prev is the map of the steps before, nil for the first.
 	Prev *StructureMap
 }
@@ -70,7 +72,7 @@ func plainUnit(base, dir string) *TGUnit {
 // ReadImport reads a step's units: those under Dir and those the map holds.
 func ReadImport(opt ImportOptions, tg TerragruntOptions) ([]*TGUnit, error) {
 	found, err := ReadEstate(opt.Dir, tg)
-	if err != nil {
+	if err != nil && !(errors.Is(err, ErrNoImportRoots) && opt.Decisions != nil && opt.Decisions.pendingGenerated(opt.Dir)) {
 		return nil, err
 	}
 	base, err := filepath.Abs(opt.Base)
@@ -149,6 +151,9 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 		m.units[u.Rel] = u
 	}
 
+	if err := m.prepareDecisions(opt, units, dir); err != nil {
+		return nil, err
+	}
 	m.ImportIdentity.resolve(dir, base, opt.Repository, units)
 	m.stateReads, m.stateOwners, err = m.readStateLinks(opt.SourceMap)
 	if err != nil {
@@ -187,6 +192,9 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 
 	m.addUnits(units, dir, opt.Repository, removed)
 	m.refreshSources()
+	if err := m.applyDecisions(); err != nil {
+		return nil, err
+	}
 	m.applyOverrides()
 	m.reportMixedTemplates()
 	m.derive()
@@ -259,6 +267,7 @@ type group struct {
 	instance, env        string
 	labels               map[string]string
 	components           map[string]shapeComponent
+	decision             *ResolvedStack
 }
 
 // addUnits puts new units into stacks and combines lone stacks where the
@@ -271,6 +280,7 @@ func (m *StructureMap) addUnits(units []*TGUnit, dir, repository string, removed
 		}
 	}
 	sort.Slice(scope, func(i, j int) bool { return scope[i].Rel < scope[j].Rel })
+	scope = m.addDeclaredStacks(scope)
 	stackFiles := map[string]bool{}
 	var plain []*TGUnit
 	authored := map[string]*group{}
@@ -441,8 +451,17 @@ func (m *StructureMap) addGroup(g *group, lone bool) {
 		m.dropStack(s)
 	}
 	ids := m.ids()
+	reserved := namesOf(target)
 	for _, u := range fresh {
-		name := unused(namesOf(target), orDefault(g.components[u.Rel].name, groupComponentName(g.dir, u)))
+		if name := m.unitDecisions[u.Rel].Component; name != "" {
+			reserved[name] = true
+		}
+	}
+	for _, u := range fresh {
+		fallback := groupComponentName(g.dir, u)
+		d := m.unitDecisions[u.Rel]
+		name := orDefault(d.Component, unused(reserved, orDefault(g.components[u.Rel].name, decisionName(d.NamePrefix, fallback))))
+		reserved[name] = true
 		id := target.instanceKey() + "/" + name
 		for i := 2; ids[id]; i++ {
 			id = fmt.Sprintf("%s/%s-%d", target.instanceKey(), name, i)
@@ -473,6 +492,12 @@ func groupComponentName(dir string, u *TGUnit) string {
 
 func (m *StructureMap) newStack(g *group, env string) *MapStack {
 	name := g.name
+	if g.decision != nil {
+		s := &MapStack{Name: name, Instance: g.instance, Environment: env, Labels: g.labels, Stack: g.stackFile, Team: g.decision.Team}
+		m.Stacks = append(m.Stacks, s)
+		m.stackDecisions[s] = g.decision
+		return s
+	}
 	if g.instance == "" {
 		for i := 2; m.stackNamed(name) != nil; i++ {
 			name = fitName(g.name, fmt.Sprintf("-%d", i))
