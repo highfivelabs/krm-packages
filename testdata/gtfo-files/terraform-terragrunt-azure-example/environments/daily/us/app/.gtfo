@@ -1,0 +1,10 @@
+objects:
+  azurerm_kubernetes_cluster.app:
+    - {group: containerservice.azure.com, kind: ManagedCluster, name: daily-aks}
+  'azurerm_kubernetes_cluster_node_pool.app["managerpool"]':
+    - {group: containerservice.azure.com, kind: ManagedClustersAgentPool, name: daily-aks-manager}
+  'azurerm_kubernetes_cluster_node_pool.app["workerpool"]':
+    - {group: containerservice.azure.com, kind: ManagedClustersAgentPool, name: daily-aks-worker}
+pending:
+  azurerm_kubernetes_cluster.app: [state, secretRefAdapter, sshPublicKey, dependencyOutput]
+  azurerm_kubernetes_cluster_node_pool.app: [targetAdapter, state]

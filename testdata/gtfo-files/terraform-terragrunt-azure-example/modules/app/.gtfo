@@ -1,0 +1,6 @@
+package: {name: azure-aks-app, chart: aks-app, version: 0.1.0}
+bindings:
+  name: {value: codeName}
+  default_node_pool: {value: systemPool}
+  user_node_pools: {value: userPools}
+  client_secret: {value: servicePrincipalSecretRef, mode: secretRef}
