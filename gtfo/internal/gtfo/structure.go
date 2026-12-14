@@ -253,7 +253,8 @@ type StructureFinding struct {
 	Type   string `json:"type"`
 	Reason string `json:"reason"`
 	// Accepted findings are listed and do not fail the run.
-	Accepted bool `json:"accepted,omitempty"`
+	Accepted bool   `json:"accepted,omitempty"`
+	Guide    string `json:"guide,omitempty"`
 }
 
 // unused takes name, or name with the first number that makes it one no

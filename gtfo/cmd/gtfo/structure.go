@@ -182,6 +182,9 @@ func runStructure(args []string, stdout io.Writer) (err error) {
 				mark = "(accepted) "
 			}
 			fmt.Fprintf(stdout, "  %s%s: %s: %s\n", mark, f.Source, f.Type, f.Reason)
+			if f.Guide != "" {
+				fmt.Fprintf(stdout, "    Guide: %s\n", f.Guide)
+			}
 		}
 		if left == 0 && !output.quiet && !output.dryRun {
 			fmt.Fprintf(os.Stderr, "Next: run gtfo units --map %q with the units' states.\n", out)

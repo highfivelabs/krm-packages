@@ -140,7 +140,7 @@ func FleetReport(r *FleetResult) string {
 	if len(r.Findings) > 0 {
 		b.WriteString("\n## Not carried by the conversion\n\n")
 		for _, f := range r.Findings {
-			fmt.Fprintf(&b, "- `%s` (%s, %s): %s\n", f.Source, f.Type, f.Class, f.Reason)
+			fmt.Fprintf(&b, "- `%s` (%s, %s): %s\n", f.Source, f.Type, f.Class, f.markdownReason())
 		}
 	}
 	if len(r.Blocked) > 0 {

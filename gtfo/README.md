@@ -116,6 +116,13 @@ the organization, the `live-tests` folder's policy), acting as
 gke has not run live yet. The non-live shapes are validated
 (`task gtfo-validate`) and converted offline from synthetic states.
 
+## Moving from Terraform
+
+Read [What changes when you move from Terraform](docs/what-changes-when-you-move-from-terraform.md)
+before your first import. It covers data sources, updates, field ownership
+and how to review gtfo's proposed grouping. Related findings in the
+conversion report and structure map link to the relevant section.
+
 ## The converter
 
 ```sh

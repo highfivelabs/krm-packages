@@ -216,11 +216,22 @@ func Import(units []*TGUnit, opt ImportOptions) (*StructureMap, error) {
 }
 
 func (m *StructureMap) find(source, typ, format string, args ...any) {
-	m.Findings = append(m.Findings, StructureFinding{Source: source, Type: typ, Reason: fmt.Sprintf(format, args...)})
+	m.addFinding(source, typ, false, fmt.Sprintf(format, args...))
 }
 
 func (m *StructureMap) advise(source, typ, format string, args ...any) {
-	m.Findings = append(m.Findings, StructureFinding{Source: source, Type: typ, Reason: fmt.Sprintf(format, args...), Accepted: true})
+	m.addFinding(source, typ, true, fmt.Sprintf(format, args...))
+}
+
+func (m *StructureMap) addFinding(source, typ string, accepted bool, reason string) {
+	f := StructureFinding{Source: source, Type: typ, Reason: reason, Accepted: accepted}
+	switch typ {
+	case "dependency", "wiring", RemoteStateMechanism:
+		f.Guide = migrationGuide + "#data-sources"
+	case "combine", "cycle", "mixed-tiers", "near-match", "shape-change", "team-boundary":
+		f.Guide = migrationGuide + "#how-gtfo-groups-your-resources"
+	}
+	m.Findings = append(m.Findings, f)
 }
 
 // checkShape reports what a hand edit can break.
@@ -705,8 +716,7 @@ func (m *StructureMap) derive() {
 						}
 					}
 					if ok {
-						m.Findings = append(m.Findings, StructureFinding{Source: rel, Type: "dependency", Accepted: true,
-							Reason: fmt.Sprintf("depends on %s, which is not imported: accepted, the value stays pinned", to)})
+						m.advise(rel, "dependency", "depends on %s, which is not imported: accepted, the value stays pinned", to)
 					} else {
 						m.find(rel, "dependency", "depends on %s, which is not imported: import it, or keep the value pinned with the override `- accept: {unit: %s}`", to, to)
 					}
@@ -721,8 +731,7 @@ func (m *StructureMap) derive() {
 						k := [2]string{rel, e.remoteAddress}
 						if !reported[k] {
 							reported[k] = true
-							m.Findings = append(m.Findings, StructureFinding{Source: rel, Type: RemoteStateMechanism, Accepted: true,
-								Reason: fmt.Sprintf("%s has no unique imported backend match: the value stays pinned", e.remoteAddress)})
+							m.advise(rel, RemoteStateMechanism, "%s has no unique imported backend match: the value stays pinned", e.remoteAddress)
 						}
 						edge(e.remoteAddress, e.input, e.output, e.mechanism, e.order)
 					}
