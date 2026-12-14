@@ -1,0 +1,330 @@
+cloud,rank,terraform_type,survey_count,gallery_count,total,mapping,owner,api_group,kind,field,registry_candidates
+aws,1,aws_vpc_endpoint,42,0,42,object,ack,ec2.services.k8s.aws,VPCEndpoint,,ack:ec2.services.k8s.aws/VPCEndpoint
+aws,2,aws_security_group_rule,29,0,29,ambiguous,,,,,ack-extensions:ec2.cloudcontrol.aws.hfl.dev/SecurityGroupEgress ack-extensions:ec2.cloudcontrol.aws.hfl.dev/SecurityGroupIngress
+aws,3,aws_network_acl_rule,12,0,12,field,ack,ec2.services.k8s.aws,NetworkACL,spec.entries,ack:ec2.services.k8s.aws/NetworkACL#spec.entries
+aws,4,aws_iam_role_policy,8,0,8,field,ack,iam.services.k8s.aws,Role,spec.inlinePolicies,ack:iam.services.k8s.aws/Role#spec.inlinePolicies
+aws,5,aws_security_group,8,0,8,object,ack,ec2.services.k8s.aws,SecurityGroup,,ack:ec2.services.k8s.aws/SecurityGroup
+aws,6,aws_route,7,0,7,field,ack,ec2.services.k8s.aws,RouteTable,spec.routes,ack:ec2.services.k8s.aws/RouteTable#spec.routes
+aws,7,aws_route_table_association,7,0,7,ambiguous,,,,,ack-extensions:ec2.cloudcontrol.aws.hfl.dev/GatewayRouteTableAssociation ack:ec2.services.k8s.aws/Subnet#spec.routeTables
+aws,8,aws_network_acl,6,0,6,object,ack,ec2.services.k8s.aws,NetworkACL,,ack:ec2.services.k8s.aws/NetworkACL
+aws,9,aws_route_table,6,0,6,object,ack,ec2.services.k8s.aws,RouteTable,,ack:ec2.services.k8s.aws/RouteTable
+aws,10,aws_subnet,6,0,6,object,ack,ec2.services.k8s.aws,Subnet,,ack:ec2.services.k8s.aws/Subnet
+aws,11,aws_vpc_endpoint_route_table_association,6,0,6,unmapped,,,,,
+aws,12,aws_iam_role_policy_attachment,5,0,5,object,ack-extensions,iam.aws.hfl.dev,RolePolicyAttachment,,ack-extensions:iam.aws.hfl.dev/RolePolicyAttachment ack:iam.services.k8s.aws/Role#spec.policies
+aws,13,aws_lb_listener,5,0,5,object,ack,elbv2.services.k8s.aws,Listener,,ack:elbv2.services.k8s.aws/Listener
+aws,14,aws_iam_role,4,0,4,object,ack,iam.services.k8s.aws,Role,,ack:iam.services.k8s.aws/Role
+aws,15,aws_lb,4,0,4,object,ack,elbv2.services.k8s.aws,LoadBalancer,,ack:elbv2.services.k8s.aws/LoadBalancer
+aws,16,aws_lb_target_group,4,0,4,object,ack,elbv2.services.k8s.aws,TargetGroup,,ack:elbv2.services.k8s.aws/TargetGroup
+aws,17,aws_autoscaling_group,3,0,3,object,ack,autoscaling.services.k8s.aws,AutoScalingGroup,,ack:autoscaling.services.k8s.aws/AutoScalingGroup
+aws,18,aws_db_instance,3,0,3,object,ack,rds.services.k8s.aws,DBInstance,,ack:rds.services.k8s.aws/DBInstance
+aws,19,aws_launch_template,3,0,3,object,ack,ec2.services.k8s.aws,LaunchTemplate,,ack:ec2.services.k8s.aws/LaunchTemplate
+aws,20,aws_lb_listener_rule,3,0,3,object,ack,elbv2.services.k8s.aws,Rule,,ack:elbv2.services.k8s.aws/Rule
+aws,21,aws_route53_record,3,0,3,object,ack,route53.services.k8s.aws,RecordSet,,ack:route53.services.k8s.aws/RecordSet
+aws,22,aws_acm_certificate,2,0,2,object,ack,acm.services.k8s.aws,Certificate,,ack:acm.services.k8s.aws/Certificate
+aws,23,aws_cloudwatch_log_group,2,0,2,object,ack,cloudwatchlogs.services.k8s.aws,LogGroup,,ack:cloudwatchlogs.services.k8s.aws/LogGroup
+aws,24,aws_ecr_lifecycle_policy,2,0,2,field,ack,ecr.services.k8s.aws,Repository,spec.lifecyclePolicy,ack:ecr.services.k8s.aws/Repository#spec.lifecyclePolicy
+aws,25,aws_ecr_repository,2,0,2,object,ack,ecr.services.k8s.aws,Repository,,ack:ecr.services.k8s.aws/Repository
+aws,26,aws_ecr_repository_policy,2,0,2,field,ack,ecr.services.k8s.aws,Repository,spec.policy,ack:ecr.services.k8s.aws/Repository#spec.policy
+aws,27,aws_iam_account_alias,2,0,2,object,ack-extensions,iam.aws.hfl.dev,AccountAlias,,ack-extensions:iam.aws.hfl.dev/AccountAlias
+aws,28,aws_iam_account_password_policy,2,0,2,object,ack-extensions,iam.aws.hfl.dev,AccountPasswordPolicy,,ack-extensions:iam.aws.hfl.dev/AccountPasswordPolicy
+aws,29,aws_lambda_permission,2,0,2,object,ack-extensions,lambda.aws.hfl.dev,Permission,,ack-extensions:lambda.aws.hfl.dev/Permission
+aws,30,aws_organizations_account,2,0,2,object,ack,organizations.services.k8s.aws,Account,,ack-extensions:organizations.aws.hfl.dev/AccountPlacement ack:organizations.services.k8s.aws/Account
+aws,31,aws_vpn_gateway_route_propagation,2,0,2,object,ack-extensions,ec2.aws.hfl.dev,VPNGatewayRoutePropagation,,ack-extensions:ec2.aws.hfl.dev/VPNGatewayRoutePropagation
+aws,32,aws_apigatewayv2_api,1,0,1,object,ack,apigatewayv2.services.k8s.aws,API,,ack:apigatewayv2.services.k8s.aws/API
+aws,33,aws_apigatewayv2_api_mapping,1,0,1,object,ack,apigatewayv2.services.k8s.aws,APIMapping,,ack:apigatewayv2.services.k8s.aws/APIMapping
+aws,34,aws_apigatewayv2_authorizer,1,0,1,object,ack,apigatewayv2.services.k8s.aws,Authorizer,,ack:apigatewayv2.services.k8s.aws/Authorizer
+aws,35,aws_apigatewayv2_deployment,1,0,1,object,ack,apigatewayv2.services.k8s.aws,Deployment,,ack:apigatewayv2.services.k8s.aws/Deployment
+aws,36,aws_apigatewayv2_domain_name,1,0,1,object,ack,apigatewayv2.services.k8s.aws,DomainName,,ack:apigatewayv2.services.k8s.aws/DomainName
+aws,37,aws_apigatewayv2_integration,1,0,1,object,ack,apigatewayv2.services.k8s.aws,Integration,,ack:apigatewayv2.services.k8s.aws/Integration
+aws,38,aws_apigatewayv2_integration_response,1,0,1,object,ack-extensions,apigatewayv2.cloudcontrol.aws.hfl.dev,IntegrationResponse,,ack-extensions:apigatewayv2.cloudcontrol.aws.hfl.dev/IntegrationResponse
+aws,39,aws_apigatewayv2_route,1,0,1,object,ack,apigatewayv2.services.k8s.aws,Route,,ack:apigatewayv2.services.k8s.aws/Route
+aws,40,aws_apigatewayv2_route_response,1,0,1,object,ack-extensions,apigatewayv2.cloudcontrol.aws.hfl.dev,RouteResponse,,ack-extensions:apigatewayv2.cloudcontrol.aws.hfl.dev/RouteResponse
+aws,41,aws_apigatewayv2_stage,1,0,1,object,ack,apigatewayv2.services.k8s.aws,Stage,,ack:apigatewayv2.services.k8s.aws/Stage
+aws,42,aws_apigatewayv2_vpc_link,1,0,1,object,ack,apigatewayv2.services.k8s.aws,VPCLink,,ack:apigatewayv2.services.k8s.aws/VPCLink
+aws,43,aws_codedeploy_app,1,0,1,object,ack-extensions,codedeploy.cloudcontrol.aws.hfl.dev,Application,,ack-extensions:codedeploy.cloudcontrol.aws.hfl.dev/Application
+aws,44,aws_db_subnet_group,1,0,1,object,ack,rds.services.k8s.aws,DBSubnetGroup,,ack:rds.services.k8s.aws/DBSubnetGroup
+aws,45,aws_default_network_acl,1,0,1,object,ack,ec2.services.k8s.aws,NetworkACL,,ack:ec2.services.k8s.aws/NetworkACL
+aws,46,aws_default_vpc,1,0,1,object,ack,ec2.services.k8s.aws,VPC,,ack:ec2.services.k8s.aws/VPC
+aws,47,aws_egress_only_internet_gateway,1,0,1,object,ack,ec2.services.k8s.aws,EgressOnlyInternetGateway,,ack:ec2.services.k8s.aws/EgressOnlyInternetGateway
+aws,48,aws_eip,1,0,1,object,ack,ec2.services.k8s.aws,ElasticIPAddress,,ack:ec2.services.k8s.aws/ElasticIPAddress
+aws,49,aws_elasticache_subnet_group,1,0,1,object,ack,elasticache.services.k8s.aws,CacheSubnetGroup,,ack:elasticache.services.k8s.aws/CacheSubnetGroup
+aws,50,aws_internet_gateway,1,0,1,object,ack,ec2.services.k8s.aws,InternetGateway,,ack:ec2.services.k8s.aws/InternetGateway
+aws,51,aws_lambda_event_source_mapping,1,0,1,object,ack,lambda.services.k8s.aws,EventSourceMapping,,ack:lambda.services.k8s.aws/EventSourceMapping
+aws,52,aws_lambda_function,1,0,1,object,ack,lambda.services.k8s.aws,Function,,ack:lambda.services.k8s.aws/Function
+aws,53,aws_lambda_function_event_invoke_config,1,0,1,field,ack,lambda.services.k8s.aws,Function,spec.functionEventInvokeConfig,ack:lambda.services.k8s.aws/Function#spec.functionEventInvokeConfig
+aws,54,aws_lambda_function_recursion_config,1,0,1,unmapped,,,,,
+aws,55,aws_lambda_function_url,1,0,1,object,ack,lambda.services.k8s.aws,FunctionURLConfig,,ack:lambda.services.k8s.aws/FunctionURLConfig
+aws,56,aws_lambda_layer_version,1,0,1,object,ack,lambda.services.k8s.aws,LayerVersion,,ack:lambda.services.k8s.aws/LayerVersion
+aws,57,aws_lambda_provisioned_concurrency_config,1,0,1,object,ack,lambda.services.k8s.aws,Alias,,ack:lambda.services.k8s.aws/Alias
+aws,58,aws_lb_listener_certificate,1,0,1,field,ack,elbv2.services.k8s.aws,Listener,spec.certificates,ack:elbv2.services.k8s.aws/Listener#spec.certificates
+aws,59,aws_nat_gateway,1,0,1,object,ack,ec2.services.k8s.aws,NATGateway,,ack:ec2.services.k8s.aws/NATGateway
+aws,60,aws_organizations_organization,1,0,1,object,ack-extensions,organizations.aws.hfl.dev,Organization,,ack-extensions:organizations.aws.hfl.dev/Organization
+aws,61,aws_redshift_subnet_group,1,0,1,unmapped,,,,,
+aws,62,aws_s3_bucket,1,0,1,object,ack,s3.services.k8s.aws,Bucket,,ack:s3.services.k8s.aws/Bucket
+aws,63,aws_s3_bucket_policy,1,0,1,field,ack,s3.services.k8s.aws,Bucket,spec.policy,ack:s3.services.k8s.aws/Bucket#spec.policy
+aws,64,aws_s3_bucket_public_access_block,1,0,1,field,ack,s3.services.k8s.aws,Bucket,spec.publicAccessBlock,ack:s3.services.k8s.aws/Bucket#spec.publicAccessBlock
+aws,65,aws_s3_object,1,0,1,object,ack-extensions,s3.aws.hfl.dev,Object,,ack-extensions:s3.aws.hfl.dev/Object
+aws,66,aws_vpc,1,0,1,object,ack,ec2.services.k8s.aws,VPC,,ack:ec2.services.k8s.aws/VPC
+aws,67,aws_vpc_dhcp_options,1,0,1,object,ack,ec2.services.k8s.aws,DHCPOptions,,ack:ec2.services.k8s.aws/DHCPOptions
+aws,68,aws_vpc_dhcp_options_association,1,0,1,field,ack,ec2.services.k8s.aws,DHCPOptions,spec.vpc,ack:ec2.services.k8s.aws/DHCPOptions#spec.vpc
+aws,69,aws_vpc_ipv4_cidr_block_association,1,0,1,field,ack,ec2.services.k8s.aws,VPC,spec.cidrBlocks,ack:ec2.services.k8s.aws/VPC#spec.cidrBlocks
+aws,70,aws_vpn_gateway,1,0,1,object,ack-extensions,ec2.aws.hfl.dev,VPNGateway,,ack-extensions:ec2.aws.hfl.dev/VPNGateway
+aws,71,aws_vpn_gateway_attachment,1,0,1,field,ack-extensions,ec2.aws.hfl.dev,VPNGateway,spec.vpc,ack-extensions:ec2.aws.hfl.dev/VPNGateway#spec.vpc
+azure,1,azurerm_kubernetes_cluster,1,0,1,object,aso,containerservice.azure.com,ManagedCluster,,
+azure,2,azurerm_kubernetes_cluster_node_pool,1,0,1,object,aso,containerservice.azure.com,ManagedClustersAgentPool,,
+azure,3,azurerm_network_security_group,1,0,1,object,aso,network.azure.com,NetworkSecurityGroup,,aso:network.azure.com/NetworkSecurityGroup
+azure,4,azurerm_resource_group,1,0,1,object,aso,resources.azure.com,ResourceGroup,,aso:resources.azure.com/ResourceGroup
+azure,5,azurerm_subnet,1,0,1,object,aso,network.azure.com,VirtualNetworksSubnet,,aso:network.azure.com/VirtualNetworksSubnet
+azure,6,azurerm_virtual_network,1,0,1,object,aso,network.azure.com,VirtualNetwork,,aso:network.azure.com/VirtualNetwork
+gcp,1,google_project_iam_member,86,12,98,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,2,google_compute_subnetwork_iam_member,30,4,34,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,3,google_dns_managed_zone,30,1,31,object,config-connector,dns.cnrm.cloud.google.com,DNSManagedZone,,config-connector:dns.cnrm.cloud.google.com/DNSManagedZone
+gcp,4,google_storage_bucket_iam_binding,20,11,31,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,5,google_storage_bucket_iam_member,18,9,27,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,6,google_service_account,16,7,23,object,config-connector,iam.cnrm.cloud.google.com,IAMServiceAccount,,config-connector:iam.cnrm.cloud.google.com/IAMServiceAccount
+gcp,7,google_compute_firewall,15,6,21,object,config-connector,compute.cnrm.cloud.google.com,ComputeFirewall,,config-connector:compute.cnrm.cloud.google.com/ComputeFirewall
+gcp,8,google_project_service_identity,17,1,18,object,config-connector,serviceusage.cnrm.cloud.google.com,ServiceIdentity,,config-connector:serviceusage.cnrm.cloud.google.com/ServiceIdentity
+gcp,9,google_tags_location_tag_binding,0,16,16,object,config-connector,tags.cnrm.cloud.google.com,TagsLocationTagBinding,,config-connector:tags.cnrm.cloud.google.com/TagsLocationTagBinding config-connector:tags.cnrm.cloud.google.com/TagsTagBinding
+gcp,10,google_project_service,12,3,15,object,config-connector,serviceusage.cnrm.cloud.google.com,Service,,config-connector:serviceusage.cnrm.cloud.google.com/Service
+gcp,11,google_storage_bucket,10,5,15,object,config-connector,storage.cnrm.cloud.google.com,StorageBucket,,config-connector-extensions:storage.gcp.hfl.dev/StorageBucketFields config-connector:storage.cnrm.cloud.google.com/StorageBucket
+gcp,12,google_compute_route,3,11,14,object,config-connector,compute.cnrm.cloud.google.com,ComputeRoute,,config-connector:compute.cnrm.cloud.google.com/ComputeRoute
+gcp,13,google_service_account_iam_member,7,6,13,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,14,google_compute_shared_vpc_host_project,9,3,12,object,config-connector,compute.cnrm.cloud.google.com,ComputeSharedVPCHostProject,,config-connector:compute.cnrm.cloud.google.com/ComputeSharedVPCHostProject
+gcp,15,google_compute_subnetwork,3,8,11,object,config-connector,compute.cnrm.cloud.google.com,ComputeSubnetwork,,config-connector-extensions:compute.gcp.hfl.dev/ComputeSubnetwork config-connector-extensions:compute.gcp.hfl.dev/ComputeSubnetworkFields config-connector:compute.cnrm.cloud.google.com/ComputeSubnetwork
+gcp,16,google_tags_tag_binding,6,5,11,object,config-connector,tags.cnrm.cloud.google.com,TagsTagBinding,,config-connector:tags.cnrm.cloud.google.com/TagsLocationTagBinding config-connector:tags.cnrm.cloud.google.com/TagsTagBinding
+gcp,17,google_compute_shared_vpc_service_project,6,4,10,object,config-connector,compute.cnrm.cloud.google.com,ComputeSharedVPCServiceProject,,config-connector:compute.cnrm.cloud.google.com/ComputeSharedVPCServiceProject
+gcp,18,google_kms_crypto_key_iam_member,8,2,10,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,19,google_project_iam_binding,8,2,10,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,20,google_pubsub_topic_iam_member,8,2,10,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,21,google_secret_manager_secret_iam_binding,8,2,10,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,22,google_storage_managed_folder_iam_binding,0,10,10,unmapped,,,,,
+gcp,23,google_compute_global_address,3,6,9,object,config-connector,compute.cnrm.cloud.google.com,ComputeAddress,,config-connector:compute.cnrm.cloud.google.com/ComputeAddress
+gcp,24,google_compute_network_peering,2,7,9,object,config-connector,compute.cnrm.cloud.google.com,ComputeNetworkPeering,,config-connector-extensions:compute.gcp.hfl.dev/ComputeNetworkFields config-connector:compute.cnrm.cloud.google.com/ComputeNetwork config-connector:compute.cnrm.cloud.google.com/ComputeNetworkPeering config-connector:vmwareengine.cnrm.cloud.google.com/VMwareEngineNetworkPeering
+gcp,25,google_kms_key_handle,2,7,9,object,config-connector,kms.cnrm.cloud.google.com,KMSKeyHandle,,config-connector:kms.cnrm.cloud.google.com/KMSKeyHandle
+gcp,26,google_secret_manager_secret,8,1,9,object,config-connector,secretmanager.cnrm.cloud.google.com,SecretManagerSecret,,config-connector-extensions:secretmanager.gcp.hfl.dev/SecretManagerSecret config-connector:secretmanager.cnrm.cloud.google.com/SecretManagerSecret
+gcp,27,google_secret_manager_secret_version,8,1,9,object,config-connector,secretmanager.cnrm.cloud.google.com,SecretManagerSecretVersion,,config-connector:secretmanager.cnrm.cloud.google.com/SecretManagerSecretVersion
+gcp,28,google_sql_user,8,1,9,object,config-connector,sql.cnrm.cloud.google.com,SQLUser,,config-connector-extensions:sql.gcp.hfl.dev/SQLUser config-connector:sql.cnrm.cloud.google.com/SQLUser
+gcp,29,google_storage_bucket_object,4,5,9,object,config-connector-extensions,storage.gcp.hfl.dev,StorageBucketObject,,config-connector-extensions:storage.gcp.hfl.dev/StorageBucketObject
+gcp,30,google_dns_record_set,7,1,8,object,config-connector,dns.cnrm.cloud.google.com,DNSRecordSet,,config-connector:dns.cnrm.cloud.google.com/DNSRecordSet
+gcp,31,google_folder_iam_binding,8,0,8,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,32,google_folder_iam_member,4,4,8,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,33,google_pubsub_topic,0,8,8,object,config-connector,pubsub.cnrm.cloud.google.com,PubSubTopic,,config-connector-extensions:pubsub.gcp.hfl.dev/PubSubTopicFields config-connector:pubsub.cnrm.cloud.google.com/PubSubTopic
+gcp,34,google_access_context_manager_service_perimeter_dry_run_resource,6,1,7,unmapped,,,,,
+gcp,35,google_access_context_manager_service_perimeter_resource,6,1,7,object,config-connector,accesscontextmanager.cnrm.cloud.google.com,AccessContextManagerServicePerimeterResource,,config-connector:accesscontextmanager.cnrm.cloud.google.com/AccessContextManagerServicePerimeterResource
+gcp,36,google_compute_project_default_network_tier,6,1,7,unmapped,,,,,
+gcp,37,google_essential_contacts_contact,6,1,7,object,config-connector,essentialcontacts.cnrm.cloud.google.com,EssentialContactsContact,,config-connector:essentialcontacts.cnrm.cloud.google.com/EssentialContactsContact
+gcp,38,google_project,6,1,7,object,config-connector,resourcemanager.cnrm.cloud.google.com,Project,,config-connector:resourcemanager.cnrm.cloud.google.com/Project
+gcp,39,google_project_default_service_accounts,6,1,7,unmapped,,,,,
+gcp,40,google_pubsub_topic_iam_binding,0,7,7,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,41,google_resource_manager_lien,6,1,7,object,config-connector,resourcemanager.cnrm.cloud.google.com,ResourceManagerLien,,config-connector:resourcemanager.cnrm.cloud.google.com/ResourceManagerLien
+gcp,42,google_sql_database,6,1,7,object,config-connector,sql.cnrm.cloud.google.com,SQLDatabase,,config-connector:sql.cnrm.cloud.google.com/SQLDatabase
+gcp,43,google_sql_database_instance,5,2,7,object,config-connector,sql.cnrm.cloud.google.com,SQLInstance,,config-connector:sql.cnrm.cloud.google.com/SQLInstance
+gcp,44,google_billing_budget,6,0,6,object,config-connector,billingbudgets.cnrm.cloud.google.com,BillingBudgetsBudget,,config-connector:billingbudgets.cnrm.cloud.google.com/BillingBudgetsBudget
+gcp,45,google_cloud_run_v2_service_iam_member,6,0,6,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,46,google_compute_address,1,5,6,object,config-connector,compute.cnrm.cloud.google.com,ComputeAddress,,config-connector:compute.cnrm.cloud.google.com/ComputeAddress
+gcp,47,google_compute_forwarding_rule,0,6,6,object,config-connector,compute.cnrm.cloud.google.com,ComputeForwardingRule,,config-connector:compute.cnrm.cloud.google.com/ComputeForwardingRule
+gcp,48,google_compute_project_cloud_armor_tier,6,0,6,unmapped,,,,,
+gcp,49,google_compute_router,4,2,6,object,config-connector,compute.cnrm.cloud.google.com,ComputeRouter,,config-connector-extensions:compute.gcp.hfl.dev/ComputeRouter config-connector:compute.cnrm.cloud.google.com/ComputeRouter config-connector:compute.cnrm.cloud.google.com/ComputeRouterInterface config-connector:compute.cnrm.cloud.google.com/ComputeRouterNAT config-connector:compute.cnrm.cloud.google.com/ComputeRouterPeer
+gcp,50,google_project_usage_export_bucket,6,0,6,unmapped,,,,,
+gcp,51,google_service_account_iam_binding,0,6,6,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,52,google_service_usage_consumer_quota_override,6,0,6,unmapped,,,,,
+gcp,53,google_artifact_registry_repository_iam_member,4,1,5,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,54,google_compute_network,3,2,5,object,config-connector,compute.cnrm.cloud.google.com,ComputeNetwork,,config-connector-extensions:compute.gcp.hfl.dev/ComputeNetworkFields config-connector:compute.cnrm.cloud.google.com/ComputeNetwork
+gcp,55,google_compute_router_nat,4,1,5,object,config-connector,compute.cnrm.cloud.google.com,ComputeRouterNAT,,config-connector:compute.cnrm.cloud.google.com/ComputeRouterNAT
+gcp,56,google_storage_managed_folder,0,5,5,object,config-connector,storage.cnrm.cloud.google.com,StorageManagedFolder,,config-connector:storage.cnrm.cloud.google.com/StorageManagedFolder
+gcp,57,google_storage_managed_folder_iam_member,0,5,5,unmapped,,,,,
+gcp,58,google_storage_notification,0,5,5,object,config-connector,storage.cnrm.cloud.google.com,StorageNotification,,config-connector:storage.cnrm.cloud.google.com/StorageNotification
+gcp,59,google_alloydb_instance,0,4,4,object,config-connector,alloydb.cnrm.cloud.google.com,AlloyDBInstance,,config-connector:alloydb.cnrm.cloud.google.com/AlloyDBInstance
+gcp,60,google_bigquery_table,4,0,4,object,config-connector,bigquery.cnrm.cloud.google.com,BigQueryTable,,config-connector:bigquery.cnrm.cloud.google.com/BigQueryTable
+gcp,61,google_compute_instance_from_template,4,0,4,object,config-connector,compute.cnrm.cloud.google.com,ComputeInstance,,config-connector:compute.cnrm.cloud.google.com/ComputeInstance
+gcp,62,google_compute_instance_template,3,1,4,object,config-connector,compute.cnrm.cloud.google.com,ComputeInstanceTemplate,,config-connector:compute.cnrm.cloud.google.com/ComputeInstanceTemplate
+gcp,63,google_compute_network_peering_routes_config,2,2,4,unmapped,,,,,
+gcp,64,google_compute_subnetwork_iam_binding,0,4,4,object,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,
+gcp,65,google_folder,4,0,4,object,config-connector,resourcemanager.cnrm.cloud.google.com,Folder,,config-connector:resourcemanager.cnrm.cloud.google.com/Folder
+gcp,66,google_organization_iam_member,1,3,4,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,67,google_service_networking_connection,2,2,4,object,config-connector,servicenetworking.cnrm.cloud.google.com,ServiceNetworkingConnection,,config-connector:servicenetworking.cnrm.cloud.google.com/ServiceNetworkingConnection
+gcp,68,google_storage_hmac_key,4,0,4,unmapped,,,,,
+gcp,69,google_artifact_registry_repository,2,1,3,object,config-connector,artifactregistry.cnrm.cloud.google.com,ArtifactRegistryRepository,,config-connector-extensions:artifactregistry.gcp.hfl.dev/ArtifactRegistryRepository config-connector:artifactregistry.cnrm.cloud.google.com/ArtifactRegistryRepository
+gcp,70,google_billing_account_iam_member,0,3,3,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,71,google_certificate_manager_certificate,2,1,3,object,config-connector,certificatemanager.cnrm.cloud.google.com,CertificateManagerCertificate,,config-connector:certificatemanager.cnrm.cloud.google.com/CertificateManagerCertificate
+gcp,72,google_certificate_manager_certificate_issuance_config,2,1,3,object,config-connector,certificatemanager.cnrm.cloud.google.com,CertificateManagerCertificateIssuanceConfig,,config-connector-extensions:certificatemanager.gcp.hfl.dev/CertificateManagerCertificateIssuanceConfig config-connector:certificatemanager.cnrm.cloud.google.com/CertificateManagerCertificateIssuanceConfig
+gcp,73,google_certificate_manager_certificate_map,2,1,3,object,config-connector,certificatemanager.cnrm.cloud.google.com,CertificateManagerCertificateMap,,config-connector:certificatemanager.cnrm.cloud.google.com/CertificateManagerCertificateMap
+gcp,74,google_certificate_manager_certificate_map_entry,2,1,3,object,config-connector,certificatemanager.cnrm.cloud.google.com,CertificateManagerCertificateMapEntry,,config-connector:certificatemanager.cnrm.cloud.google.com/CertificateManagerCertificateMapEntry
+gcp,75,google_certificate_manager_dns_authorization,2,1,3,object,config-connector,certificatemanager.cnrm.cloud.google.com,CertificateManagerDNSAuthorization,,config-connector:certificatemanager.cnrm.cloud.google.com/CertificateManagerDNSAuthorization
+gcp,76,google_cloud_run_v2_service,3,0,3,object,config-connector,run.cnrm.cloud.google.com,RunService,,config-connector-extensions:run.gcp.hfl.dev/RunService config-connector:run.cnrm.cloud.google.com/RunService
+gcp,77,google_compute_instance_group,0,3,3,object,config-connector,compute.cnrm.cloud.google.com,ComputeInstanceGroup,,config-connector:compute.cnrm.cloud.google.com/ComputeInstanceGroup config-connector:compute.cnrm.cloud.google.com/ComputeInstanceGroupNamedPort
+gcp,78,google_compute_network_attachment,0,3,3,object,config-connector,compute.cnrm.cloud.google.com,ComputeNetworkAttachment,,config-connector-extensions:compute.gcp.hfl.dev/ComputeNetworkAttachment config-connector:compute.cnrm.cloud.google.com/ComputeNetworkAttachment
+gcp,79,google_compute_network_firewall_policy_association,0,3,3,object,config-connector,compute.cnrm.cloud.google.com,ComputeNetworkFirewallPolicyAssociation,,config-connector:compute.cnrm.cloud.google.com/ComputeNetworkFirewallPolicyAssociation
+gcp,80,google_compute_region_network_firewall_policy_association,0,3,3,object,config-connector-extensions,compute.gcp.hfl.dev,ComputeRegionNetworkFirewallPolicyAssociation,,
+gcp,81,google_compute_security_policy,2,1,3,object,config-connector,compute.cnrm.cloud.google.com,ComputeSecurityPolicy,,config-connector-extensions:compute.gcp.hfl.dev/ComputeSecurityPolicyFields config-connector:compute.cnrm.cloud.google.com/ComputeSecurityPolicy
+gcp,82,google_container_cluster,1,2,3,object,config-connector,container.cnrm.cloud.google.com,ContainerCluster,,config-connector-extensions:container.gcp.hfl.dev/ContainerClusterFields config-connector:container.cnrm.cloud.google.com/ContainerCluster config-connector:container.cnrm.cloud.google.com/ContainerNodePool
+gcp,83,google_container_node_pool,2,1,3,object,config-connector,container.cnrm.cloud.google.com,ContainerNodePool,,config-connector-extensions:container.gcp.hfl.dev/ContainerNodePoolFields config-connector:container.cnrm.cloud.google.com/ContainerNodePool
+gcp,84,google_gke_hub_feature_membership,0,3,3,object,config-connector,gkehub.cnrm.cloud.google.com,GKEHubFeatureMembership,,config-connector:gkehub.cnrm.cloud.google.com/GKEHubFeatureMembership
+gcp,85,google_iap_web_cloud_run_service_iam_member,3,0,3,object,config-connector-extensions,iam.gcp.hfl.dev,IAMMember,,
+gcp,86,google_access_context_manager_access_policy_iam_binding,0,2,2,object,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,
+gcp,87,google_access_context_manager_service_perimeter,0,2,2,object,config-connector,accesscontextmanager.cnrm.cloud.google.com,AccessContextManagerServicePerimeter,,config-connector-extensions:accesscontextmanager.gcp.hfl.dev/AccessContextManagerServicePerimeter config-connector:accesscontextmanager.cnrm.cloud.google.com/AccessContextManagerServicePerimeter config-connector:accesscontextmanager.cnrm.cloud.google.com/AccessContextManagerServicePerimeterResource
+gcp,88,google_alloydb_cluster,0,2,2,object,config-connector,alloydb.cnrm.cloud.google.com,AlloyDBCluster,,config-connector:alloydb.cnrm.cloud.google.com/AlloyDBCluster
+gcp,89,google_artifact_registry_repository_iam_binding,0,2,2,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,90,google_artifact_registry_vpcsc_config,2,0,2,unmapped,,,,,
+gcp,91,google_cloud_identity_group_membership,0,2,2,object,config-connector,cloudidentity.cnrm.cloud.google.com,CloudIdentityMembership,,config-connector:cloudidentity.cnrm.cloud.google.com/CloudIdentityMembership
+gcp,92,google_compute_disk,0,2,2,object,config-connector,compute.cnrm.cloud.google.com,ComputeDisk,,config-connector:compute.cnrm.cloud.google.com/ComputeDisk
+gcp,93,google_compute_disk_resource_policy_attachment,0,2,2,unmapped,,,,,
+gcp,94,google_compute_instance,1,1,2,object,config-connector,compute.cnrm.cloud.google.com,ComputeInstance,,config-connector:compute.cnrm.cloud.google.com/ComputeInstance
+gcp,95,google_compute_organization_security_policy_association,0,2,2,object,config-connector,compute.cnrm.cloud.google.com,ComputeOrganizationSecurityPolicyAssociation,,config-connector:compute.cnrm.cloud.google.com/ComputeOrganizationSecurityPolicyAssociation
+gcp,96,google_compute_region_backend_service,0,2,2,object,config-connector,compute.cnrm.cloud.google.com,ComputeBackendService,,config-connector:compute.cnrm.cloud.google.com/ComputeBackendService
+gcp,97,google_compute_region_health_check,0,2,2,object,config-connector,compute.cnrm.cloud.google.com,ComputeHealthCheck,,config-connector:compute.cnrm.cloud.google.com/ComputeHealthCheck
+gcp,98,google_compute_region_security_policy_rule,0,2,2,object,config-connector-extensions,compute.gcp.hfl.dev,ComputeRegionSecurityPolicyRule,,config-connector-extensions:compute.gcp.hfl.dev/ComputeRegionSecurityPolicyRule
+gcp,99,google_compute_resource_policy,0,2,2,object,config-connector,compute.cnrm.cloud.google.com,ComputeResourcePolicy,,config-connector:compute.cnrm.cloud.google.com/ComputeResourcePolicy
+gcp,100,google_compute_router_interface,0,2,2,object,config-connector,compute.cnrm.cloud.google.com,ComputeRouterInterface,,config-connector:compute.cnrm.cloud.google.com/ComputeRouterInterface
+gcp,101,google_compute_router_peer,0,2,2,object,config-connector,compute.cnrm.cloud.google.com,ComputeRouterPeer,,config-connector:compute.cnrm.cloud.google.com/ComputeRouterPeer
+gcp,102,google_compute_security_policy_rule,0,2,2,unmapped,,,,,
+gcp,103,google_compute_service_attachment,0,2,2,object,config-connector,compute.cnrm.cloud.google.com,ComputeServiceAttachment,,config-connector-extensions:compute.gcp.hfl.dev/ComputeServiceAttachment config-connector-extensions:compute.gcp.hfl.dev/ComputeServiceAttachmentFields config-connector:compute.cnrm.cloud.google.com/ComputeServiceAttachment
+gcp,104,google_data_catalog_policy_tag_iam_binding,0,2,2,object,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,
+gcp,105,google_data_catalog_taxonomy_iam_binding,0,2,2,object,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,
+gcp,106,google_dataproc_cluster_iam_binding,0,2,2,object,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,
+gcp,107,google_dns_policy,0,2,2,object,config-connector,dns.cnrm.cloud.google.com,DNSPolicy,,config-connector-extensions:dns.gcp.hfl.dev/DNSPolicyFields config-connector:dns.cnrm.cloud.google.com/DNSPolicy
+gcp,108,google_gke_backup_backup_channel,0,2,2,object,config-connector,gkebackup.cnrm.cloud.google.com,GKEBackupBackupChannel,,config-connector-extensions:gkebackup.gcp.hfl.dev/GKEBackupBackupChannel config-connector:gkebackup.cnrm.cloud.google.com/GKEBackupBackupChannel
+gcp,109,google_gke_backup_backup_plan,0,2,2,object,config-connector,gkebackup.cnrm.cloud.google.com,GKEBackupBackupPlan,,config-connector-extensions:gkebackup.gcp.hfl.dev/GKEBackupBackupPlan config-connector:gkebackup.cnrm.cloud.google.com/GKEBackupBackupPlan
+gcp,110,google_gke_backup_restore_channel,0,2,2,object,config-connector,gkebackup.cnrm.cloud.google.com,GKEBackupRestoreChannel,,config-connector-extensions:gkebackup.gcp.hfl.dev/GKEBackupRestoreChannel config-connector:gkebackup.cnrm.cloud.google.com/GKEBackupRestoreChannel
+gcp,111,google_gke_backup_restore_plan,0,2,2,object,config-connector,gkebackup.cnrm.cloud.google.com,GKEBackupRestorePlan,,config-connector-extensions:gkebackup.gcp.hfl.dev/GKEBackupRestorePlan config-connector:gkebackup.cnrm.cloud.google.com/GKEBackupRestorePlan
+gcp,112,google_iap_tunnel_instance_iam_binding,0,2,2,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,113,google_kms_crypto_key_iam_binding,0,2,2,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,114,google_kms_key_ring_iam_binding,0,2,2,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,115,google_network_connectivity_internal_range,0,2,2,object,config-connector,networkconnectivity.cnrm.cloud.google.com,NetworkConnectivityInternalRange,,config-connector:networkconnectivity.cnrm.cloud.google.com/NetworkConnectivityInternalRange
+gcp,116,google_network_connectivity_policy_based_route,0,2,2,object,config-connector,networkconnectivity.cnrm.cloud.google.com,NetworkConnectivityPolicyBasedRoute,,config-connector:networkconnectivity.cnrm.cloud.google.com/NetworkConnectivityPolicyBasedRoute
+gcp,117,google_network_connectivity_service_connection_policy,0,2,2,object,config-connector,networkconnectivity.cnrm.cloud.google.com,NetworkConnectivityServiceConnectionPolicy,,config-connector:networkconnectivity.cnrm.cloud.google.com/NetworkConnectivityServiceConnectionPolicy
+gcp,118,google_privateca_ca_pool_iam_binding,2,0,2,unmapped,,,,,
+gcp,119,google_pubsub_subscription_iam_binding,0,2,2,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,120,google_secret_manager_regional_secret_iam_binding,0,2,2,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,121,google_service_networking_peered_dns_domain,0,2,2,object,config-connector,servicenetworking.cnrm.cloud.google.com,ServiceNetworkingPeeredDNSDomain,,config-connector:servicenetworking.cnrm.cloud.google.com/ServiceNetworkingPeeredDNSDomain
+gcp,122,google_sourcerepo_repository_iam_binding,0,2,2,object,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,
+gcp,123,google_tags_tag_key_iam_binding,0,2,2,unmapped,,,,,
+gcp,124,google_tags_tag_value_iam_binding,0,2,2,unmapped,,,,,
+gcp,125,google_access_context_manager_access_level,0,1,1,object,config-connector,accesscontextmanager.cnrm.cloud.google.com,AccessContextManagerAccessLevel,,config-connector:accesscontextmanager.cnrm.cloud.google.com/AccessContextManagerAccessLevel config-connector:accesscontextmanager.cnrm.cloud.google.com/AccessContextManagerAccessLevelCondition
+gcp,126,google_access_context_manager_access_policy,0,1,1,object,config-connector,accesscontextmanager.cnrm.cloud.google.com,AccessContextManagerAccessPolicy,,config-connector:accesscontextmanager.cnrm.cloud.google.com/AccessContextManagerAccessPolicy
+gcp,127,google_access_context_manager_access_policy_iam_member,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,128,google_alloydb_user,0,1,1,object,config-connector,alloydb.cnrm.cloud.google.com,AlloyDBUser,,config-connector:alloydb.cnrm.cloud.google.com/AlloyDBUser
+gcp,129,google_api_gateway_api,0,1,1,object,config-connector,apigateway.cnrm.cloud.google.com,APIGatewayAPI,,config-connector:apigateway.cnrm.cloud.google.com/APIGatewayAPI
+gcp,130,google_api_gateway_api_config,0,1,1,object,config-connector,apigateway.cnrm.cloud.google.com,APIGatewayAPIConfig,,config-connector-extensions:apigateway.gcp.hfl.dev/APIGatewayAPIConfig config-connector:apigateway.cnrm.cloud.google.com/APIGatewayAPIConfig
+gcp,131,google_api_gateway_api_config_iam_binding,0,1,1,unmapped,,,,,
+gcp,132,google_api_gateway_api_iam_binding,0,1,1,unmapped,,,,,
+gcp,133,google_api_gateway_gateway,0,1,1,object,config-connector,apigateway.cnrm.cloud.google.com,APIGatewayGateway,,config-connector-extensions:apigateway.gcp.hfl.dev/APIGatewayGateway config-connector:apigateway.cnrm.cloud.google.com/APIGatewayGateway
+gcp,134,google_api_gateway_gateway_iam_binding,0,1,1,unmapped,,,,,
+gcp,135,google_backup_dr_backup_plan,0,1,1,object,config-connector,backupdr.cnrm.cloud.google.com,BackupDRBackupPlan,,config-connector:backupdr.cnrm.cloud.google.com/BackupDRBackupPlan
+gcp,136,google_backup_dr_backup_vault,0,1,1,object,config-connector,backupdr.cnrm.cloud.google.com,BackupDRBackupVault,,config-connector:backupdr.cnrm.cloud.google.com/BackupDRBackupVault
+gcp,137,google_backup_dr_management_server,0,1,1,object,config-connector,backupdr.cnrm.cloud.google.com,BackupDRManagementServer,,config-connector-extensions:backupdr.gcp.hfl.dev/BackupDRManagementServer config-connector:backupdr.cnrm.cloud.google.com/BackupDRManagementServer
+gcp,138,google_biglake_catalog,0,1,1,unmapped,,,,,
+gcp,139,google_biglake_database,0,1,1,object,config-connector,bigquerybiglake.cnrm.cloud.google.com,BigLakeDatabase,,config-connector-extensions:biglake.gcp.hfl.dev/BigLakeDatabase config-connector:bigquerybiglake.cnrm.cloud.google.com/BigLakeDatabase
+gcp,140,google_biglake_table,0,1,1,object,config-connector,bigquerybiglake.cnrm.cloud.google.com,BigLakeTable,,config-connector-extensions:biglake.gcp.hfl.dev/BigLakeTable config-connector:bigquerybiglake.cnrm.cloud.google.com/BigLakeTable
+gcp,141,google_bigquery_dataset,1,0,1,object,config-connector,bigquery.cnrm.cloud.google.com,BigQueryDataset,,config-connector-extensions:bigquery.gcp.hfl.dev/BigQueryDataset config-connector:bigquery.cnrm.cloud.google.com/BigQueryDataset config-connector:bigquery.cnrm.cloud.google.com/BigQueryDatasetAccess
+gcp,142,google_bigquery_dataset_iam_member,0,1,1,unmapped,,,,,
+gcp,143,google_bigquery_reservation,0,1,1,object,config-connector,bigqueryreservation.cnrm.cloud.google.com,BigQueryReservationReservation,,config-connector:bigqueryreservation.cnrm.cloud.google.com/BigQueryReservationReservation
+gcp,144,google_bigquery_reservation_assignment,0,1,1,object,config-connector,bigqueryreservation.cnrm.cloud.google.com,BigQueryReservationAssignment,,config-connector:bigqueryreservation.cnrm.cloud.google.com/BigQueryReservationAssignment
+gcp,145,google_bigquery_routine,1,0,1,object,config-connector,bigquery.cnrm.cloud.google.com,BigQueryRoutine,,config-connector:bigquery.cnrm.cloud.google.com/BigQueryRoutine
+gcp,146,google_bigtable_gc_policy,0,1,1,object,config-connector,bigtable.cnrm.cloud.google.com,BigtableGCPolicy,,
+gcp,147,google_bigtable_instance,0,1,1,object,config-connector,bigtable.cnrm.cloud.google.com,BigtableInstance,,config-connector:bigtable.cnrm.cloud.google.com/BigtableInstance
+gcp,148,google_bigtable_instance_iam_binding,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,
+gcp,149,google_bigtable_table,0,1,1,object,config-connector,bigtable.cnrm.cloud.google.com,BigtableTable,,
+gcp,150,google_binary_authorization_attestor,0,1,1,object,config-connector,binaryauthorization.cnrm.cloud.google.com,BinaryAuthorizationAttestor,,config-connector:binaryauthorization.cnrm.cloud.google.com/BinaryAuthorizationAttestor
+gcp,151,google_binary_authorization_attestor_iam_binding,0,1,1,unmapped,,,,,
+gcp,152,google_binary_authorization_policy,0,1,1,object,config-connector,binaryauthorization.cnrm.cloud.google.com,BinaryAuthorizationPolicy,,
+gcp,153,google_cloud_asset_project_feed,0,1,1,object,config-connector,cloudasset.cnrm.cloud.google.com,CloudAssetProjectFeed,,config-connector-extensions:asset.gcp.hfl.dev/AssetFeed config-connector:asset.cnrm.cloud.google.com/AssetFeed config-connector:cloudasset.cnrm.cloud.google.com/CloudAssetFolderFeed config-connector:cloudasset.cnrm.cloud.google.com/CloudAssetOrganizationFeed config-connector:cloudasset.cnrm.cloud.google.com/CloudAssetProjectFeed
+gcp,154,google_cloud_identity_group,0,1,1,object,config-connector,cloudidentity.cnrm.cloud.google.com,CloudIdentityGroup,,config-connector:cloudidentity.cnrm.cloud.google.com/CloudIdentityGroup
+gcp,155,google_cloud_quotas_quota_preference,0,1,1,object,config-connector,cloudquota.cnrm.cloud.google.com,APIQuotaPreference,,config-connector:cloudquota.cnrm.cloud.google.com/APIQuotaPreference
+gcp,156,google_cloud_scheduler_job,0,1,1,object,config-connector,cloudscheduler.cnrm.cloud.google.com,CloudSchedulerJob,,config-connector:cloudscheduler.cnrm.cloud.google.com/CloudSchedulerJob
+gcp,157,google_cloud_tasks_queue,0,1,1,object,config-connector,cloudtasks.cnrm.cloud.google.com,TasksQueue,,config-connector:cloudtasks.cnrm.cloud.google.com/TasksQueue
+gcp,158,google_cloudbuild_trigger,0,1,1,object,config-connector,cloudbuild.cnrm.cloud.google.com,CloudBuildTrigger,,config-connector:cloudbuild.cnrm.cloud.google.com/CloudBuildTrigger
+gcp,159,google_compute_firewall_policy,0,1,1,object,config-connector,compute.cnrm.cloud.google.com,ComputeFirewallPolicy,,config-connector-extensions:compute.gcp.hfl.dev/ComputeFirewallPolicyPacketMirroringRule config-connector-extensions:compute.gcp.hfl.dev/ComputeFirewallPolicyRule config-connector:compute.cnrm.cloud.google.com/ComputeFirewallPolicy config-connector:compute.cnrm.cloud.google.com/ComputeFirewallPolicyAssociation config-connector:compute.cnrm.cloud.google.com/ComputeFirewallPolicyRule
+gcp,160,google_compute_firewall_policy_association,0,1,1,object,config-connector,compute.cnrm.cloud.google.com,ComputeFirewallPolicyAssociation,,
+gcp,161,google_compute_firewall_policy_rule,0,1,1,object,config-connector,compute.cnrm.cloud.google.com,ComputeFirewallPolicyRule,,config-connector-extensions:compute.gcp.hfl.dev/ComputeFirewallPolicyPacketMirroringRule config-connector-extensions:compute.gcp.hfl.dev/ComputeFirewallPolicyRule config-connector:compute.cnrm.cloud.google.com/ComputeFirewallPolicy config-connector:compute.cnrm.cloud.google.com/ComputeFirewallPolicyAssociation config-connector:compute.cnrm.cloud.google.com/ComputeFirewallPolicyRule
+gcp,162,google_compute_global_forwarding_rule,0,1,1,object,config-connector,compute.cnrm.cloud.google.com,ComputeForwardingRule,,config-connector:compute.cnrm.cloud.google.com/ComputeForwardingRule
+gcp,163,google_compute_health_check,0,1,1,object,config-connector,compute.cnrm.cloud.google.com,ComputeHealthCheck,,config-connector:compute.cnrm.cloud.google.com/ComputeHealthCheck
+gcp,164,google_compute_instance_group_membership,0,1,1,unmapped,,,,,
+gcp,165,google_compute_instance_iam_binding,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,
+gcp,166,google_compute_network_firewall_policy,0,1,1,object,config-connector,compute.cnrm.cloud.google.com,ComputeNetworkFirewallPolicy,,config-connector-extensions:compute.gcp.hfl.dev/ComputeNetworkFirewallPolicyPacketMirroringRule config-connector-extensions:compute.gcp.hfl.dev/ComputeNetworkFirewallPolicyRule config-connector:compute.cnrm.cloud.google.com/ComputeNetworkFirewallPolicy config-connector:compute.cnrm.cloud.google.com/ComputeNetworkFirewallPolicyAssociation config-connector:compute.cnrm.cloud.google.com/ComputeNetworkFirewallPolicyRule
+gcp,167,google_compute_network_firewall_policy_packet_mirroring_rule,0,1,1,unmapped,,,,,
+gcp,168,google_compute_network_firewall_policy_rule,0,1,1,object,config-connector,compute.cnrm.cloud.google.com,ComputeNetworkFirewallPolicyRule,,config-connector-extensions:compute.gcp.hfl.dev/ComputeNetworkFirewallPolicyPacketMirroringRule config-connector-extensions:compute.gcp.hfl.dev/ComputeNetworkFirewallPolicyRule config-connector:compute.cnrm.cloud.google.com/ComputeNetworkFirewallPolicy config-connector:compute.cnrm.cloud.google.com/ComputeNetworkFirewallPolicyAssociation config-connector:compute.cnrm.cloud.google.com/ComputeNetworkFirewallPolicyRule
+gcp,169,google_compute_organization_security_policy,0,1,1,object,config-connector,compute.cnrm.cloud.google.com,ComputeOrganizationSecurityPolicy,,config-connector-extensions:compute.gcp.hfl.dev/ComputeOrganizationSecurityPolicy config-connector:compute.cnrm.cloud.google.com/ComputeOrganizationSecurityPolicy
+gcp,170,google_compute_organization_security_policy_rule,0,1,1,unmapped,,,,,
+gcp,171,google_compute_project_metadata_item,0,1,1,unmapped,,,,,
+gcp,172,google_compute_region_disk,0,1,1,object,config-connector,compute.cnrm.cloud.google.com,ComputeDisk,,config-connector:compute.cnrm.cloud.google.com/ComputeDisk
+gcp,173,google_compute_region_disk_resource_policy_attachment,0,1,1,unmapped,,,,,
+gcp,174,google_compute_region_instance_template,0,1,1,object,config-connector-extensions,compute.gcp.hfl.dev,ComputeRegionInstanceTemplate,,config-connector-extensions:compute.gcp.hfl.dev/ComputeRegionInstanceTemplate
+gcp,175,google_compute_region_network_firewall_policy,0,1,1,object,config-connector-extensions,compute.gcp.hfl.dev,ComputeRegionNetworkFirewallPolicy,,config-connector-extensions:compute.gcp.hfl.dev/ComputeRegionNetworkFirewallPolicy config-connector-extensions:compute.gcp.hfl.dev/ComputeRegionNetworkFirewallPolicyAssociation config-connector-extensions:compute.gcp.hfl.dev/ComputeRegionNetworkFirewallPolicyRule
+gcp,176,google_compute_region_network_firewall_policy_rule,0,1,1,object,config-connector-extensions,compute.gcp.hfl.dev,ComputeRegionNetworkFirewallPolicyRule,,config-connector-extensions:compute.gcp.hfl.dev/ComputeRegionNetworkFirewallPolicy config-connector-extensions:compute.gcp.hfl.dev/ComputeRegionNetworkFirewallPolicyAssociation config-connector-extensions:compute.gcp.hfl.dev/ComputeRegionNetworkFirewallPolicyRule
+gcp,177,google_compute_region_security_policy,0,1,1,object,config-connector-extensions,compute.gcp.hfl.dev,ComputeRegionSecurityPolicy,,config-connector-extensions:compute.gcp.hfl.dev/ComputeRegionSecurityPolicy config-connector-extensions:compute.gcp.hfl.dev/ComputeRegionSecurityPolicyRule config-connector:compute.cnrm.cloud.google.com/ComputeSecurityPolicy
+gcp,178,google_compute_router_route_policy,0,1,1,unmapped,,,,,
+gcp,179,google_compute_vpn_gateway,0,1,1,object,config-connector,compute.cnrm.cloud.google.com,ComputeTargetVPNGateway,,config-connector:compute.cnrm.cloud.google.com/ComputeTargetVPNGateway
+gcp,180,google_compute_vpn_tunnel,0,1,1,object,config-connector,compute.cnrm.cloud.google.com,ComputeVPNTunnel,,config-connector-extensions:compute.gcp.hfl.dev/ComputeVPNTunnel config-connector:compute.cnrm.cloud.google.com/ComputeVPNTunnel
+gcp,181,google_container_analysis_note,0,1,1,object,config-connector,containeranalysis.cnrm.cloud.google.com,ContainerAnalysisNote,,config-connector:containeranalysis.cnrm.cloud.google.com/ContainerAnalysisNote config-connector:grafeas.cnrm.cloud.google.com/GrafeasNote
+gcp,182,google_container_registry,0,1,1,unmapped,,,,,
+gcp,183,google_data_catalog_policy_tag,0,1,1,object,config-connector,datacatalog.cnrm.cloud.google.com,DataCatalogPolicyTag,,config-connector:datacatalog.cnrm.cloud.google.com/DataCatalogPolicyTag
+gcp,184,google_data_catalog_policy_tag_iam_member,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,185,google_data_catalog_taxonomy,0,1,1,object,config-connector,datacatalog.cnrm.cloud.google.com,DataCatalogTaxonomy,,config-connector:datacatalog.cnrm.cloud.google.com/DataCatalogTaxonomy
+gcp,186,google_data_catalog_taxonomy_iam_member,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,187,google_data_fusion_instance,0,1,1,object,config-connector,datafusion.cnrm.cloud.google.com,DataFusionInstance,,config-connector:datafusion.cnrm.cloud.google.com/DataFusionInstance
+gcp,188,google_dataplex_asset,0,1,1,object,config-connector,dataplex.cnrm.cloud.google.com,DataplexAsset,,config-connector-extensions:dataplex.gcp.hfl.dev/DataplexAsset config-connector:dataplex.cnrm.cloud.google.com/DataplexAsset
+gcp,189,google_dataplex_lake,0,1,1,object,config-connector,dataplex.cnrm.cloud.google.com,DataplexLake,,config-connector-extensions:dataplex.gcp.hfl.dev/DataplexLake config-connector:dataplex.cnrm.cloud.google.com/DataplexLake
+gcp,190,google_dataplex_lake_iam_binding,0,1,1,unmapped,,,,,
+gcp,191,google_dataplex_zone,0,1,1,object,config-connector,dataplex.cnrm.cloud.google.com,DataplexZone,,config-connector-extensions:dataplex.gcp.hfl.dev/DataplexZone config-connector:dataplex.cnrm.cloud.google.com/DataplexZone
+gcp,192,google_dataplex_zone_iam_binding,0,1,1,unmapped,,,,,
+gcp,193,google_dataproc_cluster,0,1,1,object,config-connector,dataproc.cnrm.cloud.google.com,DataprocCluster,,config-connector:dataproc.cnrm.cloud.google.com/DataprocCluster
+gcp,194,google_dataproc_cluster_iam_member,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,195,google_dns_managed_zone_iam_binding,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,
+gcp,196,google_eventarc_trigger,0,1,1,object,config-connector,eventarc.cnrm.cloud.google.com,EventarcTrigger,,config-connector:eventarc.cnrm.cloud.google.com/EventarcTrigger
+gcp,197,google_gke_hub_feature,0,1,1,object,config-connector,gkehub.cnrm.cloud.google.com,GKEHubFeature,,config-connector:gkehub.cnrm.cloud.google.com/GKEHubFeature
+gcp,198,google_gke_hub_membership,0,1,1,object,config-connector,gkehub.cnrm.cloud.google.com,GKEHubMembership,,config-connector:gkehub.cnrm.cloud.google.com/GKEHubFeatureMembership config-connector:gkehub.cnrm.cloud.google.com/GKEHubMembership
+gcp,199,google_iam_deny_policy,0,1,1,unmapped,,,,,
+gcp,200,google_iam_workload_identity_pool,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMWorkloadIdentityPool,,config-connector:iam.cnrm.cloud.google.com/IAMWorkloadIdentityPool
+gcp,201,google_iam_workload_identity_pool_provider,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMWorkloadIdentityPoolProvider,,config-connector:iam.cnrm.cloud.google.com/IAMWorkloadIdentityPoolProvider
+gcp,202,google_iap_tunnel_instance_iam_member,0,1,1,object,config-connector-extensions,iam.gcp.hfl.dev,IAMMember,,
+gcp,203,google_kms_crypto_key,0,1,1,object,config-connector,kms.cnrm.cloud.google.com,KMSCryptoKey,,config-connector-extensions:kms.gcp.hfl.dev/KMSCryptoKeyFields config-connector:kms.cnrm.cloud.google.com/KMSCryptoKey
+gcp,204,google_kms_key_ring,0,1,1,object,config-connector,kms.cnrm.cloud.google.com,KMSKeyRing,,config-connector:kms.cnrm.cloud.google.com/KMSKeyRing
+gcp,205,google_kms_key_ring_iam_member,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,206,google_kms_key_ring_import_job,0,1,1,object,config-connector,kms.cnrm.cloud.google.com,KMSKeyRingImportJob,,config-connector:kms.cnrm.cloud.google.com/KMSImportJob config-connector:kms.cnrm.cloud.google.com/KMSKeyRingImportJob
+gcp,207,google_logging_log_scope,0,1,1,object,config-connector,logging.cnrm.cloud.google.com,LoggingLogScope,,config-connector:logging.cnrm.cloud.google.com/LoggingLogScope
+gcp,208,google_logging_metric,0,1,1,object,config-connector,logging.cnrm.cloud.google.com,LoggingLogMetric,,config-connector:logging.cnrm.cloud.google.com/LoggingLogMetric
+gcp,209,google_logging_project_exclusion,0,1,1,object,config-connector,logging.cnrm.cloud.google.com,LoggingLogExclusion,,config-connector:logging.cnrm.cloud.google.com/LoggingLogExclusion
+gcp,210,google_logging_project_sink,0,1,1,object,config-connector,logging.cnrm.cloud.google.com,LoggingLogSink,,config-connector-extensions:logging.gcp.hfl.dev/LoggingBillingAccountSink config-connector-extensions:logging.gcp.hfl.dev/LoggingLogSink config-connector:logging.cnrm.cloud.google.com/LoggingLogSink
+gcp,211,google_monitoring_alert_policy,0,1,1,object,config-connector,monitoring.cnrm.cloud.google.com,MonitoringAlertPolicy,,config-connector-extensions:monitoring.gcp.hfl.dev/MonitoringAlertPolicyFields config-connector:monitoring.cnrm.cloud.google.com/MonitoringAlertPolicy
+gcp,212,google_monitoring_monitored_project,0,1,1,unmapped,,,,,
+gcp,213,google_monitoring_notification_channel,0,1,1,object,config-connector,monitoring.cnrm.cloud.google.com,MonitoringNotificationChannel,,config-connector:monitoring.cnrm.cloud.google.com/MonitoringNotificationChannel
+gcp,214,google_network_connectivity_hub,0,1,1,object,config-connector,networkconnectivity.cnrm.cloud.google.com,NetworkConnectivityHub,,config-connector:networkconnectivity.cnrm.cloud.google.com/NetworkConnectivityHub
+gcp,215,google_network_connectivity_spoke,0,1,1,object,config-connector,networkconnectivity.cnrm.cloud.google.com,NetworkConnectivitySpoke,,config-connector:networkconnectivity.cnrm.cloud.google.com/NetworkConnectivitySpoke
+gcp,216,google_network_security_gateway_security_policy,0,1,1,object,config-connector,networksecurity.cnrm.cloud.google.com,NetworkSecurityGatewaySecurityPolicy,,config-connector-extensions:networksecurity.gcp.hfl.dev/NetworkSecurityGatewaySecurityPolicy config-connector:networksecurity.cnrm.cloud.google.com/NetworkSecurityGatewaySecurityPolicy
+gcp,217,google_network_security_gateway_security_policy_rule,0,1,1,object,config-connector-extensions,networksecurity.gcp.hfl.dev,NetworkSecurityGatewaySecurityPolicyRule,,config-connector-extensions:networksecurity.gcp.hfl.dev/NetworkSecurityGatewaySecurityPolicyRule config-connector:networksecurity.cnrm.cloud.google.com/NetworkSecurityGatewaySecurityPolicyRule
+gcp,218,google_network_security_tls_inspection_policy,0,1,1,object,config-connector,networksecurity.cnrm.cloud.google.com,NetworkSecurityTLSInspectionPolicy,,config-connector-extensions:networksecurity.gcp.hfl.dev/NetworkSecurityTLSInspectionPolicy config-connector:networksecurity.cnrm.cloud.google.com/NetworkSecurityTLSInspectionPolicy
+gcp,219,google_network_security_url_lists,0,1,1,object,config-connector,networksecurity.cnrm.cloud.google.com,NetworkSecurityURLList,,config-connector-extensions:networksecurity.gcp.hfl.dev/NetworkSecurityURLList config-connector:networksecurity.cnrm.cloud.google.com/NetworkSecurityURLList
+gcp,220,google_network_services_gateway,0,1,1,object,config-connector,networkservices.cnrm.cloud.google.com,NetworkServicesGateway,,config-connector-extensions:networkservices.gcp.hfl.dev/NetworkServicesGateway config-connector:networkservices.cnrm.cloud.google.com/NetworkServicesGateway
+gcp,221,google_org_policy_policy,0,1,1,object,config-connector,orgpolicy.cnrm.cloud.google.com,OrgPolicyPolicy,,config-connector:orgpolicy.cnrm.cloud.google.com/OrgPolicyPolicy
+gcp,222,google_organization_iam_binding,1,0,1,object,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,,
+gcp,223,google_privateca_ca_pool,1,0,1,object,config-connector,privateca.cnrm.cloud.google.com,PrivateCACAPool,,config-connector-extensions:privateca.gcp.hfl.dev/PrivateCACAPoolFields config-connector:privateca.cnrm.cloud.google.com/PrivateCACAPool
+gcp,224,google_privateca_ca_pool_iam_member,1,0,1,unmapped,,,,,
+gcp,225,google_privateca_certificate_authority,1,0,1,object,config-connector,privateca.cnrm.cloud.google.com,PrivateCACertificateAuthority,,config-connector-extensions:privateca.gcp.hfl.dev/PrivateCACertificateAuthority config-connector:privateca.cnrm.cloud.google.com/PrivateCACertificateAuthority
+gcp,226,google_privileged_access_manager_entitlement,0,1,1,object,config-connector,privilegedaccessmanager.cnrm.cloud.google.com,PrivilegedAccessManagerEntitlement,,config-connector:privilegedaccessmanager.cnrm.cloud.google.com/PrivilegedAccessManagerEntitlement
+gcp,227,google_project_iam_audit_config,0,1,1,unmapped,,,,,
+gcp,228,google_project_iam_custom_role,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMCustomRole,,config-connector:iam.cnrm.cloud.google.com/IAMCustomRole
+gcp,229,google_pubsub_schema,0,1,1,object,config-connector,pubsub.cnrm.cloud.google.com,PubSubSchema,,config-connector:pubsub.cnrm.cloud.google.com/PubSubSchema
+gcp,230,google_pubsub_subscription,0,1,1,object,config-connector,pubsub.cnrm.cloud.google.com,PubSubSubscription,,config-connector-extensions:pubsub.gcp.hfl.dev/PubSubSubscriptionFields config-connector:pubsub.cnrm.cloud.google.com/PubSubSubscription
+gcp,231,google_pubsub_subscription_iam_member,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,232,google_scc_management_project_security_health_analytics_custom_module,0,1,1,object,config-connector,securitycentermanagement.cnrm.cloud.google.com,SecurityCenterManagementSecurityHealthAnalyticsCustomModule,,config-connector:securitycentermanagement.cnrm.cloud.google.com/SecurityCenterManagementSecurityHealthAnalyticsCustomModule
+gcp,233,google_scc_v2_project_mute_config,0,1,1,object,config-connector,securitycenter.cnrm.cloud.google.com,SecurityCenterMuteConfig,,config-connector-extensions:securitycenter.gcp.hfl.dev/SecurityCenterMuteConfig config-connector:securitycenter.cnrm.cloud.google.com/SecurityCenterMuteConfig
+gcp,234,google_secret_manager_regional_secret,0,1,1,object,config-connector-extensions,secretmanager.gcp.hfl.dev,SecretManagerSecret,,
+gcp,235,google_secret_manager_regional_secret_iam_member,0,1,1,object,config-connector-extensions,iam.gcp.hfl.dev,IAMMember,,
+gcp,236,google_secret_manager_regional_secret_version,0,1,1,unmapped,,,,,
+gcp,237,google_secret_manager_secret_iam_member,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,238,google_service_directory_endpoint,0,1,1,object,config-connector,servicedirectory.cnrm.cloud.google.com,ServiceDirectoryEndpoint,,config-connector:servicedirectory.cnrm.cloud.google.com/ServiceDirectoryEndpoint
+gcp,239,google_service_directory_namespace,0,1,1,object,config-connector,servicedirectory.cnrm.cloud.google.com,ServiceDirectoryNamespace,,config-connector:servicedirectory.cnrm.cloud.google.com/ServiceDirectoryNamespace
+gcp,240,google_service_directory_namespace_iam_binding,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,
+gcp,241,google_service_directory_service,0,1,1,object,config-connector,servicedirectory.cnrm.cloud.google.com,ServiceDirectoryService,,config-connector:servicedirectory.cnrm.cloud.google.com/ServiceDirectoryService
+gcp,242,google_service_directory_service_iam_binding,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,,
+gcp,243,google_sourcerepo_repository,0,1,1,object,config-connector,sourcerepo.cnrm.cloud.google.com,SourceRepoRepository,,config-connector:sourcerepo.cnrm.cloud.google.com/SourceRepoRepository
+gcp,244,google_sourcerepo_repository_iam_member,0,1,1,object,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,,
+gcp,245,google_sql_ssl_cert,0,1,1,object,config-connector,sql.cnrm.cloud.google.com,SQLSSLCert,,config-connector:sql.cnrm.cloud.google.com/SQLSSLCert
+gcp,246,google_tags_tag_key,0,1,1,object,config-connector,tags.cnrm.cloud.google.com,TagsTagKey,,config-connector:tags.cnrm.cloud.google.com/TagsTagKey
+gcp,247,google_tags_tag_key_iam_member,0,1,1,unmapped,,,,,
+gcp,248,google_tags_tag_value,0,1,1,object,config-connector,tags.cnrm.cloud.google.com,TagsTagValue,,config-connector:tags.cnrm.cloud.google.com/TagsTagValue
+gcp,249,google_tags_tag_value_iam_member,0,1,1,unmapped,,,,,
+gcp,250,google_tpu_v2_queued_resource,0,1,1,object,config-connector,tpu.cnrm.cloud.google.com,TPUQueuedResource,,config-connector:tpu.cnrm.cloud.google.com/TPUQueuedResource
+gcp,251,google_tpu_v2_vm,0,1,1,unmapped,,,,,
+gcp,252,google_workflows_workflow,0,1,1,object,config-connector,workflows.cnrm.cloud.google.com,WorkflowsWorkflow,,config-connector:workflows.cnrm.cloud.google.com/WorkflowsWorkflow

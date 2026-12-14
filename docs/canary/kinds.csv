@@ -1,0 +1,87 @@
+cloud,rank,owner,api_group,kind,survey_count,gallery_count,total,terraform_types,estimated_usd_low,estimated_usd_high,estimated_minutes_low,estimated_minutes_high,cadence,estimate_basis
+aws,1,ack,ec2.services.k8s.aws,VPCEndpoint,42,0,42,aws_vpc_endpoint,0.01,0.04,8,35,weekly,One interface endpoint in one AZ with no payload traffic
+aws,2,ack,ec2.services.k8s.aws,NetworkACL,19,0,19,aws_default_network_acl aws_network_acl aws_network_acl_rule,0,0,2,8,continuous,Empty custom ACL in a test VPC with one entry changed
+aws,3,ack,ec2.services.k8s.aws,RouteTable,13,0,13,aws_route aws_route_table,0,0,2,8,continuous,One route and a test subnet in an existing VPC
+aws,4,ack,iam.services.k8s.aws,Role,12,0,12,aws_iam_role aws_iam_role_policy,0,0,2,8,continuous,Dedicated IAM role with one inline policy change
+aws,5,ack,ec2.services.k8s.aws,SecurityGroup,8,0,8,aws_security_group,0,0,2,8,continuous,One standalone security group with no attached workloads
+aws,6,ack,ec2.services.k8s.aws,Subnet,6,0,6,aws_subnet,0,0,2,8,continuous,One empty subnet in an existing VPC
+aws,7,ack,ecr.services.k8s.aws,Repository,6,0,6,aws_ecr_lifecycle_policy aws_ecr_repository aws_ecr_repository_policy,0,0.01,2,8,continuous,Empty private ECR repository with one policy change
+aws,8,ack,elbv2.services.k8s.aws,Listener,6,0,6,aws_lb_listener aws_lb_listener_certificate,0,0,3,12,weekly,Listener on a shared test load balancer with no traffic
+aws,9,ack-extensions,iam.aws.hfl.dev,RolePolicyAttachment,5,0,5,aws_iam_role_policy_attachment,0,0,2,8,continuous,Attach one test policy to one dedicated role and replace the association
+aws,10,ack,elbv2.services.k8s.aws,LoadBalancer,4,0,4,aws_lb,0.02,0.1,10,40,weekly,Small ALB billed for up to two hours plus public addresses
+aws,11,ack,elbv2.services.k8s.aws,TargetGroup,4,0,4,aws_lb_target_group,0,0,2,8,continuous,Empty target group in a test VPC
+aws,12,ack,autoscaling.services.k8s.aws,AutoScalingGroup,3,0,3,aws_autoscaling_group,0.01,0.1,10,35,weekly,One small Linux worker and a small EBS volume
+aws,13,ack,ec2.services.k8s.aws,LaunchTemplate,3,0,3,aws_launch_template,0,0,2,8,continuous,Template and a new version without an instance
+aws,14,ack,ec2.services.k8s.aws,VPC,3,0,3,aws_default_vpc aws_vpc aws_vpc_ipv4_cidr_block_association,0,0,3,10,continuous,Custom VPC without gateways or public IPs
+aws,15,ack,elbv2.services.k8s.aws,Rule,3,0,3,aws_lb_listener_rule,0,0,3,10,continuous,One rule on a pre-existing test listener without traffic
+aws,16,ack,rds.services.k8s.aws,DBInstance,3,0,3,aws_db_instance,0.03,0.2,20,75,weekly,Single-AZ micro database with minimum storage and no retained snapshot
+aws,17,ack,route53.services.k8s.aws,RecordSet,3,0,3,aws_route53_record,0,0.01,2,10,continuous,Change one record in a shared hosted zone and check the Route 53 API
+aws,18,ack,s3.services.k8s.aws,Bucket,3,0,3,aws_s3_bucket aws_s3_bucket_policy aws_s3_bucket_public_access_block,0,0.01,2,8,continuous,Empty general-purpose S3 bucket and a tag update
+aws,19,ack,acm.services.k8s.aws,Certificate,2,0,2,aws_acm_certificate,0,0,10,90,upgrade-only,ACM public certificate on an existing validated domain and a tag update
+aws,20,ack,cloudwatchlogs.services.k8s.aws,LogGroup,2,0,2,aws_cloudwatch_log_group,0,0.01,2,8,continuous,Empty CloudWatch log group and one retention update
+aws,21,ack-extensions,ec2.aws.hfl.dev,VPNGateway,2,0,2,aws_vpn_gateway aws_vpn_gateway_attachment,0,0,5,20,weekly,Gateway attached to a sandbox VPC without a billable VPN connection
+aws,22,ack-extensions,ec2.aws.hfl.dev,VPNGatewayRoutePropagation,2,0,2,aws_vpn_gateway_route_propagation,0,0,5,20,weekly,Toggle propagation on an existing test gateway and route table
+aws,23,ack,ec2.services.k8s.aws,DHCPOptions,2,0,2,aws_vpc_dhcp_options aws_vpc_dhcp_options_association,0,0,3,12,weekly,Test option set with a replacement association
+aws,24,ack-extensions,iam.aws.hfl.dev,AccountAlias,2,0,2,aws_iam_account_alias,0,0,3,12,upgrade-only,Change alias in an isolated disposable account with no other alias
+aws,25,ack-extensions,iam.aws.hfl.dev,AccountPasswordPolicy,2,0,2,aws_iam_account_password_policy,0,0,3,12,upgrade-only,Change account-wide policy in a dedicated account with no IAM users
+aws,26,ack-extensions,lambda.aws.hfl.dev,Permission,2,0,2,aws_lambda_permission,0,0,3,12,weekly,Replace one statement on an existing sandbox Lambda function
+aws,27,ack,lambda.services.k8s.aws,Function,2,0,2,aws_lambda_function aws_lambda_function_event_invoke_config,0,0.01,4,12,weekly,Tiny ZIP Lambda and one invoke with no provisioned concurrency
+aws,28,ack-extensions,apigatewayv2.cloudcontrol.aws.hfl.dev,IntegrationResponse,1,0,1,aws_apigatewayv2_integration_response,0,0.01,3,10,continuous,Response on a shared WebSocket test API
+aws,29,ack-extensions,apigatewayv2.cloudcontrol.aws.hfl.dev,RouteResponse,1,0,1,aws_apigatewayv2_route_response,0,0.01,3,10,continuous,Response on a shared WebSocket test API
+aws,30,ack,apigatewayv2.services.k8s.aws,API,1,0,1,aws_apigatewayv2_api,0,0.01,3,10,continuous,HTTP API with a few test requests
+aws,31,ack,apigatewayv2.services.k8s.aws,APIMapping,1,0,1,aws_apigatewayv2_api_mapping,0,0.01,3,10,continuous,Mapping on a pre-existing test domain and stage
+aws,32,ack,apigatewayv2.services.k8s.aws,Authorizer,1,0,1,aws_apigatewayv2_authorizer,0,0.01,3,10,continuous,Authorizer on a shared API with at most one Lambda invocation
+aws,33,ack,apigatewayv2.services.k8s.aws,Deployment,1,0,1,aws_apigatewayv2_deployment,0,0.01,3,10,continuous,Deployment and description change on a test API
+aws,34,ack,apigatewayv2.services.k8s.aws,DomainName,1,0,1,aws_apigatewayv2_domain_name,0,0.01,15,60,upgrade-only,Regional API domain on an existing validation certificate
+aws,35,ack,apigatewayv2.services.k8s.aws,Integration,1,0,1,aws_apigatewayv2_integration,0,0.01,3,10,continuous,Mock or lightweight function integration on a shared test API
+aws,36,ack,apigatewayv2.services.k8s.aws,Route,1,0,1,aws_apigatewayv2_route,0,0.01,3,10,continuous,Route on an existing HTTP API with at most one test request
+aws,37,ack,apigatewayv2.services.k8s.aws,Stage,1,0,1,aws_apigatewayv2_stage,0,0.01,3,10,continuous,Stage on an existing test API with one settings update
+aws,38,ack,apigatewayv2.services.k8s.aws,VPCLink,1,0,1,aws_apigatewayv2_vpc_link,0,0.01,10,40,weekly,API Gateway VPC link in an existing VPC with no request traffic
+aws,39,ack-extensions,codedeploy.cloudcontrol.aws.hfl.dev,Application,1,0,1,aws_codedeploy_app,0,0,2,8,continuous,CodeDeploy application metadata without a deployment
+aws,40,ack,ec2.services.k8s.aws,EgressOnlyInternetGateway,1,0,1,aws_egress_only_internet_gateway,0,0,3,12,weekly,One gateway on a shared test VPC with no egress
+azure,1,aso,containerservice.azure.com,ManagedCluster,1,0,1,azurerm_kubernetes_cluster,0.07,0.75,30,100,upgrade-only,AKS Standard control plane plus one small Linux node and disk
+azure,2,aso,containerservice.azure.com,ManagedClustersAgentPool,1,0,1,azurerm_kubernetes_cluster_node_pool,0.05,0.4,20,70,upgrade-only,Single small Linux node plus disk in an existing test cluster
+azure,3,aso,network.azure.com,NetworkSecurityGroup,1,0,1,azurerm_network_security_group,0,0,3,10,continuous,Change an isolated rule on an unattached NSG
+azure,4,aso,network.azure.com,VirtualNetwork,1,0,1,azurerm_virtual_network,0,0,3,10,continuous,Empty virtual network with one tag update
+azure,5,aso,network.azure.com,VirtualNetworksSubnet,1,0,1,azurerm_subnet,0,0,3,10,continuous,Empty subnet in a test virtual network
+azure,6,aso,resources.azure.com,ResourceGroup,1,0,1,azurerm_resource_group,0,0,3,10,continuous,Empty resource group with one tag update
+gcp,1,config-connector,iam.cnrm.cloud.google.com,IAMPolicyMember,172,54,226,google_access_context_manager_access_policy_iam_member google_artifact_registry_repository_iam_member google_billing_account_iam_member google_cloud_run_v2_service_iam_member google_compute_subnetwork_iam_member google_data_catalog_policy_tag_iam_member google_data_catalog_taxonomy_iam_member google_dataproc_cluster_iam_member google_folder_iam_member google_kms_crypto_key_iam_member google_kms_key_ring_iam_member google_organization_iam_member google_project_iam_member google_pubsub_subscription_iam_member google_pubsub_topic_iam_member google_secret_manager_secret_iam_member google_service_account_iam_member google_sourcerepo_repository_iam_member google_storage_bucket_iam_member,0,0,2,10,continuous,Replace one member binding on a narrow role in a sandbox project
+gcp,2,config-connector-extensions,iam.gcp.hfl.dev,IAMBinding,45,40,85,google_artifact_registry_repository_iam_binding google_folder_iam_binding google_iap_tunnel_instance_iam_binding google_kms_crypto_key_iam_binding google_kms_key_ring_iam_binding google_organization_iam_binding google_project_iam_binding google_pubsub_subscription_iam_binding google_pubsub_topic_iam_binding google_secret_manager_regional_secret_iam_binding google_secret_manager_secret_iam_binding google_service_account_iam_binding google_storage_bucket_iam_binding,0,0,2,10,continuous,One authoritative role binding on a dedicated sandbox resource
+gcp,3,config-connector,dns.cnrm.cloud.google.com,DNSManagedZone,30,1,31,google_dns_managed_zone,1e-05,0.01,3,12,weekly,One prorated empty managed zone and direct Cloud DNS reads
+gcp,4,config-connector,iam.cnrm.cloud.google.com,IAMServiceAccount,16,7,23,google_service_account,0,0,2,8,continuous,Keyless test account and a display name change
+gcp,5,config-connector,compute.cnrm.cloud.google.com,ComputeFirewall,15,6,21,google_compute_firewall,0,0,2,8,continuous,Isolated VPC rule that targets no workload
+gcp,6,config-connector,iam.cnrm.cloud.google.com,IAMPartialPolicy,0,19,19,google_access_context_manager_access_policy_iam_binding google_bigtable_instance_iam_binding google_compute_instance_iam_binding google_compute_subnetwork_iam_binding google_data_catalog_policy_tag_iam_binding google_data_catalog_taxonomy_iam_binding google_dataproc_cluster_iam_binding google_dns_managed_zone_iam_binding google_service_directory_namespace_iam_binding google_service_directory_service_iam_binding google_sourcerepo_repository_iam_binding,0,0,2,10,continuous,One additive binding on a dedicated sandbox resource
+gcp,7,config-connector,tags.cnrm.cloud.google.com,TagsLocationTagBinding,0,16,16,google_tags_location_tag_binding,0,0,4,15,weekly,Replace one regional binding on an existing tagged resource
+gcp,8,config-connector,compute.cnrm.cloud.google.com,ComputeAddress,4,11,15,google_compute_address google_compute_global_address,0,0.02,3,12,weekly,One reserved IP and one attribute or scope change via replacement
+gcp,9,config-connector,serviceusage.cnrm.cloud.google.com,Service,12,3,15,google_project_service,0,0,5,20,weekly,Enable and disable an otherwise unused sandbox project API
+gcp,10,config-connector,storage.cnrm.cloud.google.com,StorageBucket,10,5,15,google_storage_bucket,0,0.01,2,8,continuous,Empty single-region bucket and one label update
+gcp,11,config-connector,compute.cnrm.cloud.google.com,ComputeRoute,3,11,14,google_compute_route,0,0,3,10,continuous,One route in a test VPC with no traffic
+gcp,12,config-connector,compute.cnrm.cloud.google.com,ComputeSharedVPCHostProject,9,3,12,google_compute_shared_vpc_host_project,0,0,5,25,upgrade-only,Enable and disable Shared VPC on a dedicated empty project
+gcp,13,config-connector,compute.cnrm.cloud.google.com,ComputeSubnetwork,3,8,11,google_compute_subnetwork,0,0,3,10,continuous,Empty subnet in an existing VPC without flow logs
+gcp,14,config-connector,tags.cnrm.cloud.google.com,TagsTagBinding,6,5,11,google_tags_tag_binding,0,0,4,15,weekly,Replace a global tag binding on a disposable resource
+gcp,15,config-connector,compute.cnrm.cloud.google.com,ComputeSharedVPCServiceProject,6,4,10,google_compute_shared_vpc_service_project,0,0,5,25,upgrade-only,Swap an otherwise unused service project association
+gcp,16,config-connector,compute.cnrm.cloud.google.com,ComputeNetworkPeering,2,7,9,google_compute_network_peering,0,0,5,20,weekly,Two existing empty VPCs with no cross-network traffic
+gcp,17,config-connector,secretmanager.cnrm.cloud.google.com,SecretManagerSecret,8,1,9,google_secret_manager_secret,0,0.01,2,10,continuous,One empty secret and a label change
+gcp,18,config-connector,secretmanager.cnrm.cloud.google.com,SecretManagerSecretVersion,8,1,9,google_secret_manager_secret_version,0,0.02,3,12,weekly,One small dummy value and a state change or new version
+gcp,19,config-connector,sql.cnrm.cloud.google.com,SQLUser,8,1,9,google_sql_user,0,0,4,15,weekly,One password rotation on an existing test SQL instance
+gcp,20,config-connector-extensions,storage.gcp.hfl.dev,StorageBucketObject,4,5,9,google_storage_bucket_object,0,0.01,2,10,continuous,One tiny object in an existing bucket with no retention policy
+gcp,21,config-connector,dns.cnrm.cloud.google.com,DNSRecordSet,7,1,8,google_dns_record_set,0,0.01,2,10,continuous,One TXT record in an existing zone with API reads bypassing DNS caches
+gcp,22,config-connector,pubsub.cnrm.cloud.google.com,PubSubTopic,0,8,8,google_pubsub_topic,0,0.01,2,10,continuous,Empty topic with one label change and no publishers
+gcp,23,config-connector,accesscontextmanager.cnrm.cloud.google.com,AccessContextManagerServicePerimeterResource,6,1,7,google_access_context_manager_service_perimeter_resource,0,0,5,25,upgrade-only,Replace a project reference on a separate test perimeter
+gcp,24,config-connector,compute.cnrm.cloud.google.com,ComputeForwardingRule,0,7,7,google_compute_forwarding_rule google_compute_global_forwarding_rule,0.01,0.1,5,20,weekly,One regional forwarding rule with a pre-existing target
+gcp,25,config-connector,essentialcontacts.cnrm.cloud.google.com,EssentialContactsContact,6,1,7,google_essential_contacts_contact,0,0,4,15,weekly,Test mailbox and one notification category update
+gcp,26,config-connector,resourcemanager.cnrm.cloud.google.com,ResourceManagerLien,6,1,7,google_resource_manager_lien,0,0,4,15,upgrade-only,One lien on a dedicated throwaway project and replacement check
+gcp,27,config-connector,sql.cnrm.cloud.google.com,SQLDatabase,6,1,7,google_sql_database,0,0.02,4,20,weekly,Empty database in an existing test SQL instance
+gcp,28,config-connector,sql.cnrm.cloud.google.com,SQLInstance,5,2,7,google_sql_database_instance,0.05,0.35,20,70,weekly,Single-zone small SQL instance with minimum disk and no retained backup
+gcp,29,config-connector,billingbudgets.cnrm.cloud.google.com,BillingBudgetsBudget,6,0,6,google_billing_budget,0,0,4,15,upgrade-only,One scoped budget on a sandbox billing account
+gcp,30,config-connector,compute.cnrm.cloud.google.com,ComputeInstance,5,1,6,google_compute_instance google_compute_instance_from_template,0.01,0.06,5,20,weekly,One small Linux VM and minimum disk with no public address
+gcp,31,config-connector,compute.cnrm.cloud.google.com,ComputeRouter,4,2,6,google_compute_router,0,0,3,12,weekly,Empty router without NAT or VPN
+gcp,32,config-connector,compute.cnrm.cloud.google.com,ComputeNetwork,3,2,5,google_compute_network,0,0,3,10,continuous,Empty custom VPC without billable attachments
+gcp,33,config-connector,compute.cnrm.cloud.google.com,ComputeRouterNAT,4,1,5,google_compute_router_nat,0.01,0.08,5,25,weekly,NAT with one reserved IP and no traffic in an existing VPC
+gcp,34,config-connector-extensions,iam.gcp.hfl.dev,IAMMember,3,2,5,google_iap_tunnel_instance_iam_member google_iap_web_cloud_run_service_iam_member google_secret_manager_regional_secret_iam_member,0,0,2,10,continuous,Replace one member binding on an existing IAP target or regional secret
+gcp,35,config-connector,storage.cnrm.cloud.google.com,StorageManagedFolder,0,5,5,google_storage_managed_folder,0,0.01,3,10,continuous,Empty managed folder in an existing uniform-access bucket
+gcp,36,config-connector,storage.cnrm.cloud.google.com,StorageNotification,0,5,5,google_storage_notification,0,0.01,4,15,weekly,One bucket notification on an existing topic with no payload traffic
+gcp,37,config-connector,alloydb.cnrm.cloud.google.com,AlloyDBInstance,0,4,4,google_alloydb_instance,0.2,1.5,25,100,upgrade-only,Small primary instance plus active storage costs on a shared test cluster
+gcp,38,config-connector,bigquery.cnrm.cloud.google.com,BigQueryTable,4,0,4,google_bigquery_table,0,0.01,3,10,continuous,Empty table and a metadata change without scanning data
+gcp,39,config-connector,compute.cnrm.cloud.google.com,ComputeInstanceTemplate,3,1,4,google_compute_instance_template,0,0,3,12,weekly,Replace a template without launching VMs
+gcp,40,config-connector,resourcemanager.cnrm.cloud.google.com,Folder,4,0,4,google_folder,0,0,5,25,upgrade-only,Empty folder in a test hierarchy with API confirmation of logical deletion
