@@ -1,0 +1,21 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+*/ -}}
+---
+apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
+kind: Project
+metadata:
+  {{- /* The project is the placement block's projectId: the chart makes it. */}}
+  name: {{ include "hfl-common.placement.require" (dict "root" $ "name" "projectId" "for" "project") }}
+  {{- with include "hfl-common.labels" (dict "root" $) | fromJson }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  annotations:
+    {{- include "hfl-common.annotations" (dict "root" $ "provider" "kcc" "id" "project" "apiVersion" "resourcemanager.cnrm.cloud.google.com/v1beta1" "kind" "Project" "keep" true) | nindent 4 }}
+spec:
+  name: {{ .Values.projectId }}
+  resourceID: {{ .Values.projectId }}
+  folderRef: {{ include "hfl-common.inputRef" (dict "root" $ "input" "folderId") }}
+  billingAccountRef: {{ include "hfl-common.inputRef" (dict "root" $ "input" "billingAccountId") }}

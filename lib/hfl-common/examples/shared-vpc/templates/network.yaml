@@ -1,0 +1,18 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+*/ -}}
+---
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: {{ include "hfl-common.name" (dict "root" $ "id" "network" "component" "vpc" "apiVersion" "compute.cnrm.cloud.google.com/v1beta1" "kind" "ComputeNetwork") }}
+  {{- with include "hfl-common.labels" (dict "root" $) | fromJson }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  annotations:
+    {{- include "hfl-common.annotations" (dict "root" $ "provider" "kcc" "id" "network" "apiVersion" "compute.cnrm.cloud.google.com/v1beta1" "kind" "ComputeNetwork") | nindent 4 }}
+spec:
+  autoCreateSubnetworks: false
+  routingMode: GLOBAL

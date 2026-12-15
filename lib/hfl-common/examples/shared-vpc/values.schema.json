@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "projectId",
+    "region",
+    "network",
+    "subnetwork",
+    "codeName",
+    "environment",
+    "labels",
+    "subnetCidr",
+    "secondaryRanges"
+  ],
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "description": "The project the resources live in.",
+      "pattern": "^$|^[a-z][a-z0-9-]{4,28}[a-z0-9]$"
+    },
+    "region": {
+      "type": "string",
+      "description": "The region; zones are the region plus their letter.",
+      "pattern": "^$|^[a-z][a-z0-9-]*[a-z0-9]$"
+    },
+    "network": {
+      "type": "string",
+      "description": "The VPC network's name: the one the chart makes, or the one it attaches to.",
+      "pattern": "^$|^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$"
+    },
+    "subnetwork": {
+      "type": "string",
+      "description": "The subnetwork's name: the one the chart makes, or the one it attaches to.",
+      "pattern": "^$|^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$"
+    },
+    "codeName": {
+      "type": "string",
+      "description": "The stack's short unique name; every name the chart makes starts with it, so instances in one project do not collide. Bundt mints it per StackInstance.",
+      "pattern": "^$|^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$"
+    },
+    "environment": {
+      "type": "string",
+      "description": "The Environment's name, where it appears in names and labels.",
+      "pattern": "^$|^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$"
+    },
+    "labels": {
+      "type": "object",
+      "description": "Labels on every labelled resource, merged under each resource's own. Keys are Kubernetes label keys (an optional DNS prefix and /, then a name of up to 63 characters).",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "propertyNames": {
+        "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"
+      }
+    },
+    "subnetCidr": {
+      "type": "string",
+      "pattern": "^[0-9.]+/[0-9]+$",
+      "description": "The subnetwork's primary range."
+    },
+    "secondaryRanges": {
+      "type": "object",
+      "description": "The subnetwork's secondary ranges, by name.",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9.]+/[0-9]+$"
+      }
+    },
+    "names": {
+      "type": "object",
+      "description": "Full names by resource ID, replacing hfl-common's {codeName}-{component} for that resource.",
+      "propertyNames": {
+        "enum": [
+          "network",
+          "subnet",
+          "router",
+          "nat"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "deletionPolicy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "abandon",
+        "delete",
+        null
+      ],
+      "description": "What deleting a resource does to it, for every resource deletionPolicies does not name; null leaves resources that hold data abandoned and the rest deleted."
+    },
+    "deletionPolicies": {
+      "type": "object",
+      "description": "abandon or delete by resource ID.",
+      "propertyNames": {
+        "enum": [
+          "network",
+          "subnet",
+          "router",
+          "nat"
+        ]
+      },
+      "additionalProperties": {
+        "enum": [
+          "abandon",
+          "delete"
+        ]
+      }
+    },
+    "global": {
+      "type": "object",
+      "properties": {
+        "bundt": {
+          "type": "object",
+          "properties": {
+            "deletionPolicy": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "abandon",
+                null
+              ],
+              "description": "Set by Bundt's planner only: abandon keeps every resource."
+            },
+            "multiRegion": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Set by Bundt: true when the stack places this chart in more than one region, so names unique across a project or the world take the region's short code."
+            }
+          }
+        }
+      }
+    },
+    "hfl-common": {
+      "type": "object",
+      "description": "Helm's key for the hfl-common library dependency (it copies global into it); the library takes no values of its own."
+    }
+  }
+}

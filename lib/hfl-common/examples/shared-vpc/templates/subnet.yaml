@@ -1,0 +1,27 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+*/ -}}
+---
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: {{ include "hfl-common.name" (dict "root" $ "id" "subnet" "component" "nodes" "apiVersion" "compute.cnrm.cloud.google.com/v1beta1" "kind" "ComputeSubnetwork") }}
+  {{- with include "hfl-common.labels" (dict "root" $) | fromJson }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  annotations:
+    {{- include "hfl-common.annotations" (dict "root" $ "provider" "kcc" "id" "subnet" "apiVersion" "compute.cnrm.cloud.google.com/v1beta1" "kind" "ComputeSubnetwork") | nindent 4 }}
+spec:
+  region: {{ include "hfl-common.placement.require" (dict "root" $ "name" "region" "for" "subnet") }}
+  ipCidrRange: {{ .Values.subnetCidr }}
+  networkRef: {{ include "hfl-common.ref" (dict "root" $ "id" "network" "component" "vpc" "apiVersion" "compute.cnrm.cloud.google.com/v1beta1" "kind" "ComputeNetwork") }}
+  privateIpGoogleAccess: true
+  {{- with .Values.secondaryRanges }}
+  secondaryIpRange:
+  {{- range $name, $cidr := . }}
+    - rangeName: {{ $name }}
+      ipCidrRange: {{ $cidr }}
+  {{- end }}
+  {{- end }}

@@ -1,0 +1,65 @@
+---
+# Source: hfl-example-shared-vpc/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: heron-vpc
+  labels:
+    cost-center: cc-1234
+  annotations:
+    cnrm.cloud.google.com/project-id: "acme-net-1"
+    hfl.dev/id: "network"
+spec:
+  autoCreateSubnetworks: false
+  routingMode: GLOBAL
+---
+# Source: hfl-example-shared-vpc/templates/router.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRouter
+metadata:
+  name: heron-router
+  labels:
+    cost-center: cc-1234
+  annotations:
+    cnrm.cloud.google.com/project-id: "acme-net-1"
+    hfl.dev/id: "router"
+spec:
+  region: us-east4
+  networkRef: {"name":"heron-vpc"}
+---
+# Source: hfl-example-shared-vpc/templates/nat.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRouterNAT
+metadata:
+  name: heron-nat
+  labels:
+    cost-center: cc-1234
+  annotations:
+    cnrm.cloud.google.com/project-id: "acme-net-1"
+    hfl.dev/id: "nat"
+spec:
+  region: us-east4
+  routerRef: {"name":"heron-router"}
+  natIpAllocateOption: AUTO_ONLY
+  sourceSubnetworkIpRangesToNat: ALL_SUBNETWORKS_ALL_IP_RANGES
+---
+# Source: hfl-example-shared-vpc/templates/subnet.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: heron-nodes
+  labels:
+    cost-center: cc-1234
+  annotations:
+    cnrm.cloud.google.com/project-id: "acme-net-1"
+    hfl.dev/id: "subnet"
+spec:
+  region: us-east4
+  ipCidrRange: 10.0.0.0/20
+  networkRef: {"name":"heron-vpc"}
+  privateIpGoogleAccess: true
+  secondaryIpRange:
+    - rangeName: pods
+      ipCidrRange: 10.4.0.0/14
+    - rangeName: services
+      ipCidrRange: 10.8.0.0/20
