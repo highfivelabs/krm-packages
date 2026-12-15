@@ -46,6 +46,12 @@ sort keys, with no host paths, clocks or ambient environment in the generated
 bytes. `gtfo check` would replay those inputs and report a diff. Each
 directory's `CODEOWNERS` approves its decisions.
 
+**Decided (BND-530, Brandon, 2026-12-14):** gtfo's files are versioned the
+Kubernetes way, with `apiVersion: gtfo.highfivelabs.dev/v1` and a `kind`, and
+carry no gtfo version of their own. The gtfo build is provenance on what it
+writes: the `hfl.dev/gtfo-build` annotation on each generated chart, and the
+statement beside an import bundle.
+
 ### Import bundle alignment
 
 The authoring format follows the planned BND-495 import bundle model of
