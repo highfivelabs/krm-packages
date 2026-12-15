@@ -223,6 +223,9 @@ func structureTo(args []string, stdout io.Writer, replay *structureReplay) (err 
 				mark = "(accepted) "
 			}
 			fmt.Fprintf(stdout, "  %s%s: %s: %s\n", mark, f.Source, f.Type, f.Reason)
+			if f.Guide != "" {
+				fmt.Fprintf(stdout, "    Guide: %s\n", f.Guide)
+			}
 		}
 		if patch != "" {
 			fmt.Fprintln(stdout, "Proposed .gtfo decisions:")
