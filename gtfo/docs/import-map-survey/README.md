@@ -63,6 +63,27 @@ and adoption still require state evidence.
   Component IDs and Environment inference differ in the reconstruction of
   the old run, so the private baseline uses the archived counts.
 
+## `dependsOn` after BND-528 (BND-543)
+
+The "after" maps are regenerated at the build that follows the 2026-12-15
+decisions. A Component's `dependsOn` now holds only an order no value
+reference gives, so an edge that a wire of the same Component already names
+is gone, and one implied only through another Component stays. The
+StackTemplate writes the same list, plus the producer of any wired input that
+stays a literal. Entries in the five public maps, per tree:
+
+| Survey tree | `dependsOn` before | `dependsOn` after |
+| --- | ---: | ---: |
+| Gruntwork live example | 0 | 0 |
+| Terragrunt reference architecture | 7 | 2 |
+| Terragrunt GCP projects | 1 | 0 |
+| Terragrunt GCP org automation | 15 | 4 |
+| Terraform Terragrunt Azure example | 3 | 2 |
+| Total | 26 | 8 |
+
+Wires, templates, instances and findings are unchanged. The diagram still
+draws the remaining edges dashed, as order-only.
+
 ## Decision-file replay
 
 The merged BND-516 build produced exactly the same maps and diagrams as the

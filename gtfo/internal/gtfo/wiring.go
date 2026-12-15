@@ -50,6 +50,8 @@ type WireResult struct {
 	Output string `json:"output,omitempty"`
 	Status string `json:"status"`
 	Reason string `json:"reason,omitempty"`
+	// producer is the producing Component's name inside the stack.
+	producer string
 }
 
 // WiringOptions name what the documents land in.
@@ -129,7 +131,7 @@ func Wire(m *StructureMap, units []*TGUnit, charts *UnitCharts, opt WiringOption
 			}
 			inputs := map[string]any{}
 			for _, w := range c.Wires {
-				r := WireResult{Mechanism: w.Mechanism, Stack: st.Reference(), Component: c.Name, Input: w.Input, From: st.Reference() + "/" + w.Component, Output: w.Output, Status: WireLiteral}
+				r := WireResult{producer: w.Component, Mechanism: w.Mechanism, Stack: st.Reference(), Component: c.Name, Input: w.Input, From: st.Reference() + "/" + w.Component, Output: w.Output, Status: WireLiteral}
 				r.Value, r.Reason = wireInput(byRel[c.Units[0]], ui, compUnit[w.Component], w, values)
 				if r.Reason == "" {
 					r.Status = WireCaptured
@@ -187,6 +189,37 @@ func (w *Wiring) addTemplate(name string, instances []*instanceWiring, opt Wirin
 		if len(inputs) > 0 {
 			first.components[component].(map[string]any)["inputs"] = inputs
 			hasWiring = true
+		}
+	}
+	{
+		// BND-528: dependsOn is written only where no value reference gives
+		// the order. The map's DependsOn holds the order-only edges. A wire
+		// whose input stays literal gives no reference, so its producer is
+		// added here, once the references that survive are known.
+		for _, in := range instances {
+			for _, e := range in.edges {
+				if e.producer == "" || e.Status == WirePinned {
+					continue
+				}
+				if e.Status == WireCaptured && first.inputs[e.Component][e.Value] != nil {
+					continue
+				}
+				tc, ok := first.components[e.Component].(map[string]any)
+				if !ok {
+					continue
+				}
+				var deps []string
+				if d, ok := tc["dependsOn"].([]any); ok {
+					for _, x := range d {
+						deps = append(deps, x.(string))
+					}
+				}
+				if !slices.Contains(deps, e.producer) {
+					deps = append(deps, e.producer)
+					sort.Strings(deps)
+					tc["dependsOn"] = anyList(deps)
+				}
+			}
 		}
 	}
 	w.Import[name] = []map[string]any{{

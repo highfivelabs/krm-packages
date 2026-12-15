@@ -137,7 +137,11 @@ type MapComponent struct {
 	// provenance, never the Package's version.
 	Source    string `json:"source,omitempty"`
 	SourcePin string `json:"sourcePin,omitempty"`
-	// DependsOn are order-only edges inside the StackInstance.
+	// DependsOn are order-only edges inside the StackInstance: the order of
+	// a Terragrunt dependencies block or a depends_on, which no value
+	// reference of the Component gives (BND-528). An edge to a Component
+	// this one also wires from is left out, as its reference orders it; an
+	// edge implied only through another Component stays.
 	DependsOn []string `json:"dependsOn,omitempty"`
 	// Orders records the mechanisms behind order-only edges.
 	Orders []MapOrder `json:"orders,omitempty"`
@@ -597,4 +601,21 @@ func componentCycle(st *MapStack) []string {
 		}
 	}
 	return nil
+}
+
+// pruneWired drops the order-only edges that a direct wire of the Component
+// already gives (BND-528 Q5). A transitive edge stays.
+func (c *MapComponent) pruneWired() {
+	wired := map[string]bool{}
+	for _, w := range c.Wires {
+		wired[w.Component] = true
+	}
+	c.DependsOn = slices.DeleteFunc(c.DependsOn, func(d string) bool { return wired[d] })
+	c.Orders = slices.DeleteFunc(c.Orders, func(o MapOrder) bool { return wired[o.Component] })
+	if len(c.DependsOn) == 0 {
+		c.DependsOn = nil
+	}
+	if len(c.Orders) == 0 {
+		c.Orders = nil
+	}
 }

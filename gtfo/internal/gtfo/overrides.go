@@ -228,7 +228,9 @@ func (m *StructureMap) mergeInto(st *MapStack, into, c *MapComponent) {
 			}
 		}
 		x.Wires = ws
+		x.pruneWired()
 	}
+	into.pruneWired()
 }
 
 func (m *StructureMap) split(o *SplitOverride, fail failf) {
