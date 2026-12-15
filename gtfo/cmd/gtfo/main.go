@@ -101,7 +101,7 @@ func usage() {
                      [--ledger [UNIT=]FILE] [--getenv NAME=VALUE] [--json]
                      (the map as PATH.excalidraw and PATH.svg, beside the map by default; each unit's resources come from its
                      state, with live IDs, else from --ledger, else from the module --estate finds; --json prints the same structure)
-  gtfo check --estate DIR [--map FILE] [--diagram] [--units DIR --kcc DIR]
+  gtfo check --estate DIR [--map FILE] [--diagram] [--units DIR --kcc DIR] [--strict-codeowners]
                      (regenerate the map and selected outputs from source and .gtfo files; exit 1 on drift)
   gtfo krm     --krm DIR|FILE --out DIR [same Bundt flags]
   gtfo synth   --root DIR --tfvars FILE --out STATE [--terraform BIN --project P]
