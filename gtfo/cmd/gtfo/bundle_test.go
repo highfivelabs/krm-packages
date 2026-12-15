@@ -5,7 +5,9 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -17,21 +19,9 @@ import (
 	bundle "github.com/highfivelabs/krm-packages/contracts/importbundle/v1"
 )
 
-// runningPin is the gtfoVersion this build accepts: replay checks every
-// explicit pin against the running build.
-func runningPin(t *testing.T) string {
-	t.Helper()
-	pin, err := gtfo.RunningVersion()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return pin
-}
-
 func TestBundleFromDecisionsAndState(t *testing.T) {
 	tr := devTree(t)
-	pin := runningPin(t)
-	tr.write(".gtfo", "formatVersion: 1\ngtfoVersion: "+pin+"\n")
+	tr.write(".gtfo", decisionHeader)
 	tr.write("bundle-source/.gtfo", "stack: {template: shop, instance: dev-shop, environment: dev, team: platform}\n")
 	tr.write("bundle-source/main.tf", `resource "google_storage_bucket" "b" {
   name = "demo-logs"
@@ -57,14 +47,35 @@ func TestBundleFromDecisionsAndState(t *testing.T) {
 		return m
 	}
 	draft := run(filepath.Join(t.TempDir(), "draft"), false)
-	if draft.Status != bundle.BundleStatus_BUNDLE_STATUS_DRAFT || draft.Provenance.GetDecisions().GetGtfoVersion() != pin {
+	if draft.Status != bundle.BundleStatus_BUNDLE_STATUS_DRAFT || draft.Provenance.GetDecisions().GetApiVersion() != bundle.APIVersion {
 		t.Fatalf("unexpected draft bundle: %v", draft)
+	}
+	build, err := gtfo.RunningVersion()
+	if err != nil {
+		t.Fatal(err)
 	}
 	first, second := filepath.Join(t.TempDir(), "bundle"), filepath.Join(t.TempDir(), "bundle")
 	proved := run(first, true)
 	run(second, true)
 	if err := runBundle([]string{"--estate", tr.dir, "--out", first}, io.Discard); err == nil || !strings.Contains(err.Error(), "already exists") {
 		t.Fatalf("existing output should be preserved: %v", err)
+	}
+	read := func(dir string) []byte {
+		t.Helper()
+		b, err := os.ReadFile(filepath.Join(dir, bundle.ManifestName))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	statement, err := os.ReadFile(first + provenanceSuffix)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"gtfo": "` + build + `"`, fmt.Sprintf("%x", sha256.Sum256(read(first)))} {
+		if !bytes.Contains(statement, []byte(want)) {
+			t.Fatalf("provenance lacks %q:\n%s", want, statement)
+		}
 	}
 	kinds := map[bundle.ArtifactKind]bool{}
 	for _, f := range proved.Artifacts {
@@ -80,14 +91,6 @@ func TestBundleFromDecisionsAndState(t *testing.T) {
 		if !kinds[kind] {
 			t.Errorf("bundle lacks %s", kind)
 		}
-	}
-	read := func(dir string) []byte {
-		t.Helper()
-		b, err := os.ReadFile(filepath.Join(dir, bundle.ManifestName))
-		if err != nil {
-			t.Fatal(err)
-		}
-		return b
 	}
 	if proved.Status != bundle.BundleStatus_BUNDLE_STATUS_READY_FOR_PLANNING || !bytes.Equal(read(first), read(second)) {
 		t.Fatalf("expected deterministic bundle ready for planning: %v", proved)
@@ -112,7 +115,7 @@ func TestSurveyBundles(t *testing.T) {
 				t.Fatal(err)
 			}
 			p := m.GetProvenance()
-			if m.Status != bundle.BundleStatus_BUNDLE_STATUS_DRAFT || p.GetDecisions().GetFormatVersion() != 1 ||
+			if m.Status != bundle.BundleStatus_BUNDLE_STATUS_DRAFT || p.GetDecisions().GetApiVersion() != bundle.APIVersion ||
 				!strings.HasSuffix(p.GetRepository(), "/"+estate) || len(p.GetRevision()) != 40 {
 				t.Fatalf("expected draft with pinned survey and decision provenance: %v", m)
 			}
@@ -138,9 +141,8 @@ func TestSurveyBundles(t *testing.T) {
 
 func TestBundleRecordsOnlyTheDeclaredEvidenceDigest(t *testing.T) {
 	tr := devTree(t)
-	pin := runningPin(t)
 	digest := "sha256:" + strings.Repeat("ab", 32)
-	tr.write(".gtfo", "formatVersion: 1\ngtfoVersion: "+pin+"\n")
+	tr.write(".gtfo", decisionHeader)
 	tr.write("live/dev/vpc/.gtfo", "evidence: {manifest: private-evidence.json, digest: "+digest+"}\n")
 	out := filepath.Join(t.TempDir(), "bundle")
 	if err := runBundle([]string{"--estate", tr.dir, "--out", out}, io.Discard); !errors.Is(err, errBlocked) {

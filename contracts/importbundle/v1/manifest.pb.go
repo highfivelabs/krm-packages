@@ -154,12 +154,14 @@ func (ArtifactKind) EnumDescriptor() ([]byte, []int) {
 
 // Manifest is manifest.json at the root of a gtfo import bundle.
 type Manifest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	FormatVersion uint32                 `protobuf:"varint,1,opt,name=format_version,json=formatVersion,proto3" json:"format_version,omitempty"`
-	GtfoVersion   string                 `protobuf:"bytes,2,opt,name=gtfo_version,json=gtfoVersion,proto3" json:"gtfo_version,omitempty"`
-	Provenance    *Provenance            `protobuf:"bytes,3,opt,name=provenance,proto3" json:"provenance,omitempty"`
-	Status        BundleStatus           `protobuf:"varint,4,opt,name=status,proto3,enum=bundt.importbundle.v1.BundleStatus" json:"status,omitempty"`
-	Artifacts     []*Artifact            `protobuf:"bytes,5,rep,name=artifacts,proto3" json:"artifacts,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// gtfo.highfivelabs.dev/v1
+	ApiVersion string `protobuf:"bytes,1,opt,name=api_version,json=apiVersion,proto3" json:"api_version,omitempty"`
+	// ImportBundle
+	Kind          string       `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	Provenance    *Provenance  `protobuf:"bytes,3,opt,name=provenance,proto3" json:"provenance,omitempty"`
+	Status        BundleStatus `protobuf:"varint,4,opt,name=status,proto3,enum=bundt.importbundle.v1.BundleStatus" json:"status,omitempty"`
+	Artifacts     []*Artifact  `protobuf:"bytes,5,rep,name=artifacts,proto3" json:"artifacts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -194,16 +196,16 @@ func (*Manifest) Descriptor() ([]byte, []int) {
 	return file_bundt_importbundle_v1_manifest_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Manifest) GetFormatVersion() uint32 {
+func (x *Manifest) GetApiVersion() string {
 	if x != nil {
-		return x.FormatVersion
+		return x.ApiVersion
 	}
-	return 0
+	return ""
 }
 
-func (x *Manifest) GetGtfoVersion() string {
+func (x *Manifest) GetKind() string {
 	if x != nil {
-		return x.GtfoVersion
+		return x.Kind
 	}
 	return ""
 }
@@ -308,10 +310,10 @@ func (x *Provenance) GetEvidence() []*Evidence {
 }
 
 type Decisions struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	FormatVersion uint32                 `protobuf:"varint,1,opt,name=format_version,json=formatVersion,proto3" json:"format_version,omitempty"`
-	GtfoVersion   string                 `protobuf:"bytes,2,opt,name=gtfo_version,json=gtfoVersion,proto3" json:"gtfo_version,omitempty"`
-	Digest        string                 `protobuf:"bytes,3,opt,name=digest,proto3" json:"digest,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The apiVersion of the .gtfo files.
+	ApiVersion    string `protobuf:"bytes,1,opt,name=api_version,json=apiVersion,proto3" json:"api_version,omitempty"`
+	Digest        string `protobuf:"bytes,2,opt,name=digest,proto3" json:"digest,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -346,16 +348,9 @@ func (*Decisions) Descriptor() ([]byte, []int) {
 	return file_bundt_importbundle_v1_manifest_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *Decisions) GetFormatVersion() uint32 {
+func (x *Decisions) GetApiVersion() string {
 	if x != nil {
-		return x.FormatVersion
-	}
-	return 0
-}
-
-func (x *Decisions) GetGtfoVersion() string {
-	if x != nil {
-		return x.GtfoVersion
+		return x.ApiVersion
 	}
 	return ""
 }
@@ -487,10 +482,11 @@ var File_bundt_importbundle_v1_manifest_proto protoreflect.FileDescriptor
 
 const file_bundt_importbundle_v1_manifest_proto_rawDesc = "" +
 	"\n" +
-	"$bundt/importbundle/v1/manifest.proto\x12\x15bundt.importbundle.v1\"\x93\x02\n" +
-	"\bManifest\x12%\n" +
-	"\x0eformat_version\x18\x01 \x01(\rR\rformatVersion\x12!\n" +
-	"\fgtfo_version\x18\x02 \x01(\tR\vgtfoVersion\x12A\n" +
+	"$bundt/importbundle/v1/manifest.proto\x12\x15bundt.importbundle.v1\"\xfe\x01\n" +
+	"\bManifest\x12\x1f\n" +
+	"\vapi_version\x18\x01 \x01(\tR\n" +
+	"apiVersion\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12A\n" +
 	"\n" +
 	"provenance\x18\x03 \x01(\v2!.bundt.importbundle.v1.ProvenanceR\n" +
 	"provenance\x12;\n" +
@@ -505,11 +501,11 @@ const file_bundt_importbundle_v1_manifest_proto_rawDesc = "" +
 	"repository\x12\x1a\n" +
 	"\brevision\x18\x03 \x01(\tR\brevision\x12>\n" +
 	"\tdecisions\x18\x04 \x01(\v2 .bundt.importbundle.v1.DecisionsR\tdecisions\x12;\n" +
-	"\bevidence\x18\x05 \x03(\v2\x1f.bundt.importbundle.v1.EvidenceR\bevidence\"m\n" +
-	"\tDecisions\x12%\n" +
-	"\x0eformat_version\x18\x01 \x01(\rR\rformatVersion\x12!\n" +
-	"\fgtfo_version\x18\x02 \x01(\tR\vgtfoVersion\x12\x16\n" +
-	"\x06digest\x18\x03 \x01(\tR\x06digest\"8\n" +
+	"\bevidence\x18\x05 \x03(\v2\x1f.bundt.importbundle.v1.EvidenceR\bevidence\"D\n" +
+	"\tDecisions\x12\x1f\n" +
+	"\vapi_version\x18\x01 \x01(\tR\n" +
+	"apiVersion\x12\x16\n" +
+	"\x06digest\x18\x02 \x01(\tR\x06digest\"8\n" +
 	"\bEvidence\x12\x14\n" +
 	"\x05scope\x18\x01 \x01(\tR\x05scope\x12\x16\n" +
 	"\x06digest\x18\x02 \x01(\tR\x06digest\"q\n" +

@@ -17,7 +17,8 @@ func TestConformance(t *testing.T) {
 		files      func(string) error
 	}{
 		{name: "portable", files: func(dir string) error { return os.Mkdir(filepath.Join(dir, "empty"), 0o700) }},
-		{name: "unknown version", want: "formatVersion", edit: func(m *Manifest) { m.FormatVersion = 2 }},
+		{name: "unknown version", want: "apiVersion", edit: func(m *Manifest) { m.ApiVersion = "gtfo.highfivelabs.dev/v2" }},
+		{name: "unknown manifest kind", want: "unsupported kind", edit: func(m *Manifest) { m.Kind = "Stack" }},
 		{name: "missing provenance", want: "provenance", edit: func(m *Manifest) { m.Provenance = nil }},
 		{name: "malformed decision digest", want: "decision", edit: func(m *Manifest) { m.Provenance.Decisions.Digest = "x" }},
 		{name: "unknown artifact kind", want: "kind", edit: func(m *Manifest) { m.Artifacts[0].Kinds[0] = ArtifactKind(100) }},
@@ -45,8 +46,8 @@ func TestConformance(t *testing.T) {
 				}
 			}
 			m := &Manifest{
-				FormatVersion: 1, GtfoVersion: "v1.2.3", Status: BundleStatus_BUNDLE_STATUS_DRAFT,
-				Provenance: &Provenance{SourceKind: "terraform", Decisions: &Decisions{FormatVersion: 1, GtfoVersion: "v1.2.3", Digest: "sha256:" + strings.Repeat("ab", 32)}},
+				ApiVersion: APIVersion, Kind: Kind, Status: BundleStatus_BUNDLE_STATUS_DRAFT,
+				Provenance: &Provenance{SourceKind: "terraform", Decisions: &Decisions{ApiVersion: APIVersion, Digest: "sha256:" + strings.Repeat("ab", 32)}},
 				Artifacts: []*Artifact{
 					{Path: "ledger.json", Kinds: []ArtifactKind{ArtifactKind_ARTIFACT_KIND_LEDGER}},
 					{Path: "map.yaml", Kinds: []ArtifactKind{ArtifactKind_ARTIFACT_KIND_MAP}},
@@ -73,15 +74,23 @@ func TestConformance(t *testing.T) {
 }
 
 func TestRejectUnknownManifestField(t *testing.T) {
-	if _, err := parseManifest([]byte(`{"unknown":true}`)); err == nil {
-		t.Fatal("accepted an unknown manifest field")
+	_, err := parseManifest([]byte(`{"apiVersion":"gtfo.highfivelabs.dev/v1","kind":"ImportBundle","unknown":true}`))
+	if err == nil || !strings.Contains(err.Error(), "unknown field") {
+		t.Fatalf("accepted an unknown manifest field: %v", err)
+	}
+}
+
+func TestRejectLaterManifestByItsVersion(t *testing.T) {
+	_, err := parseManifest([]byte(`{"apiVersion":"gtfo.highfivelabs.dev/v2","kind":"ImportBundle","newField":1}`))
+	if err == nil || !strings.Contains(err.Error(), `unsupported apiVersion "gtfo.highfivelabs.dev/v2"`) {
+		t.Fatalf("want the version refused first, got %v", err)
 	}
 }
 
 func TestRejectInvalidChartSpec(t *testing.T) {
 	dir := t.TempDir()
 	m := &Manifest{
-		FormatVersion: 1, GtfoVersion: "v1.2.3", Status: BundleStatus_BUNDLE_STATUS_DRAFT,
+		ApiVersion: APIVersion, Kind: Kind, Status: BundleStatus_BUNDLE_STATUS_DRAFT,
 		Provenance: &Provenance{SourceKind: "terraform"},
 		Artifacts: []*Artifact{
 			{Path: "ledger.json", Kinds: []ArtifactKind{ArtifactKind_ARTIFACT_KIND_LEDGER}},

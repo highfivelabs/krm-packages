@@ -245,11 +245,12 @@ func sourcePinKey(source string) string {
 	return ""
 }
 
-// DecisionProvenance returns the resolved .gtfo version pin and any evidence
-// digests applying to this import. No evidence files are read.
-func (m *StructureMap) DecisionProvenance() (format int, version string, evidence map[string]string) {
+// DecisionProvenance returns the apiVersion of the .gtfo files, "" without
+// any, and the evidence digests applying to this import. No evidence files
+// are read.
+func (m *StructureMap) DecisionProvenance() (apiVersion string, evidence map[string]string) {
 	if m.DecisionDigest == "" {
-		return 0, "", nil
+		return "", nil
 	}
 	root := m.decisions.At(".")
 	evidence = map[string]string{}
@@ -261,5 +262,5 @@ func (m *StructureMap) DecisionProvenance() (format int, version string, evidenc
 			evidence[unit] = decision.Evidence.Digest
 		}
 	}
-	return *root.FormatVersion, root.GTFOVersion, evidence
+	return decisionAPIVersion, evidence
 }

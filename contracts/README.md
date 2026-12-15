@@ -13,6 +13,7 @@ flowchart LR
     Source["Source tree and .gtfo decisions"] --> GTFO["gtfo bundle"]
     Evidence["Local state and evidence"] --> GTFO
     GTFO --> Bundle["Bundle v1 directory"]
+    GTFO --> Statement["Build provenance statement"]
     Bundle -. planned .-> BNT["bnt import"]
     BNT -. planned .-> Import["Bundt Import and plan"]
 ```
@@ -22,10 +23,10 @@ planning and approval flow.
 
 ## Bundle v1
 
-- `formatVersion` is `1`. `gtfoVersion` identifies the executable that wrote
-  the bundle. `provenance` gives the source kind, optionally the repository
-  and its base Git revision, and, when present, the `.gtfo` format version,
-  the build pinned in the root decision file, and the decision digest.
+- The manifest's `apiVersion` is `gtfo.highfivelabs.dev/v1` and its `kind`
+  is `ImportBundle`. Readers refuse any other. `provenance` gives the source kind, optionally the repository
+  and its base Git revision, and, when present, the `apiVersion` of the
+  `.gtfo` files and the decision digest.
   Evidence entries record declared evidence-manifest digests scoped to the
   source root or to a unit. Provenance makes no claim about evidence
   verification or a clean source checkout.
@@ -52,6 +53,17 @@ planning and approval flow.
   requires the producer's offline chart checks and the ledger's
   accounting and mapping checks to pass. That status allows planning.
   Bundt owns live proof and approval.
+
+## Build provenance
+
+The bundle carries no gtfo version. `gtfo bundle --out DIR` records the build
+in `DIR.intoto.json`, beside the directory: an unsigned
+[in-toto statement](https://in-toto.io/Statement/v1) with a SLSA provenance
+predicate, whose subject is the digest of `manifest.json` and whose
+`runDetails.builder.version.gtfo` is the build. Generated charts repeat it in
+their `hfl.dev/gtfo-build` annotation. Nothing here publishes bundles to a
+registry yet. A publisher signs this statement as the bundle's attestation
+and sets the build as an OCI annotation.
 
 ## Bundt consumer
 

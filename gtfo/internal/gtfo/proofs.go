@@ -17,7 +17,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"runtime/debug"
 	"sync"
 )
 
@@ -53,32 +52,6 @@ var thisBinary = sync.OnceValue(func() string {
 	}
 	return hex.EncodeToString(h.Sum(nil))
 })
-
-// BuildVersion identifies the executable that generated an import bundle.
-func BuildVersion() string {
-	if info, ok := debug.ReadBuildInfo(); ok {
-		if info.Main.Version != "" && info.Main.Version != "(devel)" {
-			return info.Main.Version
-		}
-		var revision string
-		var modified bool
-		for _, setting := range info.Settings {
-			switch setting.Key {
-			case "vcs.revision":
-				revision = setting.Value
-			case "vcs.modified":
-				modified = setting.Value == "true"
-			}
-		}
-		if revision != "" && !modified {
-			return "git:" + revision
-		}
-	}
-	if digest := thisBinary(); digest != "" {
-		return "sha256:" + digest
-	}
-	return ""
-}
 
 // proofInputs is a digest of everything a Package's chart is composed from,
 // or "" when gtfo cannot tell, which composes again.

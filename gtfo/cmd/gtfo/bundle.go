@@ -4,6 +4,7 @@
 package main
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -77,6 +78,11 @@ func runBundle(args []string, stdout io.Writer) error {
 	} else if !os.IsNotExist(err) {
 		return err
 	}
+	if _, err := os.Lstat(dest + provenanceSuffix); err == nil {
+		return fmt.Errorf("%s%s already exists", *out, provenanceSuffix)
+	} else if !os.IsNotExist(err) {
+		return err
+	}
 	parent := filepath.Dir(dest)
 	if err := os.MkdirAll(parent, 0o755); err != nil {
 		return err
@@ -116,10 +122,10 @@ func runBundle(args []string, stdout io.Writer) error {
 		return err
 	}
 	manifest := &bundle.Manifest{
-		FormatVersion: bundle.FormatVersion,
-		GtfoVersion:   gtfo.BuildVersion(),
-		Provenance:    &bundle.Provenance{SourceKind: "terraform-family", Repository: *repository},
-		Status:        bundle.BundleStatus_BUNDLE_STATUS_DRAFT,
+		ApiVersion: bundle.APIVersion,
+		Kind:       bundle.Kind,
+		Provenance: &bundle.Provenance{SourceKind: "terraform-family", Repository: *repository},
+		Status:     bundle.BundleStatus_BUNDLE_STATUS_DRAFT,
 	}
 	if revision, err := exec.Command("git", "-C", unitBase, "rev-parse", "--verify", "HEAD").Output(); err == nil {
 		manifest.Provenance.Revision = strings.TrimSpace(string(revision))
@@ -131,7 +137,12 @@ func runBundle(args []string, stdout io.Writer) error {
 	if err := sealBundle(stage, manifest); err != nil {
 		return err
 	}
+	statement := dest + provenanceSuffix
+	if err := writeBundleProvenance(statement, stage); err != nil {
+		return err
+	}
 	if err := os.Rename(stage, dest); err != nil {
+		_ = os.Remove(statement)
 		return err
 	}
 	fmt.Fprintf(stdout, "%s: %s, %d artifacts\n", *out, manifest.Status, len(manifest.Artifacts))
@@ -142,15 +153,57 @@ func runBundle(args []string, stdout io.Writer) error {
 }
 
 func setDecisionProvenance(p *bundle.Provenance, m *gtfo.StructureMap) {
-	format, version, digests := m.DecisionProvenance()
-	if format == 0 {
+	apiVersion, digests := m.DecisionProvenance()
+	if apiVersion == "" {
 		return
 	}
-	p.Decisions = &bundle.Decisions{FormatVersion: uint32(format), GtfoVersion: version, Digest: "sha256:" + m.DecisionDigest}
+	p.Decisions = &bundle.Decisions{ApiVersion: apiVersion, Digest: "sha256:" + m.DecisionDigest}
 	for scope, digest := range digests {
 		p.Evidence = append(p.Evidence, &bundle.Evidence{Scope: scope, Digest: "sha256:" + strings.TrimPrefix(digest, "sha256:")})
 	}
 	slices.SortFunc(p.Evidence, func(a, b *bundle.Evidence) int { return strings.Compare(a.Scope, b.Scope) })
+}
+
+// provenanceSuffix names the statement beside a bundle directory. It is
+// outside the bundle because its subject is the bundle's manifest.
+const provenanceSuffix = ".intoto.json"
+
+// writeBundleProvenance records which gtfo build wrote the bundle in dir, as
+// an unsigned in-toto statement with a SLSA provenance predicate.
+func writeBundleProvenance(name, dir string) error {
+	build, err := gtfo.RunningVersion()
+	if err != nil {
+		return err
+	}
+	manifest, err := os.ReadFile(filepath.Join(dir, bundle.ManifestName))
+	if err != nil {
+		return err
+	}
+	const id = "https://github.com/highfivelabs/krm-packages/gtfo"
+	data, err := json.MarshalIndent(map[string]any{
+		"_type": "https://in-toto.io/Statement/v1",
+		"subject": []any{map[string]any{
+			"name":   bundle.ManifestName,
+			"digest": map[string]string{"sha256": fmt.Sprintf("%x", sha256.Sum256(manifest))},
+		}},
+		"predicateType": "https://slsa.dev/provenance/v1",
+		"predicate": map[string]any{
+			"buildDefinition": map[string]any{"buildType": id + "/bundle", "externalParameters": map[string]any{}},
+			"runDetails":      map[string]any{"builder": map[string]any{"id": id, "version": map[string]string{"gtfo": build}}},
+		},
+	}, "", "  ")
+	if err != nil {
+		return err
+	}
+	file, err := os.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return err
+	}
+	_, err = file.Write(append(data, '\n'))
+	if closeErr := file.Close(); err == nil {
+		err = closeErr
+	}
+	return err
 }
 
 func writeBundleArtifacts(m *gtfo.StructureMap, base string, tg gtfo.TerragruntOptions, opt gtfo.UnitChartOptions, kcc string, crds []string, diagram bool, manifest *bundle.Manifest) error {

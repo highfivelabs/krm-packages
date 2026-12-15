@@ -9,8 +9,10 @@ option go_package = "github.com/highfivelabs/krm-packages/contracts/importbundle
 
 // Manifest is manifest.json at the root of a gtfo import bundle.
 message Manifest {
-  uint32 format_version = 1;
-  string gtfo_version = 2;
+  // gtfo.highfivelabs.dev/v1
+  string api_version = 1;
+  // ImportBundle
+  string kind = 2;
   Provenance provenance = 3;
   BundleStatus status = 4;
   repeated Artifact artifacts = 5;
@@ -27,9 +29,9 @@ message Provenance {
 }
 
 message Decisions {
-  uint32 format_version = 1;
-  string gtfo_version = 2;
-  string digest = 3;
+  // The apiVersion of the .gtfo files.
+  string api_version = 1;
+  string digest = 2;
 }
 
 // Evidence records the declared digest of an evidence manifest for a unit

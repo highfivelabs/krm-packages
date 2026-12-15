@@ -21,8 +21,9 @@ import (
 )
 
 const (
-	ManifestName  = "manifest.json"
-	FormatVersion = 1
+	ManifestName = "manifest.json"
+	APIVersion   = "gtfo.highfivelabs.dev/v1"
+	Kind         = "ImportBundle"
 )
 
 var (
@@ -59,11 +60,32 @@ func Validate(dir string) (*Manifest, error) {
 }
 
 func parseManifest(data []byte) (*Manifest, error) {
+	// Read the version before the other fields: a later version may have
+	// fields this reader does not know. protojson reports bad JSON.
+	var head struct {
+		APIVersion string `json:"apiVersion"`
+		Kind       string `json:"kind"`
+	}
+	if json.Unmarshal(data, &head) == nil {
+		if err := checkVersion(head.APIVersion, head.Kind); err != nil {
+			return nil, err
+		}
+	}
 	m := &Manifest{}
 	if err := protojson.Unmarshal(data, m); err != nil {
 		return nil, fmt.Errorf("decode %s: %w", ManifestName, err)
 	}
 	return m, nil
+}
+
+func checkVersion(apiVersion, kind string) error {
+	if apiVersion != APIVersion {
+		return fmt.Errorf("unsupported apiVersion %q: this reader knows %s", apiVersion, APIVersion)
+	}
+	if kind != Kind {
+		return fmt.Errorf("unsupported kind %q: expected %s", kind, Kind)
+	}
+	return nil
 }
 
 // Seal sorts the file inventory and records its digests before writing a
@@ -175,14 +197,14 @@ func artifactDigest(tree fs.FS, name string, chartSpec bool) (string, error) {
 }
 
 func inventory(m *Manifest, sealing bool) (map[string]*Artifact, error) {
-	if m.GetFormatVersion() != FormatVersion {
-		return nil, fmt.Errorf("unsupported formatVersion %d", m.GetFormatVersion())
+	if err := checkVersion(m.GetApiVersion(), m.GetKind()); err != nil {
+		return nil, err
 	}
 	p := m.GetProvenance()
-	if strings.TrimSpace(m.GtfoVersion) == "" || strings.TrimSpace(p.GetSourceKind()) == "" {
-		return nil, fmt.Errorf("gtfoVersion and source provenance are required")
+	if strings.TrimSpace(p.GetSourceKind()) == "" {
+		return nil, fmt.Errorf("source provenance is required")
 	}
-	if d := p.Decisions; d != nil && (d.FormatVersion != 1 || strings.TrimSpace(d.GtfoVersion) == "" || !digestPattern.MatchString(d.Digest)) {
+	if d := p.Decisions; d != nil && (d.ApiVersion != APIVersion || !digestPattern.MatchString(d.Digest)) {
 		return nil, fmt.Errorf("invalid decision provenance")
 	}
 	for _, e := range p.Evidence {

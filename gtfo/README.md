@@ -874,6 +874,9 @@ the source repository. A source-only run can omit `--kcc` and the
 state options. `--out` takes a new directory. Exit 1 means gtfo
 wrote a draft bundle for review. Exit 2 means generation failed.
 
+gtfo also writes `./import-bundle.intoto.json`, which records the build that
+wrote the bundle ([build provenance](../contracts/README.md#build-provenance)).
+
 The six [survey fixtures](cmd/gtfo/testdata/bundles) use the pinned
 public trees and their BND-516 decision overlays. They are source-only
 drafts, including the authored-stack estate awaiting generated units.
