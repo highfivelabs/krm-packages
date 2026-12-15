@@ -79,10 +79,11 @@ func coverageCmd(args []string) error {
 // commands are the subcommands that take their own arguments; the older
 // ones (schemas, check, outputs) are dispatched in main.
 var commands = map[string]func(args []string) error{
-	"upstream": upstreamCmd,
-	"coverage": coverageCmd,
-	"convert":  convertCmd,
-	"factory":  factoryCmd,
+	"upstream":         upstreamCmd,
+	"coverage":         coverageCmd,
+	"convert":          convertCmd,
+	"factory":          factoryCmd,
+	"library-versions": libraryVersions,
 	// krm-fake MCP REPO MANIFEST GOLDEN: plan a native chart's rendered
 	// objects on its controller's fake API (krmfake), fail on any object
 	// not Ready or call refused, and compare the calls with GOLDEN
