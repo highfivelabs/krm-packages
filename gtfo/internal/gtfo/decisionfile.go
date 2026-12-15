@@ -14,32 +14,35 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const decisionFilename = ".gtfo"
-const decisionFormat = 1
+const (
+	decisionFilename   = ".gtfo"
+	decisionAPIVersion = "gtfo.highfivelabs.dev/v1"
+	decisionKind       = "Decisions"
+)
 
 // DecisionFile is v1 of the local authoring format. Stack, Package and Component
-// choices use the import bundle's identities. The bundle has its own version.
+// choices use the import bundle's identities. The bundle has its own apiVersion.
 type DecisionFile struct {
-	FormatVersion *int                        `yaml:"formatVersion,omitempty"`
-	GTFOVersion   string                      `yaml:"gtfoVersion,omitempty"`
-	Include       []string                    `yaml:"include,omitempty"`
-	Stack         *StackDecision              `yaml:"stack,omitempty"`
-	Stacks        []*StackDecision            `yaml:"stacks,omitempty"`
-	Component     string                      `yaml:"component,omitempty"`
-	ComponentID   string                      `yaml:"componentId,omitempty"`
-	Package       PackageDecision             `yaml:"package,omitempty"`
-	Status        string                      `yaml:"status,omitempty"`
-	Team          string                      `yaml:"team,omitempty"`
-	Environment   string                      `yaml:"environment,omitempty"`
-	NamePrefix    string                      `yaml:"namePrefix,omitempty"`
-	Owners        []string                    `yaml:"owners,omitempty"`
-	Evidence      DecisionEvidence            `yaml:"evidence,omitempty"`
-	StateOwners   []string                    `yaml:"stateOwners,omitempty"`
-	Bindings      map[string]DecisionBinding  `yaml:"bindings,omitempty"`
-	Objects       map[string][]DecisionTarget `yaml:"objects,omitempty"`
-	Rules         []DecisionRule              `yaml:"rules,omitempty"`
-	SourcePins    map[string]string           `yaml:"sourcePins,omitempty"`
-	Pending       map[string][]string         `yaml:"pending,omitempty"`
+	APIVersion  string                      `yaml:"apiVersion,omitempty"`
+	Kind        string                      `yaml:"kind,omitempty"`
+	Include     []string                    `yaml:"include,omitempty"`
+	Stack       *StackDecision              `yaml:"stack,omitempty"`
+	Stacks      []*StackDecision            `yaml:"stacks,omitempty"`
+	Component   string                      `yaml:"component,omitempty"`
+	ComponentID string                      `yaml:"componentId,omitempty"`
+	Package     PackageDecision             `yaml:"package,omitempty"`
+	Status      string                      `yaml:"status,omitempty"`
+	Team        string                      `yaml:"team,omitempty"`
+	Environment string                      `yaml:"environment,omitempty"`
+	NamePrefix  string                      `yaml:"namePrefix,omitempty"`
+	Owners      []string                    `yaml:"owners,omitempty"`
+	Evidence    DecisionEvidence            `yaml:"evidence,omitempty"`
+	StateOwners []string                    `yaml:"stateOwners,omitempty"`
+	Bindings    map[string]DecisionBinding  `yaml:"bindings,omitempty"`
+	Objects     map[string][]DecisionTarget `yaml:"objects,omitempty"`
+	Rules       []DecisionRule              `yaml:"rules,omitempty"`
+	SourcePins  map[string]string           `yaml:"sourcePins,omitempty"`
+	Pending     map[string][]string         `yaml:"pending,omitempty"`
 }
 
 type StackDecision struct {
@@ -89,6 +92,24 @@ type DecisionRule struct {
 
 func parseDecisionFile(b []byte, root bool) (DecisionFile, error) {
 	var f DecisionFile
+	// Read the version before the other fields: a later version may have
+	// fields this build does not know. The strict decode reports bad YAML.
+	var head struct {
+		APIVersion string `yaml:"apiVersion"`
+		Kind       string `yaml:"kind"`
+	}
+	if yaml.Unmarshal(b, &head) == nil {
+		switch {
+		case head.APIVersion == "" && head.Kind == "":
+			if root {
+				return f, fmt.Errorf("apiVersion: %s and kind: %s are required at the root", decisionAPIVersion, decisionKind)
+			}
+		case head.APIVersion != decisionAPIVersion:
+			return f, fmt.Errorf("unsupported apiVersion %q: this gtfo reads %s", head.APIVersion, decisionAPIVersion)
+		case head.Kind != decisionKind:
+			return f, fmt.Errorf("unsupported kind %q: expected %s", head.Kind, decisionKind)
+		}
+	}
 	dec := yaml.NewDecoder(bytes.NewReader(b))
 	dec.KnownFields(true)
 	if err := dec.Decode(&f); err != nil {
@@ -96,12 +117,6 @@ func parseDecisionFile(b []byte, root bool) (DecisionFile, error) {
 	}
 	if err := dec.Decode(new(yaml.Node)); err != io.EOF {
 		return f, fmt.Errorf("expected one YAML document")
-	}
-	if root && (f.FormatVersion == nil || f.GTFOVersion == "") {
-		return f, fmt.Errorf("formatVersion and gtfoVersion are required at the root")
-	}
-	if f.FormatVersion != nil && *f.FormatVersion != decisionFormat {
-		return f, fmt.Errorf("unsupported formatVersion %d (expected %d)", *f.FormatVersion, decisionFormat)
 	}
 	if f.Stack != nil && f.Stacks != nil {
 		return f, fmt.Errorf("use either stack or stacks")

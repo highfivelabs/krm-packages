@@ -14,7 +14,7 @@ import (
 	"sigs.k8s.io/yaml"
 )
 
-const decisionHeader = "formatVersion: 1\ngtfoVersion: v1.2.3\n"
+const decisionHeader = "apiVersion: gtfo.highfivelabs.dev/v1\nkind: Decisions\n"
 
 func decisionTree(t *testing.T, files map[string]string) string {
 	t.Helper()
@@ -95,13 +95,17 @@ func TestDecisionErrors(t *testing.T) {
 		{"unknown option", "stak: anything\n", "", "not found"},
 		{"duplicate key", "team: a\nteam: b\n", "", "already"},
 		{"second document", "---\nteam: a\n", "", "one YAML document"},
-		{"version", "formatVersion: 2\n", "", "unsupported formatVersion"},
+		{"later version", "apiVersion: gtfo.highfivelabs.dev/v2\nkind: Decisions\nnewField: 1\n", "", `unsupported apiVersion "gtfo.highfivelabs.dev/v2"`},
+		{"wrong kind", "apiVersion: gtfo.highfivelabs.dev/v1\nkind: Stack\n", "", `unsupported kind "Stack"`},
+		{"no version", "team: a\n", "", "are required at the root"},
+		{"child version", "", "apiVersion: gtfo.highfivelabs.dev/v2\n", "unsupported apiVersion"},
 		{"overlapping rules", "rules: [{address: a, target: {kind: X}, identity: [id], name: {prefix: a, from: identityHash}}, {address: a, target: {kind: X}, identity: [id], name: {prefix: b, from: identityHash}}]\n", "", "overlapping rules"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			header := decisionHeader
-			if tc.name == "version" {
-				header = "gtfoVersion: v1.2.3\n"
+			// These cases write the root's version themselves.
+			if tc.name == "later version" || tc.name == "wrong kind" || tc.name == "no version" {
+				header = ""
 			}
 			files := map[string]string{
 				".gtfo":               header + tc.top,

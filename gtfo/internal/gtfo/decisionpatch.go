@@ -36,25 +36,10 @@ func (m *StructureMap) DecisionPatch() (string, error) {
 		return edit[dir]
 	}
 	if !d.HasFiles() {
-		version, err := generatorVersion()
-		if err != nil {
-			return "", err
-		}
 		root := open(".")
-		addDecisionKey(root, "formatVersion", decisionFormat)
-		addDecisionKey(root, "gtfoVersion", version)
+		addDecisionKey(root, "apiVersion", decisionAPIVersion)
+		addDecisionKey(root, "kind", decisionKind)
 		addDecisionKey(root, "status", "draft")
-	}
-	// Older unversioned builds proposed this placeholder. Replace it when
-	// proposing a patch so applying the patch gives check a usable pin.
-	for dir, file := range d.files {
-		if file.GTFOVersion == legacyDevelopmentVersion {
-			version, err := generatorVersion()
-			if err != nil {
-				return "", err
-			}
-			decisionKey(open(dir), "gtfoVersion").SetString(version)
-		}
 	}
 	if d.At(".").Team == "" {
 		addDecisionKey(open("."), "team", m.Team)

@@ -16,7 +16,7 @@ import (
 
 func TestStructureDecisionsAndCheck(t *testing.T) {
 	tr := devTree(t)
-	tr.write(".gtfo", checkDecisionHeader(t)+"team: platform\n")
+	tr.write(".gtfo", decisionHeader+"team: platform\n")
 	tr.write("live/dev/.gtfo", "stack: {template: shop, instance: dev-shop, components: {vpc: network, app: application}}\n")
 	tr.write("live/dev/app/.gtfo", "componentId: permanent-app\n")
 	tr.write("modules/network/.gtfo", "package: {name: shop-network, chart: network, version: 1.2.3}\n")
@@ -75,7 +75,7 @@ func TestStructureDecisionsAndCheck(t *testing.T) {
 
 func TestDecisionPatchAppliesAndSettlesGaps(t *testing.T) {
 	tr := devTree(t)
-	tr.write(".gtfo", "# Chosen by the platform team\nformatVersion: 1\ngtfoVersion: v1.2.3\nteam: platform\n")
+	tr.write(".gtfo", "# Chosen by the platform team\napiVersion: gtfo.highfivelabs.dev/v1\nkind: Decisions\nteam: platform\n")
 	tr.write("live/dev/.gtfo", "stack: {template: shop}\n")
 	args := []string{"--estate", tr.dir, "--out", tr.mapPath}
 	var report strings.Builder
@@ -110,7 +110,7 @@ func TestCheckUnitArtifactTree(t *testing.T) {
 	tr := newTree(t, map[string]string{
 		"live/dev/a": "terraform { source = \"tfr:///org/bucket/google?version=1\" }\n",
 	})
-	tr.write(".gtfo", checkDecisionHeader(t))
+	tr.write(".gtfo", decisionHeader)
 	tr.write("live/dev/.gtfo", "stack: {template: archive, instance: archive-dev, team: storage}\n")
 	tr.write("live/dev/a/.gtfo", "package: {name: archive-package, chart: archive-chart, version: 1.2.3}\n")
 	tr.write("states/live/dev/a/terraform.tfstate", `{"version":4,"terraform_version":"1.9.0","resources":[{"mode":"managed","type":"google_storage_bucket","name":"b","provider":"provider[\"registry.terraform.io/hashicorp/google\"]","instances":[{"attributes":{"name":"demo-archive","project":"demo-p","location":"US"}}]}]}`)
@@ -124,7 +124,7 @@ func TestCheckUnitArtifactTree(t *testing.T) {
 		t.Fatalf("units: %d, %v", bad, err)
 	}
 	for file, wants := range map[string][]string{
-		"archive-chart/Chart.yaml":   {"name: archive-chart", "version: 1.2.3"},
+		"archive-chart/Chart.yaml":   {"name: archive-chart", "version: 1.2.3", "hfl.dev/gtfo-build: "},
 		"archive-chart/package.yaml": {"name: archive-package", "version: 1.2.3"},
 		"bundt/archive.yaml":         {"name: archive-package", "scope: storage/dev"},
 	} {
@@ -149,7 +149,7 @@ func TestCheckUnitArtifactTree(t *testing.T) {
 func TestSingleRootWithDecisionsOutsideGit(t *testing.T) {
 	tr := &tree{t: t, dir: t.TempDir()}
 	tr.mapPath = filepath.Join(tr.dir, "import", "map.yaml")
-	tr.write(".gtfo", "formatVersion: 1\ngtfoVersion: v1.2.3\ncomponent: bucket\n")
+	tr.write(".gtfo", "apiVersion: gtfo.highfivelabs.dev/v1\nkind: Decisions\ncomponent: bucket\n")
 	tr.write("main.tf", "resource \"google_storage_bucket\" \"b\" {}\n")
 	m := tr.ok(".")
 	if c := comp(t, m, "."); c.Name != "bucket" || m.Base != ".." {
@@ -161,7 +161,7 @@ func TestCheckReplaysFailedChartDiagnostics(t *testing.T) {
 	tr := newTree(t, map[string]string{
 		"live/dev/bucket": "terraform { source = \"tfr:///org/bucket/google?version=1\" }\n",
 	})
-	tr.write(".gtfo", checkDecisionHeader(t))
+	tr.write(".gtfo", decisionHeader)
 	tr.write("states/live/dev/bucket/terraform.tfstate", `{"version":4,"terraform_version":"1.9.0","resources":[{"mode":"managed","type":"google_storage_bucket","name":"b","provider":"provider[\"registry.terraform.io/hashicorp/google\"]","instances":[{"attributes":{"name":"demo-archive","project":"INVALID_PROJECT","location":"US"}}]}]}`)
 	tr.ok(".")
 	out := filepath.Join(tr.dir, "charts")
@@ -176,57 +176,20 @@ func TestCheckReplaysFailedChartDiagnostics(t *testing.T) {
 	}
 }
 
-func TestCheckRejectsPinnedGeneratorVersion(t *testing.T) {
-	for _, file := range []string{".gtfo", "live/dev/app/.gtfo"} {
-		t.Run(file, func(t *testing.T) {
-			tr := devTree(t)
-			if file != ".gtfo" {
-				tr.write(".gtfo", checkDecisionHeader(t))
-				tr.write(file, "gtfoVersion: v0.0.1\n")
-			} else {
-				tr.write(file, "formatVersion: 1\ngtfoVersion: v0.0.1\n")
-			}
-			tr.ok(".")
-			err := runCheck([]string{"--estate", tr.dir, "--map", tr.mapPath, "--version", "v0.0.1"}, io.Discard)
-			if err == nil || !strings.Contains(err.Error(), file) || !strings.Contains(err.Error(), "gtfoVersion") ||
-				!strings.Contains(err.Error(), "v0.0.1") {
-				t.Fatalf("want a version mismatch for %s, got %v", file, err)
-			}
-		})
-	}
-}
-
-func TestDecisionPatchPinsRunningBuild(t *testing.T) {
+func TestDecisionPatchVersionsNewRoot(t *testing.T) {
 	tr := devTree(t)
 	var report strings.Builder
 	if err := runStructure([]string{"--estate", tr.dir, "--out", tr.mapPath}, &report); err != nil {
 		t.Fatal(err)
 	}
-	pin := strings.SplitN(checkDecisionHeader(t), "gtfoVersion: ", 2)[1]
-	if !strings.Contains(report.String(), "+gtfoVersion: "+pin) || strings.Contains(report.String(), "+gtfoVersion: development") {
-		t.Fatalf("patch lacks a reproducible version pin:\n%s", &report)
+	for _, want := range []string{"+apiVersion: gtfo.highfivelabs.dev/v1\n", "+kind: Decisions\n"} {
+		if !strings.Contains(report.String(), want) {
+			t.Fatalf("patch lacks %q:\n%s", want, &report)
+		}
 	}
 }
 
-func TestDecisionPatchReplacesLegacyDevelopmentPin(t *testing.T) {
-	for _, tc := range []struct{ name, source, prefix string }{
-		{"flow mapping", "{formatVersion: 1, gtfoVersion: development}\n", "+{formatVersion: 1, "},
-		{"alias", "formatVersion: 1\nteam: &legacy development\ngtfoVersion: *legacy\n", "+"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			tr := devTree(t)
-			tr.write(".gtfo", tc.source)
-			var report strings.Builder
-			if err := runStructure([]string{"--estate", tr.dir, "--out", tr.mapPath}, &report); err != nil {
-				t.Fatal(err)
-			}
-			pin := strings.TrimSpace(strings.TrimPrefix(checkDecisionHeader(t), "formatVersion: 1\n"))
-			if !strings.Contains(strings.ReplaceAll(report.String(), "'", ""), tc.prefix+pin) {
-				t.Fatalf("patch did not replace the legacy development pin:\n%s", &report)
-			}
-		})
-	}
-}
+const decisionHeader = "apiVersion: gtfo.highfivelabs.dev/v1\nkind: Decisions\n"
 
 func TestCheckStackCodeOwners(t *testing.T) {
 	const defaultOwners = "* @example/platform @example/reviewers\n"
@@ -245,7 +208,7 @@ func TestCheckStackCodeOwners(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			tr := devTree(t)
-			tr.write(".gtfo", checkDecisionHeader(t))
+			tr.write(".gtfo", decisionHeader)
 			tr.write("live/dev/.gtfo", stack)
 			if tc.owners != "" {
 				tr.write(".github/CODEOWNERS", tc.owners)
@@ -280,21 +243,4 @@ func TestCheckStackCodeOwners(t *testing.T) {
 			}
 		})
 	}
-}
-
-func checkDecisionHeader(t *testing.T) string {
-	t.Helper()
-	// Get the build pin through the same patch that a user receives.
-	tr := devTree(t)
-	var report strings.Builder
-	if err := runStructure([]string{"--estate", tr.dir, "--out", tr.mapPath}, &report); err != nil {
-		t.Fatal(err)
-	}
-	for line := range strings.Lines(report.String()) {
-		if strings.HasPrefix(line, "+gtfoVersion: ") {
-			return "formatVersion: 1\n" + strings.TrimPrefix(line, "+")
-		}
-	}
-	t.Fatal("patch did not pin gtfoVersion")
-	return ""
 }

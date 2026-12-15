@@ -18,7 +18,7 @@ A `.gtfo` is YAML. Unknown and duplicate keys are errors.
 
 | Field | Meaning |
 | --- | --- |
-| `formatVersion`, `gtfoVersion` | Required at the estate root. Pin the input schema and exact generator build. The examples use a Git commit. |
+| `apiVersion`, `kind` | `gtfo.highfivelabs.dev/v1` and `Decisions`. Required at the estate root. `apiVersion` names the input schema. |
 | `status` | `draft`, `proved`, or `cut-over`. Proof and cutover require a receipt matching the inputs and artifact digests. |
 | `evidence` | Optional `manifest`, `digest`, and `receipt` references. The manifest resolves the scope's state snapshots, input captures, schemas and module lock. No fixture records a real receipt. |
 | `stateOwners` | Original inventory state-owner names, scoped to the unit. Required to declare `cut-over`. They project to confirmed `tfCutover` ownership in the import map. |
@@ -50,8 +50,8 @@ directory's `CODEOWNERS` approves its decisions.
 
 The authoring format follows the planned BND-495 import bundle model of
 Packages, StackTemplates, StackInstances, Components, wiring, identities and
-proofs. The bundle manifest has its own version and records source provenance,
-the generator version, and digests for the map, ChartSpecs, charts,
+proofs. The bundle manifest has its own `apiVersion` and records source provenance
+and digests for the map, ChartSpecs, charts,
 StackTemplates, StackInstances, wiring, ledger and proofs. Include Package
 YAML and diagrams in the artifact list when present. Record decision-file
 and evidence-manifest digests as provenance. The ledger ties Terraform

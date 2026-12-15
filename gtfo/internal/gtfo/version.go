@@ -8,18 +8,15 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path"
 	"runtime/debug"
 	"sync"
 )
 
-const legacyDevelopmentVersion = "development"
-
-// Releases and clean Git builds have a portable version pin. Other builds
-// can be pinned by executable digest so replay still requires the same build.
+// The running build, recorded on generated charts. Releases and clean Git
+// builds have a portable version. Other builds are named by executable digest.
 var generatorVersion = sync.OnceValues(func() (string, error) {
 	if info, ok := debug.ReadBuildInfo(); ok {
-		if version := info.Main.Version; version != "" && version != "(devel)" && version != legacyDevelopmentVersion {
+		if version := info.Main.Version; version != "" && version != "(devel)" && version != "development" {
 			return version, nil
 		}
 		var revision string
@@ -60,26 +57,7 @@ func executableVersion() (string, error) {
 	return fmt.Sprintf("sha256:%x", digest.Sum(nil)), nil
 }
 
-// RunningVersion is the pin a .gtfo file must carry to be checked by this
-// build: the release version, or the executable digest for other builds.
+// RunningVersion names this build, for the provenance of what it writes.
 func RunningVersion() (string, error) {
 	return generatorVersion()
-}
-
-// CheckVersion checks every explicit pin. Files without a pin inherit one
-// from a file already checked here.
-func (d *Decisions) CheckVersion() error {
-	if !d.HasFiles() {
-		return nil
-	}
-	running, err := generatorVersion()
-	if err != nil {
-		return err
-	}
-	for _, dir := range sortedKeys(d.files) {
-		if pin := d.files[dir].GTFOVersion; pin != "" && pin != running {
-			return fmt.Errorf("%s: gtfoVersion pins %q, running gtfo is %q", path.Join(dir, decisionFilename), pin, running)
-		}
-	}
-	return nil
 }

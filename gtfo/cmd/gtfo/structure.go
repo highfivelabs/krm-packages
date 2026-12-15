@@ -130,11 +130,6 @@ func structureTo(args []string, stdout io.Writer, replay *structureReplay) (err 
 	if err != nil {
 		return err
 	}
-	if replay != nil {
-		if err := decisions.CheckVersion(); err != nil {
-			return err
-		}
-	}
 	opt := gtfo.ImportOptions{Base: base, Dir: estate, Prev: prev, Repository: repo, SourceMap: tg.SourceMap, Decisions: decisions}
 	units, err := gtfo.ReadImport(opt, tg)
 	if err != nil {
