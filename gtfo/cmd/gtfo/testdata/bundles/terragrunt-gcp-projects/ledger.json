@@ -1,0 +1,43 @@
+{
+  "rows": null,
+  "edges": [
+    {
+      "from": "rnd-1@rnd-1/app",
+      "to": "rnd-1@rnd-1/network",
+      "input": "network_name",
+      "output": "network_name",
+      "status": "referenced"
+    }
+  ],
+  "missing": [
+    "my-project/us-central1/rnd-1/my-app",
+    "my-project/us-central1/rnd-1/vpc"
+  ],
+  "verdicts": {
+    "accounting": {
+      "status": "UNKNOWN",
+      "reason": "the ledger holds no rows",
+      "detail": {
+        "rows": 0,
+        "unaccounted": 0
+      }
+    },
+    "mapping": {
+      "status": "UNKNOWN",
+      "reason": "the ledger holds no rows",
+      "detail": {
+        "many_to_one": 0,
+        "one_to_many": 0
+      }
+    },
+    "state_no_op": {
+      "status": "UNKNOWN",
+      "reason": "the prepared render was not compared with the state"
+    },
+    "live_no_op": {
+      "status": "UNKNOWN",
+      "reason": "needs a cluster and a cloud; not run"
+    }
+  },
+  "overall": "UNKNOWN"
+}

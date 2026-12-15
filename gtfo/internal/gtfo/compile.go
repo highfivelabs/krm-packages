@@ -37,6 +37,10 @@ func Compile(spec *ChartSpec, dir string) error {
 		return err
 	}
 	files := map[string][]byte{}
+	build, err := generatorVersion()
+	if err != nil {
+		return err
+	}
 
 	chart := map[string]any{
 		"apiVersion":  "v2",
@@ -47,6 +51,7 @@ func Compile(spec *ChartSpec, dir string) error {
 		"keywords":    []any{"gcp", "config-connector", "composed", "gtfo"},
 		"annotations": map[string]any{
 			"hfl.dev/composed-by":         "gtfo compose",
+			"hfl.dev/gtfo-build":          build,
 			"hfl.dev/chartspec":           ChartSpecAPIVersion,
 			"hfl.dev/source-kind":         spec.Source.Kind,
 			"hfl.dev/source-call":         orDefault(spec.Source.Call, "root"),

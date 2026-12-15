@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hfl.dev/schemas/gtfo/gtfo.v1.json",
   "title": "gtfo decision file v1",
-  "description": "Local authoring decisions for import bundle artifacts. The root file must declare formatVersion and gtfoVersion. The resolver also checks directory selectors and cross-file ownership.",
+  "description": "Local authoring decisions for import bundle artifacts. The root file must declare apiVersion and kind. The resolver also checks directory selectors and cross-file ownership.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 1 },
-    "gtfoVersion": { "$ref": "#/$defs/text" },
+    "apiVersion": { "const": "gtfo.highfivelabs.dev/v1" },
+    "kind": { "const": "Decisions" },
     "include": { "$ref": "#/$defs/include" },
     "stack": { "$ref": "#/$defs/stack" },
     "stacks": {
@@ -92,6 +92,7 @@
     "sourcePins": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{40}$" } },
     "pending": { "type": "object", "additionalProperties": { "$ref": "#/$defs/list" } }
   },
+  "dependentRequired": { "apiVersion": ["kind"], "kind": ["apiVersion"] },
   "not": { "required": ["stack", "stacks"] },
   "$defs": {
     "text": { "type": "string", "minLength": 1 },

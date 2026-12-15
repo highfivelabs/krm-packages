@@ -1,0 +1,54 @@
+{
+  "rows": null,
+  "edges": [
+    {
+      "from": "daily-us@daily/app",
+      "to": "daily-us@daily/network",
+      "input": "subnet_id",
+      "output": "app_subnet_id",
+      "status": "referenced"
+    },
+    {
+      "from": "daily-us@daily/app",
+      "to": "daily-us@daily/resource-group",
+      "status": "ordered"
+    },
+    {
+      "from": "daily-us@daily/network",
+      "to": "daily-us@daily/resource-group",
+      "status": "ordered"
+    }
+  ],
+  "missing": [
+    "environments/daily/us/app",
+    "environments/daily/us/networking",
+    "environments/daily/us/resource-group"
+  ],
+  "verdicts": {
+    "accounting": {
+      "status": "UNKNOWN",
+      "reason": "the ledger holds no rows",
+      "detail": {
+        "rows": 0,
+        "unaccounted": 0
+      }
+    },
+    "mapping": {
+      "status": "UNKNOWN",
+      "reason": "the ledger holds no rows",
+      "detail": {
+        "many_to_one": 0,
+        "one_to_many": 0
+      }
+    },
+    "state_no_op": {
+      "status": "UNKNOWN",
+      "reason": "the prepared render was not compared with the state"
+    },
+    "live_no_op": {
+      "status": "UNKNOWN",
+      "reason": "needs a cluster and a cloud; not run"
+    }
+  },
+  "overall": "UNKNOWN"
+}

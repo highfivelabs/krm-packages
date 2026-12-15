@@ -1,0 +1,1217 @@
+{
+  "rows": null,
+  "edges": [
+    {
+      "from": "cloud-run@development/api",
+      "to": "live-non-production-development-functions-fn-dev-01-euro-fcb561/postgres-main",
+      "input": "cloud_sql_connections",
+      "output": "instance_connection_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "cloud-run@development/api",
+      "to": "live-non-production-development-functions-fn-dev-01-euro-fcb561/postgres-main",
+      "input": "env_vars",
+      "output": "instance_connection_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "cloud-run@development/api",
+      "to": "live-non-production-development-functions-fn-dev-01-iam-665c57/cr-runner",
+      "input": "service_account",
+      "output": "email",
+      "status": "pinned-external"
+    },
+    {
+      "from": "cloud-run@development/api",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "env_vars",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "cloud-run@development/api",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "image",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "cloud-run@development/api",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "cloud-run@development/api",
+      "to": "live-non-production-development-functions-fn-dev-01/vpc-network",
+      "input": "vpc_access",
+      "output": "network_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "cloud-run@development/webhook",
+      "to": "live-non-production-development-functions-fn-dev-01-iam-665c57/cr-runner",
+      "input": "service_account",
+      "output": "email",
+      "status": "pinned-external"
+    },
+    {
+      "from": "cloud-run@development/webhook",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "env_vars",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "cloud-run@development/webhook",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "image",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "cloud-run@development/webhook",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "cloud-run@development/webhook",
+      "to": "live-non-production-development-functions-fn-dev-01/vpc-network",
+      "input": "vpc_access",
+      "output": "network_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "linux-server-01@development/iam",
+      "to": "live-non-production-development-platform-dp-dev-01-europ-3ca636/linux-server-01",
+      "input": "bindings",
+      "output": "service_account_email",
+      "status": "pinned-external"
+    },
+    {
+      "from": "linux-server-01@development/iam",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "linux-server-01@development/server",
+      "to": "live-non-production-development-platform-dp-dev-01-europ-3ca636/linux-server-01",
+      "status": "pinned-external"
+    },
+    {
+      "from": "linux-server-01@development/server",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "linux-server-01@development/server",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "status": "pinned-external"
+    },
+    {
+      "from": "linux-server-01@development/server",
+      "to": "not-imported/live/non-production/development/platform/dp-dev-01/europe-west2/external-ips/sql-server",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-arti-8e8b25/container-images",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-cloud-armor/cloud-run-lb-policy",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-0dc2a7/cloud-run-lb",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-0dc2a7/nat-gateway",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-6bac00/allow-admin-vpn-full",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-6bac00/allow-admin-vpn-full",
+      "to": "live-non-production-development-functions-fn-dev-01/vpc-network",
+      "input": "network_name",
+      "output": "network_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-6bac00/deny-all-ingress",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-6bac00/deny-all-ingress",
+      "to": "live-non-production-development-functions-fn-dev-01/vpc-network",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-a209f4/cloud-run-services",
+      "to": "cloud-run@development/api",
+      "input": "backends",
+      "output": "service_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-a209f4/cloud-run-services",
+      "to": "cloud-run@development/webhook",
+      "input": "backends",
+      "output": "service_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-a209f4/cloud-run-services",
+      "to": "live-non-production-development-functions-fn-dev-01-cloud-armor/cloud-run-lb-policy",
+      "input": "backends",
+      "output": "policy_self_link",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-a209f4/cloud-run-services",
+      "to": "live-non-production-development-functions-fn-dev-01-euro-0dc2a7/cloud-run-lb",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-a209f4/cloud-run-services",
+      "to": "live-non-production-development-functions-fn-dev-01-euro-fa58a4/api-lb-cert",
+      "input": "certificate_map",
+      "output": "certificate_map_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-a209f4/cloud-run-services",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-d764e1/cr-api-key",
+      "to": "live-non-production-development-functions-fn-dev-01-iam-665c57/cr-runner",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-d764e1/cr-api-key",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-d764e1/cr-db-password",
+      "to": "live-non-production-development-functions-fn-dev-01-iam-665c57/cr-runner",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-d764e1/cr-db-password",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-d764e1/cr-db-user",
+      "to": "live-non-production-development-functions-fn-dev-01-iam-665c57/cr-runner",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-d764e1/cr-db-user",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-d764e1/cr-deployer-key",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-d764e1/cr-github-ghcr",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-fa58a4/api-lb-cert",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-fcb561/postgres-main",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-fcb561/postgres-main",
+      "to": "live-non-production-development-functions-fn-dev-01/vpc-network",
+      "input": "private_network",
+      "output": "network_self_link",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-euro-fcb561/postgres-main",
+      "to": "networking@development/private-access",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-glob-6540da/fn-dev-01-example-io",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-glob-6540da/fn-dev-01-example-io",
+      "to": "live-non-production-development-functions-fn-dev-01/vpc-network",
+      "input": "private_visibility_config_networks",
+      "output": "network_self_link",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-glob-6540da/fn-dev-01-example-io",
+      "to": "not-imported/live/non-production/development/functions/fn-dev-01/global/europe-west2/cloud-sql/postgres-main",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-iam-665c57/cr-deployer",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01-iam-665c57/cr-runner",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01/iam-bindings",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "projects",
+      "output": "project_id",
+      "status": "referenced"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01/project",
+      "to": "live-non-production-development-functions/folder",
+      "input": "folder_id",
+      "output": "ids.functions",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions-fn-dev-01/vpc-network",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "status": "ordered"
+    },
+    {
+      "from": "live-non-production-development-functions/folder",
+      "to": "live-non-production-development/folder",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-functions/folder-iam-bindings",
+      "to": "live-non-production-development-functions/folder",
+      "input": "folders",
+      "output": "ids.functions",
+      "status": "referenced"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-cloud-armor/example-policy",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-060ae8/postgres-main",
+      "to": "live-non-production-development-platform-dp-dev-01-europ-8a8af9/private-service-access",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-060ae8/postgres-main",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-060ae8/postgres-main",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "input": "private_network",
+      "output": "network_self_link",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-060ae8/sql-server-main",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-060ae8/sql-server-main",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-060ae8/sql-server-main",
+      "to": "not-imported/live/non-production/development/platform/dp-dev-01/europe-west2/private-service-access",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-0856fd/iam-bindings",
+      "to": "live-non-production-development-platform-dp-dev-01-europ-3ca636/web-server-01",
+      "input": "bindings",
+      "output": "service_account_email",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-311073/cluster-01",
+      "to": "live-non-production-development-platform-dp-dev-01-europ-3c1654/nat-gateway",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-311073/cluster-01",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-311073/cluster-01",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "input": "network",
+      "output": "network_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-311073/cluster-01",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "input": "subnetwork",
+      "output": "network_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-3c1654/nat-gateway",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-3ca636/linux-server-01",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-3ca636/linux-server-01",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-3ca636/web-server-01",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "input": "network",
+      "output": "network_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-3ca636/web-server-01",
+      "to": "not-imported/live/non-production/development/platform/dp-dev-01/europe-west2/buckets/static-content",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-3ca636/web-server-01",
+      "to": "not-imported/live/non-production/development/platform/dp-dev-01/europe-west2/buckets/vm-scripts",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-4743be/api-service",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "env_vars",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-4743be/api-service",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "image",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-4743be/api-service",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-4743be/api-service",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "input": "vpc_access",
+      "output": "network_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-4e043a/compute-logs",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-526630/allow-admin-vpn-full",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-526630/allow-admin-vpn-full",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "input": "network_name",
+      "output": "network_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-526630/deny-all-ingress",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-526630/deny-all-ingress",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-58b0cc/vm",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-58b0cc/vm",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "service_account",
+      "output": "service_account_email",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-58b0cc/vm",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-58b0cc/vm",
+      "to": "not-imported/live/non-production/development/platform/dp-dev-01/secrets/sql-server-admin-password",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-5e5f71/gke-argocd-oauth-client-secret",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-5e5f71/gke-github-ghcr",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-8a8af9/cloud-nat",
+      "to": "live-non-production-development-platform-dp-dev-01-europ-3c1654/nat-gateway",
+      "input": "nat_ips",
+      "output": "self_links",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-8a8af9/cloud-nat",
+      "to": "live-non-production-development-platform-dp-dev-01-europ-8a8af9/cloud-router",
+      "input": "router",
+      "output": "router.name",
+      "status": "referenced"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-8a8af9/cloud-nat",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "name",
+      "output": "project_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-8a8af9/cloud-nat",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-8a8af9/cloud-nat",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "source_subnets_list",
+      "output": "project_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-8a8af9/cloud-router",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "name",
+      "output": "project_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-8a8af9/cloud-router",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-8a8af9/cloud-router",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "input": "network",
+      "output": "network_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-8a8af9/private-service-access",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-8a8af9/private-service-access",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "input": "network",
+      "output": "network_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-9a1922/container-images",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-ca1408/bootstrap-argocd",
+      "to": "live-non-production-development-platform-dp-dev-01-europ-311073/cluster-01",
+      "input": "cluster_ca_cert",
+      "output": "ca_certificate",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-ca1408/bootstrap-argocd",
+      "to": "live-non-production-development-platform-dp-dev-01-europ-311073/cluster-01",
+      "input": "cluster_endpoint",
+      "output": "endpoint",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-ca1408/bootstrap-argocd",
+      "to": "live-non-production-development-platform-dp-dev-01-europ-311073/cluster-01",
+      "input": "cluster_name",
+      "output": "name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-ca1408/bootstrap-argocd",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-e5353a/landing-example",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-e9363c/example-cert",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-ec686b/vm",
+      "to": "live-non-production-development-platform-dp-dev-01-europ-3ca636/web-server-01",
+      "input": "instance_template",
+      "output": "self_link",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-europ-ec686b/vm",
+      "to": "not-imported/live/non-production/development/platform/dp-dev-01/europe-west2/external-ips/web-server-ip",
+      "input": "access_config",
+      "output": "addresses['web-server-ip']",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-globa-628619/example",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-globa-628619/example",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "input": "private_visibility_config_networks",
+      "output": "network_self_link",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-globa-9d9ae8/dp-dev-01-example-io",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-globa-9d9ae8/dp-dev-01-example-io",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "input": "private_visibility_config_networks",
+      "output": "network_self_link",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-iam-w-b375a3/cluster-01-example",
+      "to": "live-non-production-development-platform-dp-dev-01-europ-311073/cluster-01",
+      "input": "description",
+      "output": "name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01-iam-w-b375a3/cluster-01-example",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01/iam-bindings",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "input": "projects",
+      "output": "project_id",
+      "status": "referenced"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01/project",
+      "to": "live-non-production-development-platform/folder",
+      "input": "folder_id",
+      "output": "ids.platform",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "to": "live-non-production-development-platform-dp-dev-01/project",
+      "status": "ordered"
+    },
+    {
+      "from": "live-non-production-development-platform/folder",
+      "to": "live-non-production-development/folder",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-development-platform/folder-iam-bindings",
+      "to": "live-non-production-development-platform/folder",
+      "input": "folders",
+      "output": "ids.platform",
+      "status": "referenced"
+    },
+    {
+      "from": "live-non-production-development/folder-iam-bindings",
+      "to": "live-non-production-development/folder",
+      "status": "ordered"
+    },
+    {
+      "from": "live-non-production-hub-dns-hub-global-cloud-dns/example-zone",
+      "to": "live-non-production-hub-dns-hub/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-dns-hub-global-cloud-dns/example-zone",
+      "to": "live-non-production-hub-vpn-gateway/vpc-network",
+      "input": "private_visibility_config_networks",
+      "output": "network_self_link",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-dns-hub/iam-bindings",
+      "to": "live-non-production-hub-dns-hub/project",
+      "input": "projects",
+      "output": "project_id",
+      "status": "referenced"
+    },
+    {
+      "from": "live-non-production-hub-dns-hub/project",
+      "to": "live-non-production-hub/folder",
+      "input": "folder_id",
+      "output": "ids.hub",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-network-hub/iam-bindings",
+      "to": "live-non-production-hub-network-hub/project",
+      "input": "projects",
+      "output": "project_id",
+      "status": "referenced"
+    },
+    {
+      "from": "live-non-production-hub-network-hub/project",
+      "to": "live-non-production-hub/folder",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-pki-hub-europe-west2-buckets/pki-crl",
+      "to": "live-non-production-hub-pki-hub/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-pki-hub-europe-west2-certificate-2b957a/root-ca",
+      "to": "live-non-production-hub-pki-hub-europe-west2-buckets/pki-crl",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-pki-hub-europe-west2-certificate-2b957a/root-ca",
+      "to": "live-non-production-hub-pki-hub/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-pki-hub/iam-bindings",
+      "to": "live-non-production-hub-pki-hub/project",
+      "input": "projects",
+      "output": "project_id",
+      "status": "referenced"
+    },
+    {
+      "from": "live-non-production-hub-pki-hub/project",
+      "to": "live-non-production-hub/folder",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-buckets/vm-backups",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "input": "names",
+      "output": "project_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-buckets/vm-backups",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-buckets/vm-backups",
+      "to": "not-imported/live/non-production/hub/vpn-gateway/iam-service-accounts/vpn-server",
+      "input": "admins",
+      "output": "iam_email",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-buckets/vm-scripts",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "input": "names",
+      "output": "project_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-buckets/vm-scripts",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-buckets/vm-scripts",
+      "to": "not-imported/live/non-production/hub/vpn-gateway/iam-service-accounts/vpn-server",
+      "input": "viewers",
+      "output": "iam_email",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-compute-2f9691/vm",
+      "to": "live-non-production-hub-vpn-gateway-europe-west2-compute/vpn-server",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-compute-2f9691/vm",
+      "to": "live-non-production-hub-vpn-gateway-europe-west2-network-479835/vpn-server",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-compute-2f9691/vm",
+      "to": "live-non-production-hub-vpn-gateway-europe-west2-network-e5679b/vpn-server",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-compute-2f9691/vm",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-compute-2f9691/vm",
+      "to": "live-non-production-hub-vpn-gateway/vpc-network",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-compute/vpn-server",
+      "to": "live-non-production-hub-vpn-gateway-europe-west2-buckets/vm-scripts",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-compute/vpn-server",
+      "to": "live-non-production-hub-vpn-gateway-europe-west2-network-479835/vpn-server",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-compute/vpn-server",
+      "to": "live-non-production-hub-vpn-gateway-secrets/vpn-admin-password",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-compute/vpn-server",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-compute/vpn-server",
+      "to": "live-non-production-hub-vpn-gateway/vpc-network",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-compute/vpn-server",
+      "to": "not-imported/live/non-production/hub/vpn-gateway/iam-service-accounts/vpn-server",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-network-479835/vpn-server",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-network-479835/vpn-server",
+      "to": "live-non-production-hub-vpn-gateway/vpc-network",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-network-e5679b/vpn-server",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "input": "names",
+      "output": "project_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-network-e5679b/vpn-server",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-network-e5679b/vpn-server",
+      "to": "live-non-production-hub-vpn-gateway/vpc-network",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-networking/firewall-rules",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-europe-west2-networking/firewall-rules",
+      "to": "live-non-production-hub-vpn-gateway/vpc-network",
+      "input": "network_name",
+      "output": "network_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-global-cloud-dns-peering/example",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "input": "target_network",
+      "output": "network_self_link",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-global-cloud-dns-peering/example",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-global-cloud-dns-peering/example",
+      "to": "live-non-production-hub-vpn-gateway/vpc-network",
+      "input": "private_visibility_config_networks",
+      "output": "network_self_link",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-global-networking-vp-f79a92/example",
+      "to": "live-non-production-development-platform-dp-dev-01/vpc-network",
+      "input": "peer_network",
+      "output": "network_self_link",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-global-networking-vp-f79a92/example",
+      "to": "live-non-production-hub-vpn-gateway/vpc-network",
+      "input": "local_network",
+      "output": "network_self_link",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway-secrets/vpn-admin-password",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway/iam-bindings",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "input": "projects",
+      "output": "project_id",
+      "status": "referenced"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway/project",
+      "to": "live-non-production-hub/folder",
+      "status": "pinned-external"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway/vpc-network",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "input": "network_name",
+      "output": "project_id",
+      "status": "referenced"
+    },
+    {
+      "from": "live-non-production-hub-vpn-gateway/vpc-network",
+      "to": "live-non-production-hub-vpn-gateway/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "referenced"
+    },
+    {
+      "from": "live-non-production-hub/folder-iam-bindings",
+      "to": "live-non-production-hub/folder",
+      "status": "ordered"
+    },
+    {
+      "from": "networking@development/nat",
+      "to": "live-non-production-development-functions-fn-dev-01-euro-0dc2a7/nat-gateway",
+      "input": "nat_ips",
+      "output": "self_links",
+      "status": "pinned-external"
+    },
+    {
+      "from": "networking@development/nat",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "name",
+      "output": "project_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "networking@development/nat",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "networking@development/nat",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "source_subnets_list",
+      "output": "project_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "networking@development/nat",
+      "to": "networking@development/router",
+      "input": "router",
+      "output": "router.name",
+      "status": "referenced"
+    },
+    {
+      "from": "networking@development/private-access",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project_id",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "networking@development/private-access",
+      "to": "live-non-production-development-functions-fn-dev-01/vpc-network",
+      "input": "network",
+      "output": "network_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "networking@development/router",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "name",
+      "output": "project_name",
+      "status": "pinned-external"
+    },
+    {
+      "from": "networking@development/router",
+      "to": "live-non-production-development-functions-fn-dev-01/project",
+      "input": "project",
+      "output": "project_id",
+      "status": "pinned-external"
+    },
+    {
+      "from": "networking@development/router",
+      "to": "live-non-production-development-functions-fn-dev-01/vpc-network",
+      "input": "network",
+      "output": "network_name",
+      "status": "pinned-external"
+    }
+  ],
+  "missing": [
+    "live/non-production/development/folder",
+    "live/non-production/development/folder-iam-bindings",
+    "live/non-production/development/functions/fn-dev-01/artifact-registry/container-images",
+    "live/non-production/development/functions/fn-dev-01/cloud-armor/cloud-run-lb-policy",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/certificate-manager/api-lb-cert",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/cloud-run/api-service",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/cloud-run/webhook-handler",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/cloud-sql/postgres-main",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/load-balancer/cloud-run-services",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/networking/cloud-nat",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/networking/cloud-router",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/networking/external-ips/cloud-run-lb",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/networking/external-ips/nat-gateway",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/networking/firewall-rules/allow-admin-vpn-full",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/networking/firewall-rules/deny-all-ingress",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/networking/private-service-access",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-api-key",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-db-password",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-db-user",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-deployer-key",
+    "live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-github-ghcr",
+    "live/non-production/development/functions/fn-dev-01/global/cloud-dns/fn-dev-01-example-io",
+    "live/non-production/development/functions/fn-dev-01/iam-bindings",
+    "live/non-production/development/functions/fn-dev-01/iam-service-accounts/cr-deployer",
+    "live/non-production/development/functions/fn-dev-01/iam-service-accounts/cr-runner",
+    "live/non-production/development/functions/fn-dev-01/project",
+    "live/non-production/development/functions/fn-dev-01/vpc-network",
+    "live/non-production/development/functions/folder",
+    "live/non-production/development/functions/folder-iam-bindings",
+    "live/non-production/development/platform/dp-dev-01/cloud-armor/example-policy",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/artifact-registry/container-images",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/bigquery/landing-example",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/buckets/compute-logs",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/certificate-manager/example-cert",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/cloud-run/api-service",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/cloud-sql/postgres-main",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/cloud-sql/sql-server-main",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01/iam-bindings",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01/vm",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/compute/sql-server-01/vm",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01/iam-bindings",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01/vm",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/gke/cluster-01",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/gke/cluster-01/bootstrap-argocd",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/networking/cloud-nat",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/networking/cloud-router",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/networking/external-ips/nat-gateway",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/networking/firewall-rules/allow-admin-vpn-full",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/networking/firewall-rules/deny-all-ingress",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/networking/private-service-access",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/secrets/gke-argocd-oauth-client-secret",
+    "live/non-production/development/platform/dp-dev-01/europe-west2/secrets/gke-github-ghcr",
+    "live/non-production/development/platform/dp-dev-01/global/cloud-dns/dp-dev-01-example-io",
+    "live/non-production/development/platform/dp-dev-01/global/cloud-dns/peering/example",
+    "live/non-production/development/platform/dp-dev-01/iam-bindings",
+    "live/non-production/development/platform/dp-dev-01/iam-workload-identity/cluster-01-example",
+    "live/non-production/development/platform/dp-dev-01/project",
+    "live/non-production/development/platform/dp-dev-01/vpc-network",
+    "live/non-production/development/platform/folder",
+    "live/non-production/development/platform/folder-iam-bindings",
+    "live/non-production/hub/dns-hub/global/cloud-dns/example-zone",
+    "live/non-production/hub/dns-hub/iam-bindings",
+    "live/non-production/hub/dns-hub/project",
+    "live/non-production/hub/folder",
+    "live/non-production/hub/folder-iam-bindings",
+    "live/non-production/hub/network-hub/iam-bindings",
+    "live/non-production/hub/network-hub/project",
+    "live/non-production/hub/pki-hub/europe-west2/buckets/pki-crl",
+    "live/non-production/hub/pki-hub/europe-west2/certificate-authority-service/root-ca",
+    "live/non-production/hub/pki-hub/iam-bindings",
+    "live/non-production/hub/pki-hub/project",
+    "live/non-production/hub/vpn-gateway/europe-west2/buckets/vm-backups",
+    "live/non-production/hub/vpn-gateway/europe-west2/buckets/vm-scripts",
+    "live/non-production/hub/vpn-gateway/europe-west2/compute/vpn-server",
+    "live/non-production/hub/vpn-gateway/europe-west2/compute/vpn-server/vm",
+    "live/non-production/hub/vpn-gateway/europe-west2/networking/external-ips/vpn-server",
+    "live/non-production/hub/vpn-gateway/europe-west2/networking/firewall-rules",
+    "live/non-production/hub/vpn-gateway/europe-west2/networking/internal-ips/vpn-server",
+    "live/non-production/hub/vpn-gateway/global/cloud-dns/peering/example",
+    "live/non-production/hub/vpn-gateway/global/networking/vpc-peering/example",
+    "live/non-production/hub/vpn-gateway/iam-bindings",
+    "live/non-production/hub/vpn-gateway/project",
+    "live/non-production/hub/vpn-gateway/secrets/vpn-admin-password",
+    "live/non-production/hub/vpn-gateway/vpc-network",
+    "live/non-production/org-iam-bindings"
+  ],
+  "verdicts": {
+    "accounting": {
+      "status": "UNKNOWN",
+      "reason": "the ledger holds no rows",
+      "detail": {
+        "rows": 0,
+        "unaccounted": 0
+      }
+    },
+    "mapping": {
+      "status": "UNKNOWN",
+      "reason": "the ledger holds no rows",
+      "detail": {
+        "many_to_one": 0,
+        "one_to_many": 0
+      }
+    },
+    "state_no_op": {
+      "status": "UNKNOWN",
+      "reason": "the prepared render was not compared with the state"
+    },
+    "live_no_op": {
+      "status": "UNKNOWN",
+      "reason": "needs a cluster and a cloud; not run"
+    }
+  },
+  "overall": "UNKNOWN"
+}

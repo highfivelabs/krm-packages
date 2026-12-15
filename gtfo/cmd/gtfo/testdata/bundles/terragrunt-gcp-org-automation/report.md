@@ -1,0 +1,194 @@
+# Charts composed from a fleet of Terraform states
+
+| Chart | Flavor | Instances | Resources | Values | Questions | Verified |
+| --- | --- | --- | --- | --- | --- | --- |
+
+## Blocked
+
+No chart was written for these.
+
+- cloud-foundation-fabric-modules-certificate-authority-service: no state of any of its units
+- cloud-foundation-fabric-modules-certificate-manager: no state of any of its units
+- live-non-production-development-functions-fn-dev-01-euro-140477: no state of any of its units
+- live-non-production-development-functions-fn-dev-01-euro-313b7e: no state of any of its units
+- live-non-production-development-functions-fn-dev-01-euro-3d2e82: no state of any of its units
+- live-non-production-development-functions-fn-dev-01-euro-94135b: no state of any of its units
+- live-non-production-development-functions-fn-dev-01-euro-a6b60f: no state of any of its units
+- live-non-production-development-platform-dp-dev-01-europ-065511: no state of any of its units
+- live-non-production-development-platform-dp-dev-01-europ-9c5bb4: no state of any of its units
+- live-non-production-development-platform-dp-dev-01-europ-b8ec07: no state of any of its units
+- live-non-production-development-platform-dp-dev-01-europ-ca1408: no state of any of its units
+- live-non-production-hub-vpn-gateway-europe-west2-network-38f461: no state of any of its units
+- live-non-production-hub-vpn-gateway-europe-west2-network-c91a7f: no state of any of its units
+- terraform-google-address: no state of any of its units
+- terraform-google-artifact-registry: no state of any of its units
+- terraform-google-bigquery: live/non-production/development/platform/dp-dev-01/europe-west2/bigquery/landing-example has .gtfo decisions awaiting an adapter or proof: bindings, objects, rules, pending decisions
+- terraform-google-cloud-armor: no state of any of its units
+- terraform-google-cloud-dns: no state of any of its units
+- terraform-google-cloud-nat: no state of any of its units
+- terraform-google-cloud-router: no state of any of its units
+- terraform-google-cloud-run-modules-v2: no state of any of its units
+- terraform-google-cloud-storage: no state of any of its units
+- terraform-google-folders: no state of any of its units
+- terraform-google-iam-modules-folders-iam: no state of any of its units
+- terraform-google-iam-modules-organizations-iam: no state of any of its units
+- terraform-google-iam-modules-projects-iam: no state of any of its units
+- terraform-google-kubernetes-engine-modules-private-cluster: no state of any of its units
+- terraform-google-kubernetes-engine-modules-workload-identity: no state of any of its units
+- terraform-google-network: no state of any of its units
+- terraform-google-network-modules-network-peering: no state of any of its units
+- terraform-google-private-service-access: live/non-production/development/functions/fn-dev-01/europe-west2/networking/private-service-access has .gtfo decisions awaiting an adapter or proof: pinned source checkout
+- terraform-google-private-service-access: live/non-production/development/platform/dp-dev-01/europe-west2/networking/private-service-access has .gtfo decisions awaiting an adapter or proof: pinned source checkout
+- terraform-google-project-factory: no state of any of its units
+- terraform-google-secret-manager: no state of any of its units
+- terraform-google-service-accounts-modules-simple-sa: no state of any of its units
+- terraform-google-sql-db-modules-mssql: no state of any of its units
+- terraform-google-sql-db-modules-postgresql: no state of any of its units
+- terraform-google-vm-modules-compute-instance: no state of any of its units
+- terraform-google-vm-modules-instance-template: no state of any of its units
+
+## Chart notes
+
+- cloud-foundation-fabric-modules-certificate-authority-service: no state for unit live/non-production/hub/pki-hub/europe-west2/certificate-authority-service/root-ca: the chart is not proved against it
+- cloud-foundation-fabric-modules-certificate-manager: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/certificate-manager/api-lb-cert: the chart is not proved against it
+- cloud-foundation-fabric-modules-certificate-manager: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/certificate-manager/example-cert: the chart is not proved against it
+- live-non-production-development-functions-fn-dev-01-euro-140477: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/networking/firewall-rules/allow-admin-vpn-full: the chart is not proved against it
+- live-non-production-development-functions-fn-dev-01-euro-313b7e: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/load-balancer/cloud-run-services: the chart is not proved against it
+- live-non-production-development-functions-fn-dev-01-euro-3d2e82: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/networking/external-ips/cloud-run-lb: the chart is not proved against it
+- live-non-production-development-functions-fn-dev-01-euro-94135b: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/networking/external-ips/nat-gateway: the chart is not proved against it
+- live-non-production-development-functions-fn-dev-01-euro-a6b60f: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/networking/firewall-rules/deny-all-ingress: the chart is not proved against it
+- live-non-production-development-platform-dp-dev-01-europ-065511: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/networking/external-ips/nat-gateway: the chart is not proved against it
+- live-non-production-development-platform-dp-dev-01-europ-9c5bb4: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/networking/firewall-rules/allow-admin-vpn-full: the chart is not proved against it
+- live-non-production-development-platform-dp-dev-01-europ-b8ec07: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/networking/firewall-rules/deny-all-ingress: the chart is not proved against it
+- live-non-production-development-platform-dp-dev-01-europ-ca1408: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/gke/cluster-01/bootstrap-argocd: the chart is not proved against it
+- live-non-production-hub-vpn-gateway-europe-west2-network-38f461: no state for unit live/non-production/hub/vpn-gateway/europe-west2/networking/firewall-rules: the chart is not proved against it
+- live-non-production-hub-vpn-gateway-europe-west2-network-c91a7f: no state for unit live/non-production/hub/vpn-gateway/europe-west2/networking/external-ips/vpn-server: the chart is not proved against it
+- terraform-google-address: no state for unit live/non-production/hub/vpn-gateway/europe-west2/networking/internal-ips/vpn-server: the chart is not proved against it
+- terraform-google-artifact-registry: no state for unit live/non-production/development/functions/fn-dev-01/artifact-registry/container-images: the chart is not proved against it
+- terraform-google-artifact-registry: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/artifact-registry/container-images: the chart is not proved against it
+- terraform-google-cloud-armor: no state for unit live/non-production/development/functions/fn-dev-01/cloud-armor/cloud-run-lb-policy: the chart is not proved against it
+- terraform-google-cloud-armor: no state for unit live/non-production/development/platform/dp-dev-01/cloud-armor/example-policy: the chart is not proved against it
+- terraform-google-cloud-dns: no state for unit live/non-production/development/functions/fn-dev-01/global/cloud-dns/fn-dev-01-example-io: the chart is not proved against it
+- terraform-google-cloud-dns: no state for unit live/non-production/development/platform/dp-dev-01/global/cloud-dns/dp-dev-01-example-io: the chart is not proved against it
+- terraform-google-cloud-dns: no state for unit live/non-production/development/platform/dp-dev-01/global/cloud-dns/peering/example: the chart is not proved against it
+- terraform-google-cloud-dns: no state for unit live/non-production/hub/dns-hub/global/cloud-dns/example-zone: the chart is not proved against it
+- terraform-google-cloud-dns: no state for unit live/non-production/hub/vpn-gateway/global/cloud-dns/peering/example: the chart is not proved against it
+- terraform-google-cloud-nat: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/networking/cloud-nat: the chart is not proved against it
+- terraform-google-cloud-nat: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/networking/cloud-nat: the chart is not proved against it
+- terraform-google-cloud-router: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/networking/cloud-router: the chart is not proved against it
+- terraform-google-cloud-router: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/networking/cloud-router: the chart is not proved against it
+- terraform-google-cloud-run-modules-v2: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/cloud-run/api-service: the chart is not proved against it
+- terraform-google-cloud-run-modules-v2: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/cloud-run/webhook-handler: the chart is not proved against it
+- terraform-google-cloud-run-modules-v2: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/cloud-run/api-service: the chart is not proved against it
+- terraform-google-cloud-storage: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/buckets/compute-logs: the chart is not proved against it
+- terraform-google-cloud-storage: no state for unit live/non-production/hub/pki-hub/europe-west2/buckets/pki-crl: the chart is not proved against it
+- terraform-google-cloud-storage: no state for unit live/non-production/hub/vpn-gateway/europe-west2/buckets/vm-backups: the chart is not proved against it
+- terraform-google-cloud-storage: no state for unit live/non-production/hub/vpn-gateway/europe-west2/buckets/vm-scripts: the chart is not proved against it
+- terraform-google-folders: no state for unit live/non-production/development/folder: the chart is not proved against it
+- terraform-google-folders: no state for unit live/non-production/development/functions/folder: the chart is not proved against it
+- terraform-google-folders: no state for unit live/non-production/development/platform/folder: the chart is not proved against it
+- terraform-google-folders: no state for unit live/non-production/hub/folder: the chart is not proved against it
+- terraform-google-iam-modules-folders-iam: no state for unit live/non-production/development/folder-iam-bindings: the chart is not proved against it
+- terraform-google-iam-modules-folders-iam: no state for unit live/non-production/development/functions/folder-iam-bindings: the chart is not proved against it
+- terraform-google-iam-modules-folders-iam: no state for unit live/non-production/development/platform/folder-iam-bindings: the chart is not proved against it
+- terraform-google-iam-modules-folders-iam: no state for unit live/non-production/hub/folder-iam-bindings: the chart is not proved against it
+- terraform-google-iam-modules-organizations-iam: no state for unit live/non-production/org-iam-bindings: the chart is not proved against it
+- terraform-google-iam-modules-projects-iam: no state for unit live/non-production/development/functions/fn-dev-01/iam-bindings: the chart is not proved against it
+- terraform-google-iam-modules-projects-iam: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01/iam-bindings: the chart is not proved against it
+- terraform-google-iam-modules-projects-iam: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01/iam-bindings: the chart is not proved against it
+- terraform-google-iam-modules-projects-iam: no state for unit live/non-production/development/platform/dp-dev-01/iam-bindings: the chart is not proved against it
+- terraform-google-iam-modules-projects-iam: no state for unit live/non-production/hub/dns-hub/iam-bindings: the chart is not proved against it
+- terraform-google-iam-modules-projects-iam: no state for unit live/non-production/hub/network-hub/iam-bindings: the chart is not proved against it
+- terraform-google-iam-modules-projects-iam: no state for unit live/non-production/hub/pki-hub/iam-bindings: the chart is not proved against it
+- terraform-google-iam-modules-projects-iam: no state for unit live/non-production/hub/vpn-gateway/iam-bindings: the chart is not proved against it
+- terraform-google-kubernetes-engine-modules-private-cluster: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/gke/cluster-01: the chart is not proved against it
+- terraform-google-kubernetes-engine-modules-workload-identity: no state for unit live/non-production/development/platform/dp-dev-01/iam-workload-identity/cluster-01-example: the chart is not proved against it
+- terraform-google-network: no state for unit live/non-production/development/functions/fn-dev-01/vpc-network: the chart is not proved against it
+- terraform-google-network: no state for unit live/non-production/development/platform/dp-dev-01/vpc-network: the chart is not proved against it
+- terraform-google-network: no state for unit live/non-production/hub/vpn-gateway/vpc-network: the chart is not proved against it
+- terraform-google-network-modules-network-peering: no state for unit live/non-production/hub/vpn-gateway/global/networking/vpc-peering/example: the chart is not proved against it
+- terraform-google-project-factory: no state for unit live/non-production/development/functions/fn-dev-01/project: the chart is not proved against it
+- terraform-google-project-factory: no state for unit live/non-production/development/platform/dp-dev-01/project: the chart is not proved against it
+- terraform-google-project-factory: no state for unit live/non-production/hub/dns-hub/project: the chart is not proved against it
+- terraform-google-project-factory: no state for unit live/non-production/hub/network-hub/project: the chart is not proved against it
+- terraform-google-project-factory: no state for unit live/non-production/hub/pki-hub/project: the chart is not proved against it
+- terraform-google-project-factory: no state for unit live/non-production/hub/vpn-gateway/project: the chart is not proved against it
+- terraform-google-secret-manager: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-api-key: the chart is not proved against it
+- terraform-google-secret-manager: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-db-password: the chart is not proved against it
+- terraform-google-secret-manager: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-db-user: the chart is not proved against it
+- terraform-google-secret-manager: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-deployer-key: the chart is not proved against it
+- terraform-google-secret-manager: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/secrets/cr-github-ghcr: the chart is not proved against it
+- terraform-google-secret-manager: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/secrets/gke-argocd-oauth-client-secret: the chart is not proved against it
+- terraform-google-secret-manager: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/secrets/gke-github-ghcr: the chart is not proved against it
+- terraform-google-secret-manager: no state for unit live/non-production/hub/vpn-gateway/secrets/vpn-admin-password: the chart is not proved against it
+- terraform-google-service-accounts-modules-simple-sa: no state for unit live/non-production/development/functions/fn-dev-01/iam-service-accounts/cr-deployer: the chart is not proved against it
+- terraform-google-service-accounts-modules-simple-sa: no state for unit live/non-production/development/functions/fn-dev-01/iam-service-accounts/cr-runner: the chart is not proved against it
+- terraform-google-sql-db-modules-mssql: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/cloud-sql/sql-server-main: the chart is not proved against it
+- terraform-google-sql-db-modules-postgresql: no state for unit live/non-production/development/functions/fn-dev-01/europe-west2/cloud-sql/postgres-main: the chart is not proved against it
+- terraform-google-sql-db-modules-postgresql: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/cloud-sql/postgres-main: the chart is not proved against it
+- terraform-google-vm-modules-compute-instance: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01/vm: the chart is not proved against it
+- terraform-google-vm-modules-compute-instance: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/compute/sql-server-01/vm: the chart is not proved against it
+- terraform-google-vm-modules-compute-instance: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01/vm: the chart is not proved against it
+- terraform-google-vm-modules-compute-instance: no state for unit live/non-production/hub/vpn-gateway/europe-west2/compute/vpn-server/vm: the chart is not proved against it
+- terraform-google-vm-modules-instance-template: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/compute/linux-server-01: the chart is not proved against it
+- terraform-google-vm-modules-instance-template: no state for unit live/non-production/development/platform/dp-dev-01/europe-west2/compute/web-server-01: the chart is not proved against it
+- terraform-google-vm-modules-instance-template: no state for unit live/non-production/hub/vpn-gateway/europe-west2/compute/vpn-server: the chart is not proved against it
+
+## Blocked stacks
+
+- stack networking@development: nat: its Package has no chart; router: its Package has no chart; private-access: its Package has no chart
+- stack cloud-run@development: api: its Package has no chart; webhook: its Package has no chart
+- stack live-non-production: org-iam-bindings: its Package has no chart
+- stack live-non-production-development: folder: its Package has no chart; folder-iam-bindings: its Package has no chart
+- stack live-non-production-development-functions: folder: its Package has no chart; folder-iam-bindings: its Package has no chart
+- stack live-non-production-development-functions-fn-dev-01: iam-bindings: its Package has no chart; project: its Package has no chart; vpc-network: its Package has no chart
+- stack live-non-production-development-functions-fn-dev-01-arti-8e8b25: container-images: its Package has no chart
+- stack live-non-production-development-functions-fn-dev-01-cloud-armor: cloud-run-lb-policy: its Package has no chart
+- stack live-non-production-development-functions-fn-dev-01-euro-0dc2a7: cloud-run-lb: its Package has no chart; nat-gateway: its Package has no chart
+- stack live-non-production-development-functions-fn-dev-01-euro-6bac00: allow-admin-vpn-full: its Package has no chart; deny-all-ingress: its Package has no chart
+- stack live-non-production-development-functions-fn-dev-01-euro-a209f4: cloud-run-services: its Package has no chart
+- stack live-non-production-development-functions-fn-dev-01-euro-d764e1: cr-api-key: its Package has no chart; cr-db-password: its Package has no chart; cr-db-user: its Package has no chart; cr-deployer-key: its Package has no chart; cr-github-ghcr: its Package has no chart
+- stack live-non-production-development-functions-fn-dev-01-euro-fa58a4: api-lb-cert: its Package has no chart
+- stack live-non-production-development-functions-fn-dev-01-euro-fcb561: postgres-main: its Package has no chart
+- stack live-non-production-development-functions-fn-dev-01-glob-6540da: fn-dev-01-example-io: its Package has no chart
+- stack live-non-production-development-functions-fn-dev-01-iam-665c57: cr-deployer: its Package has no chart; cr-runner: its Package has no chart
+- stack live-non-production-development-platform: folder: its Package has no chart; folder-iam-bindings: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01: iam-bindings: its Package has no chart; project: its Package has no chart; vpc-network: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-cloud-armor: example-policy: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-060ae8: postgres-main: its Package has no chart; sql-server-main: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-0856fd: iam-bindings: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-311073: cluster-01: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-3c1654: nat-gateway: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-3ca636: linux-server-01: its Package has no chart; web-server-01: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-4743be: api-service: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-4e043a: compute-logs: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-526630: allow-admin-vpn-full: its Package has no chart; deny-all-ingress: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-58b0cc: vm: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-5e5f71: gke-argocd-oauth-client-secret: its Package has no chart; gke-github-ghcr: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-8a8af9: cloud-nat: its Package has no chart; cloud-router: its Package has no chart; private-service-access: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-9a1922: container-images: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-ca1408: bootstrap-argocd: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-e5353a: landing-example: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-e9363c: example-cert: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-europ-ec686b: vm: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-globa-628619: example: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-globa-9d9ae8: dp-dev-01-example-io: its Package has no chart
+- stack live-non-production-development-platform-dp-dev-01-iam-w-b375a3: cluster-01-example: its Package has no chart
+- stack live-non-production-hub: folder: its Package has no chart; folder-iam-bindings: its Package has no chart
+- stack live-non-production-hub-dns-hub: iam-bindings: its Package has no chart; project: its Package has no chart
+- stack live-non-production-hub-dns-hub-global-cloud-dns: example-zone: its Package has no chart
+- stack live-non-production-hub-network-hub: iam-bindings: its Package has no chart; project: its Package has no chart
+- stack live-non-production-hub-pki-hub: iam-bindings: its Package has no chart; project: its Package has no chart
+- stack live-non-production-hub-pki-hub-europe-west2-buckets: pki-crl: its Package has no chart
+- stack live-non-production-hub-pki-hub-europe-west2-certificate-2b957a: root-ca: its Package has no chart
+- stack live-non-production-hub-vpn-gateway: iam-bindings: its Package has no chart; project: its Package has no chart; vpc-network: its Package has no chart
+- stack live-non-production-hub-vpn-gateway-europe-west2-buckets: vm-backups: its Package has no chart; vm-scripts: its Package has no chart
+- stack live-non-production-hub-vpn-gateway-europe-west2-compute: vpn-server: its Package has no chart
+- stack live-non-production-hub-vpn-gateway-europe-west2-compute-2f9691: vm: its Package has no chart
+- stack live-non-production-hub-vpn-gateway-europe-west2-network-479835: vpn-server: its Package has no chart
+- stack live-non-production-hub-vpn-gateway-europe-west2-network-e5679b: vpn-server: its Package has no chart
+- stack live-non-production-hub-vpn-gateway-europe-west2-networking: firewall-rules: its Package has no chart
+- stack live-non-production-hub-vpn-gateway-global-cloud-dns-peering: example: its Package has no chart
+- stack live-non-production-hub-vpn-gateway-global-networking-vp-f79a92: example: its Package has no chart
+- stack live-non-production-hub-vpn-gateway-secrets: vpn-admin-password: its Package has no chart
+- stack linux-server-01@development: iam: its Package has no chart; server: its Package has no chart

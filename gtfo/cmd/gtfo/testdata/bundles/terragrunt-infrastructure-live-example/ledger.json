@@ -1,0 +1,38 @@
+{
+  "rows": null,
+  "missing": [
+    "non-prod/us-east-1/qa/mysql",
+    "non-prod/us-east-1/qa/webserver-cluster",
+    "non-prod/us-east-1/stage/mysql",
+    "non-prod/us-east-1/stage/webserver-cluster",
+    "prod/us-east-1/prod/mysql",
+    "prod/us-east-1/prod/webserver-cluster"
+  ],
+  "verdicts": {
+    "accounting": {
+      "status": "UNKNOWN",
+      "reason": "the ledger holds no rows",
+      "detail": {
+        "rows": 0,
+        "unaccounted": 0
+      }
+    },
+    "mapping": {
+      "status": "UNKNOWN",
+      "reason": "the ledger holds no rows",
+      "detail": {
+        "many_to_one": 0,
+        "one_to_many": 0
+      }
+    },
+    "state_no_op": {
+      "status": "UNKNOWN",
+      "reason": "the prepared render was not compared with the state"
+    },
+    "live_no_op": {
+      "status": "UNKNOWN",
+      "reason": "needs a cluster and a cloud; not run"
+    }
+  },
+  "overall": "UNKNOWN"
+}
