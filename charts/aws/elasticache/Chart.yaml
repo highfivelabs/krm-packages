@@ -8,7 +8,7 @@ description: >-
   and log groups, as AWS Controllers for Kubernetes (ACK) objects. A port
   of terraform-aws-modules' elasticache module (its root).
 type: application
-version: 0.3.0
+version: 0.3.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "terraform-aws-elasticache-v1.11.2"
 kubeVersion: ">=1.27.0-0"
@@ -16,6 +16,10 @@ keywords: [aws, ack, elasticache, redis, valkey, memcached, terraform-aws-module
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-aws-modules/terraform-aws-elasticache/tree/41a277b73b9d375a2856886ab8469fd3f8b6d0ef
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-aws-elasticache
   hfl.dev/source-version: v1.11.2

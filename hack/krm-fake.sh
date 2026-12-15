@@ -52,6 +52,7 @@ mcp() {
 
 failed=0
 for chart in "${charts[@]}"; do
+  "${TMP}/catalogtool" chart-deps "${chart}"
   name="${chart#charts/}"
   controller="$(sed -n 's/^  hfl.dev\/controller: *//p' "${chart}/Chart.yaml")"
   repo="$(mcp "${controller}")"

@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"path"
 	"path/filepath"
-	"runtime/debug"
 	"slices"
 	"strings"
 
@@ -37,10 +36,25 @@ func (m *StructureMap) DecisionPatch() (string, error) {
 		return edit[dir]
 	}
 	if !d.HasFiles() {
+		version, err := generatorVersion()
+		if err != nil {
+			return "", err
+		}
 		root := open(".")
 		addDecisionKey(root, "formatVersion", decisionFormat)
-		addDecisionKey(root, "gtfoVersion", generatorVersion())
+		addDecisionKey(root, "gtfoVersion", version)
 		addDecisionKey(root, "status", "draft")
+	}
+	// Older unversioned builds proposed this placeholder. Replace it when
+	// proposing a patch so applying the patch gives check a usable pin.
+	for dir, file := range d.files {
+		if file.GTFOVersion == legacyDevelopmentVersion {
+			version, err := generatorVersion()
+			if err != nil {
+				return "", err
+			}
+			decisionKey(open(dir), "gtfoVersion").SetString(version)
+		}
 	}
 	if d.At(".").Team == "" {
 		addDecisionKey(open("."), "team", m.Team)
@@ -157,20 +171,6 @@ func (m *StructureMap) DecisionPatch() (string, error) {
 		decisionDiff(&patch, path.Join(dir, decisionFilename), d.files[dir].raw, b.Bytes())
 	}
 	return patch.String(), nil
-}
-
-func generatorVersion() string {
-	if info, ok := debug.ReadBuildInfo(); ok {
-		if version := info.Main.Version; version != "" && version != "(devel)" {
-			return version
-		}
-		for _, s := range info.Settings {
-			if s.Key == "vcs.revision" {
-				return "git:" + s.Value
-			}
-		}
-	}
-	return "development"
 }
 
 func proposalDirectory(root, base string, s *MapStack) string {

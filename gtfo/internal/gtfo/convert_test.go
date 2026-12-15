@@ -60,6 +60,35 @@ func jsonEq(t *testing.T, what string, got any, want string) {
 	}
 }
 
+func TestMigrationGuideInConversionFindings(t *testing.T) {
+	_, res := load(t)
+	for _, finding := range res.Findings {
+		if finding.Source != "data.google_client_config.default" {
+			continue
+		}
+		const guide = "https://github.com/highfivelabs/krm-packages/blob/main/gtfo/docs/what-changes-when-you-move-from-terraform.md#data-sources"
+		got, err := json.Marshal(finding)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(got), `"guide":"`+guide+`"`) {
+			t.Errorf("JSON data source finding has no guide link: %s", got)
+		}
+		result := &Result{Findings: []Finding{finding}}
+		for name, report := range map[string]string{
+			"conversion":  Report(result, &Bundle{}, ""),
+			"composition": ComposeReport(nil, result),
+			"fleet":       FleetReport(&FleetResult{Findings: result.Findings}),
+		} {
+			if !strings.Contains(report, "[Migration guide]("+guide+")") {
+				t.Errorf("%s report data source finding has no guide link: %s", name, report)
+			}
+		}
+		return
+	}
+	t.Fatal("fixture did not report its data source")
+}
+
 func TestSubnetwork(t *testing.T) {
 	_, res := load(t)
 	o := find(t, res, `module.vpc.module.subnets.google_compute_subnetwork.subnetwork["us-central1/t-apps"]`)

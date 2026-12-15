@@ -7,7 +7,7 @@ description: >-
   AWS Controllers for Kubernetes (ACK) object. A port of
   terraform-aws-modules' dynamodb-table module.
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "terraform-aws-dynamodb-table-v5.5.2"
 kubeVersion: ">=1.27.0-0"
@@ -15,6 +15,10 @@ keywords: [aws, ack, dynamodb, terraform-aws-modules]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-aws-modules/terraform-aws-dynamodb-table/tree/c38423ae6c92825e7cc4376c7f81deb20a676f2b
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-aws-dynamodb-table
   hfl.dev/source-version: v5.5.2

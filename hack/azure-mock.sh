@@ -330,6 +330,7 @@ for dir in "${dirs[@]}"; do
   chart="${chart0}"; [[ "${case_}" == mock ]] || chart="${chart0}/${case_#mock-}"
   echo "== ${chart}"
   mkdir -p "${OUT}/${chart}"
+  bin/catalogtool chart-deps "${dir}"
   helm template mock "${dir}" --namespace "${NS}" -f "${mockv}" >"${OUT}/${chart}/rendered.yaml"
   # The Secrets the case references ("# secret: NAME KIND" lines), made now
   # from generated material (docs/secrets.md); never in the repository.

@@ -9,7 +9,7 @@ description: >-
   for Kubernetes (ACK) objects. A port of terraform-aws-modules'
   rds-aurora module (its root).
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "terraform-aws-rds-aurora-v10.4.2"
 kubeVersion: ">=1.27.0-0"
@@ -17,6 +17,10 @@ keywords: [aws, ack, rds, aurora, terraform-aws-modules]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-aws-modules/terraform-aws-rds-aurora/tree/652c0648a304e04bb53b5411874f519ace3585b6
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-aws-rds-aurora
   hfl.dev/source-version: v10.4.2

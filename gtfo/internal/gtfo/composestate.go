@@ -96,7 +96,7 @@ func ComposeReport(cs []*Composed, res *Result) string {
 	if len(res.Findings) > 0 {
 		b.WriteString("\n## Not carried by the conversion\n\n")
 		for _, f := range res.Findings {
-			fmt.Fprintf(&b, "- `%s` (%s, %s): %s\n", f.Source, f.Type, f.Class, f.Reason)
+			fmt.Fprintf(&b, "- `%s` (%s, %s): %s\n", f.Source, f.Type, f.Class, f.markdownReason())
 		}
 	}
 	return b.String()

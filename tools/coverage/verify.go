@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/highfivelabs/catalog/tools/chartdeps"
 	"github.com/highfivelabs/catalog/tools/upstream"
 )
 
@@ -39,6 +40,9 @@ func Verify(root string) (checked, skipped int, problems []string, err error) {
 		}
 		cu, err := upstream.LoadChart(filepath.Join(root, m.Chart))
 		if err != nil {
+			return checked, skipped, problems, err
+		}
+		if err := chartdeps.Build(filepath.Join(root, m.Chart)); err != nil {
 			return checked, skipped, problems, err
 		}
 		// The chart's first render case supplies the values it needs to get

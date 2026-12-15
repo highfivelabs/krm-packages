@@ -227,7 +227,7 @@ func Report(res *Result, b *Bundle, header string) string {
 		fs := append([]Finding(nil), res.Findings...)
 		sort.SliceStable(fs, func(i, j int) bool { return classRank(fs[i].Class) < classRank(fs[j].Class) })
 		for _, f := range fs {
-			fmt.Fprintf(&s, "| %s | `%s` | %s | %s |\n", f.Class, f.Source, f.Type, f.Reason)
+			fmt.Fprintf(&s, "| %s | `%s` | %s | %s |\n", f.Class, f.Source, f.Type, f.markdownReason())
 		}
 	}
 	return s.String()

@@ -1,0 +1,27 @@
+formatVersion: 1
+gtfoVersion: git:2a67d73fd967ecc2a77e4775fea0f18b135c3502
+status: draft
+team: platform
+stacks:
+  - template: artifact-repositories
+    instance: artifact-repositories
+    environment: master
+    include: [acme-master/eu-central-1/ecr-repositories]
+    components:
+      acme-master/eu-central-1/ecr-repositories/acme-api: api-images
+      acme-master/eu-central-1/ecr-repositories/acme-launcher: launcher-images
+  - template: certificates
+    instance: prod-certificates
+    environment: prod
+    include: [acme-prod/*/acm]
+    components:
+      acme-prod/eu-central-1/acm: regional-certificate
+      acme-prod/us-east-1/acm: edge-certificate
+  - template: network
+    instance: prod-network
+    environment: prod
+    include:
+      - acme-prod/eu-central-1/alb
+      - acme-prod/eu-central-1/alb-security-group
+      - acme-prod/eu-central-1/aws-data
+      - acme-prod/eu-central-1/vpc

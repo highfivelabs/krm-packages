@@ -8,7 +8,7 @@ description: >-
   Operator objects. A port of the Azure Verified Module
   avm-res-storage-storageaccount.
 type: application
-version: 0.3.0
+version: 0.3.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "avm-v0.11.0"
 kubeVersion: ">=1.27.0-0"
@@ -16,6 +16,10 @@ keywords: [azure, azure-service-operator, storage, storage-account, avm]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/Azure/terraform-azurerm-avm-res-storage-storageaccount/tree/226f9bbefcc9299ad46f6263fc9005edb39a38e5
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-azurerm-avm-res-storage-storageaccount
   hfl.dev/source-version: v0.11.0

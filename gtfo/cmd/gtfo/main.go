@@ -105,7 +105,7 @@ func usage() {
                      state, with live IDs, else from --ledger, else from the module --estate finds; --json prints the same structure)
   gtfo bundle --estate DIR --out DIR [--kcc DIR --states DIR --state UNIT=FILE --diagram]
                      (generate a versioned import bundle from source and .gtfo files)
-  gtfo check --estate DIR [--map FILE] [--diagram] [--units DIR --kcc DIR]
+  gtfo check --estate DIR [--map FILE] [--diagram] [--units DIR --kcc DIR] [--strict-codeowners]
                      (regenerate the map and selected outputs from source and .gtfo files; exit 1 on drift)
   gtfo krm     --krm DIR|FILE --out DIR [same Bundt flags]
   gtfo synth   --root DIR --tfvars FILE --out STATE [--terraform BIN --project P]

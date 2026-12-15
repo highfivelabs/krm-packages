@@ -17,9 +17,21 @@ import (
 	bundle "github.com/highfivelabs/krm-packages/contracts/importbundle/v1"
 )
 
+// runningPin is the gtfoVersion this build accepts: replay checks every
+// explicit pin against the running build.
+func runningPin(t *testing.T) string {
+	t.Helper()
+	pin, err := gtfo.RunningVersion()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return pin
+}
+
 func TestBundleFromDecisionsAndState(t *testing.T) {
 	tr := devTree(t)
-	tr.write(".gtfo", "formatVersion: 1\ngtfoVersion: v1.2.3\n")
+	pin := runningPin(t)
+	tr.write(".gtfo", "formatVersion: 1\ngtfoVersion: "+pin+"\n")
 	tr.write("bundle-source/.gtfo", "stack: {template: shop, instance: dev-shop, environment: dev, team: platform}\n")
 	tr.write("bundle-source/main.tf", `resource "google_storage_bucket" "b" {
   name = "demo-logs"
@@ -45,7 +57,7 @@ func TestBundleFromDecisionsAndState(t *testing.T) {
 		return m
 	}
 	draft := run(filepath.Join(t.TempDir(), "draft"), false)
-	if draft.Status != bundle.BundleStatus_BUNDLE_STATUS_DRAFT || draft.Provenance.GetDecisions().GetGtfoVersion() != "v1.2.3" {
+	if draft.Status != bundle.BundleStatus_BUNDLE_STATUS_DRAFT || draft.Provenance.GetDecisions().GetGtfoVersion() != pin {
 		t.Fatalf("unexpected draft bundle: %v", draft)
 	}
 	first, second := filepath.Join(t.TempDir(), "bundle"), filepath.Join(t.TempDir(), "bundle")
@@ -126,8 +138,9 @@ func TestSurveyBundles(t *testing.T) {
 
 func TestBundleRecordsOnlyTheDeclaredEvidenceDigest(t *testing.T) {
 	tr := devTree(t)
+	pin := runningPin(t)
 	digest := "sha256:" + strings.Repeat("ab", 32)
-	tr.write(".gtfo", "formatVersion: 1\ngtfoVersion: v1.2.3\n")
+	tr.write(".gtfo", "formatVersion: 1\ngtfoVersion: "+pin+"\n")
 	tr.write("live/dev/vpc/.gtfo", "evidence: {manifest: private-evidence.json, digest: "+digest+"}\n")
 	out := filepath.Join(t.TempDir(), "bundle")
 	if err := runBundle([]string{"--estate", tr.dir, "--out", out}, io.Discard); !errors.Is(err, errBlocked) {

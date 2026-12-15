@@ -28,7 +28,12 @@ func runStructure(args []string, stdout io.Writer) error {
 
 // A replay uses the requested destination to compute relative paths but
 // hands the fresh map to check without reading or writing the destination.
-func structureTo(args []string, stdout io.Writer, replay func(*gtfo.StructureMap) error) (err error) {
+type structureReplay struct {
+	result     *gtfo.StructureMap
+	repository string
+}
+
+func structureTo(args []string, stdout io.Writer, replay *structureReplay) (err error) {
 	fs := flag.NewFlagSet("structure", flag.ContinueOnError)
 	var output commandOutput
 	output.register(fs, "Import roots into a structure map, or grow an existing map.", "gtfo structure --estate live/dev --out import/map.yaml")
@@ -125,6 +130,11 @@ func structureTo(args []string, stdout io.Writer, replay func(*gtfo.StructureMap
 	if err != nil {
 		return err
 	}
+	if replay != nil {
+		if err := decisions.CheckVersion(); err != nil {
+			return err
+		}
+	}
 	opt := gtfo.ImportOptions{Base: base, Dir: estate, Prev: prev, Repository: repo, SourceMap: tg.SourceMap, Decisions: decisions}
 	units, err := gtfo.ReadImport(opt, tg)
 	if err != nil {
@@ -147,7 +157,8 @@ func structureTo(args []string, stdout io.Writer, replay func(*gtfo.StructureMap
 	}
 	m.Base = filepath.ToSlash(rel)
 	if replay != nil {
-		return replay(m)
+		replay.result, replay.repository = m, repo
+		return nil
 	}
 	patch, err := m.DecisionPatch()
 	if err != nil {
@@ -212,6 +223,9 @@ func structureTo(args []string, stdout io.Writer, replay func(*gtfo.StructureMap
 				mark = "(accepted) "
 			}
 			fmt.Fprintf(stdout, "  %s%s: %s: %s\n", mark, f.Source, f.Type, f.Reason)
+			if f.Guide != "" {
+				fmt.Fprintf(stdout, "    Guide: %s\n", f.Guide)
+			}
 		}
 		if patch != "" {
 			fmt.Fprintln(stdout, "Proposed .gtfo decisions:")

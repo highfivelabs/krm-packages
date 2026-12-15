@@ -13,8 +13,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-
-	"github.com/highfivelabs/catalog/gtfo/internal/gtfo"
 )
 
 // runCheck recreates the selected artifacts in an empty directory. In
@@ -25,6 +23,7 @@ func runCheck(args []string, out io.Writer) error {
 	mapPath := flags.String("map", "import/map.yaml", "the generated map to check")
 	base := flags.String("base-dir", "", "the base used to generate the map")
 	diagram := flags.Bool("diagram", false, "check the Excalidraw and SVG files beside the map")
+	strictOwners := flags.Bool("strict-codeowners", false, "fail on CODEOWNERS mismatches at .gtfo StackInstance boundaries")
 	unitDir := flags.String("units", "", "check all generated unit artifacts in this directory")
 	kcc := flags.String("kcc", "", "Config Connector checkout used to generate the unit artifacts")
 	states := flags.String("states", "", "directory holding states at <unit path>/terraform.tfstate")
@@ -53,12 +52,18 @@ func runCheck(args []string, out io.Writer) error {
 	if *base != "" {
 		structure = append(structure, "--base-dir", *base)
 	}
-	var mapResult *gtfo.StructureMap
-	if err := structureTo(structure, io.Discard, func(m *gtfo.StructureMap) error {
-		mapResult = m
-		return nil
-	}); err != nil {
+	var replayed structureReplay
+	if err := structureTo(structure, io.Discard, &replayed); err != nil {
 		return err
+	}
+	mapResult := replayed.result
+	ownership := mapResult.CodeOwnerFindings(replayed.repository)
+	severity := "Warning:"
+	if *strictOwners {
+		severity = "Error:"
+	}
+	for _, finding := range ownership {
+		fmt.Fprintln(out, severity, finding)
 	}
 	encoded, err := mapResult.Encode()
 	if err != nil {
@@ -143,7 +148,7 @@ func runCheck(args []string, out io.Writer) error {
 			drift = drift || extra
 		}
 	}
-	if drift {
+	if drift || *strictOwners && len(ownership) != 0 {
 		return errBlocked
 	}
 	fmt.Fprintln(out, "Generated artifacts match.")

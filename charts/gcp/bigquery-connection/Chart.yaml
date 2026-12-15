@@ -8,7 +8,7 @@ description: >-
   config-connector-extensions objects. A port of Cloud Foundation Fabric's
   bigquery-connection module.
 type: application
-version: 0.3.0
+version: 0.3.1
 # The fabric release this chart was ported from (UPSTREAM.md).
 appVersion: "fabric-v60.0.0"
 kubeVersion: ">=1.27.0-0"
@@ -16,6 +16,10 @@ keywords: [gcp, config-connector, bigquery, connection, fabric]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/GoogleCloudPlatform/cloud-foundation-fabric/tree/f706bc3b6166787df01402f73a96f1de57097477/modules/bigquery-connection
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: cloud-foundation-fabric/modules/bigquery-connection
   hfl.dev/source-version: v60.0.0

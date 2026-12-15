@@ -1,0 +1,6 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+*/ -}}
+{{- /* The Environments this chart is built for: their governed data-class. */ -}}
+{{- include "hfl-common.supports" (dict "root" $ "key" "data-class" "values" (list "internal" "restricted") "require" true) -}}

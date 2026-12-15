@@ -1,0 +1,92 @@
+api_group,kind,usd_low,usd_high,minutes_low,minutes_high,cadence,estimate_basis
+ec2.services.k8s.aws,VPCEndpoint,0.01,0.04,8,35,weekly,One interface endpoint in one AZ with no payload traffic
+ec2.services.k8s.aws,NetworkACL,0,0,2,8,continuous,Empty custom ACL in a test VPC with one entry changed
+ec2.services.k8s.aws,RouteTable,0,0,2,8,continuous,One route and a test subnet in an existing VPC
+iam.services.k8s.aws,Role,0,0,2,8,continuous,Dedicated IAM role with one inline policy change
+ec2.services.k8s.aws,SecurityGroup,0,0,2,8,continuous,One standalone security group with no attached workloads
+ec2.services.k8s.aws,Subnet,0,0,2,8,continuous,One empty subnet in an existing VPC
+ecr.services.k8s.aws,Repository,0,0.01,2,8,continuous,Empty private ECR repository with one policy change
+elbv2.services.k8s.aws,Listener,0,0,3,12,weekly,Listener on a shared test load balancer with no traffic
+iam.aws.hfl.dev,RolePolicyAttachment,0,0,2,8,continuous,Attach one test policy to one dedicated role and replace the association
+elbv2.services.k8s.aws,LoadBalancer,0.02,0.1,10,40,weekly,Small ALB billed for up to two hours plus public addresses
+elbv2.services.k8s.aws,TargetGroup,0,0,2,8,continuous,Empty target group in a test VPC
+autoscaling.services.k8s.aws,AutoScalingGroup,0.01,0.1,10,35,weekly,One small Linux worker and a small EBS volume
+ec2.services.k8s.aws,LaunchTemplate,0,0,2,8,continuous,Template and a new version without an instance
+ec2.services.k8s.aws,VPC,0,0,3,10,continuous,Custom VPC without gateways or public IPs
+elbv2.services.k8s.aws,Rule,0,0,3,10,continuous,One rule on a pre-existing test listener without traffic
+rds.services.k8s.aws,DBInstance,0.03,0.2,20,75,weekly,Single-AZ micro database with minimum storage and no retained snapshot
+route53.services.k8s.aws,RecordSet,0,0.01,2,10,continuous,Change one record in a shared hosted zone and check the Route 53 API
+s3.services.k8s.aws,Bucket,0,0.01,2,8,continuous,Empty general-purpose S3 bucket and a tag update
+acm.services.k8s.aws,Certificate,0,0,10,90,upgrade-only,ACM public certificate on an existing validated domain and a tag update
+cloudwatchlogs.services.k8s.aws,LogGroup,0,0.01,2,8,continuous,Empty CloudWatch log group and one retention update
+ec2.aws.hfl.dev,VPNGateway,0,0,5,20,weekly,Gateway attached to a sandbox VPC without a billable VPN connection
+ec2.aws.hfl.dev,VPNGatewayRoutePropagation,0,0,5,20,weekly,Toggle propagation on an existing test gateway and route table
+ec2.services.k8s.aws,DHCPOptions,0,0,3,12,weekly,Test option set with a replacement association
+iam.aws.hfl.dev,AccountAlias,0,0,3,12,upgrade-only,Change alias in an isolated disposable account with no other alias
+iam.aws.hfl.dev,AccountPasswordPolicy,0,0,3,12,upgrade-only,Change account-wide policy in a dedicated account with no IAM users
+lambda.aws.hfl.dev,Permission,0,0,3,12,weekly,Replace one statement on an existing sandbox Lambda function
+lambda.services.k8s.aws,Function,0,0.01,4,12,weekly,Tiny ZIP Lambda and one invoke with no provisioned concurrency
+apigatewayv2.cloudcontrol.aws.hfl.dev,IntegrationResponse,0,0.01,3,10,continuous,Response on a shared WebSocket test API
+apigatewayv2.cloudcontrol.aws.hfl.dev,RouteResponse,0,0.01,3,10,continuous,Response on a shared WebSocket test API
+apigatewayv2.services.k8s.aws,API,0,0.01,3,10,continuous,HTTP API with a few test requests
+apigatewayv2.services.k8s.aws,APIMapping,0,0.01,3,10,continuous,Mapping on a pre-existing test domain and stage
+apigatewayv2.services.k8s.aws,Authorizer,0,0.01,3,10,continuous,Authorizer on a shared API with at most one Lambda invocation
+apigatewayv2.services.k8s.aws,Deployment,0,0.01,3,10,continuous,Deployment and description change on a test API
+apigatewayv2.services.k8s.aws,DomainName,0,0.01,15,60,upgrade-only,Regional API domain on an existing validation certificate
+apigatewayv2.services.k8s.aws,Integration,0,0.01,3,10,continuous,Mock or lightweight function integration on a shared test API
+apigatewayv2.services.k8s.aws,Route,0,0.01,3,10,continuous,Route on an existing HTTP API with at most one test request
+apigatewayv2.services.k8s.aws,Stage,0,0.01,3,10,continuous,Stage on an existing test API with one settings update
+apigatewayv2.services.k8s.aws,VPCLink,0,0.01,10,40,weekly,API Gateway VPC link in an existing VPC with no request traffic
+codedeploy.cloudcontrol.aws.hfl.dev,Application,0,0,2,8,continuous,CodeDeploy application metadata without a deployment
+ec2.services.k8s.aws,EgressOnlyInternetGateway,0,0,3,12,weekly,One gateway on a shared test VPC with no egress
+containerservice.azure.com,ManagedCluster,0.07,0.75,30,100,upgrade-only,AKS Standard control plane plus one small Linux node and disk
+containerservice.azure.com,ManagedClustersAgentPool,0.05,0.4,20,70,upgrade-only,Single small Linux node plus disk in an existing test cluster
+network.azure.com,NetworkSecurityGroup,0,0,3,10,continuous,Change an isolated rule on an unattached NSG
+network.azure.com,VirtualNetwork,0,0,3,10,continuous,Empty virtual network with one tag update
+network.azure.com,VirtualNetworksSubnet,0,0,3,10,continuous,Empty subnet in a test virtual network
+resources.azure.com,ResourceGroup,0,0,3,10,continuous,Empty resource group with one tag update
+iam.cnrm.cloud.google.com,IAMPolicyMember,0,0,2,10,continuous,Replace one member binding on a narrow role in a sandbox project
+iam.gcp.hfl.dev,IAMBinding,0,0,2,10,continuous,One authoritative role binding on a dedicated sandbox resource
+dns.cnrm.cloud.google.com,DNSManagedZone,1e-05,0.01,3,12,weekly,One prorated empty managed zone and direct Cloud DNS reads
+iam.cnrm.cloud.google.com,IAMServiceAccount,0,0,2,8,continuous,Keyless test account and a display name change
+compute.cnrm.cloud.google.com,ComputeFirewall,0,0,2,8,continuous,Isolated VPC rule that targets no workload
+iam.cnrm.cloud.google.com,IAMPartialPolicy,0,0,2,10,continuous,One additive binding on a dedicated sandbox resource
+tags.cnrm.cloud.google.com,TagsLocationTagBinding,0,0,4,15,weekly,Replace one regional binding on an existing tagged resource
+compute.cnrm.cloud.google.com,ComputeAddress,0,0.02,3,12,weekly,One reserved IP and one attribute or scope change via replacement
+serviceusage.cnrm.cloud.google.com,Service,0,0,5,20,weekly,Enable and disable an otherwise unused sandbox project API
+storage.cnrm.cloud.google.com,StorageBucket,0,0.01,2,8,continuous,Empty single-region bucket and one label update
+compute.cnrm.cloud.google.com,ComputeRoute,0,0,3,10,continuous,One route in a test VPC with no traffic
+compute.cnrm.cloud.google.com,ComputeSharedVPCHostProject,0,0,5,25,upgrade-only,Enable and disable Shared VPC on a dedicated empty project
+compute.cnrm.cloud.google.com,ComputeSubnetwork,0,0,3,10,continuous,Empty subnet in an existing VPC without flow logs
+tags.cnrm.cloud.google.com,TagsTagBinding,0,0,4,15,weekly,Replace a global tag binding on a disposable resource
+compute.cnrm.cloud.google.com,ComputeSharedVPCServiceProject,0,0,5,25,upgrade-only,Swap an otherwise unused service project association
+compute.cnrm.cloud.google.com,ComputeNetworkPeering,0,0,5,20,weekly,Two existing empty VPCs with no cross-network traffic
+secretmanager.cnrm.cloud.google.com,SecretManagerSecret,0,0.01,2,10,continuous,One empty secret and a label change
+secretmanager.cnrm.cloud.google.com,SecretManagerSecretVersion,0,0.02,3,12,weekly,One small dummy value and a state change or new version
+sql.cnrm.cloud.google.com,SQLUser,0,0,4,15,weekly,One password rotation on an existing test SQL instance
+storage.gcp.hfl.dev,StorageBucketObject,0,0.01,2,10,continuous,One tiny object in an existing bucket with no retention policy
+dns.cnrm.cloud.google.com,DNSRecordSet,0,0.01,2,10,continuous,One TXT record in an existing zone with API reads bypassing DNS caches
+pubsub.cnrm.cloud.google.com,PubSubTopic,0,0.01,2,10,continuous,Empty topic with one label change and no publishers
+accesscontextmanager.cnrm.cloud.google.com,AccessContextManagerServicePerimeterResource,0,0,5,25,upgrade-only,Replace a project reference on a separate test perimeter
+compute.cnrm.cloud.google.com,ComputeForwardingRule,0.01,0.1,5,20,weekly,One regional forwarding rule with a pre-existing target
+essentialcontacts.cnrm.cloud.google.com,EssentialContactsContact,0,0,4,15,weekly,Test mailbox and one notification category update
+resourcemanager.cnrm.cloud.google.com,ResourceManagerLien,0,0,4,15,upgrade-only,One lien on a dedicated throwaway project and replacement check
+sql.cnrm.cloud.google.com,SQLDatabase,0,0.02,4,20,weekly,Empty database in an existing test SQL instance
+sql.cnrm.cloud.google.com,SQLInstance,0.05,0.35,20,70,weekly,Single-zone small SQL instance with minimum disk and no retained backup
+billingbudgets.cnrm.cloud.google.com,BillingBudgetsBudget,0,0,4,15,upgrade-only,One scoped budget on a sandbox billing account
+compute.cnrm.cloud.google.com,ComputeInstance,0.01,0.06,5,20,weekly,One small Linux VM and minimum disk with no public address
+compute.cnrm.cloud.google.com,ComputeRouter,0,0,3,12,weekly,Empty router without NAT or VPN
+compute.cnrm.cloud.google.com,ComputeNetwork,0,0,3,10,continuous,Empty custom VPC without billable attachments
+compute.cnrm.cloud.google.com,ComputeRouterNAT,0.01,0.08,5,25,weekly,NAT with one reserved IP and no traffic in an existing VPC
+iam.gcp.hfl.dev,IAMMember,0,0,2,10,continuous,Replace one member binding on an existing IAP target or regional secret
+storage.cnrm.cloud.google.com,StorageManagedFolder,0,0.01,3,10,continuous,Empty managed folder in an existing uniform-access bucket
+storage.cnrm.cloud.google.com,StorageNotification,0,0.01,4,15,weekly,One bucket notification on an existing topic with no payload traffic
+alloydb.cnrm.cloud.google.com,AlloyDBInstance,0.2,1.5,25,100,upgrade-only,Small primary instance plus active storage costs on a shared test cluster
+bigquery.cnrm.cloud.google.com,BigQueryTable,0,0.01,3,10,continuous,Empty table and a metadata change without scanning data
+compute.cnrm.cloud.google.com,ComputeInstanceTemplate,0,0,3,12,weekly,Replace a template without launching VMs
+resourcemanager.cnrm.cloud.google.com,Folder,0,0,5,25,upgrade-only,Empty folder in a test hierarchy with API confirmation of logical deletion
+kms.cnrm.cloud.google.com,KMSKeyHandle,,,,,excluded,The generated key has its own retention lifecycle
+kms.cnrm.cloud.google.com,KMSKeyRing,,,,,excluded,Cloud KMS does not delete key rings
+organizations.services.k8s.aws,Account,,,,,excluded,Permanent closure has a 90-day retention period
+resourcemanager.cnrm.cloud.google.com,Project,,,,,excluded,Full project deletion has a 30-day recovery period
+serviceusage.cnrm.cloud.google.com,ServiceIdentity,,,,,excluded,Google-managed service agent is tied to its project and API

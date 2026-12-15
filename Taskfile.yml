@@ -58,7 +58,7 @@ tasks:
     silent: true
 
   test:
-    desc: Render tests for every chart (CHART=gcs for one) and for the hfl-common library; offline, a few seconds
+    desc: Render tests for every chart (CHART=gcs for one) and for the hfl-common library; fetches missing chart dependencies
     cmds:
       - '{{if not .CHART}}hack/test-lib.sh{{end}}'
       - hack/test.sh {{.CHART}}

@@ -10,7 +10,7 @@ description: >-
   Operator objects. A port of the Azure Verified Module
   avm-res-network-applicationgateway.
 type: application
-version: 0.5.0
+version: 0.5.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "avm-v0.6.0"
 kubeVersion: ">=1.27.0-0"
@@ -18,6 +18,10 @@ keywords: [azure, azure-service-operator, network, application-gateway, waf, pub
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/Azure/terraform-azurerm-avm-res-network-applicationgateway/tree/f5961205a9046adc86ea1c85cc490c19e462ecbd
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-azurerm-avm-res-network-applicationgateway
   hfl.dev/source-version: v0.6.0

@@ -366,7 +366,7 @@ for c in ${LIVE_CHARTS}; do
   expand "$(cat "${b}.yaml")" >"${OUT}/${id}.values.yaml"
   [[ -f "${b}.extra.yaml" ]] && expand "$(cat "${b}.extra.yaml")" >"${OUT}/${id}.needs.yaml"
   d="charts/gcp/${c%%:*}"
-  if grep -q '^dependencies:' "${d}/Chart.yaml"; then helm dependency build "${d}" >/dev/null; fi
+  bin/catalogtool chart-deps "${d}"
   CRD_GROUPS+=" $({ helm template live "${d}" --namespace catalog-live -f "${OUT}/${id}.values.yaml"; cat "${OUT}/${id}.needs.yaml" 2>/dev/null || true; } \
     | sed -n 's#^apiVersion: \([a-z0-9]*\)\.cnrm\.cloud\.google\.com/.*#\1#p' | sort -u | tr '\n' ' ')"
 done
@@ -910,6 +910,7 @@ mig_check() {
 # in MIGS_VM and a stateful_config entry for that VM appended to the case's
 # values. Fails when the group is not Ready or has no VM.
 mig_stateful_config() {
+  bin/catalogtool chart-deps charts/gcp/compute-mig
   helm template live charts/gcp/compute-mig --namespace "${NS}" -f "${OUT}/compute-mig-stateful.values.yaml" \
     | cat "${OUT}/compute-mig-stateful.needs.yaml" <(echo "---") - >"${OUT}/compute-mig-stateful.base.yaml"
   kubectl apply --server-side -n "${NS}" -f "${OUT}/compute-mig-stateful.base.yaml"

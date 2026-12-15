@@ -1,0 +1,20 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+*/ -}}
+---
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: {{ include "hfl-common.name" (dict "root" $ "id" "artifacts" "component" "artifacts" "apiVersion" "storage.cnrm.cloud.google.com/v1beta1" "kind" "StorageBucket") }}
+  {{- with include "hfl-common.labels" (dict "root" $) | fromJson }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  annotations:
+    {{- include "hfl-common.annotations" (dict "root" $ "provider" "kcc" "id" "artifacts" "apiVersion" "storage.cnrm.cloud.google.com/v1beta1" "kind" "StorageBucket") | nindent 4 }}
+spec:
+  location: {{ .Values.bucketLocation }}
+  uniformBucketLevelAccess: true
+  versioning:
+    enabled: true

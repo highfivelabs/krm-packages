@@ -61,6 +61,41 @@ type Finding struct {
 	Reason string `json:"reason"`
 }
 
+const migrationGuide = "https://github.com/highfivelabs/krm-packages/blob/main/gtfo/docs/what-changes-when-you-move-from-terraform.md"
+
+const (
+	dataSourceReason = "a data source reads; there is nothing to adopt"
+	deposedReason    = "a deposed instance (create_before_destroy replaced it; Terraform or OpenTofu destroys it on the next apply): not adopted"
+)
+
+// guideURL links a finding about a migration difference to the guide.
+func (f Finding) guideURL() string {
+	switch {
+	case f.Reason == dataSourceReason:
+		return migrationGuide + "#data-sources"
+	case f.Class == "gap", f.Class == "refused", f.Class == "in-cluster", f.Class == "terraform-only",
+		f.Reason == deposedReason:
+		return migrationGuide + "#conversion-gaps"
+	default:
+		return ""
+	}
+}
+
+func (f Finding) markdownReason() string {
+	if guide := f.guideURL(); guide != "" {
+		return f.Reason + " [Migration guide](" + guide + ")"
+	}
+	return f.Reason
+}
+
+func (f Finding) MarshalJSON() ([]byte, error) {
+	type finding Finding
+	return json.Marshal(struct {
+		finding
+		Guide string `json:"guide,omitempty"`
+	}{finding(f), f.guideURL()})
+}
+
 // Result is a conversion's output.
 type Result struct {
 	Objects  []*Object
@@ -123,7 +158,7 @@ func ConvertState(st *State, k *KCC, opt Options) *Result {
 		prov := ProviderName(r.Provider)
 		switch {
 		case r.Mode == "data":
-			res.Findings = append(res.Findings, Finding{r.Address, r.Type, "terraform-only", "a data source reads; there is nothing to adopt"})
+			res.Findings = append(res.Findings, Finding{r.Address, r.Type, "terraform-only", dataSourceReason})
 			continue
 		case NotAResource(r.Type):
 			res.Findings = append(res.Findings, Finding{r.Address, r.Type, "terraform-only", "no cloud resource: it only waits for or validates another"})
@@ -180,7 +215,7 @@ func ConvertState(st *State, k *KCC, opt Options) *Result {
 	}
 	res.Findings = append(res.Findings, azureSubscriptionNote(res.Objects)...)
 	for _, a := range st.DeposedAddresses() {
-		res.Findings = append(res.Findings, Finding{a, "", "note", "a deposed instance (create_before_destroy replaced it; Terraform or OpenTofu destroys it on the next apply): not adopted"})
+		res.Findings = append(res.Findings, Finding{a, "", "note", deposedReason})
 	}
 	if st.Form == "show-json" {
 		res.Findings = append(res.Findings, Finding{"", "", "note", "read from show -json, which records no per-instance dependencies: components' dependsOn comes only from references"})

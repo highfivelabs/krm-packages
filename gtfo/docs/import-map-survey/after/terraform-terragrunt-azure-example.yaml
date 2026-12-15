@@ -1,0 +1,58 @@
+base: ../repos/terraform-terragrunt-azure-example
+environment: imported
+environmentStandIn: true
+estate: terraform-terragrunt-azure-example
+findings:
+- accepted: true
+  reason: 'network foundation and application resources appear in this directory:
+    kept one StackInstance; review lifecycle tiers before splitting'
+  source: environments/daily/us
+  type: mixed-tiers
+imported:
+- environments/daily/us/app
+- environments/daily/us/networking
+- environments/daily/us/resource-group
+stacks:
+- components:
+  - dependsOn:
+    - networking
+    - resource-group
+    derived: bfa99b81e421
+    id: environments-daily-us@imported/app
+    name: app
+    orders:
+    - component: networking
+      mechanism: dependencies
+    - component: resource-group
+      mechanism: dependencies
+    package: app
+    source: ./modules//app
+    units:
+    - environments/daily/us/app
+    wires:
+    - component: networking
+      input: subnet_id
+      mechanism: dependency
+      output: app_subnet_id
+  - dependsOn:
+    - resource-group
+    derived: d8a3d3bc3e95
+    id: environments-daily-us@imported/networking
+    name: networking
+    orders:
+    - component: resource-group
+      mechanism: dependencies
+    package: networking
+    source: ./modules//networking
+    units:
+    - environments/daily/us/networking
+  - derived: 0a07549d057e
+    id: environments-daily-us@imported/resource-group
+    name: resource-group
+    package: resource-group
+    source: ./modules//resource-group
+    units:
+    - environments/daily/us/resource-group
+  environment: imported
+  name: environments-daily-us
+team: terragrunt-azure-example

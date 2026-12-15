@@ -95,13 +95,11 @@ func runBundle(args []string, stdout io.Writer) error {
 	}
 	structure = appendRepeated(structure, "--source-map", sources)
 	structure = appendRepeated(structure, "--getenv", getenv)
-	var m *gtfo.StructureMap
-	if err := structureTo(structure, io.Discard, func(result *gtfo.StructureMap) error {
-		m = result
-		return nil
-	}); err != nil {
+	var replayed structureReplay
+	if err := structureTo(structure, io.Discard, &replayed); err != nil {
 		return err
 	}
+	m := replayed.result
 	unitBase, err := mapBase(m, mapPath)
 	if err != nil {
 		return err
