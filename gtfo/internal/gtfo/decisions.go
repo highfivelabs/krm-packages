@@ -110,7 +110,7 @@ func ReadDecisions(root string) (*Decisions, error) {
 		return d, nil
 	}
 	if _, ok := d.files["."]; !ok {
-		return nil, fmt.Errorf("root .gtfo must declare formatVersion and gtfoVersion")
+		return nil, fmt.Errorf("root .gtfo must declare apiVersion and kind")
 	}
 	sortDirs := func(a, b string) int {
 		return strings.Count(a, "/") - strings.Count(b, "/")
@@ -204,10 +204,6 @@ func validateResolved(dir string, d DirectoryDecision, unit bool) error {
 }
 
 func applySettings(dst *DecisionFile, src DecisionFile, local bool) {
-	if src.FormatVersion != nil {
-		dst.FormatVersion = src.FormatVersion
-	}
-	dst.GTFOVersion = orDefault(src.GTFOVersion, dst.GTFOVersion)
 	dst.Status = orDefault(src.Status, dst.Status)
 	dst.Team = orDefault(src.Team, dst.Team)
 	dst.Environment = orDefault(src.Environment, dst.Environment)

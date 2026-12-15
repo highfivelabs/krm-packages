@@ -630,13 +630,14 @@ first apply re-adopts every object.
 ### Directory decisions (BND-516)
 
 A repository with a root `.gtfo` generates a fresh map from its source and
-directory decisions each time. The root pins `formatVersion: 1` and
-`gtfoVersion`. Commit the decisions and generated artifacts together. Use
-the pinned build for generation and replay. Check rejects any explicit
-`gtfoVersion` that differs from the running build. Proposed patches use the
-release version, a clean Git revision (`git:<commit>`), or the executable
-digest (`sha256:<digest>`) when build metadata cannot identify a release or
-clean checkout.
+directory decisions each time. The root declares
+`apiVersion: gtfo.highfivelabs.dev/v1` and `kind: Decisions`, and gtfo
+refuses a version it does not know. Commit the decisions and generated
+artifacts together. Each generated chart records the build that wrote it in
+its `hfl.dev/gtfo-build` annotation: the release version, a clean Git
+revision (`git:<commit>`), or the executable digest (`sha256:<digest>`) when
+build metadata identifies neither. Replay with that build. `gtfo check`
+compares the bytes, so another build shows as a diff in `Chart.yaml`.
 
 - The root supplies organization defaults such as `team`, `owners` and
   `namePrefix`. A module directory supplies its `package` name, chart name,
