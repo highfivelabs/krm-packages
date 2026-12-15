@@ -1,0 +1,32 @@
+base: ../repos/terragrunt-gcp-projects
+environment: rnd-1
+estate: terragrunt-gcp-projects
+imported:
+- my-project/us-central1/rnd-1/my-app
+- my-project/us-central1/rnd-1/vpc
+stacks:
+- components:
+  - dependsOn:
+    - rnd-1-vpc
+    derived: a5646af273bb
+    id: my-project-us-central1@rnd-1/rnd-1-my-app
+    name: rnd-1-my-app
+    package: terraform-gcp-modules-my-app
+    source: git::git@github.com:meteorops/terraform-gcp-modules.git//my-app
+    units:
+    - my-project/us-central1/rnd-1/my-app
+    wires:
+    - component: rnd-1-vpc
+      input: network_name
+      mechanism: dependency
+      output: network_name
+  - derived: 5c17cc3937db
+    id: my-project-us-central1@rnd-1/rnd-1-vpc
+    name: rnd-1-vpc
+    package: terraform-gcp-modules-vpc
+    source: git::git@github.com:meteorops/terraform-gcp-modules.git//vpc
+    units:
+    - my-project/us-central1/rnd-1/vpc
+  environment: rnd-1
+  name: my-project-us-central1
+team: gcp-projects

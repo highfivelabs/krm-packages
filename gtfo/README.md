@@ -692,7 +692,9 @@ ownership warns by default. Pass `--strict-codeowners` to fail the check on
 these findings.
 
 See the [v1 schema](schema/gtfo.v1.json) and the
-[survey design and examples](../docs/design/gtfo-files.md).
+[survey design and examples](../docs/design/gtfo-files.md). The
+[import map comparison](docs/import-map-survey/README.md) shows how the
+grouping changed across the survey and links to a progressive walkthrough.
 
 ### Importing a step at a time (BND-488)
 
