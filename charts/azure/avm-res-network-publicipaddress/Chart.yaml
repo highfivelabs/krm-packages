@@ -7,7 +7,7 @@ description: >-
   settings, as Azure Service Operator objects. A port of the Azure Verified
   Module avm-res-network-publicipaddress.
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "avm-v0.2.1"
 kubeVersion: ">=1.27.0-0"
@@ -15,6 +15,10 @@ keywords: [azure, azure-service-operator, network, public-ip, avm]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/Azure/terraform-azurerm-avm-res-network-publicipaddress/tree/2790d091b373fc2fd9e13aed3165c8d0813a87e4
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-azurerm-avm-res-network-publicipaddress
   hfl.dev/source-version: v0.2.1

@@ -2,7 +2,7 @@
 # Copyright 2026 High Five Labs
 # SPDX-License-Identifier: Apache-2.0
 #
-# Render tests for every chart, offline and light (docs/design.md,
+# Render tests for every chart, without a cluster (docs/design.md,
 # "Testing"):
 #
 #   0. upstream/modules.yaml and each chart's upstream.yaml agree (task upstream-check),
@@ -108,11 +108,7 @@ for dir in "${dirs[@]}"; do
     *) lib=_kcc.tpl ;;
   esac
   if cmp -s "lib/${lib}" "${dir}/templates/${lib}"; then ok; else bad "${name}: templates/${lib} differs from lib/${lib} (run hack/sync-lib.sh)"; fi
-  # A chart that depends on others (a wrapper) gets them from Chart.lock,
-  # built from the charts beside it (file://), never fetched.
-  if grep -q '^dependencies:' "${dir}/Chart.yaml"; then
-    if out="$(helm dependency build "${dir}" 2>&1)"; then ok; else bad "${name}: helm dependency build"; echo "${out}"; continue; fi
-  fi
+  if out="$(bin/catalogtool chart-deps "${dir}" 2>&1)"; then ok; else bad "${name}: helm dependency build"; echo "${out}"; continue; fi
   first="$(ls "${dir}"/tests/*.values.yaml | head -1)"
   if out="$(helm lint "${dir}" -f "${first}" 2>&1)"; then ok; else bad "${name}: helm lint"; echo "${out}"; fi
   if out="$(bin/catalogtool check "${dir}/package.yaml" "${dir}/Chart.yaml" 2>&1)"; then ok; else bad "${name}: package.yaml"; echo "${out}"; fi

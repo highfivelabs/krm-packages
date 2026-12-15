@@ -7,7 +7,7 @@ description: >-
   Secret and its resource policy, as AWS Controllers for Kubernetes (ACK)
   objects. A port of terraform-aws-modules' secrets-manager module.
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "terraform-aws-secrets-manager-v2.2.0"
 kubeVersion: ">=1.27.0-0"
@@ -15,6 +15,10 @@ keywords: [aws, ack, secretsmanager, terraform-aws-modules]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-aws-modules/terraform-aws-secrets-manager/tree/f3d3da1c801816563080065c5f37f212c8dee444
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-aws-secrets-manager
   hfl.dev/source-version: v2.2.0

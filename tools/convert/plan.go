@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/highfivelabs/catalog/tools/chartdeps"
 	"gopkg.in/yaml.v3"
 )
 
@@ -138,6 +139,10 @@ func expressionComponents(v any) []string {
 type object struct{ APIVersion, Kind, Name, ResourceID string }
 
 func renderComponent(repo *Repo, c *Component, live string, ctx map[string]string) ([]object, string, error) {
+	dir := filepath.Join(repo.Root, c.Chart.Dir)
+	if err := chartdeps.Build(dir); err != nil {
+		return nil, "", err
+	}
 	eff := map[string]any{}
 	for _, p := range append(append(Ordered{}, c.Inputs...), c.Values...) {
 		eff[p.Key] = substitute(p.Value, ctx)
@@ -153,7 +158,7 @@ func renderComponent(repo *Repo, c *Component, live string, ctx map[string]strin
 	defer os.Remove(f.Name())
 	f.Write(data)
 	f.Close()
-	cmd := exec.Command("helm", "template", live, filepath.Join(repo.Root, c.Chart.Dir), "--namespace", "test", "-f", f.Name())
+	cmd := exec.Command("helm", "template", live, dir, "--namespace", "test", "-f", f.Name())
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {

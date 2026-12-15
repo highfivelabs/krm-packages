@@ -90,7 +90,7 @@ for values in charts/gcp/*/tests/mock.values.yaml; do
   kubectl create namespace "${ns}" --dry-run=client -o yaml \
     | kubectl annotate --local -f - "cnrm.cloud.google.com/project-id=${PROJECT}" -o yaml \
     | kubectl apply -f - >/dev/null
-  if grep -q '^dependencies:' "${dir}/Chart.yaml"; then helm dependency build "${dir}" >/dev/null; fi
+  bin/catalogtool chart-deps "${dir}"
   needs="${dir}/tests/mock.needs.yaml"
   if [[ -f "${needs}" ]]; then
     kubectl apply --server-side -n "${ns}" -f "${needs}" >"${OUT}/${chart}/needs.log"

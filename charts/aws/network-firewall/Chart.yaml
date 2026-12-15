@@ -5,7 +5,7 @@ name: network-firewall
 description: >-
   An AWS Network Firewall firewall and firewall policy, with its logging configuration and RAM sharing, as AWS Controllers for Kubernetes (ACK) objects. A port of terraform-aws-modules' network-firewall module.
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "terraform-aws-network-firewall-v2.3.0"
 kubeVersion: ">=1.27.0-0"
@@ -13,6 +13,10 @@ keywords: [aws, ack, network-firewall, terraform-aws-modules]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-aws-modules/terraform-aws-network-firewall/tree/da5ce58c76ab0827c712ec881dad56b0e24c1114
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-aws-network-firewall
   hfl.dev/source-version: v2.3.0

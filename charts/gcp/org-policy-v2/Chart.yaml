@@ -8,7 +8,7 @@ description: >-
   projects below it, as Config Connector OrgPolicyPolicy objects. A port of
   terraform-google-modules' org-policy module, modules/org_policy_v2.
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "org-policy-v7.4.0"
 kubeVersion: ">=1.27.0-0"
@@ -16,6 +16,10 @@ keywords: [gcp, config-connector, org-policy, terraform-google-modules]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/terraform-google-modules/terraform-google-org-policy/tree/36ead6c0035c8520bc32b72449ec9819b2d5b574/modules/org_policy_v2
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-google-org-policy/modules/org_policy_v2
   hfl.dev/source-version: v7.4.0

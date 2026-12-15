@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/highfivelabs/catalog/tools/chartdeps"
 	"github.com/highfivelabs/catalog/tools/convert"
 	"github.com/highfivelabs/catalog/tools/coverage"
 	"github.com/highfivelabs/catalog/tools/ids"
@@ -137,6 +138,27 @@ var commands = map[string]func(args []string) error{
 		fmt.Println("namePrefix: ok")
 		return nil
 	},
+	// library-pin CHART_DIR: check the catalog's locked hfl-common dependency.
+	"library-pin": func(args []string) error {
+		if len(args) != 1 {
+			return fmt.Errorf("usage: catalogtool library-pin CHART_DIR")
+		}
+		return chartdeps.CheckLibraryPin(args[0])
+	},
+
+	// chart-deps CHART_DIR...: build missing dependencies from Chart.lock.
+	"chart-deps": func(args []string) error {
+		if len(args) == 0 {
+			return fmt.Errorf("usage: catalogtool chart-deps CHART_DIR...")
+		}
+		for _, dir := range args {
+			if err := chartdeps.Build(dir); err != nil {
+				return err
+			}
+		}
+		return nil
+	},
+
 	// nameprefix-sets CHART_DIR PREFIX: the --set arguments, one a line,
 	// that give the chart and each chart it depends on the namePrefix.
 	"nameprefix-sets": func(args []string) error {

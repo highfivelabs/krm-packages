@@ -9,7 +9,7 @@ description: >-
   and aso-extensions objects. A port of the Azure Verified Module
   avm-res-authorization-roleassignment.
 type: application
-version: 0.2.0
+version: 0.2.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "avm-v0.3.1"
 kubeVersion: ">=1.27.0-0"
@@ -17,6 +17,10 @@ keywords: [azure, azure-service-operator, authorization, rbac, role-assignment, 
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/Azure/terraform-azurerm-avm-res-authorization-roleassignment/tree/8f90a2110e81def1c63f8f81f44e60554793e50e
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-azurerm-avm-res-authorization-roleassignment
   hfl.dev/source-version: v0.3.1

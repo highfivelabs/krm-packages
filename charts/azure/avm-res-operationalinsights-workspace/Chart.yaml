@@ -7,7 +7,7 @@ description: >-
   diagnostic settings, as Azure Service Operator objects. A port of the
   Azure Verified Module avm-res-operationalinsights-workspace.
 type: application
-version: 0.3.0
+version: 0.3.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "avm-v0.5.1"
 kubeVersion: ">=1.27.0-0"
@@ -15,6 +15,10 @@ keywords: [azure, azure-service-operator, log-analytics, monitoring, avm]
 home: https://github.com/highfivelabs/catalog
 sources:
   - https://github.com/Azure/terraform-azurerm-avm-res-operationalinsights-workspace/tree/b4ffa3ff87ac09ff6de3b7014c44b4d213aa302b
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
 annotations:
   hfl.dev/source: terraform-azurerm-avm-res-operationalinsights-workspace
   hfl.dev/source-version: v0.5.1

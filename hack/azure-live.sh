@@ -1172,6 +1172,7 @@ for c in vnet:avm-res-network-virtualnetwork storage:avm-res-storage-storageacco
     # What the case needs first, from its own chart or as ASO objects of no
     # chart, Ready before the case.
     if [[ -n "${PRE[${case_}]:-}" ]]; then
+      bin/catalogtool chart-deps "charts/azure/${PRE[${case_}]}"
       helm template "${case_}-pre" "charts/azure/${PRE[${case_}]}" --namespace "${NS}" -f "${WORK}/${case_}-pre.yaml" >"${OUT}/${chart}/pre.yaml"
     else
       cp "${WORK}/${case_}-pre.objects.yaml" "${OUT}/${chart}/pre.yaml"
@@ -1189,16 +1190,20 @@ for c in vnet:avm-res-network-virtualnetwork storage:avm-res-storage-storageacco
   fi
   : >"${OUT}/${chart}/rendered.yaml"
   if [[ -f "${WORK}/${case_}.network.yaml" ]]; then
+    bin/catalogtool chart-deps charts/azure/avm-res-network-virtualnetwork
     helm template "${case_}-net" charts/azure/avm-res-network-virtualnetwork --namespace "${NS}" -f "${WORK}/${case_}.network.yaml" >>"${OUT}/${chart}/rendered.yaml"
   fi
   for w in "${WORK}/${case_}".with.*.yaml; do
     [[ -f "${w}" ]] || continue
     wchart="${w#"${WORK}/${case_}".with.}" wchart="${wchart%.yaml}"
+    bin/catalogtool chart-deps "charts/azure/${wchart}"
     helm template "${case_}-${wchart#avm-res-}" "charts/azure/${wchart}" --namespace "${NS}" -f "${w}" >>"${OUT}/${chart}/rendered.yaml"
   done
+  bin/catalogtool chart-deps "${dir}"
   helm template "${case_}" "${dir}" --namespace "${NS}" -f "${WORK}/${case_}.yaml" >>"${OUT}/${chart}/rendered.yaml"
   # The machine's subnet: the network chart in the same apply.
   if [[ "${case_}" == vm ]]; then
+    bin/catalogtool chart-deps charts/azure/avm-res-network-virtualnetwork
     helm template vm-net charts/azure/avm-res-network-virtualnetwork --namespace "${NS}" -f "${WORK}/vm-net.yaml" >>"${OUT}/${chart}/rendered.yaml"
   fi
   # What a case needs that its chart does not make (appi's workspace).
