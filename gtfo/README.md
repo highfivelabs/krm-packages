@@ -405,7 +405,7 @@ beside it; its attributes are `values.*` in the unit and in what it
 includes (tf-infra's dependency paths read it). `try` and `can` recover from
 a missing attribute as Terraform does. A dependency cycle between Components
 (resource-level dependencies that go A1 to B1 to A2) merges them into one,
-named for its parts, and keeps every `dependsOn`; a cycle through a
+named for its parts, and keeps every order-only `dependsOn`; a cycle through a
 Component that graduates to a catalog chart blocks, with a finding. The
 Environment uses `spec.clusters`, the one form Bundt's spec accepts.
 
@@ -468,8 +468,12 @@ becomes a reference to the producing component's output:
 `dependency.vpc.outputs.name` is `${components.vpc.outputs.name}`. For a
 wrapper, the reference goes through the wrapper's `output` block to the
 call output it passes on. An output a wrapper computes itself has no
-component, so it is reported. `dependency` and `dependencies` become
-`dependsOn`. Each object's `gtfo.hfl.dev/source` is
+component, so it is reported. The reference orders the consumer after the
+producer, so gtfo writes `dependsOn` only for an order no reference gives
+(BND-528): a `dependency` block whose outputs nothing reads, a
+`dependencies` path, a `depends_on`, and the producer of an input that stays
+a literal. An edge implied only through another Component stays, so a later
+change to the middle Component cannot drop the order unnoticed. Each object's `gtfo.hfl.dev/source` is
 `<unit path>:<Terraform address>`, the state the hand-off removes it from.
 
 **The fixtures** (`fixtures-terragrunt/`, tested by `TestTerragruntEquivalence`):

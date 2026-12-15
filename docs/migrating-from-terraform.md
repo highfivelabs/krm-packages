@@ -14,7 +14,7 @@ partial). `docs/coverage` says how much of every other module there is.
 | arguments that are literals | the component's `inputs`, in the Template |
 | arguments that read `var.*` (or a local that does), with the values from `terraform.tfvars` | the **Instance**'s `spec.components.x.values`: what differs per environment |
 | `module.a.some_output` in another module's argument | the expression `${components.a.outputs.some_output}`, which also orders the components |
-| `depends_on = [module.a]` | `dependsOn: [a]` on the Template component |
+| `depends_on = [module.a]` | `dependsOn: [a]` on the Template component, only where no value reference already orders it |
 | `count`, `for_each` | no loop in a Template: one component or one Instance per item (a Package's job, or a generator: `docs/design.md`, "Factories, worked") |
 | `providers = {...}` | none: the Environment's Target supplies the cloud account |
 | `$context:` lookups, `var.context` | `${...}` expressions and `valueFrom` |

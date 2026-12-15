@@ -153,9 +153,7 @@ imported:
 - live/non-production/org-iam-bindings
 stacks:
 - components:
-  - dependsOn:
-    - router
-    derived: d88790f538a8
+  - derived: 04edd05bb8bc
     external:
     - input: nat_ips
       mechanism: dependency
@@ -394,9 +392,7 @@ stacks:
     source: git::https://github.com/terraform-google-modules/terraform-google-folders.git//?ref=v5.0.0
     units:
     - live/non-production/development/functions/folder
-  - dependsOn:
-    - folder
-    derived: ba78b40cb854
+  - derived: f6669d785ef6
     id: unit-ee285fdb847ec96f08deca06
     name: folder-iam-bindings
     package: terraform-google-iam-modules-folders-iam
@@ -411,9 +407,7 @@ stacks:
   environment: non-production
   name: live-non-production-development-functions
 - components:
-  - dependsOn:
-    - project
-    derived: b38adbcfb604
+  - derived: 83e221397d7f
     id: unit-5ca9566683411ebb29847be8
     name: iam-bindings
     package: terraform-google-iam-modules-projects-iam
@@ -799,9 +793,7 @@ stacks:
     source: git::https://github.com/terraform-google-modules/terraform-google-folders.git//?ref=v5.0.0
     units:
     - live/non-production/development/platform/folder
-  - dependsOn:
-    - folder
-    derived: a63e9abf2843
+  - derived: d7336f3212f6
     id: unit-acd7bc04ef2dd00ce38e7ba9
     name: folder-iam-bindings
     package: terraform-google-iam-modules-folders-iam
@@ -816,9 +808,7 @@ stacks:
   environment: non-production
   name: live-non-production-development-platform
 - components:
-  - dependsOn:
-    - project
-    derived: b38adbcfb604
+  - derived: 83e221397d7f
     id: unit-47eb8143dfe4427431ddb592
     name: iam-bindings
     package: terraform-google-iam-modules-projects-iam
@@ -1191,9 +1181,7 @@ stacks:
   environment: non-production
   name: live-non-production-development-platform-dp-dev-01-europ-5e5f71
 - components:
-  - dependsOn:
-    - cloud-router
-    derived: 9f7044d3c694
+  - derived: c9aa6a5273d4
     external:
     - input: nat_ips
       mechanism: dependency
@@ -1479,9 +1467,7 @@ stacks:
   environment: non-production
   name: live-non-production-hub
 - components:
-  - dependsOn:
-    - project
-    derived: b38adbcfb604
+  - derived: 83e221397d7f
     id: unit-37ba2f5b18c5342e30bfeaf2
     name: iam-bindings
     package: terraform-google-iam-modules-projects-iam
@@ -1533,9 +1519,7 @@ stacks:
   environment: non-production
   name: live-non-production-hub-dns-hub-global-cloud-dns
 - components:
-  - dependsOn:
-    - project
-    derived: b38adbcfb604
+  - derived: 83e221397d7f
     id: unit-4fb400dad6c56ba9ef897a06
     name: iam-bindings
     package: terraform-google-iam-modules-projects-iam
@@ -1563,9 +1547,7 @@ stacks:
   environment: non-production
   name: live-non-production-hub-network-hub
 - components:
-  - dependsOn:
-    - project
-    derived: b38adbcfb604
+  - derived: 83e221397d7f
     id: unit-535bf89bbd787eb81e8289e9
     name: iam-bindings
     package: terraform-google-iam-modules-projects-iam
@@ -1632,9 +1614,7 @@ stacks:
   environment: non-production
   name: live-non-production-hub-pki-hub-europe-west2-certificate-2b957a
 - components:
-  - dependsOn:
-    - project
-    derived: b38adbcfb604
+  - derived: 83e221397d7f
     id: unit-e3af0a8ab7efea9f6792343b
     name: iam-bindings
     package: terraform-google-iam-modules-projects-iam
@@ -1659,9 +1639,7 @@ stacks:
     source: git::https://github.com/terraform-google-modules/terraform-google-project-factory.git//?ref=v18.0.0
     units:
     - live/non-production/hub/vpn-gateway/project
-  - dependsOn:
-    - project
-    derived: 081399e6ba38
+  - derived: 744ad0768365
     id: unit-1de592dcbae84a9225cf6b16
     name: vpc-network
     package: terraform-google-network

@@ -354,8 +354,8 @@ func (b *Bundle) build(opt BundtOptions) {
 				"providers": providerList(c.Objects),
 			},
 		}
-		if mes := managedElsewhere(c.Objects); len(mes) > 0 {
-			pkg["spec"].(map[string]any)["managedElsewhere"] = mes
+		if fo := fieldOwners(c.Objects); len(fo) > 0 {
+			pkg["spec"].(map[string]any)["fieldOwners"] = fo
 		}
 		b.Catalog = append(b.Catalog, pkg)
 		tc := map[string]any{
@@ -428,16 +428,22 @@ func (b *Bundle) build(opt BundtOptions) {
 	}
 }
 
-// managedElsewhere lists fields another controller sets on what the
-// component renders (packages.md R36): a node pool's size under its
-// autoscaler.
-func managedElsewhere(objs []*Object) []any {
+// fieldOwners lists fields another controller sets on what the component
+// renders (BND-529: fieldOwners replaces managedElsewhere): a node pool's
+// size under its autoscaler. A Package's entries are defaults for every
+// component built from it.
+func fieldOwners(objs []*Object) []any {
 	var out []any
 	seen := map[string]bool{}
 	for _, o := range objs {
 		if o.Kind == "ContainerNodePool" && dig(o.Obj, "spec", "autoscaling") != nil && !seen["np"] {
 			seen["np"] = true
-			out = append(out, map[string]any{"kind": "ContainerNodePool", "path": "spec.nodeCount"})
+			out = append(out, map[string]any{
+				"kind":   "ContainerNodePool",
+				"path":   "spec.nodeCount",
+				"owner":  "gke-node-pool-autoscaler",
+				"reason": "The node pool's autoscaler sets the node count.",
+			})
 		}
 	}
 	return out

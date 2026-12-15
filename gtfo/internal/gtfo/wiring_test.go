@@ -82,8 +82,9 @@ func TestWireLiteralsThenReferences(t *testing.T) {
 	if got := dig(tmpl, "spec", "components", "mirror", "inputs", value); got != "${components.logs.outputs.location}" {
 		t.Errorf("template input %v", got)
 	}
-	if dig(tmpl, "spec", "components", "mirror", "dependsOn") == nil {
-		t.Error("no dependsOn")
+	// The reference orders mirror after logs, so no dependsOn (BND-528).
+	if got := dig(tmpl, "spec", "components", "mirror", "dependsOn"); got != nil {
+		t.Errorf("dependsOn %v beside a reference", got)
 	}
 	if got := dig(inst, "spec", "components", "mirror", "inputs", value); got != "US" {
 		t.Errorf("the import writes the literal, got %v", got)
@@ -116,6 +117,11 @@ func TestWireKeepsADifferingValueLiteral(t *testing.T) {
 	}
 	if len(w.Plan["dev"]) != 0 {
 		t.Error("a wiring plan for nothing")
+	}
+	// No reference gives the order, so dependsOn names the producer.
+	got, _ := dig(w.Import["dev"][0], "spec", "components", "mirror", "dependsOn").([]any)
+	if len(got) != 1 || got[0] != "logs" {
+		t.Errorf("a literal input needs dependsOn [logs], got %v", got)
 	}
 }
 

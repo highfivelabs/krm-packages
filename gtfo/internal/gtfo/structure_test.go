@@ -6,6 +6,7 @@ package gtfo
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -211,8 +212,13 @@ func TestStructureOverrides(t *testing.T) {
 	if _, pc := m.Component("dev/gcp/.terragrunt-stack/projects/p"); pc.Package != "project-v2" {
 		t.Errorf("package override: %q", pc.Package)
 	}
-	if len(n.DependsOn) != 1 || n.DependsOn[0] != "projects-p" {
-		t.Errorf("merged DependsOn %v (the merged edge is internal now)", n.DependsOn)
+	// The merged Component reads projects-p's output, so a reference gives
+	// the order and dependsOn stays empty (BND-528).
+	if len(n.DependsOn) != 0 {
+		t.Errorf("merged DependsOn %v: a wired edge gives the order", n.DependsOn)
+	}
+	if !slices.ContainsFunc(n.Wires, func(w MapWire) bool { return w.Component == "projects-p" }) {
+		t.Errorf("merged Wires %+v: want a wire from projects-p", n.Wires)
 	}
 	if len(m.Findings) != 1 || !strings.Contains(m.Findings[0].Reason, "nope") {
 		t.Errorf("findings %+v", m.Findings)
@@ -260,5 +266,26 @@ func TestStructurePackageOverrideKeepsVersion(t *testing.T) {
 	}
 	if _, c := back.Component("dev/gcp/.terragrunt-stack/projects/p"); c.PackageVersion != "1.4.0" {
 		t.Errorf("the version did not survive the round trip: %q", c.PackageVersion)
+	}
+}
+
+// BND-528: an order-only edge a direct wire also gives is dropped; an edge
+// implied only through another Component stays.
+func TestPruneWiredKeepsTransitiveEdges(t *testing.T) {
+	c := &MapComponent{
+		Name:      "app",
+		DependsOn: []string{"networking", "rg"},
+		Orders:    []MapOrder{{Component: "networking"}, {Component: "rg"}},
+		Wires:     []MapWire{{Input: "subnet", Component: "networking", Output: "id"}},
+	}
+	c.pruneWired()
+	if !slices.Equal(c.DependsOn, []string{"rg"}) || len(c.Orders) != 1 || c.Orders[0].Component != "rg" {
+		t.Errorf("DependsOn %v Orders %v: want only the transitive edge to rg", c.DependsOn, c.Orders)
+	}
+	c.Wires = nil
+	c.DependsOn = []string{"rg"}
+	c.pruneWired()
+	if !slices.Equal(c.DependsOn, []string{"rg"}) {
+		t.Errorf("an order-only edge with no wire was dropped: %v", c.DependsOn)
 	}
 }

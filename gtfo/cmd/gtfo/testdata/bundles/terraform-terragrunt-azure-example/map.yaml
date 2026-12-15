@@ -25,14 +25,11 @@ stacks:
 - components:
   - chart: aks-app
     dependsOn:
-    - network
     - resource-group
-    derived: 738449fd49b7
+    derived: d71896f90828
     id: unit-0cd3cbc80f202506eebcc0c0
     name: app
     orders:
-    - component: network
-      mechanism: dependencies
     - component: resource-group
       mechanism: dependencies
     package: azure-aks-app

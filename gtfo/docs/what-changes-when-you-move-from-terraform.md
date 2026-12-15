@@ -100,13 +100,17 @@ kind: StackTemplate
 spec:
   components:
     app:
-      dependsOn: [network]
       inputs:
         vpc_id: ${components.network.outputs.id}
 ```
 
 </td></tr>
 </table>
+
+The reference orders `app` after `network`, so the StackTemplate needs no
+`dependsOn`. gtfo writes `dependsOn` only where a Component must wait for
+another and no value reference says so, such as a Terraform `depends_on`,
+or an input that stays a literal.
 
 Unresolved links and links across StackInstances stay pinned. Cross-stack
 `uses` is planned. Once the resource is adopted and its output is shared,
@@ -188,17 +192,21 @@ Terraform from applying to the resources Bundt takes over.
 
 Terraform’s `ignore_changes` skips changes to a field during updates.
 In Bundt, identify the controller that will own the field in Kubernetes.
-On the Package or Component, declare the field in `spec.managedElsewhere`.
-Each entry names the resource `kind` and field `path`. Bundt leaves the
-field out of what it applies and hashes. It never shows the field as
-drift, and the plan lists each path it left out.
+On the component's entry in the StackInstance, declare the field in
+`spec.components.<name>.fieldOwners`. A Package can also list
+`fieldOwners` as defaults for every component built from it. Each entry
+names the resource `kind`, the field `path`, the `owner` (the controller
+that manages the field) and a `reason`. Bundt leaves the field out of what
+it applies and hashes. It never shows the field as drift, and the plan lists
+each path it left out. An entry with an `until` date ends on that date,
+which suits an `ignore_changes` rule you mean to remove.
 
 For example, Terraform can ignore changes to a Deployment’s replica count.
-In Bundt, declare that field as managed elsewhere and configure a
-HorizontalPodAutoscaler (HPA) to set it.
+In Bundt, name the field in `fieldOwners` with the HorizontalPodAutoscaler
+(HPA) as its owner, and configure the HPA to set it.
 
 <table>
-<tr><th>Terraform HCL (excerpt)</th><th>Bundt Component YAML (excerpt)</th></tr>
+<tr><th>Terraform HCL (excerpt)</th><th>Bundt StackInstance YAML (excerpt)</th></tr>
 <tr><td>
 
 ```hcl
@@ -212,11 +220,15 @@ resource "kubernetes_deployment_v1" "app" {
 </td><td>
 
 ```yaml
-kind: Component
+kind: StackInstance
 spec:
-  managedElsewhere:
-    - kind: Deployment
-      path: spec.replicas
+  components:
+    app:
+      fieldOwners:
+        - kind: Deployment
+          path: spec.replicas
+          owner: horizontal-pod-autoscaler
+          reason: The HPA sets the replica count.
 ```
 
 </td></tr>
@@ -228,12 +240,14 @@ that this initial count is safe for the app.
 
 For a `ValidatingWebhookConfiguration` with one webhook, configure
 cert-manager’s CA injector to fill `caBundle` and add this entry to
-`spec.managedElsewhere`. Use a separate indexed path for each webhook
-the injector manages.
+`fieldOwners`. Use a separate indexed path for each webhook the injector
+manages, or `[*]` for every webhook.
 
 ```yaml
 - kind: ValidatingWebhookConfiguration
   path: webhooks[0].clientConfig.caBundle
+  owner: ca-injector
+  reason: cert-manager injects the CA bundle.
 ```
 
 **Default:** Review every `ignore_changes` rule before adoption. Decide

@@ -292,9 +292,7 @@ stacks:
     source: git::https://github.com/terraform-google-modules/terraform-google-folders.git//?ref=v5.0.0
     units:
     - live/non-production/development/functions/folder
-  - dependsOn:
-    - folder
-    derived: ba78b40cb854
+  - derived: f6669d785ef6
     id: live-non-production-development-functions@non-production/folder-iam-bindings
     name: folder-iam-bindings
     package: terraform-google-iam-modules-folders-iam
@@ -309,9 +307,7 @@ stacks:
   environment: non-production
   name: live-non-production-development-functions
 - components:
-  - dependsOn:
-    - project
-    derived: b38adbcfb604
+  - derived: 83e221397d7f
     id: live-non-production-development-functions-fn-dev-01@non-production/iam-bindings
     name: iam-bindings
     package: terraform-google-iam-modules-projects-iam
@@ -413,9 +409,7 @@ stacks:
   environment: non-production
   name: live-non-production-development-functions-fn-dev-01-euro-0dc2a7
 - components:
-  - dependsOn:
-    - cloud-router
-    derived: 059610f31d8b
+  - derived: 157884c17d33
     external:
     - input: nat_ips
       mechanism: dependency
@@ -876,9 +870,7 @@ stacks:
     source: git::https://github.com/terraform-google-modules/terraform-google-folders.git//?ref=v5.0.0
     units:
     - live/non-production/development/platform/folder
-  - dependsOn:
-    - folder
-    derived: a63e9abf2843
+  - derived: d7336f3212f6
     id: live-non-production-development-platform@non-production/folder-iam-bindings
     name: folder-iam-bindings
     package: terraform-google-iam-modules-folders-iam
@@ -893,9 +885,7 @@ stacks:
   environment: non-production
   name: live-non-production-development-platform
 - components:
-  - dependsOn:
-    - project
-    derived: b38adbcfb604
+  - derived: 83e221397d7f
     id: live-non-production-development-platform-dp-dev-01@non-production/iam-bindings
     name: iam-bindings
     package: terraform-google-iam-modules-projects-iam
@@ -1251,9 +1241,7 @@ stacks:
   environment: non-production
   name: live-non-production-development-platform-dp-dev-01-europ-5e5f71
 - components:
-  - dependsOn:
-    - cloud-router
-    derived: 9f7044d3c694
+  - derived: c9aa6a5273d4
     external:
     - input: nat_ips
       mechanism: dependency
@@ -1515,9 +1503,7 @@ stacks:
   environment: non-production
   name: live-non-production-hub
 - components:
-  - dependsOn:
-    - project
-    derived: b38adbcfb604
+  - derived: 83e221397d7f
     id: live-non-production-hub-dns-hub@non-production/iam-bindings
     name: iam-bindings
     package: terraform-google-iam-modules-projects-iam
@@ -1569,9 +1555,7 @@ stacks:
   environment: non-production
   name: live-non-production-hub-dns-hub-global-cloud-dns
 - components:
-  - dependsOn:
-    - project
-    derived: b38adbcfb604
+  - derived: 83e221397d7f
     id: live-non-production-hub-network-hub@non-production/iam-bindings
     name: iam-bindings
     package: terraform-google-iam-modules-projects-iam
@@ -1599,9 +1583,7 @@ stacks:
   environment: non-production
   name: live-non-production-hub-network-hub
 - components:
-  - dependsOn:
-    - project
-    derived: b38adbcfb604
+  - derived: 83e221397d7f
     id: live-non-production-hub-pki-hub@non-production/iam-bindings
     name: iam-bindings
     package: terraform-google-iam-modules-projects-iam
@@ -1668,9 +1650,7 @@ stacks:
   environment: non-production
   name: live-non-production-hub-pki-hub-europe-west2-certificate-2b957a
 - components:
-  - dependsOn:
-    - project
-    derived: b38adbcfb604
+  - derived: 83e221397d7f
     id: live-non-production-hub-vpn-gateway@non-production/iam-bindings
     name: iam-bindings
     package: terraform-google-iam-modules-projects-iam
@@ -1695,9 +1675,7 @@ stacks:
     source: git::https://github.com/terraform-google-modules/terraform-google-project-factory.git//?ref=v18.0.0
     units:
     - live/non-production/hub/vpn-gateway/project
-  - dependsOn:
-    - project
-    derived: 081399e6ba38
+  - derived: 744ad0768365
     id: live-non-production-hub-vpn-gateway@non-production/vpc-network
     name: vpc-network
     package: terraform-google-network

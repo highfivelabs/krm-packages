@@ -51,10 +51,7 @@ stacks:
   instance: prod-certificates
   name: certificates
 - components:
-  - dependsOn:
-    - acme-prod-eu-central-1-alb-security-group
-    - acme-prod-eu-central-1-vpc
-    derived: 9bcd4649e81d
+  - derived: 6f993c688a99
     external:
     - mechanism: dependencies
       order: true
@@ -69,11 +66,6 @@ stacks:
       unit: acme-prod/eu-central-1/acm
     id: unit-32904b9e8b95fe64090250b8
     name: acme-prod-eu-central-1-alb
-    orders:
-    - component: acme-prod-eu-central-1-alb-security-group
-      mechanism: dependencies
-    - component: acme-prod-eu-central-1-vpc
-      mechanism: dependencies
     package: terraform-aws-alb
     source: git::git@github.com:terraform-aws-modules/terraform-aws-alb.git?ref=v5.4.0
     units:
@@ -91,14 +83,9 @@ stacks:
       input: vpc_id
       mechanism: dependency
       output: vpc_id
-  - dependsOn:
-    - acme-prod-eu-central-1-vpc
-    derived: 870b899a948c
+  - derived: 29e33072fe82
     id: unit-d913676338fe4d779c42b3c6
     name: acme-prod-eu-central-1-alb-security-group
-    orders:
-    - component: acme-prod-eu-central-1-vpc
-      mechanism: dependencies
     package: terraform-aws-security-group
     source: git::git@github.com:terraform-aws-modules/terraform-aws-security-group.git?ref=v3.1.0
     units:

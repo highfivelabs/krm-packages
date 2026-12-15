@@ -699,7 +699,7 @@ func (m *StructureMap) derive() {
 	reported, accepted := map[[2]string]bool{}, map[int]bool{}
 	for _, s := range m.Stacks {
 		for _, c := range s.Components {
-			deps, orders := map[string]bool{}, map[string]string{}
+			orders := map[string]string{}
 			wires, ext := map[MapWire]string{}, map[MapExternal]string{}
 			read := false
 			for _, rel := range c.Units {
@@ -720,11 +720,9 @@ func (m *StructureMap) derive() {
 						ext[e] = mergeMechanism(ext[e], mechanism)
 					case order:
 						orders[dst.Name] = mergeMechanism(orders[dst.Name], mechanism)
-						deps[dst.Name] = true
 					default:
 						w := MapWire{Input: input, Component: dst.Name, Output: output}
 						wires[w] = mergeMechanism(wires[w], mechanism)
-						deps[dst.Name] = true
 					}
 				}
 				dependency := func(to, input, output, mechanism string, order bool) {
@@ -766,8 +764,8 @@ func (m *StructureMap) derive() {
 				continue
 			}
 			c.DependsOn, c.Orders, c.Wires, c.External = nil, nil, nil, nil
-			if len(deps) > 0 {
-				c.DependsOn = sortedKeys(deps)
+			if len(orders) > 0 {
+				c.DependsOn = sortedKeys(orders)
 			}
 			for _, name := range sortedKeys(orders) {
 				c.Orders = append(c.Orders, MapOrder{Component: name, Mechanism: orders[name]})
@@ -788,6 +786,7 @@ func (m *StructureMap) derive() {
 				a, b := c.External[i], c.External[j]
 				return a.Unit+"\x00"+a.Input+"\x00"+a.Output < b.Unit+"\x00"+b.Input+"\x00"+b.Output
 			})
+			c.pruneWired()
 		}
 	}
 	for i, o := range m.Overrides {
