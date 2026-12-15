@@ -165,11 +165,13 @@ Both return JSON, which YAML reads as it is.
 
 The library is published as an OCI chart, `hfl-common` at
 `oci://cr.highfivelabs.dev/charts`, by factory's package job
-(`factory package library -repo krm-packages -path lib/hfl-common`) from
+(`factory package library -repo krm-packages -all`) from
 a commit on `main`. Its version is `Chart.yaml`'s: a published version
-never changes, so any change to the library needs a new version
-(semver: a new helper is minor; a helper that renders differently is
-major).
+never changes, so any change under `lib/hfl-common/`, its tests,
+examples and this README included, needs a higher `version` (semver: a
+new helper is minor; a helper that renders differently is major;
+otherwise a patch). CI fails a pull request without one. A merged bump is
+published by factory's scheduled sweep, with no one starting it.
 
 A chart takes it as a dependency at an exact version and bundles it when
 packaged (`helm dependency build`, then `helm package`), so a render

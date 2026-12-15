@@ -25,6 +25,10 @@ func libraryVersions(args []string) error {
 	if err != nil {
 		return err
 	}
+	return checkLibraryVersions(root, args[0], args[1])
+}
+
+func checkLibraryVersions(root, base, head string) error {
 	git := func(args ...string) ([]byte, error) {
 		cmd := exec.Command("git", args...)
 		cmd.Dir = root
@@ -37,7 +41,7 @@ func libraryVersions(args []string) error {
 		}
 		return out, err
 	}
-	paths, err := git("diff", "--no-renames", "--name-only", "-z", args[0], args[1], "--", "lib/")
+	paths, err := git("diff", "--no-renames", "--name-only", "-z", base, head, "--", "lib/")
 	if err != nil {
 		return err
 	}
@@ -76,12 +80,19 @@ func libraryVersions(args []string) error {
 			continue
 		}
 		seen[chart] = true
-		old, err := chartVersion(args[0], chart)
+		// A library deleted whole has nothing left to publish.
+		if left, err := git("ls-tree", head, "--", chart); err != nil {
+			failed = append(failed, err)
+			continue
+		} else if len(left) == 0 {
+			continue
+		}
+		old, err := chartVersion(base, chart)
 		if err != nil {
 			failed = append(failed, err)
 			continue
 		}
-		next, err := chartVersion(args[1], chart)
+		next, err := chartVersion(head, chart)
 		if err != nil {
 			failed = append(failed, err)
 			continue

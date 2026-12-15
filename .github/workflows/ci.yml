@@ -44,10 +44,13 @@ jobs:
         with:
           go-version-file: tools/go.mod
           cache-dependency-path: tools/go.sum
+      # A published library version never changes. A pull request is compared
+      # with the first parent of its merge commit: the base it merges into now,
+      # which the event's base.sha can lag.
       - name: Check library chart version bumps
         if: github.event_name == 'pull_request' || github.event.before != '0000000000000000000000000000000000000000'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         run: go -C tools run ./catalogtool library-versions "$BASE_SHA" "$GITHUB_SHA"
       - uses: arduino/setup-task@c0bc642852239c2689f73f4ea6459c29405f3c52 # v3.0.0
         with:
