@@ -67,20 +67,9 @@ stacks:
     source: git::git@github.com:terraform-aws-modules/terraform-aws-acm.git?ref=v2.5.0
     units:
     - acme-prod/eu-central-1/acm
-  - dependsOn:
-    - acm
-    - alb-security-group
-    - vpc
-    derived: 54110c01d6bc
+  - derived: 60098e3f591c
     id: unit-32904b9e8b95fe64090250b8
     name: alb
-    orders:
-    - component: acm
-      mechanism: dependencies
-    - component: alb-security-group
-      mechanism: dependencies
-    - component: vpc
-      mechanism: dependencies
     package: terraform-aws-alb
     source: git::git@github.com:terraform-aws-modules/terraform-aws-alb.git?ref=v5.4.0
     units:
@@ -102,14 +91,9 @@ stacks:
       input: vpc_id
       mechanism: dependency
       output: vpc_id
-  - dependsOn:
-    - vpc
-    derived: 7da042438837
+  - derived: 688c872a182b
     id: unit-d913676338fe4d779c42b3c6
     name: alb-security-group
-    orders:
-    - component: vpc
-      mechanism: dependencies
     package: terraform-aws-security-group
     source: git::git@github.com:terraform-aws-modules/terraform-aws-security-group.git?ref=v3.1.0
     units:
@@ -173,14 +157,9 @@ stacks:
   environment: imported
   name: acme-prod-us-east-1
 - components:
-  - dependsOn:
-    - lambda
-    derived: 4fb086429dfd
+  - derived: cb9caeb6c22c
     id: unit-1c44ac4b863b61001179668a
     name: api-gateway
-    orders:
-    - component: lambda
-      mechanism: dependencies
     package: terraform-aws-apigateway-v2
     source: git::git@github.com:terraform-aws-modules/terraform-aws-apigateway-v2.git?ref=master
     sourcePin: 95e6a1d56d6d761ec12c89b36b29aad03a421b2f
