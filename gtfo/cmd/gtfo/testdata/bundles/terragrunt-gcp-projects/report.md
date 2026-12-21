@@ -7,8 +7,8 @@
 
 No chart was written for these.
 
-- terraform-gcp-modules-my-app: my-project/us-central1/rnd-1/my-app has .gtfo decisions awaiting an adapter or proof: pinned source checkout, bindings, objects, pending decisions
-- terraform-gcp-modules-vpc: my-project/us-central1/rnd-1/vpc has .gtfo decisions awaiting an adapter or proof: pinned source checkout
+- terraform-gcp-modules-my-app: my-project/us-central1/rnd-1/my-app has .gtfo.yaml decisions awaiting an adapter or proof: pinned source checkout, bindings, objects, pending decisions
+- terraform-gcp-modules-vpc: my-project/us-central1/rnd-1/vpc has .gtfo.yaml decisions awaiting an adapter or proof: pinned source checkout
 
 ## Blocked stacks
 

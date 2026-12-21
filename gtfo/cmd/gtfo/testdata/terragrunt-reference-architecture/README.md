@@ -6,7 +6,7 @@ It retains their paths, module sources and dependency topology. The local
 `aws-data` source uses a relative path. The inputs retain references needed to
 draw the dependency edges. Backend settings and deployment values are omitted.
 
-The root `.gtfo` declares three StackInstances. One selects an entire ECR
+The root `.gtfo.yaml` declares three StackInstances. One selects an entire ECR
 subtree, one selects ACM units in both regions with a glob, and one lists
 the remaining network directories in Europe. The ALB in the network stack
 depends on a certificate in a separate stack.

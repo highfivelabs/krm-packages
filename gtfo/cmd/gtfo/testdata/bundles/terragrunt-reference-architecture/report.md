@@ -7,17 +7,17 @@
 
 No chart was written for these.
 
-- acme-serverless-tmp: acme-serverless/tmp has .gtfo decisions awaiting an adapter or proof: pending decisions
+- acme-serverless-tmp: acme-serverless/tmp has .gtfo.yaml decisions awaiting an adapter or proof: pending decisions
 - modules-aws-data: no state of any of its units
 - modules-organizations: no state of any of its units
-- terraform-aws-acm: acme-prod/eu-central-1/acm has .gtfo decisions awaiting an adapter or proof: objects
-- terraform-aws-acm: acme-prod/us-east-1/acm has .gtfo decisions awaiting an adapter or proof: objects
+- terraform-aws-acm: acme-prod/eu-central-1/acm has .gtfo.yaml decisions awaiting an adapter or proof: objects
+- terraform-aws-acm: acme-prod/us-east-1/acm has .gtfo.yaml decisions awaiting an adapter or proof: objects
 - terraform-aws-alb: no state of any of its units
-- terraform-aws-apigateway-v2: acme-serverless/api-gateway has .gtfo decisions awaiting an adapter or proof: pinned source checkout
+- terraform-aws-apigateway-v2: acme-serverless/api-gateway has .gtfo.yaml decisions awaiting an adapter or proof: pinned source checkout
 - terraform-aws-ecr-cross-account: no state of any of its units
 - terraform-aws-iam-modules-iam-account: no state of any of its units
 - terraform-aws-iam-modules-iam-assumable-roles: no state of any of its units
-- terraform-aws-lambda: acme-serverless/lambda has .gtfo decisions awaiting an adapter or proof: pinned source checkout
+- terraform-aws-lambda: acme-serverless/lambda has .gtfo.yaml decisions awaiting an adapter or proof: pinned source checkout
 - terraform-aws-s3-bucket: no state of any of its units
 - terraform-aws-security-group: no state of any of its units
 - terraform-aws-vpc: no state of any of its units

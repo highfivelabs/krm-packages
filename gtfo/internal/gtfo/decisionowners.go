@@ -10,7 +10,7 @@ import (
 )
 
 // CodeOwnerFindings checks the effective CODEOWNERS sets for a declared
-// StackInstance's .gtfo files and the configuration files of its units.
+// StackInstance's .gtfo.yaml files and the configuration files of its units.
 func (m *StructureMap) CodeOwnerFindings(repo string) []string {
 	if len(m.stackDecisions) == 0 {
 		return nil

@@ -1,4 +1,4 @@
-# Measuring per-directory `.gtfo` decisions
+# Measuring per-directory `.gtfo.yaml` decisions
 
 **Recommendation: adjust, then build.** Use a sparse decision file, keyed
 rules for repeated objects, and immutable evidence for values Terraform
@@ -14,7 +14,7 @@ trees have zero checked-in state snapshots. Every fixture is effectively
 
 ## Draft format
 
-A `.gtfo` is YAML. Unknown and duplicate keys are errors.
+A `.gtfo.yaml` is YAML. Unknown and duplicate keys are errors.
 
 | Field | Meaning |
 | --- | --- |
@@ -83,8 +83,8 @@ objects:
     - {group: resources.azure.com, kind: ResourceGroup, name: daily-rg}
 ```
 
-See the [unit decisions](../../testdata/gtfo-files/terraform-terragrunt-azure-example/environments/daily/us/resource-group/.gtfo)
-and [module decisions](../../testdata/gtfo-files/terraform-terragrunt-azure-example/modules/resource-group/.gtfo).
+See the [unit decisions](../../testdata/gtfo-files/terraform-terragrunt-azure-example/environments/daily/us/resource-group/.gtfo.yaml)
+and [module decisions](../../testdata/gtfo-files/terraform-terragrunt-azure-example/modules/resource-group/.gtfo.yaml).
 Today's scoped synthetic replay produced a chart and StackInstance using
 current default names.
 
@@ -114,7 +114,7 @@ The scoped synthetic chart proved with two access entries inline. Splitting
 the entries is an ownership choice. The adapter must normalize each
 supported principal shape before emitting any split. The same rule can
 cover two entries or two hundred. An exact override is still available for
-a destination whose name has already been chosen. [BigQuery fixture](../../testdata/gtfo-files/terragrunt-gcp-org-automation/live/non-production/development/platform/dp-dev-01/europe-west2/bigquery/landing-example/.gtfo)
+a destination whose name has already been chosen. [BigQuery fixture](../../testdata/gtfo-files/terragrunt-gcp-org-automation/live/non-production/development/platform/dp-dev-01/europe-west2/bigquery/landing-example/.gtfo.yaml)
 
 ### What required decisions
 
@@ -184,7 +184,7 @@ Cells show **lines / bytes**. Chart, Values and Package (¹) are produced by the
 source-only replay. The StackInstance and diagram columns use the clean public
 inputs. The counts of source charts with a passing render are in parentheses.
 
-| Repository | Units | Source charts (pass) | .gtfo | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram |
+| Repository | Units | Source charts (pass) | .gtfo.yaml | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [`terragrunt-infrastructure-live-example`](https://github.com/gruntwork-io/terragrunt-infrastructure-live-example/tree/d106b47) | 6 | 1 (0) | 12 / 347 | 1,667 / 70,743 | 237 / 7,430 | 15 / 517 | — | 1,713 / 59,059 |
 | [`terragrunt-infrastructure-live-stacks-example`](https://github.com/gruntwork-io/terragrunt-infrastructure-live-stacks-example/tree/753aa3b) | 0 | 2 (2) | 19 / 635 | 3,452 / 137,619 | 558 / 17,465 | 29 / 747 | — | — |
@@ -218,7 +218,7 @@ evaluated format-4 state and its nonsensitive outputs. Each chart passed its
 render proof. The StackInstance count measures the bytes after the YAML
 document delimiter in the generated adoption file.
 
-| Unit | .gtfo | Chart | Values | Package | StackInstance | Diagram |
+| Unit | .gtfo.yaml | Chart | Values | Package | StackInstance | Diagram |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `environments/daily/us/resource-group` | 3 / 115 | 1,249 / 52,202 | 160 / 5,358 | 15 / 439 | 22 / 513 | 472 / 15,845 |
 | `live/non-production/development/platform/dp-dev-01/europe-west2/bigquery/landing-example` | 14 / 571 | 1,599 / 69,708 | 160 / 5,491 | 15 / 438 | 24 / 709 | 512 / 19,270 |
@@ -235,7 +235,7 @@ detached v10.1.0 checkout with `--source-map`.
 
 Each table includes the discovered unit directories, stack owners and local
 module directories that have chart output or a decision file. A missing
-`.gtfo` uses inherited defaults. An unread source or missing state can still
+`.gtfo.yaml` uses inherited defaults. An unread source or missing state can still
 leave decisions open. The authored-stack table lists authored stack parents
 and catalog unit paths. Those paths are declared in HCL and lack current
 structure-map output.
@@ -243,7 +243,7 @@ structure-map output.
 <details>
 <summary>terragrunt-infrastructure-live-example</summary>
 
-| Directory | .gtfo | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram | Source replay |
+| Directory | .gtfo.yaml | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram | Source replay |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | `.` | 3 / 89 | — | — | — | — | — | — |
 | `non-prod/us-east-1/qa` | 3 / 86 | — | — | — | — | 761 / 25,300 | — |
@@ -261,7 +261,7 @@ structure-map output.
 <details>
 <summary>terragrunt-infrastructure-live-stacks-example</summary>
 
-| Directory | .gtfo | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram | Source replay |
+| Directory | .gtfo.yaml | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram | Source replay |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | `.` | 5 / 205 | — | — | — | — | — | — |
 | `non-prod/us-east-1/stateful-lambda-service` | 7 / 214 | — | — | — | — | — | — |
@@ -278,7 +278,7 @@ structure-map output.
 <details>
 <summary>terragrunt-reference-architecture</summary>
 
-| Directory | .gtfo | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram | Source replay |
+| Directory | .gtfo.yaml | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram | Source replay |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | `.` | 6 / 296 | — | — | — | — | — | — |
 | `acme-master/eu-central-1/ecr-repositories` | 3 / 110 | — | — | — | — | 761 / 27,107 | — |
@@ -312,7 +312,7 @@ structure-map output.
 <details>
 <summary>terragrunt-gcp-projects</summary>
 
-| Directory | .gtfo | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram | Source replay |
+| Directory | .gtfo.yaml | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram | Source replay |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | `.` | 6 / 273 | — | — | — | — | — | — |
 | `my-project/us-central1/rnd-1` | 4 / 96 | — | — | — | — | 928 / 30,968 | — |
@@ -324,7 +324,7 @@ structure-map output.
 <details>
 <summary>terragrunt-gcp-org-automation</summary>
 
-| Directory | .gtfo | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram | Source replay |
+| Directory | .gtfo.yaml | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram | Source replay |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | `.` | 5 / 202 | — | — | — | — | — | — |
 | `live/non-production` | — | — | — | — | — | 567 / 18,553 | — |
@@ -471,7 +471,7 @@ structure-map output.
 <details>
 <summary>terraform-terragrunt-azure-example</summary>
 
-| Directory | .gtfo | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram | Source replay |
+| Directory | .gtfo.yaml | Chart¹ | Values¹ | Package¹ | StackInstance | Diagram | Source replay |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | `.` | 3 / 89 | — | — | — | — | — | — |
 | `environments/daily/us` | 5 / 151 | — | — | — | — | 1,662 / 56,202 | — |

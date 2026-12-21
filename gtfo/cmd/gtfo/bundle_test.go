@@ -21,8 +21,8 @@ import (
 
 func TestBundleFromDecisionsAndState(t *testing.T) {
 	tr := devTree(t)
-	tr.write(".gtfo", decisionHeader)
-	tr.write("bundle-source/.gtfo", "stack: {template: shop, instance: dev-shop, environment: dev, team: platform}\n")
+	tr.write(".gtfo.yaml", decisionHeader)
+	tr.write("bundle-source/.gtfo.yaml", "stack: {template: shop, instance: dev-shop, environment: dev, team: platform}\n")
 	tr.write("bundle-source/main.tf", `resource "google_storage_bucket" "b" {
   name = "demo-logs"
   project = "demo-p"
@@ -142,8 +142,8 @@ func TestSurveyBundles(t *testing.T) {
 func TestBundleRecordsOnlyTheDeclaredEvidenceDigest(t *testing.T) {
 	tr := devTree(t)
 	digest := "sha256:" + strings.Repeat("ab", 32)
-	tr.write(".gtfo", decisionHeader)
-	tr.write("live/dev/vpc/.gtfo", "evidence: {manifest: private-evidence.json, digest: "+digest+"}\n")
+	tr.write(".gtfo.yaml", decisionHeader)
+	tr.write("live/dev/vpc/.gtfo.yaml", "evidence: {manifest: private-evidence.json, digest: "+digest+"}\n")
 	out := filepath.Join(t.TempDir(), "bundle")
 	if err := runBundle([]string{"--estate", tr.dir, "--out", out}, io.Discard); !errors.Is(err, errBlocked) {
 		t.Fatalf("expected draft with unverified evidence: %v", err)

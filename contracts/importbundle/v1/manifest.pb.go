@@ -311,7 +311,7 @@ func (x *Provenance) GetEvidence() []*Evidence {
 
 type Decisions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The apiVersion of the .gtfo files.
+	// The apiVersion of the .gtfo.yaml files.
 	ApiVersion    string `protobuf:"bytes,1,opt,name=api_version,json=apiVersion,proto3" json:"api_version,omitempty"`
 	Digest        string `protobuf:"bytes,2,opt,name=digest,proto3" json:"digest,omitempty"`
 	unknownFields protoimpl.UnknownFields

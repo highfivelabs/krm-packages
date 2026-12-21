@@ -16,10 +16,10 @@ import (
 
 func TestStructureDecisionsAndCheck(t *testing.T) {
 	tr := devTree(t)
-	tr.write(".gtfo", decisionHeader+"team: platform\n")
-	tr.write("live/dev/.gtfo", "stack: {template: shop, instance: dev-shop, components: {vpc: network, app: application}}\n")
-	tr.write("live/dev/app/.gtfo", "componentId: permanent-app\n")
-	tr.write("modules/network/.gtfo", "package: {name: shop-network, chart: network, version: 1.2.3}\n")
+	tr.write(".gtfo.yaml", decisionHeader+"team: platform\n")
+	tr.write("live/dev/.gtfo.yaml", "stack: {template: shop, instance: dev-shop, components: {vpc: network, app: application}}\n")
+	tr.write("live/dev/app/.gtfo.yaml", "componentId: permanent-app\n")
+	tr.write("modules/network/.gtfo.yaml", "package: {name: shop-network, chart: network, version: 1.2.3}\n")
 	tr.write("modules/network/main.tf", "variable \"name\" { type = string }\n")
 	tr.write("live/dev/vpc/terragrunt.hcl", "terraform { source = \"../../../modules/network\" }\n")
 	args := []string{"--estate", tr.dir, "--out", tr.mapPath}
@@ -35,7 +35,7 @@ func TestStructureDecisionsAndCheck(t *testing.T) {
 		len(app.Wires) != 1 || app.Wires[0].Component != "network" {
 		t.Fatalf("map %+v, app %+v, network %+v", m, app, net)
 	}
-	if !strings.Contains(report.String(), "diff --git a/live/dev/.gtfo b/live/dev/.gtfo") ||
+	if !strings.Contains(report.String(), "diff --git a/live/dev/.gtfo.yaml b/live/dev/.gtfo.yaml") ||
 		strings.Contains(report.String(), "+  template: shop") {
 		t.Fatalf("expected a patch for missing decisions only:\n%s", &report)
 	}
@@ -75,14 +75,14 @@ func TestStructureDecisionsAndCheck(t *testing.T) {
 
 func TestDecisionPatchAppliesAndSettlesGaps(t *testing.T) {
 	tr := devTree(t)
-	tr.write(".gtfo", "# Chosen by the platform team\napiVersion: gtfo.highfivelabs.dev/v1\nkind: Decisions\nteam: platform\n")
-	tr.write("live/dev/.gtfo", "stack: {template: shop}\n")
+	tr.write(".gtfo.yaml", "# Chosen by the platform team\napiVersion: gtfo.highfivelabs.dev/v1\nkind: Decisions\nteam: platform\n")
+	tr.write("live/dev/.gtfo.yaml", "stack: {template: shop}\n")
 	args := []string{"--estate", tr.dir, "--out", tr.mapPath}
 	var report strings.Builder
 	if err := runStructure(args, &report); err != nil {
 		t.Fatal(err)
 	}
-	_, patch, found := strings.Cut(report.String(), "Proposed .gtfo decisions:\n")
+	_, patch, found := strings.Cut(report.String(), "Proposed .gtfo.yaml decisions:\n")
 	if !found {
 		t.Fatal("no inferred decision patch")
 	}
@@ -101,7 +101,7 @@ func TestDecisionPatchAppliesAndSettlesGaps(t *testing.T) {
 	if err := runStructure(args, &report); err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(report.String(), "Proposed .gtfo decisions") {
+	if strings.Contains(report.String(), "Proposed .gtfo.yaml decisions") {
 		t.Fatalf("patch left inferred gaps:\n%s", &report)
 	}
 }
@@ -110,9 +110,9 @@ func TestCheckUnitArtifactTree(t *testing.T) {
 	tr := newTree(t, map[string]string{
 		"live/dev/a": "terraform { source = \"tfr:///org/bucket/google?version=1\" }\n",
 	})
-	tr.write(".gtfo", decisionHeader)
-	tr.write("live/dev/.gtfo", "stack: {template: archive, instance: archive-dev, team: storage}\n")
-	tr.write("live/dev/a/.gtfo", "package: {name: archive-package, chart: archive-chart, version: 1.2.3}\n")
+	tr.write(".gtfo.yaml", decisionHeader)
+	tr.write("live/dev/.gtfo.yaml", "stack: {template: archive, instance: archive-dev, team: storage}\n")
+	tr.write("live/dev/a/.gtfo.yaml", "package: {name: archive-package, chart: archive-chart, version: 1.2.3}\n")
 	tr.write("states/live/dev/a/terraform.tfstate", `{"version":4,"terraform_version":"1.9.0","resources":[{"mode":"managed","type":"google_storage_bucket","name":"b","provider":"provider[\"registry.terraform.io/hashicorp/google\"]","instances":[{"attributes":{"name":"demo-archive","project":"demo-p","location":"US"}}]}]}`)
 	tr.ok(".")
 	kcc := "../../internal/gtfo/testdata/kcc"
@@ -149,7 +149,7 @@ func TestCheckUnitArtifactTree(t *testing.T) {
 func TestSingleRootWithDecisionsOutsideGit(t *testing.T) {
 	tr := &tree{t: t, dir: t.TempDir()}
 	tr.mapPath = filepath.Join(tr.dir, "import", "map.yaml")
-	tr.write(".gtfo", "apiVersion: gtfo.highfivelabs.dev/v1\nkind: Decisions\ncomponent: bucket\n")
+	tr.write(".gtfo.yaml", "apiVersion: gtfo.highfivelabs.dev/v1\nkind: Decisions\ncomponent: bucket\n")
 	tr.write("main.tf", "resource \"google_storage_bucket\" \"b\" {}\n")
 	m := tr.ok(".")
 	if c := comp(t, m, "."); c.Name != "bucket" || m.Base != ".." {
@@ -161,7 +161,7 @@ func TestCheckReplaysFailedChartDiagnostics(t *testing.T) {
 	tr := newTree(t, map[string]string{
 		"live/dev/bucket": "terraform { source = \"tfr:///org/bucket/google?version=1\" }\n",
 	})
-	tr.write(".gtfo", decisionHeader)
+	tr.write(".gtfo.yaml", decisionHeader)
 	tr.write("states/live/dev/bucket/terraform.tfstate", `{"version":4,"terraform_version":"1.9.0","resources":[{"mode":"managed","type":"google_storage_bucket","name":"b","provider":"provider[\"registry.terraform.io/hashicorp/google\"]","instances":[{"attributes":{"name":"demo-archive","project":"INVALID_PROJECT","location":"US"}}]}]}`)
 	tr.ok(".")
 	out := filepath.Join(tr.dir, "charts")
@@ -201,15 +201,15 @@ func TestCheckStackCodeOwners(t *testing.T) {
 		{name: "matching owner sets", owners: defaultOwners + "/live/dev/app/ @example/reviewers @example/platform # reversed"},
 		{name: "location precedence", owners: defaultOwners, fallback: "/live/dev/app/ @example/apps\n"},
 		{name: "crosses ownership", owners: defaultOwners + "/live/**/app/ @example/apps\n", want: "live/dev/app/terragrunt.hcl"},
-		{name: "decision file differs", owners: defaultOwners + "/live/dev/.gtfo @example/apps\n", want: "live/dev/.gtfo"},
-		{name: "missing decision coverage", owners: "/live/dev/**/terragrunt.hcl @example/platform\n", want: "live/dev/.gtfo"},
+		{name: "decision file differs", owners: defaultOwners + "/live/dev/.gtfo.yaml @example/apps\n", want: "live/dev/.gtfo.yaml"},
+		{name: "missing decision coverage", owners: "/live/dev/**/terragrunt.hcl @example/platform\n", want: "live/dev/.gtfo.yaml"},
 		{name: "empty override", owners: defaultOwners + "/live/dev/vpc/\n", want: "live/dev/vpc/terragrunt.hcl"},
-		{name: "empty file", owners: "# no assignments yet\n", want: "live/dev/.gtfo"},
+		{name: "empty file", owners: "# no assignments yet\n", want: "live/dev/.gtfo.yaml"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			tr := devTree(t)
-			tr.write(".gtfo", decisionHeader)
-			tr.write("live/dev/.gtfo", stack)
+			tr.write(".gtfo.yaml", decisionHeader)
+			tr.write("live/dev/.gtfo.yaml", stack)
 			if tc.owners != "" {
 				tr.write(".github/CODEOWNERS", tc.owners)
 			}

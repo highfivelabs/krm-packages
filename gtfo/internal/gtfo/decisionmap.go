@@ -30,7 +30,7 @@ func (m *StructureMap) prepareDecisions(opt ImportOptions, units []*TGUnit, dir 
 		return nil
 	}
 	if opt.Prev != nil {
-		return fmt.Errorf(".gtfo derives a fresh map; use the source and .gtfo files without --map")
+		return fmt.Errorf(".gtfo.yaml derives a fresh map; use the source and .gtfo.yaml files without --map")
 	}
 	m.DecisionDigest = m.decisions.Digest
 	m.stackDecisions = map[*MapStack]*ResolvedStack{}
@@ -157,7 +157,7 @@ func (m *StructureMap) applyDecisions() error {
 			s.Environment = sortedKeys(environments)[0]
 		}
 		if s.Team == "" && len(teams) > 1 {
-			return fmt.Errorf("StackInstance %s spans .gtfo Teams %s", s.Reference(), strings.Join(sortedKeys(teams), ", "))
+			return fmt.Errorf("StackInstance %s spans .gtfo.yaml Teams %s", s.Reference(), strings.Join(sortedKeys(teams), ", "))
 		}
 		for _, c := range s.Components {
 			unit := c.Units[0]
@@ -182,7 +182,7 @@ func (m *StructureMap) applyDecisions() error {
 	before := len(m.Findings)
 	m.checkShape()
 	if len(m.Findings) > before {
-		return fmt.Errorf("resolved .gtfo structure: %s", m.Findings[before].Reason)
+		return fmt.Errorf("resolved .gtfo.yaml structure: %s", m.Findings[before].Reason)
 	}
 	return nil
 }
@@ -191,11 +191,15 @@ func (m *StructureMap) applyDecisions() error {
 // progressive map workflow and serializes the same bytes.
 func (d *Decisions) HasFiles() bool { return d.Digest != "" }
 
-// DecisionRoot prefers a repository-level .gtfo over the selected import base.
+// DecisionRoot prefers a repository-level .gtfo.yaml over the selected import
+// base. A legacy .gtfo counts too, so ReadDecisions can reject it.
 func DecisionRoot(repo, base string) string {
 	if repo != "" {
-		if _, err := os.Lstat(filepath.Join(repo, decisionFilename)); !os.IsNotExist(err) {
-			return repo
+		for _, name := range []string{decisionFilename, legacyFilename} {
+			// A .gtfo directory is not a decisions file.
+			if info, err := os.Lstat(filepath.Join(repo, name)); !os.IsNotExist(err) && (err != nil || !info.IsDir()) {
+				return repo
+			}
 		}
 	}
 	return base
@@ -245,7 +249,7 @@ func sourcePinKey(source string) string {
 	return ""
 }
 
-// DecisionProvenance returns the apiVersion of the .gtfo files, "" without
+// DecisionProvenance returns the apiVersion of the .gtfo.yaml files, "" without
 // any, and the evidence digests applying to this import. No evidence files
 // are read.
 func (m *StructureMap) DecisionProvenance() (apiVersion string, evidence map[string]string) {

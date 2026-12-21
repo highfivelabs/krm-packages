@@ -97,7 +97,7 @@ HCL
    ./gtfo structure diagram --estate estate --map import/map.yaml
    ```
 
-4. Review the proposed `.gtfo` patch before accepting any inferred boundaries.
+4. Review the proposed `.gtfo.yaml` patch before accepting any inferred boundaries.
    Apply the accepted decisions in the estate and generate into a fresh
    output directory. The check replays the configuration and compares the
    map, diagram and chart artifacts.

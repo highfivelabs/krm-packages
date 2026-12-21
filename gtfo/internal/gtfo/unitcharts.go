@@ -80,7 +80,7 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 			if m.DecisionDigest != "" {
 				choice := PackageDecision{Name: c.Package, Chart: orDefault(c.Chart, c.Package), Version: orDefault(c.PackageVersion, opt.Version)}
 				if old, ok := choices[c.Package]; ok && old != choice {
-					return nil, fmt.Errorf("%s: incompatible .gtfo chart or version choices", c.Package)
+					return nil, fmt.Errorf("%s: incompatible .gtfo.yaml chart or version choices", c.Package)
 				}
 				choices[c.Package] = choice
 			}
@@ -101,7 +101,7 @@ func ComposeUnits(m *StructureMap, units []*TGUnit, k *KCC, opt UnitChartOptions
 		blocked := false
 		for _, rel := range rels {
 			if fields := m.DecisionBlockers[rel]; len(fields) > 0 {
-				out.Blocked = append(out.Blocked, fmt.Sprintf("%s: %s has .gtfo decisions awaiting an adapter or proof: %s", pkg, rel, strings.Join(fields, ", ")))
+				out.Blocked = append(out.Blocked, fmt.Sprintf("%s: %s has .gtfo.yaml decisions awaiting an adapter or proof: %s", pkg, rel, strings.Join(fields, ", ")))
 				blocked = true
 			}
 		}

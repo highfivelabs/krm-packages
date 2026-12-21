@@ -23,7 +23,7 @@ func runCheck(args []string, out io.Writer) error {
 	mapPath := flags.String("map", "import/map.yaml", "the generated map to check")
 	base := flags.String("base-dir", "", "the base used to generate the map")
 	diagram := flags.Bool("diagram", false, "check the Excalidraw and SVG files beside the map")
-	strictOwners := flags.Bool("strict-codeowners", false, "fail on CODEOWNERS mismatches at .gtfo StackInstance boundaries")
+	strictOwners := flags.Bool("strict-codeowners", false, "fail on CODEOWNERS mismatches at .gtfo.yaml StackInstance boundaries")
 	unitDir := flags.String("units", "", "check all generated unit artifacts in this directory")
 	kcc := flags.String("kcc", "", "Config Connector checkout used to generate the unit artifacts")
 	states := flags.String("states", "", "directory holding states at <unit path>/terraform.tfstate")
