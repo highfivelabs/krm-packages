@@ -7,8 +7,8 @@
 
 No chart was written for these.
 
-- azure-aks-app: environments/daily/us/app has .gtfo decisions awaiting an adapter or proof: bindings, objects, pending decisions
-- azure-resource-group: environments/daily/us/resource-group has .gtfo decisions awaiting an adapter or proof: bindings, objects
+- azure-aks-app: environments/daily/us/app has .gtfo.yaml decisions awaiting an adapter or proof: bindings, objects, pending decisions
+- azure-resource-group: environments/daily/us/resource-group has .gtfo.yaml decisions awaiting an adapter or proof: bindings, objects
 - networking: no state of any of its units
 
 ## Chart notes

@@ -15,7 +15,8 @@ import (
 )
 
 const (
-	decisionFilename   = ".gtfo"
+	decisionFilename   = ".gtfo.yaml"
+	legacyFilename     = ".gtfo" // rejected, so its decisions are never silently ignored
 	decisionAPIVersion = "gtfo.highfivelabs.dev/v1"
 	decisionKind       = "Decisions"
 )
@@ -113,7 +114,7 @@ func parseDecisionFile(b []byte, root bool) (DecisionFile, error) {
 	dec := yaml.NewDecoder(bytes.NewReader(b))
 	dec.KnownFields(true)
 	if err := dec.Decode(&f); err != nil {
-		return f, fmt.Errorf("invalid .gtfo fields: %w", err)
+		return f, fmt.Errorf("invalid .gtfo.yaml fields: %w", err)
 	}
 	if err := dec.Decode(new(yaml.Node)); err != io.EOF {
 		return f, fmt.Errorf("expected one YAML document")

@@ -22,7 +22,7 @@ No chart was written for these.
 - live-non-production-hub-vpn-gateway-europe-west2-network-c91a7f: no state of any of its units
 - terraform-google-address: no state of any of its units
 - terraform-google-artifact-registry: no state of any of its units
-- terraform-google-bigquery: live/non-production/development/platform/dp-dev-01/europe-west2/bigquery/landing-example has .gtfo decisions awaiting an adapter or proof: bindings, objects, rules, pending decisions
+- terraform-google-bigquery: live/non-production/development/platform/dp-dev-01/europe-west2/bigquery/landing-example has .gtfo.yaml decisions awaiting an adapter or proof: bindings, objects, rules, pending decisions
 - terraform-google-cloud-armor: no state of any of its units
 - terraform-google-cloud-dns: no state of any of its units
 - terraform-google-cloud-nat: no state of any of its units
@@ -37,8 +37,8 @@ No chart was written for these.
 - terraform-google-kubernetes-engine-modules-workload-identity: no state of any of its units
 - terraform-google-network: no state of any of its units
 - terraform-google-network-modules-network-peering: no state of any of its units
-- terraform-google-private-service-access: live/non-production/development/functions/fn-dev-01/europe-west2/networking/private-service-access has .gtfo decisions awaiting an adapter or proof: pinned source checkout
-- terraform-google-private-service-access: live/non-production/development/platform/dp-dev-01/europe-west2/networking/private-service-access has .gtfo decisions awaiting an adapter or proof: pinned source checkout
+- terraform-google-private-service-access: live/non-production/development/functions/fn-dev-01/europe-west2/networking/private-service-access has .gtfo.yaml decisions awaiting an adapter or proof: pinned source checkout
+- terraform-google-private-service-access: live/non-production/development/platform/dp-dev-01/europe-west2/networking/private-service-access has .gtfo.yaml decisions awaiting an adapter or proof: pinned source checkout
 - terraform-google-project-factory: no state of any of its units
 - terraform-google-secret-manager: no state of any of its units
 - terraform-google-service-accounts-modules-simple-sa: no state of any of its units

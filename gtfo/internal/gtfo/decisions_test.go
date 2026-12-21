@@ -33,21 +33,21 @@ func decisionTree(t *testing.T, files map[string]string) string {
 
 func TestDecisionScopes(t *testing.T) {
 	root := decisionTree(t, map[string]string{
-		".gtfo": decisionHeader + `team: systems
+		".gtfo.yaml": decisionHeader + `team: systems
 sourcePins: {org/modules@main: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}
 `,
-		"live/.gtfo": `stacks:
+		"live/.gtfo.yaml": `stacks:
 - instance: edge
   template: network
   include: [east/**/edge]
 - instance: core
   include: [west]
 `,
-		"live/east/dev/edge/.gtfo":     "team: platform\n",
-		"live/east/dev/edge/app/.gtfo": "component: gateway\n",
-		"live/east/other/main.tf":      "",
-		"live/west/app/main.tf":        "",
-		"modules/app/.gtfo":            "package: {name: gateway, chart: app, version: 0.1.0}\n",
+		"live/east/dev/edge/.gtfo.yaml":     "team: platform\n",
+		"live/east/dev/edge/app/.gtfo.yaml": "component: gateway\n",
+		"live/east/other/main.tf":           "",
+		"live/west/app/main.tf":             "",
+		"modules/app/.gtfo.yaml":            "package: {name: gateway, chart: app, version: 0.1.0}\n",
 	})
 	d, err := ReadDecisions(root)
 	if err != nil {
@@ -66,8 +66,8 @@ sourcePins: {org/modules@main: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}
 
 func TestDecisionNarrowing(t *testing.T) {
 	root := decisionTree(t, map[string]string{
-		".gtfo":               decisionHeader + "stack: {instance: app, template: platform, include: [live]}\n",
-		"live/.gtfo":          "stack: {include: [east]}\n",
+		".gtfo.yaml":          decisionHeader + "stack: {instance: app, template: platform, include: [live]}\n",
+		"live/.gtfo.yaml":     "stack: {include: [east]}\n",
 		"live/east/a/main.tf": "",
 		"live/west/b/main.tf": "",
 	})
@@ -108,12 +108,12 @@ func TestDecisionErrors(t *testing.T) {
 				header = ""
 			}
 			files := map[string]string{
-				".gtfo":               header + tc.top,
+				".gtfo.yaml":          header + tc.top,
 				"live/east/a/main.tf": "",
 				"live/west/b/main.tf": "",
 			}
 			if tc.child != "" {
-				files["live/.gtfo"] = tc.child
+				files["live/.gtfo.yaml"] = tc.child
 			}
 			_, err := ReadDecisions(decisionTree(t, files))
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
@@ -125,8 +125,8 @@ func TestDecisionErrors(t *testing.T) {
 
 func TestGeneratedPathKeepsAuthoredComponentName(t *testing.T) {
 	root := decisionTree(t, map[string]string{
-		".gtfo":          decisionHeader,
-		"live/dev/.gtfo": "stack: {template: storage, components: {db: store}}\n",
+		".gtfo.yaml":          decisionHeader,
+		"live/dev/.gtfo.yaml": "stack: {template: storage, components: {db: store}}\n",
 		"live/dev/.terragrunt-stack/db/terragrunt.hcl": "",
 	})
 	d, err := ReadDecisions(root)
@@ -141,12 +141,12 @@ func TestGeneratedPathKeepsAuthoredComponentName(t *testing.T) {
 
 func TestDecisionModuleAndCallerSettings(t *testing.T) {
 	root := decisionTree(t, map[string]string{
-		".gtfo":                   decisionHeader + "bindings: {name: {value: defaultName}}\n",
-		"modules/net/.gtfo":       "package: {name: network, chart: vpc, version: 1.2.3}\nbindings: {name: {value: networkName}}\n",
-		"live/dev/.gtfo":          "environment: dev\n",
-		"live/dev/net/main.tf":    "",
-		"live/dev/custom/.gtfo":   "bindings: {name: {value: customName}}\npackage: {version: 1.2.4}\n",
-		"live/dev/custom/main.tf": "",
+		".gtfo.yaml":                 decisionHeader + "bindings: {name: {value: defaultName}}\n",
+		"modules/net/.gtfo.yaml":     "package: {name: network, chart: vpc, version: 1.2.3}\nbindings: {name: {value: networkName}}\n",
+		"live/dev/.gtfo.yaml":        "environment: dev\n",
+		"live/dev/net/main.tf":       "",
+		"live/dev/custom/.gtfo.yaml": "bindings: {name: {value: customName}}\npackage: {version: 1.2.4}\n",
+		"live/dev/custom/main.tf":    "",
 	})
 	d, err := ReadDecisions(root)
 	if err != nil {
@@ -169,7 +169,7 @@ func TestSurveyDecisionSchema(t *testing.T) {
 	root := "../../../testdata/gtfo-files"
 	n := 0
 	err = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-		if err != nil || d.Name() != ".gtfo" {
+		if err != nil || d.Name() != ".gtfo.yaml" {
 			return err
 		}
 		b, err := os.ReadFile(p)
@@ -194,5 +194,24 @@ func TestSurveyDecisionSchema(t *testing.T) {
 	})
 	if err != nil || n == 0 {
 		t.Fatalf("survey examples: %d, %v", n, err)
+	}
+}
+
+func TestReadDecisionsRejectsLegacyName(t *testing.T) {
+	for _, name := range []string{".gtfo", "live/.gtfo"} {
+		t.Run(name, func(t *testing.T) {
+			repo := t.TempDir()
+			path := filepath.Join(repo, filepath.FromSlash(name))
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			_, err := ReadDecisions(DecisionRoot(repo, filepath.Join(repo, "live")))
+			if err == nil || !strings.Contains(err.Error(), ".gtfo: gtfo decisions files are named .gtfo.yaml; rename it") {
+				t.Fatalf("ReadDecisions: %v", err)
+			}
+		})
 	}
 }

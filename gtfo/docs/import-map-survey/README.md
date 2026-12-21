@@ -4,7 +4,7 @@ The original survey covered five public Terragrunt trees and one private
 estate. The baseline is the gallery build at `1234755cef088e04ce88cbf7a50fef2c54eb56cd`
 and the rerun is at `2a67d73fd967ecc2a77e4775fea0f18b135c3502`. The new
 build includes shape grouping, the cutover composer, and per-directory
-`.gtfo` decisions. Each replay started with a fresh map so gtfo could
+`.gtfo.yaml` decisions. Each replay started with a fresh map so gtfo could
 infer the grouping from scratch. Repeated Package sets and dependency edges
 can share a template. Explicitly different Teams from ownership files keep
 matching directories separate. [BND-498](https://github.com/highfivelabs/krm-packages/pull/308) ·

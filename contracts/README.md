@@ -10,7 +10,7 @@ Git revision of this module.
 
 ```mermaid
 flowchart LR
-    Source["Source tree and .gtfo decisions"] --> GTFO["gtfo bundle"]
+    Source["Source tree and .gtfo.yaml decisions"] --> GTFO["gtfo bundle"]
     Evidence["Local state and evidence"] --> GTFO
     GTFO --> Bundle["Bundle v1 directory"]
     GTFO --> Statement["Build provenance statement"]
@@ -26,7 +26,7 @@ planning and approval flow.
 - The manifest's `apiVersion` is `gtfo.highfivelabs.dev/v1` and its `kind`
   is `ImportBundle`. Readers refuse any other. `provenance` gives the source kind, optionally the repository
   and its base Git revision, and, when present, the `apiVersion` of the
-  `.gtfo` files and the decision digest.
+  `.gtfo.yaml` files and the decision digest.
   Evidence entries record declared evidence-manifest digests scoped to the
   source root or to a unit. Provenance makes no claim about evidence
   verification or a clean source checkout.
@@ -46,7 +46,7 @@ planning and approval flow.
   both roles as a multi-document YAML stream. `bundt/wiring/` holds
   optional follow-up wiring plans. `proofs/` contains offline chart
   proofs. Diagrams and reports are listed when written. Raw states,
-  `.gtfo` files and evidence manifests stay at the source.
+  `.gtfo.yaml` files and evidence manifests stay at the source.
 - A `BUNDLE_STATUS_DRAFT` can have unresolved findings, missing state,
   incomplete charts or missing generated roots. A
   `BUNDLE_STATUS_READY_FOR_PLANNING` includes all import roles and

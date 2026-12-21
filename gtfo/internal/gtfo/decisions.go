@@ -54,7 +54,7 @@ func (d *Decisions) At(dir string) DirectoryDecision {
 	return d.byDir[dir]
 }
 
-// ReadDecisions indexes regular directories and resolves their .gtfo files
+// ReadDecisions indexes regular directories and resolves their .gtfo.yaml files
 // from the root down. Symlinks are excluded from the authoring tree.
 func ReadDecisions(root string) (*Decisions, error) {
 	root, err := filepath.Abs(root)
@@ -78,6 +78,9 @@ func ReadDecisions(root string) (*Decisions, error) {
 			}
 			dirs = append(dirs, dir)
 			return nil
+		}
+		if entry.Name() == legacyFilename {
+			return fmt.Errorf("%s: gtfo decisions files are named %s; rename it", dir, decisionFilename)
 		}
 		if !entry.Type().IsRegular() {
 			if entry.Name() == decisionFilename {
@@ -110,7 +113,7 @@ func ReadDecisions(root string) (*Decisions, error) {
 		return d, nil
 	}
 	if _, ok := d.files["."]; !ok {
-		return nil, fmt.Errorf("root .gtfo must declare apiVersion and kind")
+		return nil, fmt.Errorf("root .gtfo.yaml must declare apiVersion and kind")
 	}
 	sortDirs := func(a, b string) int {
 		return strings.Count(a, "/") - strings.Count(b, "/")

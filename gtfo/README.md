@@ -633,10 +633,11 @@ first apply re-adopts every object.
 
 ### Directory decisions (BND-516)
 
-A repository with a root `.gtfo` generates a fresh map from its source and
+A repository with a root `.gtfo.yaml` generates a fresh map from its source and
 directory decisions each time. The root declares
 `apiVersion: gtfo.highfivelabs.dev/v1` and `kind: Decisions`, and gtfo
-refuses a version it does not know. Commit the decisions and generated
+refuses a version it does not know. A file under the old name, `.gtfo`, is an
+error. Commit the decisions and generated
 artifacts together. Each generated chart records the build that wrote it in
 its `hfl.dev/gtfo-build` annotation: the release version, a clean Git
 revision (`git:<commit>`), or the executable digest (`sha256:<digest>`) when
@@ -670,7 +671,7 @@ narrow an inherited boundary. Distinct instances may claim disjoint
 directories. Overlapping selectors, competing claims and widened inherited
 boundaries are errors.
 
-`gtfo structure` reports inferred choices as a unified `.gtfo` patch on
+`gtfo structure` reports inferred choices as a unified `.gtfo.yaml` patch on
 standard output. JSON and YAML output carry it in `decision_patch`.
 Review that patch before applying it. The v1 schema accepts draft bindings,
 resource rules and evidence references. Packages with those decisions
@@ -690,7 +691,7 @@ used to generate the artifacts. Check compares bytes and reports changed,
 missing and extra files without updating them.
 
 When the repository has a [CODEOWNERS file](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners),
-each declared StackInstance's `.gtfo` and its units' Terraform, OpenTofu or
+each declared StackInstance's `.gtfo.yaml` and its units' Terraform, OpenTofu or
 Terragrunt configuration files should have the same nonempty owner set.
 Check uses the last matching rule for each path. Missing or different
 ownership warns by default. Pass `--strict-codeowners` to fail the check on
@@ -703,7 +704,7 @@ grouping changed across the survey and links to a progressive walkthrough.
 
 ### Importing a step at a time (BND-488)
 
-In a tree without `.gtfo` files, the map is the state of a progressive import.
+In a tree without `.gtfo.yaml` files, the map is the state of a progressive import.
 Run `gtfo structure` again with the same
 `--out` (or `--map`) and it grows the map instead of writing it over:
 
@@ -862,7 +863,7 @@ type has comes from krm-registry's `terraform-kinds.json`. Both are embedded;
 ## Exporting an import bundle
 
 `gtfo bundle` derives a new directory from the estate and its
-[.gtfo decisions](schema/gtfo.v1.json). A bundle has a versioned
+[.gtfo.yaml decisions](schema/gtfo.v1.json). A bundle has a versioned
 ProtoJSON manifest, file roles and SHA-256 digests. It is the file
 input for the planned `bnt import` command. See the
 [public contract and consumer instructions](../contracts/README.md).

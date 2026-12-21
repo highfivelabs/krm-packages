@@ -69,7 +69,7 @@ func structureTo(args []string, stdout io.Writer, replay *structureReplay) (err 
 	repo := gitRoot(estate)
 	decisionRoot := gtfo.DecisionRoot(repo, orElse(base, estate))
 	decisionMode := false
-	if _, err := os.Lstat(filepath.Join(decisionRoot, ".gtfo")); !os.IsNotExist(err) {
+	if _, err := os.Lstat(filepath.Join(decisionRoot, ".gtfo.yaml")); !os.IsNotExist(err) {
 		decisionMode = true
 	}
 	autoMap := mapPath == "" && replay == nil && !decisionMode
@@ -223,7 +223,7 @@ func structureTo(args []string, stdout io.Writer, replay *structureReplay) (err 
 			}
 		}
 		if patch != "" {
-			fmt.Fprintln(stdout, "Proposed .gtfo decisions:")
+			fmt.Fprintln(stdout, "Proposed .gtfo.yaml decisions:")
 			fmt.Fprint(stdout, patch)
 		}
 		if left == 0 && !output.quiet && !output.dryRun {
