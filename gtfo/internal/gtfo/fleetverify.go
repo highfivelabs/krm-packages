@@ -55,7 +55,7 @@ func VerifyFleet(spec *ChartSpec, dir string, objs map[string][]*Object) *FleetV
 	}
 	for _, in := range spec.Fleet.Instances {
 		iv := InstanceVerification{Name: in.Name}
-		rendered, err := renderChart(dir, spec.Chart.Name, "", instanceValues(spec, in))
+		rendered, err := renderChart(dir, proofRelease(spec.Chart.Name), "", instanceValues(spec, in))
 		if err != nil {
 			iv.Err = err.Error()
 			v.Instances = append(v.Instances, iv)

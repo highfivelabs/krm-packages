@@ -348,6 +348,16 @@ func evalExpr(expr string, outputs map[string]map[string]any) (any, error) {
 }
 
 // renderChart is `helm template`, the way Bundt renders a helm Package.
+// proofRelease is the release name a proof renders a composed chart
+// under: its name, cut to the 53 characters Helm allows. Composed
+// templates never read the release name, so what renders is the same.
+func proofRelease(chart string) string {
+	if len(chart) <= 53 {
+		return chart
+	}
+	return strings.TrimRight(chart[:53], "-.")
+}
+
 func renderChart(dir, release, ns string, values map[string]any) ([]map[string]any, error) {
 	if ns == "" {
 		ns = "default"
