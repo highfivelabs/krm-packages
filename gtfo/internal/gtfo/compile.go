@@ -613,7 +613,7 @@ func Verify(spec *ChartSpec, dir string, objs []*Object) *Verification {
 	if err := cmd.Run(); err != nil {
 		v.Lint = strings.TrimSpace(out.String())
 	}
-	rendered, err := renderChart(dir, spec.Chart.Name, "", map[string]any{})
+	rendered, err := renderChart(dir, proofRelease(spec.Chart.Name), "", map[string]any{})
 	if err != nil {
 		v.Err = err.Error()
 		return v
@@ -667,7 +667,7 @@ func collisions(spec *ChartSpec, dir string) ([]string, string) {
 				vals[sv.Name] = fmt.Sprintf("%s-%d", sv.Default, i)
 			}
 		}
-		objs, err := renderChart(dir, spec.Chart.Name, "", vals)
+		objs, err := renderChart(dir, proofRelease(spec.Chart.Name), "", vals)
 		if err != nil {
 			return out, "collision render: " + err.Error()
 		}

@@ -1188,12 +1188,11 @@ func (f *fleetChooser) resource(s *fslot) (SpecRes, error) {
 		}
 		// A cloud-assigned ID: adoption binding.
 		if dotted == "spec.resourceID" && !s.ranged() && allStr && digitsAll(strs) {
-			ids, _ := f.value("resourceIds").Default.(map[string]any)
-			if ids == nil {
+			if f.value("resourceIds") == nil {
 				f.put(SpecValue{Name: "resourceIds", Tier: TierAdoption, Type: "object", Default: map[string]any{}, Evidence: "computed",
 					Description: "Cloud-assigned IDs of resources this instance adopts, by resource. Leave empty for a new instance: the cloud assigns them."})
-				ids = f.value("resourceIds").Default.(map[string]any)
 			}
+			ids := f.value("resourceIds").Default.(map[string]any)
 			for i, e := range elems {
 				m := f.ms[e.m]
 				mids, _ := m.vals["resourceIds"].(map[string]any)
