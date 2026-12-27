@@ -1,0 +1,8 @@
+# expect: cluster_number 3 uses the pod range pods-3, but ip_range_pods is "pods-4"
+project_id: my-project
+region: europe-west1
+network: vpc
+subnetwork: gke
+name: prd
+cluster_number: 3
+ip_range_pods: pods-4

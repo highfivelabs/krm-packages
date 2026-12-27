@@ -90,6 +90,59 @@ slots.
 - Not a fabric variable, so `subnet_secondary_ranges` outputs the computed
   ranges like any other.
 
+### Region blocks
+
+One range for nodes and one for pods can cover every region. Each is cut into
+2^`newbits` blocks, and a subnet takes its region's block by number:
+
+```yaml
+project_id: my-project
+name: my-network
+region_blocks: {nodes: 10.0.0.0/8, pods: 100.64.0.0/10}   # newbits: 3
+subnets:
+  - name: gke
+    region: europe-west1
+    region_number: 1
+    secondary_ip_blocks:
+      newbits: 4
+      numbers: [1, 2, 3, 15]        # pods-1, pods-2, pods-3, pods-15
+  - name: gke
+    region: us-west1
+    region_number: 2
+    secondary_ip_blocks:
+      newbits: 4
+      numbers: [1]
+  # A ninth region names ranges of its own, so nothing is renumbered.
+  - name: gke
+    region: asia-south1
+    ip_cidr_range: 172.16.0.0/20
+    secondary_ip_blocks:
+      ip_cidr_range: 172.24.0.0/13
+      newbits: 4
+      numbers: [1]
+```
+
+Region 1's subnet is `10.0.0.0/11` with `pods-1` at `100.64.0.0/17`; region
+2's is `10.32.0.0/11` with its own `pods-1` at `100.72.0.0/17`.
+
+- `numbers` makes `pods-<number>` in slot `<number>`.
+- `region_number` is written, from 1, never a place in the list, so adding a
+  region moves none. Two subnets can't share one.
+- An `ip_cidr_range` of the subnet's own, or of its `secondary_ip_blocks`,
+  is used instead of the region block. The chart checks pod ranges cut into
+  blocks for overlap; it doesn't check node ranges.
+
+`newbits` sets how many regions fit, and so how many `/17` clusters each
+region holds with a `/10` for pods. Changing it later moves every block, so
+choose it first. Google has more than 32 regions (43 in December 2026).
+
+| `newbits` | Regions | Pods per region | `/17` clusters per region | Nodes per region (`/8`) |
+| --- | --- | --- | --- | --- |
+| 3 (default) | 8 | `/13` | 16 | `/11` |
+| 4 | 16 | `/14` | 8 | `/12` |
+| 5 | 32 | `/15` | 4 | `/13` |
+| 6 | 64 | `/16` | 2 | `/14` |
+
 ## Values
 
 The module's variables, with the same names, types and defaults.
@@ -205,6 +258,7 @@ deleted there.
 
 ## Changes
 
+- **0.7.0** (2026-12-27): `secondary_ip_blocks.numbers`, and `region_blocks` with a subnet's `region_number` (HFL-1919). No change for values without them.
 - **0.6.0** (2026-12-27): a subnet takes `secondary_ip_blocks`, secondary ranges as equal blocks of one IPv4 range, computed as Terraform's `cidrsubnet` does (HFL-1919). No change for values without it.
 - **0.5.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.4.0** (2026-11-13): `network_attachments` render config-connector-extensions'

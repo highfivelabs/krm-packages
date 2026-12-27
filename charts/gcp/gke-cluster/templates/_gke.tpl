@@ -29,11 +29,21 @@ gke.autopilot: "true" when mode is autopilot, else "".
 
 {{/*
 gke.clusterName: the cluster's cloud name: names.cluster in full, else the
-module's name (with the optional namePrefix). GKE allows 40 characters,
-starting with a letter.
+module's name (with the optional namePrefix), numbered when cluster_number is
+set (templates/_numbered.tpl). GKE allows 40 characters, starting with a
+letter.
 */}}
+{{- define "gke.podRange" -}}
+{{- $r := include "numbered.podRange" (dict "root" . "given" .Values.ip_range_pods "field" "ip_range_pods") -}}
+{{- if not $r -}}{{- fail "gke-cluster: ip_range_pods is required unless cluster_number is set" -}}{{- end -}}
+{{- $r -}}
+{{- end -}}
+
 {{- define "gke.clusterName" -}}
-{{- include "kcc.resourceName" (list . "cluster" "cluster" .Values.name 40 "letter") -}}
+{{- if and (not (include "numbered.number" .)) (gt (len .Values.name) 40) -}}
+{{- fail "gke-cluster: name is more than the 40 characters GKE allows (only a numbered name is shortened)" -}}
+{{- end -}}
+{{- include "numbered.clusterName" (dict "root" . "location" (include "gke.location" .)) -}}
 {{- end -}}
 
 {{/*
@@ -104,7 +114,15 @@ names.serviceAccount) to its ID (README.md, "From Terraform").
 {{- define "gke.saId" -}}
 {{- $derived := .Values.service_account_name -}}
 {{- if not $derived -}}
+{{- $n := include "numbered.number" . -}}
+{{- if not $n -}}
 {{- $derived = printf "tf-gke-%s-%s" (trunc 15 .Values.name) (sha256sum (printf "%s/%s" .Values.project_id .Values.name) | trunc 4) -}}
+{{- else -}}
+{{- /* Numbered clusters share a name value: the number goes in, and the
+hash is of the cluster's own name. The namePrefix takes from the name. */ -}}
+{{- $keep := int (max 1 (sub 15 (len (include "kcc.namePrefix" .)))) -}}
+{{- $derived = printf "tf-gke-%s-%s-%s" (trimSuffix "-" (trunc $keep .Values.name)) $n (sha256sum (printf "%s/%s" .Values.project_id (include "gke.clusterName" .)) | trunc 4) -}}
+{{- end -}}
 {{- end -}}
 {{- $id := include "kcc.resourceName" (list . "serviceAccount" "service account ID" $derived 30 "letter") -}}
 {{- if not (regexMatch "^[a-z](?:[-a-z0-9]{4,28}[a-z0-9])$" $id) -}}

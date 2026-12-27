@@ -78,15 +78,20 @@
           }
         },
         "ip_collection": {"description": "Not supported.", "$ref": "#/definitions/stringOrNull"},
+        "region_number": {
+          "description": "The region's block of region_blocks, from 1. Not a fabric variable.",
+          "type": ["integer", "null"]
+        },
         "secondary_ip_blocks": {
           "description": "Secondary ranges as equal blocks of one IPv4 range, beside secondary_ip_ranges: {NAME: SLOT}, slot 1 the first block. Not a fabric variable.",
           "type": ["object", "null"],
           "additionalProperties": false,
-          "required": ["ip_cidr_range", "newbits", "slots"],
+          "required": ["newbits"],
           "properties": {
             "ip_cidr_range": {"type": "string"},
             "newbits": {"type": "integer", "minimum": 0, "maximum": 32},
-            "slots": {"type": "object", "additionalProperties": {"type": "integer"}}
+            "slots": {"type": "object", "additionalProperties": {"type": "integer"}},
+            "numbers": {"type": "array", "items": {"type": "integer"}}
           }
         },
         "secondary_ip_ranges": {
@@ -173,6 +178,13 @@
         "use_data_source": {"$ref": "#/definitions/boolOrNull"},
         "attributes": {"type": ["object", "null"], "properties": {"network_id": {"type": "number"}}}
       }
+    },
+    "region_blocks": {
+      "description": "One range for nodes and one for pods, each cut into 2^newbits region blocks. Not a fabric variable.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["nodes", "pods"],
+      "properties": {"nodes": {"type": "string"}, "pods": {"type": "string"}, "newbits": {"type": "integer", "minimum": 1, "maximum": 6}}
     },
     "subnets": {"type": "array", "items": {"$ref": "#/definitions/subnet"}},
     "subnets_proxy_only": {"type": "array", "items": {"$ref": "#/definitions/subnetSpecial"}},

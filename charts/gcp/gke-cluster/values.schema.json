@@ -7,8 +7,7 @@
     "name",
     "project_id",
     "network",
-    "subnetwork",
-    "ip_range_pods"
+    "subnetwork"
   ],
   "definitions": {
     "stringList": {
@@ -873,9 +872,10 @@
         "null"
       ]
     },
+    "cluster_number": {"type": ["integer", "null"]},
+    "name_with_region": {"type": ["boolean", "null"]},
     "ip_range_pods": {
       "type": "string",
-      "minLength": 1,
       "description": "Required."
     },
     "ip_range_services": {
@@ -1080,7 +1080,6 @@
     "name": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 40,
       "description": "Required. The cluster's name."
     },
     "network": {

@@ -1,0 +1,11 @@
+# README, "Numbered clusters": prd-3 grown with pods-15 and a second node pool
+project_id: my-project
+region: europe-west1
+network: vpc
+subnetwork: gke
+name: prd
+cluster_number: 3
+additional_ip_range_pods: [pods-15]
+node_pools:
+  - {name: first}
+  - {name: grown, pod_range: pods-15}

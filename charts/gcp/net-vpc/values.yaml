@@ -42,9 +42,15 @@ ipv6_config: {}
 # {use_data_source, attributes: {network_id}}
 vpc_reuse: null
 
+# Not fabric's. {nodes: CIDR, pods: CIDR, newbits: 3}: each range cut into
+# 2^newbits region blocks (1 to 6). A subnet with region_number N takes block N
+# of nodes as its ip_cidr_range and block N of pods for its
+# secondary_ip_blocks (README.md, "Region blocks").
+region_blocks: null
 # Subnets: lists of {name, ip_cidr_range, region, ...} as in fabric.
 # A subnet of `subnets` may also take secondary_ip_blocks, which fabric has
-# not: {ip_cidr_range, newbits, slots: {NAME: SLOT}} (README.md,
+# not: {ip_cidr_range, newbits, slots: {NAME: SLOT},
+# numbers: [N, ...]}, where number N is a range pods-N in slot N (README.md,
 # "Secondary ranges in equal blocks").
 subnets: []
 subnets_proxy_only: []

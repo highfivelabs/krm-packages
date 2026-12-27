@@ -15,7 +15,7 @@ keeps that resource; PREVENT has no Config Connector equivalent.
 {{- $v := .Values }}
 {{- $bc := $v.backup_configs | default dict }}
 {{- $region := join "-" (slice (splitList "-" $v.location) 0 2) }}
-{{- $name := include "kcc.resourceName" (list $ "cluster" "cluster" $v.name 40 "letter") }}
+{{- $name := include "numbered.clusterName" (dict "root" $ "location" $v.location) }}
 {{- $cluster := printf "projects/%s/locations/%s/clusters/%s" $v.project_id $v.location $name }}
 {{- $abandonAll := include "kcc.abandon" . }}
 {{- range $kind := list "backup" "restore" }}

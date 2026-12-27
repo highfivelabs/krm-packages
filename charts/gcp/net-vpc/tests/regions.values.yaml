@@ -1,0 +1,25 @@
+# README, "Region blocks"
+project_id: my-project
+name: my-network
+region_blocks: {nodes: 10.0.0.0/8, pods: 100.64.0.0/10}
+subnets:
+  - name: gke
+    region: europe-west1
+    region_number: 1
+    secondary_ip_blocks:
+      newbits: 4
+      numbers: [1, 2, 3, 15]
+  - name: gke
+    region: us-west1
+    region_number: 2
+    secondary_ip_blocks:
+      newbits: 4
+      numbers: [1]
+  # a ninth region, with ranges of its own
+  - name: gke
+    region: asia-south1
+    ip_cidr_range: 172.16.0.0/20
+    secondary_ip_blocks:
+      ip_cidr_range: 172.24.0.0/13
+      newbits: 4
+      numbers: [1]

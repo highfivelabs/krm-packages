@@ -243,6 +243,11 @@ ip_endpoints_enabled: null
 ip_masq_link_local: false
 # The interval at which the agent attempts to sync its ConfigMap file from the disk. Standard only.
 ip_masq_resync_interval: "60s"
+# Not in the module. A number from 1 to 99 makes the cluster <name>-<number>,
+# at most 36 characters, on the pod range pods-<number> (README.md, "Numbered
+# clusters"). name_with_region adds the region's short code before the number.
+cluster_number: null
+name_with_region: false
 # The _name_ of the secondary subnet ip range to use for pods
 ip_range_pods: ""
 # The _name_ of the secondary subnet range to use for services. If not provided, the default `34.118.224.0/20` range will be used.

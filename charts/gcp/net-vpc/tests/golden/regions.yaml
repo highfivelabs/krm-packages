@@ -1,0 +1,154 @@
+---
+# Source: net-vpc/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: regions
+  labels:
+    app.kubernetes.io/instance: "regions"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "network"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network
+  description: "Terraform-managed."
+  autoCreateSubnetworks: false
+  deleteDefaultRoutesOnCreate: false
+  routingMode: GLOBAL
+  networkFirewallPolicyEnforcementOrder: AFTER_CLASSIC_FIREWALL
+---
+# Source: net-vpc/templates/routes.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: regions-route-directpath-googleapis
+  labels:
+    app.kubernetes.io/instance: "regions"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "route:directpath-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-directpath-googleapis
+  networkRef:
+    name: regions
+  destRange: "34.126.0.0/18"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: net-vpc/templates/routes.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: regions-route-private-googleapis
+  labels:
+    app.kubernetes.io/instance: "regions"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "route:private-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-private-googleapis
+  networkRef:
+    name: regions
+  destRange: "199.36.153.8/30"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: net-vpc/templates/routes.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: regions-route-restricted-googleapis
+  labels:
+    app.kubernetes.io/instance: "regions"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "route:restricted-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-restricted-googleapis
+  networkRef:
+    name: regions
+  destRange: "199.36.153.4/30"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: regions-subnet-asia-south1-gke
+  labels:
+    app.kubernetes.io/instance: "regions"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:asia-south1/gke"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: gke
+  region: asia-south1
+  networkRef:
+    name: regions
+  ipCidrRange: "172.16.0.0/20"
+  description: "Terraform-managed."
+  privateIpGoogleAccess: true
+  secondaryIpRange:
+    - rangeName: pods-1
+      ipCidrRange: "172.24.0.0/17"
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: regions-subnet-europe-west1-gke
+  labels:
+    app.kubernetes.io/instance: "regions"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/gke"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: gke
+  region: europe-west1
+  networkRef:
+    name: regions
+  ipCidrRange: "10.0.0.0/11"
+  description: "Terraform-managed."
+  privateIpGoogleAccess: true
+  secondaryIpRange:
+    - rangeName: pods-1
+      ipCidrRange: "100.64.0.0/17"
+    - rangeName: pods-15
+      ipCidrRange: "100.71.0.0/17"
+    - rangeName: pods-2
+      ipCidrRange: "100.64.128.0/17"
+    - rangeName: pods-3
+      ipCidrRange: "100.65.0.0/17"
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: regions-subnet-us-west1-gke
+  labels:
+    app.kubernetes.io/instance: "regions"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:us-west1/gke"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: gke
+  region: us-west1
+  networkRef:
+    name: regions
+  ipCidrRange: "10.32.0.0/11"
+  description: "Terraform-managed."
+  privateIpGoogleAccess: true
+  secondaryIpRange:
+    - rangeName: pods-1
+      ipCidrRange: "100.72.0.0/17"

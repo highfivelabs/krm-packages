@@ -59,7 +59,7 @@ rule needs (README.md, "Firewall rules").
 {{- /* local.pod_all_ip_ranges: ip_range_pods, additional_ip_range_pods and the node pools' pod_range, by name */}}
 {{- $pods := list }}
 {{- if or $v.add_cluster_firewall_rules $v.add_shadow_firewall_rules }}
-{{- $names := list $v.ip_range_pods }}
+{{- $names := list (include "gke.podRange" $) }}
 {{- range $v.additional_ip_range_pods }}{{ if . }}{{ $names = append $names . }}{{ end }}{{ end }}
 {{- if not (include "gke.autopilot" .) }}
 {{- range (concat ($v.node_pools | default list) ($v.windows_node_pools | default list)) }}{{ with .pod_range }}{{ $names = append $names . }}{{ end }}{{ end }}

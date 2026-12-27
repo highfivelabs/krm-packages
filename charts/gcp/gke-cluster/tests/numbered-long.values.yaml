@@ -1,0 +1,13 @@
+# A long name is cut before the region and the number
+project_id: my-project
+region: europe-west1
+network: vpc
+subnetwork: gke
+name: checkout-platform-production-primary
+cluster_number: 3
+name_with_region: true
+add_cluster_firewall_rules: true
+add_master_webhook_firewall_rules: true
+firewall_ranges:
+  subnetwork: 10.0.0.0/24
+  pods: {pods-3: 100.73.0.0/17}

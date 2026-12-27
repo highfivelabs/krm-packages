@@ -1,0 +1,15 @@
+# expect: the pod range pods-1 is listed twice
+project_id: my-project
+name: prd
+cluster_number: 1
+location: europe-west1-b
+vpc_config:
+  network: projects/my-project/global/networks/vpc
+  subnetwork: projects/my-project/regions/europe-west1/subnetworks/gke
+  secondary_range_names: {services: services}
+  additional_ranges: [pods-1]
+access_config:
+  ip_access:
+    authorized_ranges: {internal-vms: 10.0.0.0/8}
+  master_ipv4_cidr_block: 192.168.0.0/28
+labels: {environment: dev}

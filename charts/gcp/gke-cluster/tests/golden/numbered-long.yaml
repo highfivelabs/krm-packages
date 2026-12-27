@@ -1,0 +1,280 @@
+---
+# Source: gke-cluster/templates/firewall.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeFirewall
+metadata:
+  name: numbered-long-fw-intra-egress
+  labels:
+    app.kubernetes.io/instance: "numbered-long"
+    app.kubernetes.io/name: gke-cluster
+  annotations:
+    hfl.dev/id: "firewall:intra_egress"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: "gke-checkout-platform-p-3c38f790-euw1-3-intra-cluster-egress"
+  networkRef:
+    external: "projects/my-project/global/networks/vpc"
+  description: "Managed by terraform gke module: Allow pods to communicate with each other and the master"
+  direction: EGRESS
+  priority: 1000
+  destinationRanges: ["10.0.0.0/24","100.73.0.0/17"]
+  targetTags: ["gke-checkout-platform-p-3c38f790-euw1-3"]
+  allow:
+    - protocol: "tcp"
+    - protocol: "udp"
+    - protocol: "icmp"
+    - protocol: "sctp"
+    - protocol: "esp"
+    - protocol: "ah"
+---
+# Source: gke-cluster/templates/firewall.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeFirewall
+metadata:
+  name: numbered-long-fw-webhooks
+  labels:
+    app.kubernetes.io/instance: "numbered-long"
+    app.kubernetes.io/name: gke-cluster
+  annotations:
+    hfl.dev/id: "firewall:master_webhooks"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: "gke-checkout-platform-p-3c38f790-euw1-3-webhooks"
+  networkRef:
+    external: "projects/my-project/global/networks/vpc"
+  description: "Managed by terraform gke module: Allow master to hit pods for admission controllers/webhooks"
+  direction: INGRESS
+  priority: 1000
+  sourceRanges: ["10.0.0.0/24"]
+  targetTags: ["gke-checkout-platform-p-3c38f790-euw1-3"]
+  allow:
+    - protocol: "tcp"
+      ports: ["8443","9443","15017"]
+---
+# Source: gke-cluster/templates/cluster.yaml
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerCluster
+metadata:
+  name: numbered-long
+  labels:
+    app.kubernetes.io/instance: "numbered-long"
+    app.kubernetes.io/name: gke-cluster
+  annotations:
+    hfl.dev/id: "cluster"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: checkout-platform-p-3c38f790-euw1-3
+  location: "europe-west1"
+  networkRef:
+    external: "projects/my-project/global/networks/vpc"
+  subnetworkRef:
+    external: "projects/my-project/regions/europe-west1/subnetworks/gke"
+  networkingMode: VPC_NATIVE
+  networkPolicy:
+    enabled: false
+  releaseChannel:
+    channel: "REGULAR"
+  defaultSnatStatus:
+    disabled: false
+  loggingService: "logging.googleapis.com/kubernetes"
+  monitoringService: "monitoring.googleapis.com/kubernetes"
+  clusterAutoscaling:
+    enabled: false
+    autoscalingProfile: "BALANCED"
+  verticalPodAutoscaling:
+    enabled: false
+  defaultMaxPodsPerNode: 110
+  enableShieldedNodes: true
+  identityServiceConfig:
+    enabled: false
+  enableKubernetesAlpha: false
+  enableTpu: false
+  enableIntranodeVisibility: false
+  enableL4IlbSubsetting: false
+  enableCiliumClusterwideNetworkPolicy: false
+  masterAuth:
+    clientCertificateConfig:
+      issueClientCertificate: false
+  addonsConfig:
+    httpLoadBalancing:
+      disabled: false
+    horizontalPodAutoscaling:
+      disabled: false
+    gcpFilestoreCsiDriverConfig:
+      enabled: false
+    gkeBackupAgentConfig:
+      enabled: false
+    networkPolicyConfig:
+      disabled: true
+    dnsCacheConfig:
+      enabled: false
+    gcePersistentDiskCsiDriverConfig:
+      enabled: true
+    configConnectorConfig:
+      enabled: false
+  datapathProvider: "DATAPATH_PROVIDER_UNSPECIFIED"
+  protectConfig:
+    workloadConfig:
+      auditMode: "DISABLED"
+  securityPostureConfig:
+    mode: "DISABLED"
+    vulnerabilityMode: "VULNERABILITY_DISABLED"
+  ipAllocationPolicy:
+    clusterSecondaryRangeName: "pods-3"
+    stackType: "IPV4"
+  maintenancePolicy:
+    dailyMaintenanceWindow:
+      startTime: "05:00"
+  nodeConfig:
+    imageType: "COS_CONTAINERD"
+    machineType: "e2-medium"
+    serviceAccountRef: {"name":"numbered-long-nodes"}
+    tags: ["gke-checkout-platform-p-3c38f790-euw1-3","gke-checkout-platform-p-3c38f790-euw1-3-default-pool"]
+    loggingVariant: "DEFAULT"
+    workloadMetadataConfig:
+      mode: "GKE_METADATA"
+    shieldedInstanceConfig:
+      enableSecureBoot: false
+      enableIntegrityMonitoring: true
+  privateClusterConfig:
+    enablePrivateNodes: true
+    enablePrivateEndpoint: false
+  databaseEncryption:
+    state: "DECRYPTED"
+  workloadIdentityConfig:
+    workloadPool: "my-project.svc.id.goog"
+  meshCertificates:
+    enableCertificates: false
+  notificationConfig:
+    pubsub:
+      enabled: false
+  nodePoolDefaults:
+    nodeConfigDefaults:
+      gcfsConfig:
+        enabled: false
+---
+# Source: gke-cluster/templates/node-pools.yaml
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerNodePool
+metadata:
+  name: numbered-long-pool-default-node-pool
+  labels:
+    app.kubernetes.io/instance: "numbered-long"
+    app.kubernetes.io/name: gke-cluster
+  annotations:
+    hfl.dev/id: "pool:default-node-pool"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: default-node-pool
+  location: "europe-west1"
+  clusterRef:
+    name: numbered-long
+  initialNodeCount: 1
+  autoscaling:
+    minNodeCount: 1
+    maxNodeCount: 100
+  management:
+    autoRepair: true
+    autoUpgrade: true
+  upgradeSettings:
+    strategy: "SURGE"
+    maxSurge: 1
+    maxUnavailable: 0
+  nodeConfig:
+    imageType: "COS_CONTAINERD"
+    machineType: "e2-medium"
+    diskSizeGb: 100
+    diskType: "pd-standard"
+    localSsdCount: 0
+    serviceAccountRef: {"name":"numbered-long-nodes"}
+    tags: ["gke-checkout-platform-p-3c38f790-euw1-3","gke-checkout-platform-p-3c38f790-euw1-3-default-node-pool"]
+    loggingVariant: "DEFAULT"
+    workloadMetadataConfig:
+      mode: "GKE_METADATA"
+    metadata: {"cluster_name":"checkout-platform-production-primary","disable-legacy-endpoints":"true","node_pool":"default-node-pool"}
+    labels: {"cluster_name":"checkout-platform-production-primary","node_pool":"default-node-pool"}
+    oauthScopes: ["https://www.googleapis.com/auth/cloud-platform"]
+    preemptible: false
+    spot: false
+    shieldedInstanceConfig:
+      enableSecureBoot: false
+      enableIntegrityMonitoring: true
+---
+# Source: gke-cluster/templates/service-account.yaml
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: numbered-long-grant-my-project-roles-container-default-06fae415
+  labels:
+    app.kubernetes.io/instance: "numbered-long"
+    app.kubernetes.io/name: gke-cluster
+  annotations:
+    hfl.dev/id: "grant-my-project|roles/container.defaultNodeServiceAccount"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceRef:
+    apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
+    kind: Project
+    external: "projects/my-project"
+  role: "roles/container.defaultNodeServiceAccount"
+  memberFrom:
+    serviceAccountRef:
+      name: numbered-long-nodes
+---
+# Source: gke-cluster/templates/service-account.yaml
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: numbered-long-grant-my-project-roles-monitoring-metric-6feb3be1
+  labels:
+    app.kubernetes.io/instance: "numbered-long"
+    app.kubernetes.io/name: gke-cluster
+  annotations:
+    hfl.dev/id: "grant-my-project|roles/monitoring.metricWriter"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceRef:
+    apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
+    kind: Project
+    external: "projects/my-project"
+  role: "roles/monitoring.metricWriter"
+  memberFrom:
+    serviceAccountRef:
+      name: numbered-long-nodes
+---
+# Source: gke-cluster/templates/service-account.yaml
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: numbered-long-grant-my-project-roles-stackdriver-resou-94702bad
+  labels:
+    app.kubernetes.io/instance: "numbered-long"
+    app.kubernetes.io/name: gke-cluster
+  annotations:
+    hfl.dev/id: "grant-my-project|roles/stackdriver.resourceMetadata.writer"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceRef:
+    apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
+    kind: Project
+    external: "projects/my-project"
+  role: "roles/stackdriver.resourceMetadata.writer"
+  memberFrom:
+    serviceAccountRef:
+      name: numbered-long-nodes
+---
+# Source: gke-cluster/templates/service-account.yaml
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMServiceAccount
+metadata:
+  name: numbered-long-nodes
+  labels:
+    app.kubernetes.io/instance: "numbered-long"
+    app.kubernetes.io/name: gke-cluster
+  annotations:
+    hfl.dev/id: "service_account"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: tf-gke-checkout-platfo-3-63b3
+  displayName: "tf-gke-checkout-platfo-3-63b3"
+  description: "Terraform-managed service account for cluster checkout-platform-production-primary"

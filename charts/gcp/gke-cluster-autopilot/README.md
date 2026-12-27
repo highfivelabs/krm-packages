@@ -40,6 +40,19 @@ release channel, with cost management, managed Prometheus, system and
 workload logs and the daily maintenance window at 03:00, fabric's defaults
 (`tests/golden/basic.yaml`).
 
+## Numbered clusters
+
+`cluster_number` (1 to 99, not a module variable) makes the cluster
+`<name>-<number>`, on the secondary range `pods-<number>`; leave
+`vpc_config.secondary_range_names.pods` and `secondary_range_blocks` unset.
+Added ranges are listed by name in `vpc_config.additional_ranges`, and a
+range listed twice is refused. `name_with_region` adds the region's short
+code. The naming rules, growth and what to check are as in
+[`gke-cluster`](../gke-cluster/README.md#numbered-clusters). Node pools are
+their own chart, [`gke-nodepool`](../gke-nodepool/README.md), which names a
+range in `network_config.pod_range.name`; make the pool after the range is on the
+cluster.
+
 ## Values
 
 The module's variables, with the same names, types and defaults (fabric's
@@ -133,5 +146,6 @@ a cluster is more than the tiny resources the live tests make
 
 ## Changes
 
+- **0.3.0** (2026-12-27): `cluster_number` and `name_with_region` (HFL-1919); a pod range listed twice is refused. No change for values without them.
 - **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.1.0** (2026-11-12): the port.
