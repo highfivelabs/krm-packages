@@ -79,6 +79,11 @@ func decodeMap(text []byte) (doc, error) {
 func texts(text []byte) []string {
 	out := []string{""}
 	for line := range strings.Lines(string(text)) {
+		// A directive belongs to the document after it.
+		if out[len(out)-1] != "" && strings.HasPrefix(out[len(out)-1], "%") && !strings.Contains(out[len(out)-1], "\n---") {
+			out[len(out)-1] += line
+			continue
+		}
 		if rest, starts := strings.CutPrefix(line, "---"); starts && (strings.TrimSpace(rest) == "" || rest[0] == ' ' || rest[0] == '\t') {
 			out = append(out, rest)
 			continue
@@ -117,15 +122,27 @@ func opened(v any) []doc {
 	return out
 }
 
-var addressParts = regexp.MustCompile(`(?i)^((?:[a-z][a-z0-9+.-]*)://)?(?:([^/@]*)@)?([^?#]*)`)
+var schemeOf = regexp.MustCompile(`^(?i)[a-z][a-z0-9+.-]*://`)
 
 // bare is an address without the user, the password and the query a person may
 // keep in it. The user of an SSH address says nothing secret, and stays.
 func bare(address string) string {
-	m := addressParts.FindStringSubmatch(strings.TrimSpace(address))
-	scheme, user, rest := m[1], m[2], m[3]
+	address = strings.TrimSpace(address)
+	scheme := schemeOf.FindString(address)
+	rest, _, _ := strings.Cut(address[len(scheme):], "?")
+	rest, _, _ = strings.Cut(rest, "#")
+	host, _, _ := strings.Cut(rest, "/")
+	at := strings.LastIndex(host, "@")
+	// A slash in a password that nobody escaped: what is before it is no port.
+	if _, port, has := strings.Cut(host, ":"); at < 0 && has && scheme != "" && strings.Trim(port, "0123456789") != "" {
+		at = strings.LastIndex(rest, "@")
+	}
+	if at < 0 {
+		return scheme + rest
+	}
+	user, rest := rest[:at], rest[at+1:]
 	isSSH := strings.Contains(strings.ToLower(scheme), "ssh") || scheme == "" && strings.Contains(rest, ":")
-	if user != "" && isSSH && !strings.Contains(user, ":") {
+	if isSSH && !strings.Contains(user, ":") {
 		return scheme + user + "@" + rest
 	}
 	return scheme + rest
@@ -133,11 +150,30 @@ func bare(address string) string {
 
 var (
 	addressIn = regexp.MustCompile(`(?i)[a-z][a-z0-9+.-]*://[^\s"',]+`)
-	userIn    = regexp.MustCompile(`[^\s"'/@:]*:[^\s"'/@]+@`)
+	userIn    = regexp.MustCompile(`[^\s"'/@:]*:[^\s"'/@][^\s"'@]*@`)
+	// aPort is where a registry listens, and no password.
+	aPort = regexp.MustCompile(`^[^:]*:[0-9]+/`)
 )
+
+// placeAsked is what a person fills in, which reads like an address's user.
+const placeAsked = "=ENVIRONMENT@CLUSTER"
 
 // scrubbed is a text for people without any password it quotes.
 func scrubbed(s string) string {
-	s = addressIn.ReplaceAllStringFunc(s, bare)
-	return withPassword.ReplaceAllString(userIn.ReplaceAllString(s, ""), " (left out)")
+	parts := strings.Split(s, placeAsked)
+	for i, one := range parts {
+		one = userIn.ReplaceAllStringFunc(addressIn.ReplaceAllStringFunc(one, bare), func(m string) string {
+			if aPort.MatchString(m) {
+				return m
+			}
+			return ""
+		})
+		parts[i] = setting.ReplaceAllStringFunc(known.ReplaceAllString(one, "(left out)"), func(m string) string {
+			if found := setting.FindStringSubmatch(m); harmless(found[1], found[2]) || !readsLikeCredential(found[1]) {
+				return m
+			}
+			return " (left out)"
+		})
+	}
+	return strings.Join(parts, placeAsked)
 }

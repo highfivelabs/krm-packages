@@ -147,21 +147,35 @@ func digestText(files map[string]string) string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
-// digestOf is the digest of a folder's files.
+// digestOf is the digest of a folder's files. A link counts for what it gives.
 func digestOf(dir string) (string, error) {
+	real, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		return "", err
+	}
+	return digestIn(real, nil)
+}
+
+// digestIn is digestOf for a folder reached through those above it. A link back
+// to one of them gives nothing new.
+func digestIn(dir string, above []string) (string, error) {
+	above = append(slices.Clone(above), dir)
 	files := map[string]string{}
 	err := filepath.WalkDir(dir, func(p string, e fs.DirEntry, err error) error {
 		name := strings.TrimPrefix(p, dir)
 		if err != nil || e.IsDir() {
 			return err
 		}
-		// A link counts for what it gives.
 		if isDir(p) {
 			to, err := filepath.EvalSymlinks(p)
-			if err != nil || strings.HasPrefix(dir, to) {
+			if err != nil {
 				return err
 			}
-			files[name], err = digestOf(to)
+			if slices.ContainsFunc(append(slices.Clone(above), filepath.Dir(p)), func(a string) bool { return a == to || strings.HasPrefix(a, to+string(filepath.Separator)) }) {
+				files[name] = "a link to a folder it is in"
+				return nil
+			}
+			files[name], err = digestIn(to, append(slices.Clone(above), filepath.Dir(p)))
 			return err
 		}
 		b, err := os.ReadFile(p)

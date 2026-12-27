@@ -4,6 +4,9 @@
 package argo
 
 import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
 	"fmt"
 	"io/fs"
 	"net/http"
@@ -300,7 +303,7 @@ func TestOnlyTheCommitIsRead(t *testing.T) {
 func TestWhatMayBeACredentialIsTakenOut(t *testing.T) {
 	values := func() doc {
 		return doc{
-			"auth": doc{"password": 12345, "existingSecret": "db", "secretName": "tls", "passwordKey": "pw", "existingSecretKey": "k"}, "tokenTTL": 3600,
+			"auth": doc{"password": 12345, "existingSecret": "db", "secretName": "tls", "passwordKey": "db-password", "existingSecretKey": "k"}, "tokenTTL": 3600,
 			"secrets": doc{"one": "abc", "name": "app"}, "key": "-----BEGIN RSA PRIVATE KEY-----\nx", "conf": "user = a\npassword = hunter2\n", "ref": "password: ${DB}\n",
 			"imagePullSecrets": []any{"registry"}, "env": []any{doc{"name": "MODE", "value": "x"}}, "password": "",
 		}
@@ -310,7 +313,7 @@ func TestWhatMayBeACredentialIsTakenOut(t *testing.T) {
 	must(t, err)
 	same(t, "hidden", hidden, []string{"auth.password", "conf", "key", "secrets.one"})
 	same(t, "left", v, doc{
-		"auth": doc{"existingSecret": "db", "secretName": "tls", "passwordKey": "pw", "existingSecretKey": "k"}, "tokenTTL": 3600, "secrets": doc{"name": "app"}, "ref": "password: ${DB}\n",
+		"auth": doc{"existingSecret": "db", "secretName": "tls", "passwordKey": "db-password", "existingSecretKey": "k"}, "tokenTTL": 3600, "secrets": doc{"name": "app"}, "ref": "password: ${DB}\n",
 		"imagePullSecrets": []any{"registry"}, "env": []any{doc{"name": "MODE", "value": "x"}}, "password": "",
 	})
 	for name, more := range map[string]doc{
@@ -460,6 +463,9 @@ func TestNoPasswordIsInAnyOutput(t *testing.T) {
 		}
 		return err
 	}))
+	if notes := strings.Join(entry(t, r, "Application/argocd/below").Notes, " "); !strings.Contains(notes, "adminPassword") {
+		t.Errorf("what is left out is not said: %q", notes)
+	}
 	for _, name := range []string{"numbered", "applied", "listed", "numbers", "below", "oneline", "semicolon", "export"} {
 		if e := entry(t, r, "Application/argocd/"+name); e.Why != "" {
 			t.Errorf("%s is left out: %s", name, e.Why)
@@ -658,9 +664,191 @@ func TestTheCommitIsTheOneBundtFetches(t *testing.T) {
 func TestAMessageQuotesNoPassword(t *testing.T) {
 	for in, want := range map[string]string{
 		"https://me:pw@h/x": "https://h/x", "HTTPS://t0ken@h/x": "HTTPS://h/x", "me:pw@h/x": "h/x", "https://h/x?private_token=pw": "https://h/x",
+		"https://me:p@hunter2@h/x": "https://h/x", "https://me:hunt/er2@h/x": "https://h/x", "https://h:80/x@v1": "https://h:80/x@v1",
 		"git@h:a/b": "git@h:a/b", "ssh://git@h/a": "ssh://git@h/a", "ssh://git:pw@h/a": "ssh://h/a", "h/x": "h/x",
 	} {
 		same(t, in, bare(in), want)
 	}
 	same(t, "a sentence", scrubbed("it is at https://me:pw@h/x and me:pw@h/y, with password: hunter2"), "it is at https://h/x and h/y, with (left out)")
+	const remedy = "give it with --environment https://unknown=ENVIRONMENT@CLUSTER"
+	const chart = "give it with --chart https://charts.example.com/redis@1.2.3=REPOSITORY@sha256:DIGEST, or r.example.com:5000/a@sha256:ab"
+	same(t, "the remedies", []string{scrubbed(remedy), scrubbed(chart)}, []string{remedy, chart})
+	docs, err := readDocs([]byte("%YAML 1.1\n---\na: 1\n---\nb: 2\n"))
+	must(t, err)
+	same(t, "a directive", docs, []doc{{"a": int64(1)}, {"b": int64(2)}})
+}
+
+// A credential is known by the many names and forms people give one, and what
+// only names one, counts them or switches something is left as it is.
+func TestTheFormsOfACredential(t *testing.T) {
+	const pem = "LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCmh1bnRlcjIK"
+	for _, text := range []string{
+		"smtp: {pass: hunter2}", "dbPwd: hunter2", "passphrase: hunter2", "passwordKey: hunter2", "signingKey: hunter2", "encryptionKey: hunter2", "accessKey: hunter2", "licenseKey: hunter2",
+		"basicAuth: 'admin:hunter2'", "slackWebhookUrl: https://example.com/hunter2", "url: https://hooks.slack.com/services/T0/B0/hunter2", "Authorization: 'Bearer hunter2'", "h: 'Bearer hunter2'",
+		"secret: {key: hunter2}", "apiToken: 12345678901", "passwords: {app: 87654321}", "dsn: 'app:hunter2@tcp(db:3306)/x'", "repo: 'https://hunter2@github.com/a/b'", "c: 'AccountName=a;AccountKey=hunter2=='",
+		"c: '{\"pass\":\"hunter2\"}'", "c: '{\"auths\":{\"r\":{\"auth\":\"hunter2\"}}}'", "c: requirepass hunter2", "c: machine h login a password hunter2", "c: '<password>hunter2</password>'", "c: 'password: $hunter2'",
+		"c: " + pem, "c: \"smtp:\\n  pass: hunter2\\n\"", "c: ghp_hunter2", "u: 'postgres://me:p@hunter2@h/x'", "c: '--db-password=hunter2'",
+	} {
+		v, err := decode([]byte(text))
+		must(t, err)
+		if hidden, err := hide(v, "", false); err != nil || len(hidden) != 1 {
+			t.Errorf("%s: hidden %v, %v", text, hidden, err)
+		}
+	}
+	for _, text := range []string{"env: [{key: DB_PASSWORD, value: hunter2}]", "passwords: [87654321]", "tokens: [hunter2]", "args: [--pass, hunter2]"} {
+		v, err := decode([]byte(text))
+		must(t, err)
+		if _, err := hide(v, "", false); err == nil {
+			t.Errorf("%s: taken as it is", text)
+		}
+	}
+	for _, text := range []string{
+		"extraSecrets: [app-tls]", "env: [{name: MAX_TOKENS, value: '4096'}, {name: OAUTH_TOKEN_ENDPOINT, value: 'https://h/token'}, {name: DISABLE_PASSWORD_LOGIN, value: 'true'}]", "args: [--default-secret=ns/name]",
+		"annotations: {nginx.ingress.kubernetes.io/auth-secret: basic-auth, nginx.ingress.kubernetes.io/auth-tls-secret: ns/ca, checksum/secret: 3f2a}", "c: 'use-token: true'", "tokenizer: cl100k_base", "bypass: x", "compass: north",
+		"env: [{name: P, value: 'psql --password=$DB_PASSWORD'}, {name: Q, value: 'token=$(TOKEN)'}]", "passwordKey: postgres-password", "db: {password: {name: db, key: password}}", "maxTokens: 4096", "externalSecrets: {enabled: true, refreshInterval: 1h}",
+		"affinity: {topologyKey: zone}", "credentials: {username: app}", "secret: {secretName: tls, items: [{key: a, path: b}], defaultMode: 420}", "image: reg.example.com/app@sha256:ab", "token: {ttl: 3600}",
+	} {
+		v, err := decode([]byte(text))
+		must(t, err)
+		if hidden, err := hide(v, "", false); err != nil || len(hidden) > 0 {
+			t.Errorf("%s: hidden %v, %v", text, hidden, err)
+		}
+	}
+	for text, want := range map[string]bool{
+		"{apiVersion: external-secrets.io/v1, kind: ExternalSecret, spec: {data: [{secretKey: password, remoteRef: {key: db}}], target: {template: {data: {password: '{{ .p }}'}}}}}": false,
+		"{apiVersion: external-secrets.io/v1, kind: ExternalSecret, spec: {target: {template: {data: {password: hunter2}}}}}":                                                         true,
+		"{apiVersion: external-secrets.io/v1, kind: SecretStore, spec: {provider: {fake: {data: [{key: /db/password, value: hunter2}]}}}}":                                            true,
+		"{apiVersion: external-secrets.io/v1, kind: ExternalSecret, metadata: {annotations: {note: 'password: hunter2'}}}":                                                            true,
+		"{apiVersion: apiextensions.k8s.io/v1, kind: CustomResourceDefinition, spec: {properties: {password: {description: 'a token: it names one'}}}}":                               false,
+		"{apiVersion: bitnami.com/v1alpha1, kind: SealedSecret, spec: {encryptedData: {password: AgBy}}}":                                                                             false,
+		"{apiVersion: traefik.io/v1alpha1, kind: Middleware, spec: {basicAuth: {secret: authsecret}}}":                                                                                false,
+	} {
+		v, err := decode([]byte(text))
+		must(t, err)
+		if got := written(asDoc(v)); (got != "") != want {
+			t.Errorf("%s: %q", text, got)
+		}
+	}
+}
+
+// A name can't lead to a file beside the repository, and what a file of the
+// folder's own changes is what Argo CD would take from it.
+func TestOverridesAreTheRepositorys(t *testing.T) {
+	outside := filepath.Join(t.TempDir(), "x.yaml")
+	must(t, os.WriteFile(outside, []byte("helm: {valuesObject: {note: outside}}\n"), 0o600))
+	const chart, config = "apiVersion: v2\nname: c\nversion: 1.0.0\n", "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: c}\n"
+	name := "x/" + strings.Repeat("../", 40) + strings.TrimSuffix(outside[1:], ".yaml")
+	r := importing(t, map[string]string{
+		"apps/a.yaml": application("'"+name+"'", "a", "{repoURL: "+here+", path: c, helm: {releaseName: rel}}") + "---\n" + strings.Replace(application("web", "a", at("c")), "namespace: argocd}", "namespace: team-a}", 1) + "---\n" +
+			application("plug", "a", at("p")) + "---\n" + application("both", "a", at("k")),
+		"c/Chart.yaml": chart, "c/templates/c.yaml": config, "c/.argocd-source-x/keep": "", "c/.argocd-source-team-a_web.yaml": "helm: {valuesObject: {tag: v7}}\n",
+		"p/Chart.yaml": chart, "p/.argocd-source.yaml": "plugin: {name: x}\n",
+		"k/Chart.yaml": chart, "k/templates/c.yaml": config, "k/kustomization.yaml": "resources: [c.yaml]\n", "k/c.yaml": strings.Replace(config, "name: c", "name: k", 1),
+	}, nil)
+	if e := entry(t, r, "Application/argocd/"+name); !strings.Contains(e.Why, "none that Kubernetes takes") {
+		t.Errorf("the hostile name: %q", e.Why)
+	}
+	if e := entry(t, r, "Application/argocd/plug"); !strings.Contains(e.Why, "plugin") {
+		t.Errorf("the plugin: %q", e.Why)
+	}
+	same(t, "the namespaced file", dig(the(t, r.Record, "StackInstance", "web"), "components", "web", "inputs"), doc{"tag": "v7"})
+	for _, d := range r.Catalog {
+		if str(d["kind"]) == "Package" && strings.HasPrefix(nameOf(d), "k") {
+			same(t, "a kustomization beside a chart", dig(d, "spec", "engine"), "kustomize")
+			return
+		}
+	}
+	t.Error("the folder with both has no Package")
+}
+
+// An image of an Application replaces the folder's whole entry, but for a star.
+func TestAnImageReplacesTheFolders(t *testing.T) {
+	had := func() []any { return []any{doc{"name": "nginx", "newName": "reg/nginx", "newTag": "1"}} }
+	for in, want := range map[string]doc{
+		"nginx:2": {"name": "nginx", "newTag": "2"}, "nginx=other/nginx": {"name": "nginx", "newName": "other/nginx"}, "nginx=*:3": {"name": "nginx", "newName": "reg/nginx", "newTag": "3"},
+	} {
+		same(t, in, placed(had(), image(in)), []any{want})
+	}
+	same(t, "a star for nothing", placed(nil, image("nginx=*:3")), []any{doc{"name": "nginx", "newTag": "3"}})
+	if err := staysHere([]any{"icon@2x.txt", "a=b/icon@2x.png"}); err != nil {
+		t.Errorf("a file's name is taken for a login: %v", err)
+	}
+	if err := setOn(doc{}, doc{"images": []any{"nginx:$ARGOCD_APP_REVISION"}}); err == nil {
+		t.Error("a variable is kept as text")
+	}
+}
+
+// A file that names no namespace is one with the document an app of apps gives
+// only if it says the same, and then it is imported once.
+func TestADocumentWithNoNamespaceIsReadOnce(t *testing.T) {
+	bare := func(text, in string) string { return strings.Replace(text, ", namespace: argocd}", in+"}", 1) }
+	r := importing(t, map[string]string{
+		"apps/a.yaml": bare(application("web", "a", at("one")), ", namespace: team-b"), "apps/b.yaml": bare(application("web", "b", at("two")), ""),
+		"apps/root.yaml":   bare(application("root", "argo-cd", at("apps/kids")), ", namespace: argo-cd"),
+		"apps/kids/s.yaml": strings.Replace(set, ", namespace: argocd", "", 1) + "  generators: [{list: {elements: [{app: one}]}}]\n  template: {metadata: {name: 'k-{{app}}'}, spec: {destination: {server: 'https://kubernetes.default.svc', namespace: k}, source: " + at("one") + "}}\n",
+		"apps/kids/c.yaml": bare(application("child", "c", at("two")), ""),
+		"one/web.yaml":     deployment, "two/web.yaml": strings.Replace(deployment, "name: web", "name: two", 1),
+	}, nil)
+	count := map[string]int{}
+	for _, d := range r.Record {
+		if str(d["kind"]) == "StackInstance" {
+			count[nameOf(d)]++
+		}
+	}
+	same(t, "StackInstances", len(count), 4) // both web, root and the set
+	for _, e := range r.Ledger {
+		if e.Why != "" {
+			t.Errorf("%s is left out: %s", e.Object, e.Why)
+		}
+	}
+}
+
+// What gtfo can't have is refused: files of a submodule, a schema that a packed
+// chart takes from elsewhere, and a variable of Argo CD's build.
+func TestWhatIsNotHereIsRefused(t *testing.T) {
+	packed := func(schema string) string {
+		var b bytes.Buffer
+		z := gzip.NewWriter(&b)
+		w := tar.NewWriter(z)
+		for name, text := range map[string]string{"sub/Chart.yaml": "apiVersion: v2\nname: sub\nversion: 1.0.0\n", "sub/values.schema.json": schema} {
+			must(t, w.WriteHeader(&tar.Header{Name: name, Mode: 0o644, Size: int64(len(text))}))
+			_, err := w.Write([]byte(text))
+			must(t, err)
+		}
+		must(t, w.Close())
+		must(t, z.Close())
+		return b.String()
+	}
+	const chart = "apiVersion: v2\nname: c\nversion: 1.0.0\n"
+	files := map[string]string{
+		"apps/a.yaml": application("out", "a", at("out")) + "---\n" + application("in", "a", at("in")) + "---\n" + application("dollar", "a", "{repoURL: "+here+", path: in, helm: {parameters: [{name: a, value: a$x}]}}") + "---\n" +
+			application("signs", "a", "{repoURL: "+here+", path: in, helm: {parameters: [{name: a, value: a$$b}, {name: p, value: 'C:\\dir'}, {name: big, value: '123456789012'}, {name: m, value: '42'}]}}") + "---\n" + application("cycle", "a", "{repoURL: "+here+", path: cyc, helm: {valuesObject: {password: hunter2}}}"),
+		"out/Chart.yaml": chart, "out/charts/sub-1.0.0.tgz": packed(`{"properties": {"a": {"$ref": "http://127.0.0.1:1/x"}}}`), "in/Chart.yaml": chart, "in/charts/sub-1.0.0.tgz": packed(`{"$defs": {"a": {}}, "properties": {"a": {"$ref": "#/$defs/a"}}}`),
+		"cyc/Chart.yaml": chart, "cyc/l": "link:../y", "y/l": "link:../cyc", "y/a": "x",
+	}
+	files["in/templates/c.yaml"] = "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: c}\n"
+	files["cyc/templates/c.yaml"] = files["in/templates/c.yaml"]
+	r := importing(t, files, nil)
+	for name, want := range map[string]string{"out": "packed chart", "in": "", "dollar": "variable", "signs": "", "cycle": ""} {
+		if e := entry(t, r, "Application/argocd/"+name); (want == "") != (e.Why == "") || !strings.Contains(e.Why, want) {
+			t.Errorf("%s: %q", name, e.Why)
+		}
+	}
+	same(t, "the signs", dig(the(t, r.Record, "StackInstance", "signs"), "components", "signs", "inputs"), doc{"a": "a$b", "p": "C:dir", "big": "123456789012", "m": int64(42)})
+
+	dir := checkout(t, map[string]string{"apps/a.yaml": application("mod", "a", at("d")) + "---\n" + application("beside", "a", at("e")), "d/a.yaml": deployment, "e/a.yaml": deployment})
+	head, err := git(dir, "rev-parse", "HEAD")
+	must(t, err)
+	for _, args := range [][]string{{"update-index", "--add", "--cacheinfo", "160000," + head + ",d/sub"}, {"-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "sub"}} {
+		_, err := git(dir, args...)
+		must(t, err)
+	}
+	r, err = Import(Options{Repo: dir, URL: here, Path: "apps", Team: "shop", Version: "0.1.0"})
+	must(t, err)
+	if e := entry(t, r, "Application/argocd/mod"); !strings.Contains(e.Why, "submodule d/sub") {
+		t.Errorf("the submodule: %q", e.Why)
+	}
+	if e := entry(t, r, "Application/argocd/beside"); e.Why != "" {
+		t.Errorf("one beside it: %q", e.Why)
+	}
 }

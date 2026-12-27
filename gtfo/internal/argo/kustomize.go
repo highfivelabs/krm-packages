@@ -24,6 +24,9 @@ var kustomizations = []string{"kustomization.yaml", "kustomization.yml", "Kustom
 // reaches out of its folder is kept as what it gives.
 func (im *importer) kustomize(p *part, s doc, dir, tree, clean string, git doc, n *notes) ([]doc, error) {
 	settings := asDoc(s["kustomize"])
+	if settings["version"] != nil {
+		n.warn("kustomize.version has no counterpart: Bundt renders with its own")
+	}
 	built, err := buildWith(tree, dir, settings)
 	if err != nil {
 		return nil, err
@@ -89,7 +92,7 @@ var inPlace = []string{"literals", "patch", "commonLabels", "commonAnnotations",
 var nestedKeys = []string{"path", "files", "file", "envs", "env"}
 
 // repository is how kustomize spells a repository to clone.
-var repository = regexp.MustCompile(`(?i)://|^[\w.-]+@|^(git::|gh:|github\.com[/:])|\.git\b|_git/|\?(ref|version|submodules|timeout)=`)
+var repository = regexp.MustCompile(`(?i)://|^[\w.-]+@[\w.-]+[:/]|^(git::|gh:|github\.com[/:])|\.git\b|_git/|\?(ref|version|submodules|timeout)=`)
 
 // local refuses a kustomization that would fetch something or read out of its
 // repository, in itself or in one it builds on.
@@ -221,6 +224,11 @@ func buildWith(tree, dir string, settings doc) ([]doc, error) {
 
 // setOn changes a kustomization as kustomize edit does for Argo CD.
 func setOn(k, settings doc) error {
+	for _, field := range []string{"images", "commonLabels", "commonAnnotations"} {
+		if text, err := json.Marshal(settings[field]); err != nil || strings.Contains(string(text), "$") {
+			return fmt.Errorf("its kustomize.%s use a variable of Argo CD's build, which gtfo doesn't fill in: write its value", field)
+		}
+	}
 	for _, field := range slices.Sorted(maps.Keys(settings)) {
 		v := settings[field]
 		switch field {
@@ -249,26 +257,23 @@ func setOn(k, settings doc) error {
 	return nil
 }
 
-// placed puts an entry in the place of the one with its name. An image keeps
-// the new name it had where none is given, and its tag and digest where neither
-// is.
+// placed puts an entry in the place of the one with its name. A star in an image
+// keeps what that one has there.
 func placed(list []any, one doc) []any {
 	i := slices.IndexFunc(list, func(x any) bool { return dig(x, "name") == one["name"] })
-	if i < 0 {
-		return append(slices.Clone(list), one)
-	}
-	had := asDoc(list[i])
-	if one["newName"] == nil && had["newName"] != nil {
-		one["newName"] = had["newName"]
-	}
-	if one["newTag"] == nil && one["digest"] == nil {
-		for _, k := range []string{"newTag", "digest"} {
-			if had[k] != nil {
-				one[k] = had[k]
-			}
+	for _, k := range []string{"newName", "newTag", "digest"} {
+		if one[k] != "*" {
+			continue
+		}
+		delete(one, k)
+		if i >= 0 && dig(list[i], k) != nil {
+			one[k] = dig(list[i], k)
 		}
 	}
 	list = slices.Clone(list)
+	if i < 0 {
+		return append(list, one)
+	}
 	list[i] = one
 	return list
 }

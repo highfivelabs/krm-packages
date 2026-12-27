@@ -4,11 +4,14 @@
 package argo
 
 import (
+	"archive/tar"
 	"bytes"
 	"cmp"
+	"compress/gzip"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"maps"
 	"os"
@@ -84,6 +87,12 @@ func sourcesOf(spec doc) (use []doc, refs map[string]doc) {
 // parts are the components of an Application, and the Applications one of its
 // sources gives.
 func (im *importer) parts(a app, n *notes) (out []part, children []doc, err error) {
+	// Its name becomes part of a file's, and of a command.
+	for _, name := range []string{a.name, a.namespace} {
+		if len(name) > 253 || !dnsName.MatchString(name) {
+			return nil, nil, fmt.Errorf("its name or namespace %q is none that Kubernetes takes", name)
+		}
+	}
 	use, refs := sourcesOf(a.spec)
 	if len(use) == 0 {
 		return nil, nil, fmt.Errorf("it has no source")
@@ -107,7 +116,7 @@ func (im *importer) parts(a app, n *notes) (out []part, children []doc, err erro
 
 func (im *importer) source(p *part, s doc, refs map[string]doc, n *notes) (children []doc, err error) {
 	if s["plugin"] != nil {
-		return nil, fmt.Errorf("its source is made by a plugin of Argo CD, which gtfo doesn't run")
+		return nil, errPlugin
 	}
 	if chart := str(s["chart"]); chart != "" {
 		return nil, im.published(p, s, refs, chart, n)
@@ -130,9 +139,17 @@ func (im *importer) source(p *part, s doc, refs map[string]doc, n *notes) (child
 	}
 	clean := cmp.Or(strings.Trim(path.Clean("/"+where), "/"), ".")
 	p.key = normalURL(repo.URL) + "//" + clean
+	for _, m := range repo.modules[commit] {
+		if clean == "." || m == clean || strings.HasPrefix(m, clean+"/") {
+			return nil, fmt.Errorf("its folder has the Git submodule %s, whose files neither gtfo nor Bundt fetches: commit them in its place", m)
+		}
+	}
 	git := doc{"git": repo.URL, "commit": commit, "path": clean}
-	if s, err = overridden(s, dir, p.app.name); err != nil {
+	if s, err = overridden(s, dir, p.app, n); err != nil {
 		return nil, err
+	}
+	if s["plugin"] != nil {
+		return nil, errPlugin
 	}
 	kind, err := kindOfSource(s, dir)
 	if err != nil {
@@ -147,11 +164,23 @@ func (im *importer) source(p *part, s doc, refs map[string]doc, n *notes) (child
 	return im.folder(p, s, dir, git, n)
 }
 
+var errPlugin = fmt.Errorf("its source is made by a plugin of Argo CD, which gtfo doesn't run")
+
 // overridden is a source with what the files .argocd-source.yaml of its folder
 // change, in which Argo CD's Image Updater keeps the images that run.
-func overridden(s doc, dir, name string) (doc, error) {
+func overridden(s doc, dir string, a app, n *notes) (doc, error) {
 	out := copied(s).(doc)
-	for _, file := range []string{".argocd-source.yaml", ".argocd-source-" + name + ".yaml"} {
+	// Its own is named after its namespace too where that isn't Argo CD's.
+	own, long := ".argocd-source-"+a.name+".yaml", ".argocd-source-"+a.namespace+"_"+a.name+".yaml"
+	if exists(dir, long) {
+		if exists(dir, own) {
+			n.warn("%s is read, and %s is not: they are for two Applications of one name", long, own)
+		}
+		own = long
+	} else if a.namespace != argoNamespace && exists(dir, own) {
+		n.warn("%s is read: Argo CD reads it for this Application only if Argo CD itself runs in the namespace %s", own, a.namespace)
+	}
+	for _, file := range []string{".argocd-source.yaml", own} {
 		if !exists(dir, file) {
 			continue
 		}
@@ -188,10 +217,10 @@ func kindOfSource(s doc, dir string) (string, error) {
 		return "", fmt.Errorf("its source has settings for %s: Argo CD takes one of them", strings.Join(set, " and "))
 	case len(set) == 1:
 		return set[0], nil
+	case slices.ContainsFunc(kustomizations, func(f string) bool { return exists(dir, f) }):
+		return "kustomize", nil // before a chart, as Argo CD does
 	case exists(dir, "Chart.yaml"):
 		return "helm", nil
-	case slices.ContainsFunc(kustomizations, func(f string) bool { return exists(dir, f) }):
-		return "kustomize", nil
 	}
 	return "directory", nil
 }
@@ -241,6 +270,9 @@ func (im *importer) chart(p *part, s doc, refs map[string]doc, dir, tree string,
 		return nil, fmt.Errorf("its chart has no name or no version")
 	}
 	if err := im.values(p, s, refs, dir, tree, n); err != nil {
+		return nil, err
+	}
+	if err := noSchemas(dir); err != nil {
 		return nil, err
 	}
 	if text, err := os.ReadFile(filepath.Join(dir, "requirements.yaml")); err == nil && len(meta.Dependencies) == 0 {
@@ -428,13 +460,20 @@ func (im *importer) values(p *part, s doc, refs map[string]doc, dir, tree string
 		overlay(values, more)
 	}
 	overlay(values, asDoc(h["valuesObject"]))
-	for _, one := range slices.Concat(asList(h["parameters"]), asList(h["valueFiles"])) {
-		if text := cmp.Or(str(dig(one, "value")), str(one)); strings.Contains(text, "$ARGOCD_") || strings.Contains(text, "${ARGOCD_") {
-			return fmt.Errorf("its Helm settings use a variable of Argo CD's build ($ARGOCD_...), which gtfo doesn't fill in: write its value")
+	for _, one := range asList(h["valueFiles"]) {
+		if strings.Contains(str(one), "$ARGOCD_") || strings.Contains(str(one), "${") {
+			return errVariable
 		}
 	}
 	for _, one := range asList(h["parameters"]) {
-		if err := setAt(values, str(dig(one, "name")), dig(one, "value"), dig(one, "forceString") == true); err != nil {
+		name, value := str(dig(one, "name")), dig(one, "value")
+		if text, isText := value.(string); isText {
+			if strings.Contains(strings.ReplaceAll(text, "$$", ""), "$") {
+				return errVariable
+			}
+			value = strings.ReplaceAll(text, "$$", "$")
+		}
+		if err := setAt(values, name, value, dig(one, "forceString") == true); err != nil {
 			return err
 		}
 	}
@@ -442,8 +481,73 @@ func (im *importer) values(p *part, s doc, refs map[string]doc, dir, tree string
 	if err != nil {
 		return err
 	}
+	if len(hidden) > 0 {
+		n.warn("what may be a password in its values is left out, and the Cluster keeps its own: %s", strings.Join(hidden, ", "))
+	}
 	p.inputs, p.hidden = values, hidden
 	return nil
+}
+
+var errVariable = fmt.Errorf("its Helm settings use a variable of Argo CD's build, such as $ARGOCD_APP_REVISION, which gtfo doesn't fill in: write its value")
+
+// noSchemas refuses a packed chart whose schema of values refers to another
+// file: Helm 3 may fetch it. One that isn't packed has no schema by now.
+func noSchemas(dir string) error {
+	return filepath.WalkDir(dir, func(p string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() || filepath.Ext(p) != ".tgz" || filepath.Base(filepath.Dir(p)) != "charts" {
+			return err
+		}
+		refused := fmt.Errorf("the packed chart %s can't be checked, or refers to a schema elsewhere: unpack it", filepath.Base(p))
+		f, err := os.Open(p)
+		if err != nil {
+			return refused
+		}
+		defer f.Close()
+		zipped, err := gzip.NewReader(f)
+		if err != nil {
+			return refused
+		}
+		// No more than a chart may hold, so a small file can't fill the memory.
+		in := tar.NewReader(io.LimitReader(zipped, 100<<20))
+		for {
+			h, err := in.Next()
+			if err == io.EOF {
+				return nil
+			}
+			if err != nil || path.Ext(h.Name) == ".tgz" {
+				return refused
+			}
+			if path.Base(h.Name) != "values.schema.json" {
+				continue
+			}
+			text, err := io.ReadAll(in)
+			if err != nil {
+				return refused
+			}
+			v, err := decode(text)
+			if err != nil || refersOut(v) {
+				return refused
+			}
+		}
+	})
+}
+
+// refersOut reports whether a schema refers to anything outside itself.
+func refersOut(v any) bool {
+	switch v := v.(type) {
+	case map[string]any:
+		for k, x := range v {
+			if (k == "$ref" || k == "$dynamicRef" || k == "$recursiveRef" || k == "$schema" && !strings.Contains(str(x), "json-schema.org/")) && !strings.HasPrefix(str(x), "#") {
+				return true
+			}
+			if refersOut(x) {
+				return true
+			}
+		}
+	case []any:
+		return slices.ContainsFunc(v, refersOut)
+	}
+	return false
 }
 
 // valueFile is a value file: from the chart's folder, or from the root of the
@@ -517,14 +621,22 @@ func setAt(values doc, name string, value any, text bool) error {
 	if len(keys) == 0 {
 		return fmt.Errorf("a parameter has no name")
 	}
-	if s, isText := value.(string); isText && !text {
-		value = typed(s)
+	if s, isText := value.(string); isText {
+		s = escaped.ReplaceAllString(s, "$1")
+		if value = s; !text {
+			value = typed(s)
+		}
 	}
 	_, err := put(values, keys, value)
 	return err
 }
 
-// typed is a parameter's value as helm --set reads it.
+// escaped is a character after a backslash, which helm --set drops.
+var escaped = regexp.MustCompile(`(?s)\\(.)`)
+
+// typed is a parameter's value as helm --set reads it. A number of seven digits
+// or more stays a text: as a value of a chart it would print as 1e+06, where Argo
+// CD has the digits.
 func typed(s string) any {
 	switch strings.ToLower(s) {
 	case "true":
@@ -543,7 +655,7 @@ func typed(s string) any {
 		}
 		return list
 	}
-	if n, err := strconv.ParseInt(s, 10, 64); err == nil && (s == "0" || !strings.HasPrefix(s, "0")) {
+	if n, err := strconv.ParseInt(s, 10, 64); err == nil && n > -1000000 && n < 1000000 && (s == "0" || !strings.HasPrefix(s, "0")) {
 		return n
 	}
 	return s

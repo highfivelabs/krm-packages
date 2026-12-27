@@ -28,6 +28,8 @@ type Repo struct {
 
 	// trees are its commits, extracted.
 	trees map[string]string
+	// modules are the Git submodules of a commit, whose files it doesn\'t have.
+	modules map[string][]string
 }
 
 // repos are the repositories an import may read, by their normal address.
@@ -63,12 +65,15 @@ func (r *repos) add(address, dir string) error {
 	if _, err := git(abs, "rev-parse", "--git-dir"); err != nil {
 		return fmt.Errorf("%s is no Git checkout: %w", dir, err)
 	}
-	r.by[normalURL(address)] = &Repo{URL: bare(address), Dir: abs, trees: map[string]string{}}
+	r.by[normalURL(address)] = &Repo{URL: bare(address), Dir: abs, trees: map[string]string{}, modules: map[string][]string{}}
 	return nil
 }
 
 func git(dir string, args ...string) (string, error) {
-	out, err := exec.Command("git", append([]string{"-C", dir}, args...)...).Output()
+	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+	// A partial clone would fetch what it lacks.
+	cmd.Env = append(os.Environ(), "GIT_NO_LAZY_FETCH=1")
+	out, err := cmd.Output()
 	var failed *exec.ExitError
 	if errors.As(err, &failed) {
 		return "", fmt.Errorf("git %s: %s", args[0], strings.TrimSpace(string(failed.Stderr)))
@@ -130,7 +135,9 @@ func (r *Repo) extract(commit, work string) (string, error) {
 		if path.Base(name) == "values.schema.json" {
 			continue
 		}
-		if f := strings.Fields(meta); len(f) == 3 && f[1] == "blob" {
+		if f := strings.Fields(meta); len(f) == 3 && f[1] == "commit" {
+			r.modules[commit] = append(r.modules[commit], name)
+		} else if len(f) == 3 && f[1] == "blob" {
 			files = append(files, file{f[0], f[2], name})
 			ids.WriteString(f[2] + "\n")
 		}
