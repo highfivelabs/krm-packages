@@ -45,6 +45,8 @@ private_nat or psc) and fabric's defaults applied, as subnets.tf does.
 {{- end -}}
 {{- range $file, $v := ((.Values.factories_data | default dict).subnets | default dict) -}}
 {{- $type := "regular" -}}
+{{- /* Not fabric's, and the factory's data has no schema to check it. */ -}}
+{{- if hasKey $v "secondary_ip_blocks" }}{{ fail (printf "net-vpc: factories_data.subnets.%s: secondary_ip_blocks goes under subnets, not the factory" $file) }}{{ end -}}
 {{- if $v.psc }}{{ $type = "psc" }}{{ else if $v.proxy_only }}{{ $type = "proxy_only" }}{{ else if $v.private_nat }}{{ $type = "private_nat" }}{{ end -}}
 {{- $s := merge (dict "_type" $type "name" ($v.name | default $file)) (omit $v "psc" "proxy_only" "private_nat") -}}
 {{- if not (hasKey $s "enable_private_access") }}{{ $_ := set $s "enable_private_access" true }}{{ end -}}
@@ -72,11 +74,10 @@ subnet, so that no two names get the same one.
 {{- fail (printf "net-vpc: subnet %s secondary range %s is in both secondary_ip_ranges and secondary_ip_blocks.slots" $key $name) -}}
 {{- end -}}
 {{- $at := printf "subnet %s secondary range %s" $key $name -}}
-{{- /* Checked here too: the subnet factory's data has no schema. */ -}}
 {{- if not (regexMatch `^[1-9][0-9]*$` (toJson $slot)) -}}
 {{- fail (printf "net-vpc: %s has slot %s: slots are whole numbers and start at 1" $at (toJson $slot)) -}}
 {{- end -}}
-{{- if and (le (int $b.newbits) 32) (gt (int64 $slot) (int64 (include "cidrsubnet.pow2" $b.newbits))) -}}
+{{- if (gt (int64 $slot) (int64 (include "cidrsubnet.pow2" $b.newbits))) -}}
 {{- fail (printf "net-vpc: %s has slot %s, but newbits %s makes slots 1 to %s" $at (toJson $slot) (toJson $b.newbits) (include "cidrsubnet.pow2" $b.newbits)) -}}
 {{- end -}}
 {{- $cidr := include "cidrsubnet" (list $b.ip_cidr_range $b.newbits (sub $slot 1)) -}}

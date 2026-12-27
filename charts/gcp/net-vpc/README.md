@@ -55,6 +55,7 @@ subnets:
 `pods-blue` is `100.72.0.0/17`, `pods-green` `100.72.128.0/17` and
 `pods-red` `100.73.0.0/17` (`tests/golden/blocks.yaml`).
 
+- Under `subnets` only: the subnet factory's data refuses it.
 - A slot is the block's number, from 1. It is written down, so adding or
   removing a name moves no other range. A freed slot can be used again.
 - The block in slot N is `cidrsubnet(ip_cidr_range, newbits, N - 1)`, so a
