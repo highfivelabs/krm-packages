@@ -1,0 +1,8 @@
+# expect: secondary range pods is in both secondary_ip_ranges and secondary_ip_blocks.slots
+name: net
+subnets:
+- name: s
+  region: europe-west1
+  ip_cidr_range: 10.0.0.0/24
+  secondary_ip_ranges: {pods: {ip_cidr_range: 172.16.0.0/20}}
+  secondary_ip_blocks: {ip_cidr_range: 100.72.0.0/13, newbits: 4, slots: {pods: 1}}

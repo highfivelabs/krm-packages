@@ -1,0 +1,11 @@
+# expect: secondary_ip_blocks of subnets europe-west1/s (100.72.0.0/13) and europe-west2/s (100.64.0.0/10) overlap
+name: net
+subnets:
+- name: s
+  region: europe-west1
+  ip_cidr_range: 10.0.0.0/24
+  secondary_ip_blocks: {ip_cidr_range: 100.72.0.0/13, newbits: 4, slots: {a: 1}}
+- name: s
+  region: europe-west2
+  ip_cidr_range: 10.0.1.0/24
+  secondary_ip_blocks: {ip_cidr_range: 100.64.0.0/10, newbits: 7, slots: {b: 100}}

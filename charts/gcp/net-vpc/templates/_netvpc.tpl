@@ -45,11 +45,61 @@ private_nat or psc) and fabric's defaults applied, as subnets.tf does.
 {{- end -}}
 {{- range $file, $v := ((.Values.factories_data | default dict).subnets | default dict) -}}
 {{- $type := "regular" -}}
+{{- /* Not fabric's, and the factory's data has no schema to check it. */ -}}
+{{- if hasKey $v "secondary_ip_blocks" }}{{ fail (printf "net-vpc: factories_data.subnets.%s: secondary_ip_blocks goes under subnets, not the factory" $file) }}{{ end -}}
 {{- if $v.psc }}{{ $type = "psc" }}{{ else if $v.proxy_only }}{{ $type = "proxy_only" }}{{ else if $v.private_nat }}{{ $type = "private_nat" }}{{ end -}}
 {{- $s := merge (dict "_type" $type "name" ($v.name | default $file)) (omit $v "psc" "proxy_only" "private_nat") -}}
 {{- if not (hasKey $s "enable_private_access") }}{{ $_ := set $s "enable_private_access" true }}{{ end -}}
 {{- if not (hasKey $s "active") }}{{ $_ := set $s "active" true }}{{ end -}}
 {{- $_ := set $all (printf "%s/%s" $s.region $s.name) $s -}}
+{{- end -}}
+{{- toJson $all -}}
+{{- end -}}
+
+{{/*
+netvpc.secondaryRanges (list KEY SUBNET BASES): a subnet's secondary ranges as
+JSON, {NAME: {ip_cidr_range}}: secondary_ip_ranges as written, plus one block
+for each of secondary_ip_blocks.slots. BASES collects the range each subnet's
+blocks are cut from; no two may overlap, as when regions that number their
+clusters alike share one. A slot counts from 1, so it is
+cidrsubnet's netnum plus one. */}}
+{{- define "netvpc.secondaryRanges" -}}
+{{- $key := index . 0 -}}{{- $s := index . 1 -}}{{- $bases := index . 2 -}}
+{{- $all := dict -}}
+{{- $used := dict -}}
+{{- range $name, $r := $s.secondary_ip_ranges }}{{ $_ := set $all $name $r }}{{ end -}}
+{{- with $s.secondary_ip_blocks -}}
+{{- $b := . -}}
+{{- /* Refuses a range that is no IPv4 one before it is compared. */ -}}
+{{- $_ := include "cidrsubnet" (list $b.ip_cidr_range 0 0) -}}
+{{- $new := splitList "/" $b.ip_cidr_range -}}
+{{- range $other, $base := $bases -}}
+{{- /* Two ranges overlap when they agree up to the shorter prefix. */ -}}
+{{- $old := splitList "/" $base -}}
+{{- $len := min (atoi (index $new 1)) (atoi (index $old 1)) -}}
+{{- if eq (include "cidrsubnet" (list (printf "%s/%d" (index $new 0) $len) 0 0)) (include "cidrsubnet" (list (printf "%s/%d" (index $old 0) $len) 0 0)) -}}
+{{- fail (printf "net-vpc: secondary_ip_blocks of subnets %s (%s) and %s (%s) overlap: cut each its own range" $other $base $key $b.ip_cidr_range) -}}
+{{- end -}}
+{{- end -}}
+{{- $_ := set $bases $key $b.ip_cidr_range -}}
+{{- range $name, $slot := $b.slots -}}
+{{- if hasKey $all $name -}}
+{{- fail (printf "net-vpc: subnet %s secondary range %s is in both secondary_ip_ranges and secondary_ip_blocks.slots" $key $name) -}}
+{{- end -}}
+{{- $at := printf "subnet %s secondary range %s" $key $name -}}
+{{- if not (regexMatch `^[1-9][0-9]*$` (toJson $slot)) -}}
+{{- fail (printf "net-vpc: %s has slot %s: slots are whole numbers and start at 1" $at (toJson $slot)) -}}
+{{- end -}}
+{{- if (gt (int64 $slot) (int64 (include "cidrsubnet.pow2" $b.newbits))) -}}
+{{- fail (printf "net-vpc: %s has slot %s, but newbits %s makes slots 1 to %s" $at (toJson $slot) (toJson $b.newbits) (include "cidrsubnet.pow2" $b.newbits)) -}}
+{{- end -}}
+{{- $cidr := include "cidrsubnet" (list $b.ip_cidr_range $b.newbits (sub $slot 1)) -}}
+{{- with get $used $cidr -}}
+{{- fail (printf "net-vpc: %s and %s are both %s: give each its own slot" . $at $cidr) -}}
+{{- end -}}
+{{- $_ := set $used $cidr $at -}}
+{{- $_ := set $all $name (dict "ip_cidr_range" $cidr) -}}
+{{- end -}}
 {{- end -}}
 {{- toJson $all -}}
 {{- end -}}

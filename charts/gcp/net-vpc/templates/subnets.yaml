@@ -10,6 +10,7 @@ Copyright 2025 Google LLC, Apache-2.0.
   "private_nat" "Terraform-managed private NAT subnet."
   "psc" "Terraform-managed subnet for Private Service Connect (PSC NAT)." }}
 {{- $abandon := include "kcc.abandon" . }}
+{{- $bases := dict }}
 {{- range $key, $s := (include "netvpc.subnets" . | fromJson) }}
 {{- include "kcc.unsupported" (list $ (printf "subnet %s ip_collection" $key) $s.ip_collection "ComputeSubnetwork has no ip_collection field") }}
 {{- include "kcc.unsupported" (list $ (printf "subnet %s allow_subnet_cidr_routes_overlap" $key) $s.allow_subnet_cidr_routes_overlap "ComputeSubnetwork has no allow_subnet_cidr_routes_overlap field") }}
@@ -42,7 +43,7 @@ spec:
   stackType: {{ (.ipv6_only | default false) | ternary "IPV6_ONLY" "IPV4_IPV6" }}
   ipv6AccessType: {{ .access_type | default "INTERNAL" }}
   {{- end }}
-  {{- with $s.secondary_ip_ranges }}
+  {{- with include "netvpc.secondaryRanges" (list $key $s $bases) | fromJson }}
   secondaryIpRange:
     {{- range $rname, $r := . }}
     {{- include "kcc.unsupported" (list $ (printf "subnet %s secondary range %s reserved_internal_range" $key $rname) $r.reserved_internal_range "internal ranges are alpha in v1.160.0 and not ported yet") }}

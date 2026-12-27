@@ -28,6 +28,68 @@ subnets:
 renders the network, two subnets and the three googleapis routes fabric
 creates by default (`tests/golden/basic.yaml`).
 
+### Secondary ranges in equal blocks
+
+To give each cluster on a subnet a pod range of the same size, write one
+range, the number of bits to add to its prefix (`newbits`) and a slot number
+for each name:
+
+```yaml
+project_id: my-project
+name: my-network
+subnets:
+  - name: gke
+    region: europe-west1
+    ip_cidr_range: 10.0.0.0/24
+    secondary_ip_blocks:
+      ip_cidr_range: 100.72.0.0/13
+      newbits: 4
+      slots:
+        pods-blue: 1
+        pods-green: 2
+        pods-red: 3
+    secondary_ip_ranges:
+      services: {ip_cidr_range: 192.168.0.0/24}
+  - name: gke
+    region: europe-west2
+    ip_cidr_range: 10.0.1.0/24
+    secondary_ip_blocks:
+      ip_cidr_range: 100.80.0.0/13
+      newbits: 4
+      slots:
+        pods-gold: 1
+```
+
+`pods-blue` is `100.72.0.0/17`, `pods-green` `100.72.128.0/17` and
+`pods-red` `100.73.0.0/17`, and `pods-gold` in the second region is
+`100.80.0.0/17` (`tests/golden/blocks.yaml`).
+
+Slots are numbered in each subnet on its own, so give each region its own
+range. Here one `100.64.0.0/10` is cut into a `/13` for each:
+`cidrsubnet("100.64.0.0/10", 3, 1)` is `100.72.0.0/13` and
+`cidrsubnet("100.64.0.0/10", 3, 2)` is `100.80.0.0/13` (`terraform console`
+prints them). Two subnets whose ranges overlap are refused, whatever their
+slots.
+
+- Under `subnets` only: the subnet factory's data refuses it.
+- A slot is the block's number, from 1. It is written down, so adding or
+  removing a name moves no other range. A freed slot can be used again.
+- The block in slot N is `cidrsubnet(ip_cidr_range, newbits, N - 1)`, so a
+  `/13` with `newbits: 4` makes `/17` blocks, from slot 1
+  (`100.72.0.0/17`) to slot 16 (`100.79.128.0/17`). Slot 0 is refused. Bits
+  of `ip_cidr_range` after its prefix are ignored.
+- The chart's `cidrsubnet` helper (`templates/_cidr.tpl`) takes the
+  arguments of Terraform's function of that name, in its order, counts from
+  0 as it does, and gives its results. Unlike Terraform's, it is IPv4 only,
+  it refuses a negative `newbits` or `netnum`, and it takes them as numbers,
+  not strings.
+- A name is in `secondary_ip_blocks.slots` or in `secondary_ip_ranges`, not
+  both. Two names with the same slot are refused.
+- The chart does not check blocks against ranges written by hand. Google
+  Cloud refuses an overlap when it applies.
+- Not a fabric variable, so `subnet_secondary_ranges` outputs the computed
+  ranges like any other.
+
 ## Values
 
 The module's variables, with the same names, types and defaults.
@@ -143,6 +205,7 @@ deleted there.
 
 ## Changes
 
+- **0.6.0** (2026-12-27): a subnet takes `secondary_ip_blocks`, secondary ranges as equal blocks of one IPv4 range, computed as Terraform's `cidrsubnet` does (HFL-1919). No change for values without it.
 - **0.5.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.4.0** (2026-11-13): `network_attachments` render config-connector-extensions'
   `ComputeNetworkAttachment` (`compute.gcp.hfl.dev/v1beta1`) instead of
