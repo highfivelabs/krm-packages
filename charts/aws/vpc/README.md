@@ -70,7 +70,9 @@ subnet_blocks:
 - Blocks that overlap are refused, as is a number past the VPC's range.
   Blocks aren't checked against lists typed in for other uses; AWS refuses
   an overlap when it applies.
-- IPv4 only.
+- IPv4 only. A zone's subnet smaller than `/28`, AWS's minimum, is refused.
+
+## What it renders
 
 
 Every object is `<group>/v1alpha1` (ACK serves every kind as `v1alpha1`;

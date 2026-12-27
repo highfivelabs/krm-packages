@@ -44,6 +44,7 @@ of the i-th AZ is cidrsubnet(block, zone_newbits, i): the block keeps
 {{- if gt (len $azs) (int (include "cidrsubnet.pow2" $bits)) -}}
 {{- fail (printf "vpc: a block holds %s zones with zone_newbits %s, and azs has %d" (include "cidrsubnet.pow2" $bits) (toJson $bits) (len $azs)) -}}
 {{- end -}}
+{{- if not $v.cidr -}}{{- fail "vpc: subnet_blocks cuts subnets from cidr, which is empty" -}}{{- end -}}
 {{- $taken := dict -}}
 {{- range $use := list "public" "private" "database" "elasticache" "intra" -}}
 {{- with index $v.subnet_blocks $use -}}
@@ -62,6 +63,9 @@ of the i-th AZ is cidrsubnet(block, zone_newbits, i): the block keeps
 {{- end -}}
 {{- end -}}
 {{- $_ := set $taken $use $block -}}
+{{- if gt (add (atoi (index $new 1)) $bits) 28 -}}
+{{- fail (printf "vpc: subnet_blocks.%s makes /%d subnets, and AWS's smallest is /28" $use (add (atoi (index $new 1)) $bits)) -}}
+{{- end -}}
 {{- $zones := list -}}
 {{- range $i := until (len $azs) -}}
 {{- $zones = append $zones (include "cidrsubnet" (list $block $bits $i)) -}}

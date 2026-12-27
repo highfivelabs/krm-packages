@@ -1,0 +1,5 @@
+# expect: subnet_blocks cuts subnets from cidr, which is empty
+name: x
+azs: [eu-west-1a, eu-west-1b]
+cidr: ""
+subnet_blocks: {private: {newbits: 2, number: 1}}

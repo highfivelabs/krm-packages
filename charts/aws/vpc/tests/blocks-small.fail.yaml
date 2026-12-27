@@ -1,0 +1,5 @@
+# expect: subnet_blocks.private makes /30 subnets, and AWS's smallest is /28
+name: x
+azs: [eu-west-1a, eu-west-1b]
+cidr: 10.0.0.0/24
+subnet_blocks: {private: {newbits: 4, number: 1}}
