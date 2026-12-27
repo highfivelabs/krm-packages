@@ -41,7 +41,7 @@ func TestAliasedCopies(t *testing.T) {
 	for _, chart := range charts {
 		name := filepath.Base(chart)
 		t.Run(name, func(t *testing.T) {
-			t.Parallel()
+			// Not parallel: project-wrapper builds the project chart too.
 			// A fresh checkout has no hfl-common under the chart yet.
 			if err := chartdeps.Build(chart); err != nil {
 				t.Fatal(err)
