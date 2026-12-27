@@ -191,7 +191,8 @@ Proxy-only and ordinary subnets are made only when named. In region 1:
   1. Add the spare to `subnets_proxy_only` with `active: false`, and let your
      backends' firewall rules accept its range as well as the old one.
   2. Set the spare `active: true` and the made one
-     `proxy_only.regional: {active: false}`. Google moves new connections to
+     `proxy_only.regional: {active: false}`, keeping its `prefix_length` if you set
+     one. Google moves new connections to
      the spare and drains the old proxies. Its drain timeout is 0 unless set,
      and these values don't set one, so expect connections through the old
      proxies to be cut.

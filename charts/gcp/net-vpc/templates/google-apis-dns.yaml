@@ -39,7 +39,15 @@ kind: DNSManagedZone
 metadata:
   {{- include "kcc.metadata" (dict "root" $ "name" $zone "id" (printf "dns_zone:%s" $domain) "project" $v.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
-  resourceID: {{ include "kcc.cloudName" (list $ "DNS zone" (printf "%s-%s" $v.name (replace "." "-" $domain)) 63 "letter") }}
+  {{- /* From the network's name, namePrefix and names.network included. A zone
+  name holds 63 characters: a longer one ends the network's part in its hash. */}}
+  {{- $network := include "netvpc.networkName" $ }}
+  {{- $suffix := replace "." "-" $domain }}
+  {{- $id := printf "%s-%s" $network $suffix }}
+  {{- if gt (len $id) 63 }}
+  {{- $id = printf "%s-%s-%s" (trunc (sub 53 (len $suffix) | int) $network | trimSuffix "-") (sha256sum $network | trunc 8) $suffix }}
+  {{- end }}
+  resourceID: {{ $id }}
   dnsName: {{ printf "%s." $domain | quote }}
   description: {{ printf "Google APIs: %s" $domain | quote }}
   visibility: private

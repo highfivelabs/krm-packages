@@ -1,0 +1,259 @@
+---
+# Source: net-vpc/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: google-apis-long
+  labels:
+    app.kubernetes.io/instance: "google-apis-long"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "network"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: a-network-with-a-name-long-enough-to-shorten-zones
+  description: "Terraform-managed."
+  autoCreateSubnetworks: false
+  deleteDefaultRoutesOnCreate: false
+  routingMode: GLOBAL
+  networkFirewallPolicyEnforcementOrder: AFTER_CLASSIC_FIREWALL
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: google-apis-long-dns-gcr-io-c6d94345
+  labels:
+    app.kubernetes.io/instance: "google-apis-long"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_zone:gcr.io"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: a-network-with-a-name-long-enough-to-shorten-zones-gcr-io
+  dnsName: "gcr.io."
+  description: "Google APIs: gcr.io"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: google-apis-long
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: google-apis-long-dns-googleapis-com-26bbfe2f
+  labels:
+    app.kubernetes.io/instance: "google-apis-long"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_zone:googleapis.com"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: a-network-with-a-name-long-enough-to-sh-89ffe4e5-googleapis-com
+  dnsName: "googleapis.com."
+  description: "Google APIs: googleapis.com"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: google-apis-long
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: google-apis-long-dns-pkg-dev-afaa126e
+  labels:
+    app.kubernetes.io/instance: "google-apis-long"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_zone:pkg.dev"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: a-network-with-a-name-long-enough-to-shorten-zones-pkg-dev
+  dnsName: "pkg.dev."
+  description: "Google APIs: pkg.dev"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: google-apis-long
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: google-apis-long-dns-rep-googleapis-com-f6eb3b36
+  labels:
+    app.kubernetes.io/instance: "google-apis-long"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_zone:rep.googleapis.com"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: a-network-with-a-name-long-enough-t-89ffe4e5-rep-googleapis-com
+  dnsName: "rep.googleapis.com."
+  description: "Google APIs: rep.googleapis.com"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: google-apis-long
+  forwardingConfig:
+    targetNameServers:
+      - ipv4Address: "8.8.4.4"
+      - ipv4Address: "8.8.8.8"
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-long-rs-a-gcr-io-134f98a8
+  labels:
+    app.kubernetes.io/instance: "google-apis-long"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:A gcr.io."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "gcr.io."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-long-dns-gcr-io-c6d94345
+  rrdatas:
+    - "199.36.153.8"
+    - "199.36.153.9"
+    - "199.36.153.10"
+    - "199.36.153.11"
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-long-rs-cname-gcr-io-9fcf49b6
+  labels:
+    app.kubernetes.io/instance: "google-apis-long"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:CNAME *.gcr.io."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "*.gcr.io."
+  type: CNAME
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-long-dns-gcr-io-c6d94345
+  rrdatas:
+    - "gcr.io."
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-long-rs-a-private-googleapis-com-285b0812
+  labels:
+    app.kubernetes.io/instance: "google-apis-long"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:A private.googleapis.com."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "private.googleapis.com."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-long-dns-googleapis-com-26bbfe2f
+  rrdatas:
+    - "199.36.153.8"
+    - "199.36.153.9"
+    - "199.36.153.10"
+    - "199.36.153.11"
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-long-rs-a-restricted-googleapis-com-fc4b7f53
+  labels:
+    app.kubernetes.io/instance: "google-apis-long"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:A restricted.googleapis.com."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "restricted.googleapis.com."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-long-dns-googleapis-com-26bbfe2f
+  rrdatas:
+    - "199.36.153.4"
+    - "199.36.153.5"
+    - "199.36.153.6"
+    - "199.36.153.7"
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-long-rs-cname-googleapis-com-51ffbffa
+  labels:
+    app.kubernetes.io/instance: "google-apis-long"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:CNAME *.googleapis.com."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "*.googleapis.com."
+  type: CNAME
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-long-dns-googleapis-com-26bbfe2f
+  rrdatas:
+    - "private.googleapis.com."
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-long-rs-a-pkg-dev-5beab6f1
+  labels:
+    app.kubernetes.io/instance: "google-apis-long"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:A pkg.dev."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "pkg.dev."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-long-dns-pkg-dev-afaa126e
+  rrdatas:
+    - "199.36.153.8"
+    - "199.36.153.9"
+    - "199.36.153.10"
+    - "199.36.153.11"
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-long-rs-cname-pkg-dev-e93a0cb9
+  labels:
+    app.kubernetes.io/instance: "google-apis-long"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:CNAME *.pkg.dev."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "*.pkg.dev."
+  type: CNAME
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-long-dns-pkg-dev-afaa126e
+  rrdatas:
+    - "pkg.dev."
