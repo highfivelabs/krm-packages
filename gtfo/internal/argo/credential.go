@@ -13,119 +13,336 @@ import (
 	"strings"
 )
 
-// credentialNames are what the name of a credential holds. notCredential is how
-// a name ends that only says where one is, or something about it.
+// What may be a credential is left out, and named where it was. So a doubt is
+// settled that way: a value whose name is a credential's counts as one unless the
+// whole of it is known to say something else. Values, objects, the texts in them
+// and what a message quotes are all judged by isCredential and inText.
+
 var (
+	// credentialNames are what the name of a credential holds.
 	credentialNames = []string{
 		"password", "passwd", "passphrase", "secret", "token", "credential", "privatekey", "apikey", "accesskey", "accountkey", "signingkey", "encryptionkey",
-		"licensekey", "masterkey", "sessionkey", "sharedkey", "authkey", "jwtkey", "hmackey", "sshkey", "deploykey", "storagekey", "servicekey", "connectionstring",
+		"licensekey", "masterkey", "sessionkey", "sharedkey", "authkey", "jwtkey", "hmackey", "sshkey", "deploykey", "storagekey", "servicekey", "connectionstring", "dockerconfigjson",
 	}
-	// credentialWords are those only as a word of their own: bypass has none.
+	// credentialWords are those only as a word of their own, or at the end.
 	credentialWords = []string{"pass", "pwd", "pw"}
-	notCredential   = []string{
-		"name", "names", "ref", "refs", "existingsecret", "pullsecrets", "secretkeys", "file", "path", "url", "uri", "endpoint", "issuer", "audience", "audiences",
-		"ttl", "duration", "seconds", "minutes", "interval", "timeout", "expiry", "expiration", "enabled", "disabled", "login", "type", "kind", "length", "size", "limit", "count", "policy",
-		"class", "algorithm", "encoding", "namespace", "provider", "authsecret", "authtlssecret",
+	noPassword      = regexp.MustCompile(`(?:by|com|tres|under|over|sur)pass$`)
+	// notCredential is how a name ends that only says where a credential is, or
+	// something about it.
+	notCredential = []string{
+		"name", "names", "ref", "refs", "existingsecret", "pullsecrets", "file", "path", "url", "uri", "endpoint", "issuer", "audience", "audiences",
+		"ttl", "duration", "seconds", "minutes", "interval", "timeout", "expiry", "expiration", "enabled", "disabled", "type", "kind", "length", "size", "limit", "count", "policy",
+		"class", "algorithm", "encoding", "namespace", "provider", "description", "reference", "references", "strategy", "version", "mounts", "location",
 	}
-	// aboutOne are the names below a credential's that say nothing secret.
+	// noCredential are whole names that hold a credential's and are none: charts,
+	// tokenizers of a language model, and annotations that name a Secret.
+	noCredential = []string{
+		"externalsecrets", "sealedsecrets", "secretsstorecsidriver", "onepassword", "tokenizer", "tokenizers", "tokenization",
+		"nginx.ingress.kubernetes.io/auth-secret", "nginx.ingress.kubernetes.io/auth-tls-secret",
+	}
+	// aboutOne are the names below a credential's that say nothing secret, and
+	// aboutLogin those of whom it is for.
 	aboutOne = []string{
-		"name", "namespace", "annotations", "labels", "version", "apiversion", "optional", "items", "mode", "defaultmode", "group", "resource", "rotationpolicy",
-		"username", "user", "email", "host", "port", "database",
+		"name", "namespace", "annotations", "labels", "optional", "items", "defaultmode", "secretname", "existingsecret", "mountpath", "subpath", "enabled", "create",
+	}
+	aboutOnlyOne = []string{"version", "apiversion", "mode", "group", "resource", "rotationpolicy"}
+	// aValue are the names that hold a value where little says what it is.
+	aValue     = []string{"value", "val", "key", "data", "stringdata", "content", "text", "plain", "plaintext", "literal", "raw", "string", "default"}
+	aboutLogin = []string{"username", "user", "email", "host", "port", "database"}
+
+	word = regexp.MustCompile(`[A-Z]?[a-z0-9]+|[A-Z0-9]+`)
+	// counted is a name that counts tokens, and countOf the word that says so.
+	countOf = []string{"max", "min", "num", "total", "limit", "budget", "context", "completion", "prompt", "input", "output"}
+	// keysName is the name of a key of a Secret, and ofKey how a field ends that
+	// has one: passwordKey, never apiKey or secretKey, which are credentials.
+	keysName = regexp.MustCompile(`^(?:[a-z]+[._-])*(?:password|secret|token|key)(?:[._-][a-z]+)*$`)
+	ofKey    = regexp.MustCompile(`(?:password|passphrase|token|credentials?|secretkey|accesskey|apikey)key$`)
+	// ofSecret is how a name ends that has a Secret by its namespace and name.
+	ofSecret = regexp.MustCompile(`(?:default|tls|ca|cert|certificate)secret$`)
+	aSecret  = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?/[a-z0-9]([a-z0-9.-]*[a-z0-9])?$`)
+	// inCloud is a secret of a cloud by its name there.
+	inCloud = regexp.MustCompile(`^(?:arn:aws[\w-]*:[a-z0-9-]+:[\w-]*:\d*:[\w:/.+=@-]+|projects/[\w-]+/(?:locations/[\w-]+/)?(?:secrets/[\w-]+(?:/versions/\w+)?|keyRings/[\w-]+/cryptoKeys/[\w-]+))$`)
+	// public is a key that anybody may read.
+	public = regexp.MustCompile(`^(?:ssh-(?:rsa|dss|ed25519)|ecdsa-sha2-[\w-]+|sk-[\w-]+@openssh\.com) AAAA[\w+/=]+(?: [\w.@-]+)?$`)
+	// ofDomain is the domain that a label or an annotation begins with.
+	ofDomain = regexp.MustCompile(`^(?:[\w-]+\.)+[\w-]+/`)
+	digits   = regexp.MustCompile(`[0-9]+$`)
+	// tight is a name that a colon without a space follows, as in password:x. It
+	// has to be plainer there: secretsmanager:GetSecretValue is an action, and
+	// arn:aws:...:secret:db a name.
+	tight = regexp.MustCompile(`(?i)(?:password|passwd|passphrase|pwd|pass|token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret)$`)
+	// waysToSignIn are what a field called auth has that is no credential.
+	waysToSignIn = []string{
+		"ldap", "ldaps", "basic", "digest", "bearer", "oidc", "oauth", "oauth2", "saml", "ntlm", "kerberos", "gssapi", "jwt", "token", "password", "trust", "peer", "md5", "scram-sha-256",
+		"iam", "mtls", "tls", "native", "internal", "external", "anonymous", "github", "gitlab", "google", "azure", "keycloak", "database", "certificate", "rbac", "auth_none", "auth_mutual_tls",
 	}
 
-	// known finds, in a text, a credential by its own form: an address with a
-	// password, a private key, a token of a service that marks its own.
-	known = regexp.MustCompile(`(?i)[a-z][a-z0-9+.-]*://[^\s/:@]*:[^\s@]+@|https?://[^\s/@]+@|[^\s:@/]+:[^\s@]+@(?:tcp|udp|unix)\(|-----BEGIN [A-Z ]*PRIVATE KEY` +
-		`|hooks\.slack\.com/services/\S|discord(?:app)?\.com/api/webhooks/\S|\b(?:gh[oprsu]_|github_pat_|glpat-|xox[abeprs]-|sk_live_|rk_live_)\w|\beyJ[\w-]+\.eyJ[\w-]+\.` +
-		`|authorization["']?\s*[:=]\s*["']?(?:basic|bearer|token)\s+\S|^\s*(?:basic|bearer)\s+\S+\s*$|"auth"\s*:\s*"[^"]|<[\w.:-]*(?:password|passwd|passphrase|secret|token)>[^<\s]` +
-		`|(?m:^\s*(?:requirepass|masterauth)\s+\S)|\blogin\s+\S+\s+password\s+\S`)
-	// setting finds what a text sets, for the names of credentials.
-	setting = regexp.MustCompile(`(?i)(?:^|[\s{,;?&"'<-])((?:[\w.-]*(?:password|passwd|passphrase|pwd|secret|secret[_-]?key|token|(?:api|access|account|private|signing|encryption|license)[_-]?key))|(?:[\w.-]*[_.-])?pass)["']?\s*[:=]\s*["']?([^\s"',;}&]+)`)
-	// packed is the start of a PEM text in base64.
-	packed = regexp.MustCompile(`LS0tLS1CRUdJTi[A-Za-z0-9+/]+`)
-	// asArgument is an argument that has a credential in the one after it.
-	asArgument = regexp.MustCompile(`(?i)^--?[\w-]*(?:password|passwd|passphrase|pass|secret|token|api-?key|private-?key)$`)
-	// elsewhere is a value that only says where another is: a variable, a
-	// template, or an object by its namespace and name.
-	elsewhere = regexp.MustCompile(`^(?:\$?\{|\$\(|\$[A-Z_][A-Z0-9_]*$|[a-z0-9-]+/[a-z0-9.-]+$)`)
-	word      = regexp.MustCompile(`[A-Z]?[a-z0-9]+|[A-Z0-9]+`)
-	// aKeysName is the name of a Secret's key: words, and one of a credential.
-	aKeysName = regexp.MustCompile(`^[a-z._-]*(?:password|secret|token|key)[a-z._-]*$`)
+	// variable is what stands for a value kept elsewhere: a whole variable or
+	// template. One with a default of its own is none, for that may be a password.
+	variable = regexp.MustCompile(`\$\{\w+(?::?[-?])?\}|\$\(\w+\)|\$\(cat [\w/.$-]+\)|\{\{-?\s*[\w.$-]+\s*(?:\|\s*\w+\s*)*-?\}\}|\$\w+` +
+		// A key that documentation leaves for its reader to fill in.
+		`|-----BEGIN [A-Z ]*PRIVATE KEY-----(?:\\n|\s)*<[\w -]+>`)
+
+	// known finds a credential in a text by its own form: a login, a private key, a
+	// token of a service that marks its own. Each takes all of it, for scrubbed.
+	known = regexp.MustCompile(`(?i)-----BEGIN [A-Z ]*PRIVATE KEY(?s:.*)|[^\s:@/]+:[^\s@]+@(?:tcp|udp|unix)\(|jdbc:oracle:\w+:[^\s/@]+/[^\s@]+@` +
+		`|hooks\.slack\.com/services/\S+|discord(?:app)?\.com/api/webhooks/\S+` +
+		`|\b(?:gh[oprsu]_|github_pat_|glpat-|xox[abeprs]-|sk_live_|rk_live_|dckr_pat_|hvs\.)\w[^\s"'<]*|\b(?:sk-|npm_|hf_|SG\.|AIza)[\w-]{16}[^\s"'<]*|\beyJ[\w-]+\.eyJ[\w-]+\.[^\s"'<]*` +
+		`|authorization(?:["']?\s*[:=]\s*["']?|\s+["'])(?:basic|bearer|token)\s+[^\s"']+|^\s*(?:basic|bearer)\s+\S{6,}\s*$|"auth"\s*:\s*"[^"]+` +
+		`|(?m:^\s*(?:requirepass|masterauth)\s+\S+)|\blogin\s+\S+\s+password\s+\S+`)
+	// packed is the start of a PEM text or of a registry's logins in base64.
+	packed = regexp.MustCompile(`LS0tLS1CRUdJTi[A-Za-z0-9+/]+|eyJhdXRocyI6[A-Za-z0-9+/]+`)
+	// loginIn is a login before an address with no scheme, which has a port or a
+	// path: user:ana@example.com is a member of a policy.
+	loginIn = regexp.MustCompile(`(?:^|[\s"'=])([\w.-]+):[^\s@/"']+@[\w-]+\.[\w.-]+(?::\d|/[^\s"'])`)
+
+	// setting finds what a text sets, whatever its name: name = value, name: value
+	// or the value on the next line, further in. element and flag are the same in
+	// XML and in a command.
+	setting = regexp.MustCompile(`(?:^|[\s{,;?&"'<$([|>` + "`" + `-])([A-Za-z_][\w.-]*)\]?\\*["']?[ \t]*[:=]+>?(?:[ \t]*\r?\n[ \t]+)?[ \t]*(?:"([^"\n]*)"|'([^'\n]*)'|\\*["']?([^\s"',;}&]+))`)
+	element = regexp.MustCompile(`<([\w.:-]+)[^<>]*>\s*([^<\s][^<]*)`)
+	flag    = regexp.MustCompile(`(?:^|[\s"'\[,])--?([A-Za-z][\w.-]*)[ \t]+["']?([^\s"']+)`)
+	// option is the next one, and no value of the one before it.
+	option = regexp.MustCompile(`^--?[A-Za-z]|^[|&;>\\]+$`)
+	// aFile is a name that a message or a list gives before a colon.
+	aFile = regexp.MustCompile(`\.(?:ya?ml|json|tpl|tgz)$`)
+	// comment is one of YAML, which reading it drops.
+	comment = regexp.MustCompile(`(?m)(?:^|\s)#(.*)$`)
 )
 
+func flatName(name string) string {
+	return strings.NewReplacer("_", "", "-", "", ".", "", "/", "", " ", "").Replace(strings.ToLower(name))
+}
+
+func endsWith(flat string, ends []string) bool {
+	return slices.ContainsFunc(ends, func(w string) bool { return strings.HasSuffix(flat, w) })
+}
+
 func readsLikeCredential(name string) bool {
-	flat := strings.NewReplacer("_", "", "-", "", ".", "", "/", "").Replace(strings.ToLower(name))
-	for _, begins := range []string{"existingsecret", "externalsecret", "checksum", "tokeniz"} {
-		if strings.HasPrefix(flat, begins) {
-			return false
-		}
+	if slices.Contains(noCredential, strings.ToLower(name)) {
+		return false
 	}
-	if slices.ContainsFunc(notCredential, func(w string) bool { return strings.HasSuffix(flat, w) }) {
+	name = strings.TrimPrefix(name, ofDomain.FindString(name))
+	flat := flatName(name)
+	if slices.Contains(noCredential, flat) || strings.HasPrefix(flat, "existingsecret") || strings.HasPrefix(flat, "checksum") || endsWith(flat, notCredential) {
 		return false
 	}
 	return slices.ContainsFunc(credentialNames, func(w string) bool { return strings.Contains(flat, w) }) ||
+		(strings.HasSuffix(flat, "pass") || strings.HasSuffix(flat, "pwd")) && !noPassword.MatchString(flat) ||
 		slices.ContainsFunc(word.FindAllString(name, -1), func(w string) bool { return slices.Contains(credentialWords, strings.ToLower(w)) })
 }
 
+// depth says what a value stands below. The later, the less its name excuses it.
+type depth int
+
+const (
+	outside depth = iota
+	// near is below a name that has a credential's in it and says something else:
+	// createSecretJob, passwordSettings. Only a value called so may be one.
+	near
+	// ofLogin is below a credential, credentials or a secret, which may say whom it is for.
+	ofLogin
+	ofOne
+	// ofMany is below passwords, secrets or tokens, whose keys may be anybody's names.
+	ofMany
+)
+
+// under is what the values below a name stand in.
+func under(name string) depth {
+	flat := flatName(name)
+	switch {
+	case !readsLikeCredential(name):
+		return outside
+	case endsWith(flat, []string{"passwords", "passphrases", "secrets", "tokens", "keys"}):
+		return ofMany
+	case endsWith(flat, []string{"credential", "credentials", "secret"}):
+		return ofLogin
+	case endsWith(digits.ReplaceAllString(flat, ""), credentialNames), endsWith(flat, credentialWords):
+		return ofOne
+	}
+	return near
+}
+
+// saysSecret reports whether a name below a credential's may hold it.
+func saysSecret(name string, in depth) bool {
+	flat := flatName(name)
+	switch {
+	case in == outside || slices.Contains(aboutOne, flat):
+		return false
+	case in == near:
+		return slices.Contains(aValue, flat)
+	case in == ofMany:
+		return true
+	}
+	return !slices.Contains(aboutOnlyOne, flat) && !endsWith(flat, notCredential) && (in != ofLogin || !slices.Contains(aboutLogin, flat))
+}
+
+// blank is a text with a mark for each variable in it. A dollar before a word is
+// a variable only if the word is a credential's name or a number: a password may
+// begin with one.
+func blank(v string) string {
+	return variable.ReplaceAllStringFunc(v, func(m string) string {
+		if name := strings.TrimLeft(m, "$"); len(name) == len(m)-1 && !strings.HasPrefix(name, "{") && !strings.HasPrefix(name, "(") {
+			if _, err := strconv.Atoi(name); err != nil && !readsLikeCredential(name) {
+				return m
+			}
+		}
+		return blanked
+	})
+}
+
+const blanked = "\x01"
+
 // harmless is a value that is no credential whatever its name: a switch, a
-// number of few digits where the name counts something, or where another is.
+// number where the name counts something, a variable, or where another is.
 func harmless(name, v string) bool {
 	switch strings.ToLower(v) {
-	case "", "true", "false", "yes", "no", "on", "off", "null", "none", "0", "1":
+	case "", "true", "false", "yes", "no", "on", "off", "null", "none", "0", "1", "enabled", "disabled", "required", "optional":
 		return true
 	}
-	name = strings.ToLower(name)
-	if _, err := strconv.Atoi(v); err == nil && len(v) < 8 && strings.HasSuffix(name, "tokens") {
+	if inCloud.MatchString(v) || public.MatchString(v) {
 		return true
 	}
-	return elsewhere.MatchString(v) || strings.HasSuffix(name, "key") && !strings.Contains(name, "private") && aKeysName.MatchString(v)
+	if text := blank(v); strings.Contains(text, blanked) && strings.Trim(text, blanked+":-_/. ") == "" {
+		return true
+	}
+	flat := flatName(name)
+	if _, err := strconv.Atoi(v); err == nil && len(v) < 8 && strings.HasSuffix(flat, "tokens") {
+		return slices.ContainsFunc(word.FindAllString(name, -1), func(w string) bool { return slices.Contains(countOf, strings.ToLower(w)) })
+	}
+	return ofSecret.MatchString(flat) && aSecret.MatchString(v) || ofKey.MatchString(flat) && keysName.MatchString(v)
 }
 
 // isCredential reports whether a value may be a credential: by its name, by
-// that of what it is in (below), or by its text.
-func isCredential(name string, v any, below bool) bool {
-	flat := strings.ToLower(word.ReplaceAllString(name, "$0"))
-	named := readsLikeCredential(name) || below && saysSecret(name)
+// what it stands below, or by its text.
+func isCredential(name string, v any, in depth) bool {
 	switch v := v.(type) {
 	case string:
-		alone := strings.HasSuffix(flat, "auth") || strings.HasSuffix(flat, "authorization") || strings.Contains(flat, "webhook") && strings.Contains(v, "://")
-		return (named || alone) && !harmless(name, v) || inText(v)
+		return isSetTo(name, v, in) || inText(v)
 	case int, int64, float64:
-		return named && !harmless(name, fmt.Sprint(v))
+		return isSetTo(name, fmt.Sprint(v), in)
 	}
 	return false
+}
+
+// isSetTo is isCredential without what the text of the value holds.
+func isSetTo(name, v string, in depth) bool {
+	if harmless(name, v) {
+		return false
+	}
+	flat := flatName(name)
+	return readsLikeCredential(name) || saysSecret(name, in) || strings.Contains(flat, "webhook") && strings.Contains(v, "://") ||
+		(strings.HasSuffix(flat, "auth") || strings.HasSuffix(flat, "authorization")) && !slices.Contains(waysToSignIn, strings.ToLower(v))
 }
 
 // inText reports whether a text holds a credential.
 func inText(v string) bool {
-	if known.MatchString(v) {
+	marked := blank(v)
+	if known.MatchString(strings.ReplaceAll(marked, blanked, "")) || len(logins(marked)) > 0 {
 		return true
 	}
-	for _, m := range setting.FindAllStringSubmatch(v, -1) {
-		if (readsLikeCredential(m[1]) || strings.Contains(strings.ToLower(m[1]), "pwd")) && !harmless(m[1], m[2]) {
-			return true
-		}
-	}
 	for _, one := range packed.FindAllString(v, -1) {
-		text, err := base64.RawStdEncoding.DecodeString(one[:min(len(one), 64)/4*4])
-		if err == nil && known.Match(text) {
+		if text, err := base64.RawStdEncoding.DecodeString(one[:min(len(one), 64)/4*4]); err == nil && (known.Match(text) || strings.HasPrefix(string(text), `{"auths"`)) {
 			return true
 		}
 	}
-	return false
+	held, parsed := inDocuments(v)
+	if held {
+		return true
+	}
+	if parsed {
+		var said []string
+		for _, m := range comment.FindAllStringSubmatch(marked, -1) {
+			said = append(said, m[1])
+		}
+		marked = strings.Join(said, "\n")
+	}
+	return len(settings(marked)) > 0
 }
 
-// saysSecret reports whether a name below a credential's may hold it.
-func saysSecret(name string) bool {
-	name = strings.ToLower(name)
-	return !slices.Contains(aboutOne, name) && !slices.ContainsFunc(notCredential, func(w string) bool { return strings.HasSuffix(name, w) })
+// inDocuments reads a text that is itself YAML or JSON, such as a file in a
+// ConfigMap, and judges what it holds as any other value. parsed: each document
+// of it is a map or a list.
+func inDocuments(v string) (held, parsed bool) {
+	if !strings.ContainsAny(v, ":{") && !strings.Contains(v, "- ") {
+		return false, false
+	}
+	parsed = true
+	for _, one := range texts([]byte(v)) {
+		d, err := decode([]byte(one))
+		switch d := d.(type) {
+		case map[string]any:
+			if str(d["kind"]) == "Secret" && len(asDoc(d["data"]))+len(asDoc(d["stringData"])) > 0 || written(d) != "" {
+				return true, true
+			}
+		case []any:
+			if hidden, err := hide(d); err != nil || len(hidden) > 0 {
+				return true, true
+			}
+		default:
+			parsed = parsed && err == nil && strings.TrimSpace(comment.ReplaceAllString(one, "")) == ""
+		}
+	}
+	return false, parsed
+}
+
+// settings are the places in a text of what sets a credential, its name first.
+func settings(text string) [][2]int {
+	var out [][2]int
+	for _, one := range []*regexp.Regexp{setting, element, flag} {
+		for at := 0; at < len(text); {
+			m := one.FindStringSubmatchIndex(text[at:])
+			if m == nil {
+				break
+			}
+			name, value := text[at+m[2]:at+m[3]], ""
+			from, to := m[1], m[1]
+			for i := 4; i < len(m); i += 2 {
+				if m[i] >= 0 {
+					from, to = m[i], m[i+1]
+					value = strings.TrimSpace(text[at+from : at+to])
+				}
+			}
+			if one == setting && text[at+m[3]] == ':' && from == m[3]+1 && !tight.MatchString(name) {
+				at += from
+				continue
+			}
+			if isSetTo(name, value, outside) && !aFile.MatchString(name) && (one != flag || !option.MatchString(value)) {
+				out = append(out, [2]int{at + m[2], at + to})
+				from = to
+			}
+			// A value may set something in its turn.
+			at += max(from, m[3])
+		}
+	}
+	return out
+}
+
+// logins are the places in a text of an address with a user and a password, or of
+// one that can't be told from it.
+func logins(text string) [][2]int {
+	var at [][2]int
+	for _, m := range loginIn.FindAllStringSubmatchIndex(text, -1) {
+		at = append(at, [2]int{m[2], m[1]})
+	}
+	for _, m := range addressIn.FindAllStringIndex(text, -1) {
+		if a := split(text[m[0]:m[1]]); a.secret {
+			at = append(at, [2]int{m[0], m[1]})
+		}
+	}
+	return at
 }
 
 // inEnv is the name of an entry of a list, such as env, whose value is written
 // out and may be a credential.
 func inEnv(v doc) string {
 	for _, k := range []string{"name", "key"} {
-		if name, value := str(v[k]), v["value"]; name != "" && value != nil && isCredential(name, value, false) {
+		name, value := str(v[k]), v["value"]
+		if name == "" || value == nil {
+			continue
+		}
+		hidden, err := hideIn(copied(value), "", under(name))
+		if isCredential(name, value, outside) || err != nil || len(hidden) > 0 {
 			return name
 		}
 	}
@@ -136,16 +353,20 @@ func inEnv(v doc) string {
 const unmarkable = "\x00"
 
 // hide takes out of a chart's values each one that may be a password, and
-// returns their paths, a list's index left out, as a mark names them. below:
-// they are in one whose name is a credential's.
-func hide(v any, at string, below bool) (hidden []string, err error) {
+// returns their paths, a list's index left out, as a mark names them.
+func hide(v any) (hidden []string, err error) { return hideIn(v, "", outside) }
+
+func hideIn(v any, at string, in depth) (hidden []string, err error) {
 	where := strings.ReplaceAll(at, unmarkable, "*")
 	switch v := v.(type) {
 	case map[string]any:
 		if name := inEnv(v); name != "" {
-			return nil, fmt.Errorf("the entry %s of its value %s holds a password, and an item of a list can't be left out: give it by a Secret", name, where)
+			return nil, fmt.Errorf("the entry %s of its value %s holds a password, and an item of a list can't be left out: give it by a Secret", scrubbed(name), where)
 		}
 		for _, k := range slices.Sorted(maps.Keys(v)) {
+			if marked := blank(k); known.MatchString(marked) || len(logins(marked)) > 0 {
+				return nil, fmt.Errorf("a name in its value %s holds a password: give it by a Secret", where)
+			}
 			here := k
 			if strings.ContainsAny(k, `.,[]" `) {
 				here = unmarkable
@@ -154,9 +375,17 @@ func hide(v any, at string, below bool) (hidden []string, err error) {
 				here = at + "." + here
 			}
 			// A key beside a name is that of a Secret, and one alone may be its value.
-			under := below && !(k == "key" && (v["name"] != nil || v["path"] != nil))
-			if !isCredential(k, v[k], under) {
-				more, err := hide(v[k], here, readsLikeCredential(k) || under && saysSecret(k))
+			its := in
+			if k == "key" && in < ofMany && (v["name"] != nil || v["path"] != nil) {
+				its = outside
+			}
+			if !isCredential(k, v[k], its) {
+				if _, isMap := v[k].(map[string]any); isMap && its != outside && endsWith(flatName(k), []string{"ref", "reference"}) {
+					its = near
+				} else if its > near && !readsLikeCredential(k) && !saysSecret(k, its) {
+					its = outside
+				}
+				more, err := hideIn(v[k], here, max(its, under(k)))
 				if err != nil {
 					return nil, err
 				}
@@ -170,14 +399,23 @@ func hide(v any, at string, below bool) (hidden []string, err error) {
 			hidden = append(hidden, here)
 		}
 	case []any:
-		// A list called secrets has their names.
-		below = below && !strings.HasSuffix(strings.ToLower(at), "secrets")
+		// A text in a list called secrets is the name of one.
+		names := strings.HasSuffix(strings.ToLower(at), "secrets")
 		for i, x := range v {
-			after := i > 0 && asArgument.MatchString(str(v[i-1])) && !harmless("", str(x))
-			if after || isCredential("", x, below) {
+			its := in
+			if _, isText := x.(string); isText && names {
+				its = outside
+			}
+			after := false
+			if i > 0 {
+				before := str(v[i-1])
+				name := strings.TrimLeft(before, "-")
+				after = name != before && readsLikeCredential(name) && !harmless(name, fmt.Sprint(x)) && !option.MatchString(fmt.Sprint(x))
+			}
+			if after || isCredential("", x, its) {
 				return nil, fmt.Errorf("item %d of its value %s holds a password, and an item of a list can't be left out: give it by a Secret", i, where)
 			}
-			more, err := hide(x, at, below)
+			more, err := hideIn(x, at, its)
 			if err != nil {
 				return nil, err
 			}
@@ -212,6 +450,8 @@ func copied(v any) any {
 var references = map[string][][]string{
 	"external-secrets.io/ExternalSecret":             {{"spec", "data"}, {"spec", "dataFrom"}},
 	"external-secrets.io/ClusterExternalSecret":      {{"spec", "externalSecretSpec", "data"}, {"spec", "externalSecretSpec", "dataFrom"}},
+	"external-secrets.io/PushSecret":                 {{"spec", "data"}, {"spec", "selector"}},
+	"external-secrets.io/ClusterPushSecret":          {{"spec", "pushSecretSpec", "data"}, {"spec", "pushSecretSpec", "selector"}},
 	"bitnami.com/SealedSecret":                       {{"spec", "encryptedData"}},
 	"secrets-store.csi.x-k8s.io/SecretProviderClass": {{"parameters", "objects"}, {"parameters", "secrets"}, {"spec", "parameters", "objects"}, {"spec", "parameters", "secrets"}, {"spec", "secretObjects"}},
 	"traefik.io/Middleware":                          {{"spec", "basicAuth", "secret"}, {"spec", "digestAuth", "secret"}},
@@ -219,20 +459,66 @@ var references = map[string][][]string{
 }
 
 // written says where an object has what may be a password written out, "" for
-// nowhere. A CustomResourceDefinition only describes fields.
+// nowhere.
 func written(o doc) string {
 	group, _, _ := strings.Cut(str(o["apiVersion"]), "/")
-	if group == "apiextensions.k8s.io" {
-		return ""
-	}
 	o = copied(o).(doc)
+	if group == "apiextensions.k8s.io" {
+		if where := described(o["spec"], "spec"); where != "" {
+			return where
+		}
+		delete(o, "spec")
+	}
+	// The provider of External Secrets for tests has its values in the open.
+	if strings.HasSuffix(group, "external-secrets.io") && (dig(o, "spec", "provider", "fake") != nil || str(o["kind"]) == "Fake") {
+		return "spec, whose fake provider has its values in the open"
+	}
 	for _, field := range references[group+"/"+str(o["kind"])] {
 		last := len(field) - 1
 		delete(asDoc(dig(o, field[:last]...)), field[last])
 	}
-	hidden, err := hide(o, "", false)
+	hidden, err := hide(o)
 	if err != nil {
 		return err.Error()
 	}
 	return strings.Join(hidden, ", ")
+}
+
+// described is written for the schema of a CustomResourceDefinition, which only
+// describes fields: the names of its properties say nothing, but what one has by
+// default is judged by its name. Its prose names passwords and is not read as
+// settings, only for a credential's own form.
+func described(v any, name string) string {
+	switch v := v.(type) {
+	case map[string]any:
+		for _, k := range slices.Sorted(maps.Keys(v)) {
+			switch props := asDoc(v[k]); {
+			case k == "properties" && props != nil:
+				for _, p := range slices.Sorted(maps.Keys(props)) {
+					if where := described(props[p], p); where != "" {
+						return where
+					}
+				}
+			case k == "default" || k == "example":
+				if hidden, err := hide(doc{name: copied(v[k])}); err != nil || len(hidden) > 0 {
+					return "the " + k + " of " + name
+				}
+			default:
+				if where := described(v[k], name); where != "" {
+					return where
+				}
+			}
+		}
+	case []any:
+		for _, x := range v {
+			if where := described(x, name); where != "" {
+				return where
+			}
+		}
+	case string:
+		if v = blank(v); known.MatchString(v) || len(logins(v)) > 0 {
+			return "the description of " + name
+		}
+	}
+	return ""
 }

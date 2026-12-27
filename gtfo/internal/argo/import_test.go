@@ -309,7 +309,7 @@ func TestWhatMayBeACredentialIsTakenOut(t *testing.T) {
 		}
 	}
 	v := values()
-	hidden, err := hide(v, "", false)
+	hidden, err := hide(v)
 	must(t, err)
 	same(t, "hidden", hidden, []string{"auth.password", "conf", "key", "secrets.one"})
 	same(t, "left", v, doc{
@@ -319,7 +319,7 @@ func TestWhatMayBeACredentialIsTakenOut(t *testing.T) {
 	for name, more := range map[string]doc{
 		"env entry": {"env": []any{doc{"name": "DB_PASSWORD", "value": "hunter2"}}}, "item": {"tokens": []any{"abc"}}, "dotted": {"db.password": "abc"},
 	} {
-		if _, err := hide(more, "", false); err == nil || strings.Contains(err.Error(), "hunter2") {
+		if _, err := hide(more); err == nil || strings.Contains(err.Error(), "hunter2") {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
@@ -664,7 +664,7 @@ func TestTheCommitIsTheOneBundtFetches(t *testing.T) {
 func TestAMessageQuotesNoPassword(t *testing.T) {
 	for in, want := range map[string]string{
 		"https://me:pw@h/x": "https://h/x", "HTTPS://t0ken@h/x": "HTTPS://h/x", "me:pw@h/x": "h/x", "https://h/x?private_token=pw": "https://h/x",
-		"https://me:p@hunter2@h/x": "https://h/x", "https://me:hunt/er2@h/x": "https://h/x", "https://h:80/x@v1": "https://h:80/x@v1",
+		"https://me:p@hunter2@h/x": "https://h/x", "https://me:hunt/er2@h/x": "https://h/x", "https://h.example.com:80/x@v1": "https://h.example.com:80/x@v1",
 		"git@h:a/b": "git@h:a/b", "ssh://git@h/a": "ssh://git@h/a", "ssh://git:pw@h/a": "ssh://h/a", "h/x": "h/x",
 	} {
 		same(t, in, bare(in), want)
@@ -691,14 +691,14 @@ func TestTheFormsOfACredential(t *testing.T) {
 	} {
 		v, err := decode([]byte(text))
 		must(t, err)
-		if hidden, err := hide(v, "", false); err != nil || len(hidden) != 1 {
+		if hidden, err := hide(v); err != nil || len(hidden) != 1 {
 			t.Errorf("%s: hidden %v, %v", text, hidden, err)
 		}
 	}
 	for _, text := range []string{"env: [{key: DB_PASSWORD, value: hunter2}]", "passwords: [87654321]", "tokens: [hunter2]", "args: [--pass, hunter2]"} {
 		v, err := decode([]byte(text))
 		must(t, err)
-		if _, err := hide(v, "", false); err == nil {
+		if _, err := hide(v); err == nil {
 			t.Errorf("%s: taken as it is", text)
 		}
 	}
@@ -710,7 +710,7 @@ func TestTheFormsOfACredential(t *testing.T) {
 	} {
 		v, err := decode([]byte(text))
 		must(t, err)
-		if hidden, err := hide(v, "", false); err != nil || len(hidden) > 0 {
+		if hidden, err := hide(v); err != nil || len(hidden) > 0 {
 			t.Errorf("%s: hidden %v, %v", text, hidden, err)
 		}
 	}
@@ -834,7 +834,7 @@ func TestWhatIsNotHereIsRefused(t *testing.T) {
 			t.Errorf("%s: %q", name, e.Why)
 		}
 	}
-	same(t, "the signs", dig(the(t, r.Record, "StackInstance", "signs"), "components", "signs", "inputs"), doc{"a": "a$b", "p": "C:dir", "big": "123456789012", "m": int64(42)})
+	same(t, "the signs", dig(the(t, r.Record, "StackInstance", "signs"), "components", "signs", "inputs"), doc{"a": "a$b", "p": "C:dir", "big": int64(123456789012), "m": int64(42)})
 
 	dir := checkout(t, map[string]string{"apps/a.yaml": application("mod", "a", at("d")) + "---\n" + application("beside", "a", at("e")), "d/a.yaml": deployment, "e/a.yaml": deployment})
 	head, err := git(dir, "rev-parse", "HEAD")

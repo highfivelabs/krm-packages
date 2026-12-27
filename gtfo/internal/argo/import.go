@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"path"
 	"reflect"
 	"slices"
 	"strings"
@@ -77,6 +78,10 @@ type importer struct {
 	before   map[string][]given         // what is read so far, by kind and name
 	places   map[string]string          // the destination of each Environment that has its name from one
 	used     map[string]map[string]bool // the namespaces of each environment
+	tree     string                     // the files of the commit that is imported
+	// builds are the files of it that the kustomization of an app of apps builds
+	// on, each with those apps: what it declares is there only as they give it.
+	builds map[string][]string
 }
 
 // stack is what becomes one StackTemplate: an app of apps, an ApplicationSet or
@@ -95,7 +100,7 @@ func Import(opt Options) (*Result, error) {
 	defer os.RemoveAll(work)
 	im := &importer{
 		opt: opt, repos: &repos{by: map[string]*Repo{}, work: work}, out: &Result{Packages: map[string]map[string]string{}},
-		packages: map[string]*pkg{}, names: map[string]bool{}, seen: map[string]bool{}, before: map[string][]given{}, places: map[string]string{}, used: map[string]map[string]bool{},
+		packages: map[string]*pkg{}, names: map[string]bool{}, seen: map[string]bool{}, before: map[string][]given{}, places: map[string]string{}, used: map[string]map[string]bool{}, builds: map[string][]string{},
 	}
 	if err := im.repos.add(opt.URL, opt.Repo); err != nil {
 		return nil, err
@@ -105,7 +110,7 @@ func Import(opt Options) (*Result, error) {
 			return nil, err
 		}
 	}
-	_, _, tree, err := im.repos.at(opt.URL, opt.Revision)
+	repo, commit, tree, err := im.repos.at(opt.URL, opt.Revision)
 	if err != nil {
 		return nil, err
 	}
@@ -116,8 +121,19 @@ func Import(opt Options) (*Result, error) {
 	if len(found.apps)+len(found.sets) == 0 {
 		return nil, fmt.Errorf("no Application or ApplicationSet of Argo CD is in %s of %s", cmp.Or(opt.Path, "."), bare(opt.URL))
 	}
+	im.tree = tree
 	im.read(found)
-	im.out.Ledger = append(im.out.Ledger, found.twice...)
+	under := cmp.Or(strings.Trim(path.Clean("/"+opt.Path), "/"), ".")
+	for _, m := range repo.modules[commit] {
+		if isUnder(m, under) {
+			im.out.Ledger = append(im.out.Ledger, Entry{Object: "Submodule/" + m, File: m, Notes: []string{"its files are in another repository, which gtfo doesn't fetch: what it declares of Argo CD is not read"}})
+		}
+	}
+	for _, e := range found.twice {
+		if len(im.builds[e.File]) == 0 {
+			im.out.Ledger = append(im.out.Ledger, e)
+		}
+	}
 	if err := im.prereqs(); err != nil {
 		return nil, err
 	}
@@ -154,14 +170,24 @@ func (im *importer) read(found declared) {
 	}
 	// One that another gives comes last: by then it is a component there.
 	slices.SortStableFunc(all, func(a, b read) int {
-		last := func(r read) int { return map[bool]int{true: 1}[below(r)] }
+		last := func(r read) int {
+			byAnother := slices.ContainsFunc(im.builds[r.app.file], func(id string) bool { return id != r.app.id() })
+			return map[bool]int{true: 1}[below(r) || byAnother]
+		}
 		return cmp.Compare(last(a), last(b))
 	})
 	for _, r := range all {
+		if im.built(r.app.id(), r.app.file) {
+			continue
+		}
 		if already, same := im.already("Application", r.app.name, r.app.id(), r.app.spec, r.homeless); already {
 			if !same {
 				im.left(r.app, r.notes, errTwice)
 			}
+			continue
+		}
+		if by := im.givenBy("Application", r.app.name); by != "" && r.homeless {
+			im.left(r.app, r.notes, errOther(by))
 			continue
 		}
 		im.see(r.app, r.homeless)
@@ -180,12 +206,16 @@ func (im *importer) read(found declared) {
 	}
 	for _, d := range found.sets {
 		id := called("ApplicationSet", cmp.Or(namespaceOf(d), argoNamespace), nameOf(d))
-		already, same := im.already("ApplicationSet", nameOf(d), id, asDoc(d["spec"]), namespaceOf(d) == "")
-		if !already {
-			im.set(d, app{namespace: argoNamespace}, file(d))
-		} else if !same {
-			im.out.Ledger = append(im.out.Ledger, Entry{Object: id, File: file(d), Why: errTwice.Error()})
+		if im.built(id, file(d)) {
+			continue
 		}
+		if already, _ := im.already("ApplicationSet", nameOf(d), id, asDoc(d["spec"]), namespaceOf(d) == ""); !already && namespaceOf(d) == "" {
+			if by := im.givenBy("ApplicationSet", nameOf(d)); by != "" {
+				im.out.Ledger = append(im.out.Ledger, Entry{Object: id, File: file(d), Why: errOther(by).Error()})
+				continue
+			}
+		}
+		im.set(d, app{namespace: argoNamespace}, file(d))
 	}
 	for _, d := range found.others {
 		im.other(d, "", file(d))
@@ -196,9 +226,10 @@ func (im *importer) read(found declared) {
 const argoNamespace = "argocd"
 
 // given is an Application or ApplicationSet that is read. One is homeless whose
-// file names no namespace: which it has depends on who applies it.
+// file names no namespace: which it has depends on who applies it. by is the app
+// of apps that gives it.
 type given struct {
-	id       string
+	id, by   string
 	spec     doc
 	homeless bool
 }
@@ -206,7 +237,29 @@ type given struct {
 // see notes that an Application is read.
 func (im *importer) see(a app, homeless bool) {
 	im.seen[a.id()] = true
-	im.before["Application/"+a.name] = append(im.before["Application/"+a.name], given{a.id(), a.spec, homeless})
+	im.before["Application/"+a.name] = append(im.before["Application/"+a.name], given{a.id(), a.parent, a.spec, homeless})
+}
+
+// givenBy is the app of apps that gives one of this name, if any does.
+func (im *importer) givenBy(kind, name string) string {
+	for _, g := range im.before[kind+"/"+name] {
+		if g.by != "" {
+			return g.by
+		}
+	}
+	return ""
+}
+
+// built reports whether a file is read as a part of what another app of apps
+// builds on it, and says so. One may manage itself.
+func (im *importer) built(id, file string) bool {
+	if !slices.ContainsFunc(im.builds[file], func(by string) bool { return by != id && im.seen[by] }) {
+		return false
+	}
+	if !im.seen[id] {
+		im.out.Ledger = append(im.out.Ledger, Entry{Object: id, File: file, Notes: []string{"the kustomization of an app of apps builds on this file: only what that gives is read"}})
+	}
+	return true
 }
 
 // already reports whether an Application or ApplicationSet is read, and whether
@@ -246,6 +299,12 @@ func (im *importer) left(a app, n notes, why error) {
 
 // errTwice is why an Application is not converted that has another's name.
 var errTwice = fmt.Errorf("another Application of its name and namespace is read already: import each from a folder of its own with --path")
+
+// errOther is why one is not converted whose file names no namespace, where an app
+// of apps gives one of its name that says something else.
+func errOther(by string) error {
+	return fmt.Errorf("%s gives one of its name with other settings, which is read: if this is another, name its namespace, or import its folder with --path", by)
+}
 
 // deepest is how many apps of apps may stand in one another.
 const deepest = 5
@@ -303,11 +362,16 @@ func (im *importer) set(d doc, parent app, file string) {
 	}
 	in := cmp.Or(namespaceOf(d), im.lands(parent))
 	e := Entry{Object: called("ApplicationSet", in, nameOf(d)), File: file, From: from}
-	if im.seen[e.Object] {
+	if already, same := im.already("ApplicationSet", nameOf(d), e.Object, asDoc(d["spec"]), namespaceOf(d) == ""); already {
+		// Two apps of apps that give one of a name would each undo the other's.
+		if from != "" || !same {
+			e.Why = errTwice.Error()
+			im.out.Ledger = append(im.out.Ledger, e)
+		}
 		return
 	}
 	im.seen[e.Object] = true
-	im.before["ApplicationSet/"+nameOf(d)] = append(im.before["ApplicationSet/"+nameOf(d)], given{e.Object, asDoc(d["spec"]), namespaceOf(d) == ""})
+	im.before["ApplicationSet/"+nameOf(d)] = append(im.before["ApplicationSet/"+nameOf(d)], given{e.Object, from, asDoc(d["spec"]), namespaceOf(d) == ""})
 	apps, err := im.generate(d)
 	if err == nil && len(apps) == 0 {
 		err = fmt.Errorf("its generators make no Application")

@@ -5,9 +5,11 @@ package argo
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"sigs.k8s.io/yaml"
@@ -124,56 +126,127 @@ func opened(v any) []doc {
 
 var schemeOf = regexp.MustCompile(`^(?i)[a-z][a-z0-9+.-]*://`)
 
-// bare is an address without the user, the password and the query a person may
-// keep in it. The user of an SSH address says nothing secret, and stays.
-func bare(address string) string {
-	address = strings.TrimSpace(address)
-	scheme := schemeOf.FindString(address)
-	rest, _, _ := strings.Cut(address[len(scheme):], "?")
-	rest, _, _ = strings.Cut(rest, "#")
-	host, _, _ := strings.Cut(rest, "/")
-	at := strings.LastIndex(host, "@")
-	// A slash in a password that nobody escaped: what is before it is no port.
-	if _, port, has := strings.Cut(host, ":"); at < 0 && has && scheme != "" && strings.Trim(port, "0123456789") != "" {
-		at = strings.LastIndex(rest, "@")
-	}
-	if at < 0 {
-		return scheme + rest
-	}
-	user, rest := rest[:at], rest[at+1:]
-	isSSH := strings.Contains(strings.ToLower(scheme), "ssh") || scheme == "" && strings.Contains(rest, ":")
-	if isSSH && !strings.Contains(user, ":") {
-		return scheme + user + "@" + rest
-	}
-	return scheme + rest
+// address is a repository's or a server's as a person wrote it.
+type address struct {
+	// clean is it without the user, the password and the query a person may keep
+	// in it. The user of an SSH address says nothing secret, and stays.
+	clean string
+	// secret: it has a user or a password. unclear: which of its parts is the
+	// server can't be told, and clean is only its scheme.
+	secret, unclear bool
 }
 
+// unclear is the rest of an address that can't be read without a doubt.
+const unclear = "(an address that can't be read)"
+
 var (
-	addressIn = regexp.MustCompile(`(?i)[a-z][a-z0-9+.-]*://[^\s"',]+`)
+	// aServer is a server by its full name, with a port or without: a user and a
+	// password that begin an address don't look like one.
+	aServer = regexp.MustCompile(`^(?:localhost|(?:[\w-]*\x01[\w.\x01-]*)|(?:[A-Za-z0-9][\w-]*\.)+[A-Za-z][\w-]*|\d+\.\d+\.\d+\.\d+|\[[0-9A-Fa-f:.]+\])(?::(?:\d{1,5}|\x01))?$`)
+	anyHost = regexp.MustCompile(`^(?:[\w.\x01-]+|\[[0-9A-Fa-f:.]+\])(?::(?:\d{1,5}|\x01))?$`)
+	// aVersion and aDigest are what stands after an @ that is part of a path.
+	aVersion = regexp.MustCompile(`^v?\d[\w.+-]*(?:=.*)?$`)
+	aDigest  = regexp.MustCompile(`^sha\d+:\w+$`)
+	aUser    = regexp.MustCompile(`^[\w.-]+$`)
+)
+
+// split takes an address apart. A password may hold any character that has a
+// meaning in an address, for few people escape one: what is before the last @
+// is the login, unless the @ is known to be part of the path.
+func split(s string) address {
+	s = strings.TrimSpace(s)
+	scheme := schemeOf.FindString(s)
+	rest := s[len(scheme):]
+	end := func(s string) int {
+		if i := strings.IndexAny(s, "/?#"); i >= 0 {
+			return i
+		}
+		return len(s)
+	}
+	path := func(s string) string { return s[:end(strings.ReplaceAll(s, "/", "-"))] }
+	server, tail := rest[:end(rest)], rest[end(rest):]
+	isSSH := strings.Contains(strings.ToLower(scheme), "ssh") || scheme == "" && aUser.MatchString(server[:max(strings.LastIndex(server, "@"), 0)]) && strings.Contains(server, ":")
+	login := ""
+	if at := strings.LastIndex(server, "@"); at >= 0 {
+		login, server = server[:at], server[at+1:]
+	}
+	if strings.Contains(tail, "@") && (scheme != "" || strings.ContainsAny(login+server, ":")) && !isSSH {
+		inPath := strings.Split(path(tail), "@")[1:]
+		all := func(is *regexp.Regexp) bool {
+			for _, one := range inPath {
+				if !is.MatchString(one) && !aDigest.MatchString(one) {
+					return false
+				}
+			}
+			return len(inPath) > 0 && !strings.Contains(tail[len(path(tail)):], "@")
+		}
+		switch isServer := aServer.MatchString(server); {
+		case all(aDigest) && anyHost.MatchString(server), isServer && all(aVersion):
+		case !isServer:
+			at := strings.LastIndex(rest, "@")
+			login, rest = rest[:at], rest[at+1:]
+			server, tail = rest[:end(rest)], rest[end(rest):]
+		default:
+			return address{clean: scheme + unclear, secret: login != "" || strings.Contains(server, ":"), unclear: true}
+		}
+	}
+	a := address{secret: login != ""}
+	if name, password, has := strings.Cut(login, ":"); has {
+		a.secret = strings.Trim(password, blanked) != ""
+	} else if !strings.HasPrefix(strings.ToLower(scheme), "http") || strings.Trim(name, blanked) == "" {
+		a.secret = false
+	}
+	if scheme != "" && !anyHost.MatchString(server) {
+		return address{clean: scheme + unclear, secret: a.secret, unclear: true}
+	}
+	if isSSH && login != "" && aUser.MatchString(login) {
+		login += "@"
+	} else {
+		login = ""
+	}
+	a.clean = scheme + login + server + path(tail)
+	return a
+}
+
+// bare is an address without what may be secret in it.
+func bare(s string) string { return split(s).clean }
+
+var (
+	addressIn = regexp.MustCompile(`(?i)[a-z][a-z0-9+.-]*://[^\s"<>` + "`" + `]*[^\s"<>` + "`" + `',.;:)\]}]`)
 	userIn    = regexp.MustCompile(`[^\s"'/@:]*:[^\s"'/@][^\s"'@]*@`)
-	// aPort is where a registry listens, and no password.
-	aPort = regexp.MustCompile(`^[^:]*:[0-9]+/`)
+	// aRegistry is where a registry listens, and no password.
+	aRegistry = regexp.MustCompile(`^(?:[A-Za-z0-9][\w-]*\.)+[\w-]+:[0-9]+/`)
+	toBlank   = regexp.MustCompile(`\S*`)
 )
 
 // placeAsked is what a person fills in, which reads like an address's user.
 const placeAsked = "=ENVIRONMENT@CLUSTER"
 
-// scrubbed is a text for people without any password it quotes.
+// scrubbed is a text for people without any password it quotes. It takes out
+// what inText finds, and all of it.
 func scrubbed(s string) string {
-	parts := strings.Split(s, placeAsked)
-	for i, one := range parts {
-		one = userIn.ReplaceAllStringFunc(addressIn.ReplaceAllStringFunc(one, bare), func(m string) string {
-			if aPort.MatchString(m) {
-				return m
-			}
-			return ""
-		})
-		parts[i] = setting.ReplaceAllStringFunc(known.ReplaceAllString(one, "(left out)"), func(m string) string {
-			if found := setting.FindStringSubmatch(m); harmless(found[1], found[2]) || !readsLikeCredential(found[1]) {
-				return m
-			}
-			return " (left out)"
-		})
+	if before, after, has := strings.Cut(s, placeAsked); has {
+		return scrubbed(before) + placeAsked + scrubbed(after)
 	}
-	return strings.Join(parts, placeAsked)
+	s = strings.ReplaceAll(addressIn.ReplaceAllStringFunc(s, bare), "@sha256:", "\x02sha256:")
+	s = userIn.ReplaceAllStringFunc(s, func(m string) string {
+		if aRegistry.MatchString(m) {
+			return m
+		}
+		return ""
+	})
+	s = strings.ReplaceAll(known.ReplaceAllString(s, "(left out)"), "\x02", "@")
+	var out strings.Builder
+	for {
+		// The first of them: the places of one kind stand before those of the next.
+		found := settings(s)
+		if len(found) == 0 {
+			return out.String() + s
+		}
+		first := slices.MinFunc(found, func(a, b [2]int) int { return cmp.Compare(a[0], b[0]) })
+		// A value may go on after what looks like its end.
+		to := first[1] + len(toBlank.FindString(s[first[1]:]))
+		out.WriteString(s[:first[0]] + "(left out)")
+		s = s[to:]
+	}
 }

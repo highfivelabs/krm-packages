@@ -18,6 +18,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -43,11 +44,13 @@ type pkg struct {
 
 // part is one component: a source of an Application with its settings.
 type part struct {
-	name      string
-	app       app
-	pkg       *pkg
-	inputs    doc
-	hidden    []string
+	name   string
+	app    app
+	pkg    *pkg
+	inputs doc
+	hidden []string
+	// large are the parameters with a number of seven digits or more.
+	large     []large
 	release   string
 	namespace string
 	// key is what the source is, whatever its revision.
@@ -139,10 +142,10 @@ func (im *importer) source(p *part, s doc, refs map[string]doc, n *notes) (child
 	}
 	clean := cmp.Or(strings.Trim(path.Clean("/"+where), "/"), ".")
 	p.key = normalURL(repo.URL) + "//" + clean
-	for _, m := range repo.modules[commit] {
-		if clean == "." || m == clean || strings.HasPrefix(m, clean+"/") {
-			return nil, fmt.Errorf("its folder has the Git submodule %s, whose files neither gtfo nor Bundt fetches: commit them in its place", m)
-		}
+	if m, err := submodule(tree, dir, repo.modules[commit]); err != nil {
+		return nil, err
+	} else if m != "" {
+		return nil, fmt.Errorf("its folder has the Git submodule %s, whose files neither gtfo nor Bundt fetches: commit them in its place", m)
 	}
 	git := doc{"git": repo.URL, "commit": commit, "path": clean}
 	if s, err = overridden(s, dir, p.app, n); err != nil {
@@ -162,6 +165,72 @@ func (im *importer) source(p *part, s doc, refs map[string]doc, n *notes) (child
 		return im.kustomize(p, s, dir, tree, clean, git, n)
 	}
 	return im.folder(p, s, dir, git, n)
+}
+
+// isUnder reports whether a path is a folder's or below it.
+func isUnder(p, folder string) bool {
+	return folder == "." || p == folder || strings.HasPrefix(p, folder+"/")
+}
+
+// submodule is the first Git submodule in a folder, or in one that a link in it
+// leads to.
+func submodule(tree, dir string, modules []string) (string, error) {
+	if len(modules) == 0 {
+		return "", nil
+	}
+	real, err := filepath.EvalSymlinks(tree)
+	if err != nil {
+		return "", err
+	}
+	found := ""
+	err = folders(dir, func(_, at string) error {
+		rel, err := filepath.Rel(real, at)
+		if err != nil {
+			return err
+		}
+		for _, m := range modules {
+			if found == "" && isUnder(m, filepath.ToSlash(rel)) {
+				found = m
+			}
+		}
+		return nil
+	})
+	return found, err
+}
+
+// folders calls do for a folder and each below it, through links as Helm goes,
+// with the name it is reached by and where it is. One reached twice by the same
+// name is taken once.
+func folders(dir string, do func(name, at string) error) error {
+	seen := map[[2]string]bool{}
+	var walk func(p string) error
+	walk = func(p string) error {
+		at, err := filepath.EvalSymlinks(p)
+		if err != nil {
+			return err
+		}
+		if k := [2]string{filepath.Base(p), at}; seen[k] {
+			return nil
+		} else {
+			seen[k] = true
+		}
+		if err := do(filepath.Base(p), at); err != nil {
+			return err
+		}
+		entries, err := os.ReadDir(at)
+		if err != nil {
+			return err
+		}
+		for _, e := range entries {
+			if below := filepath.Join(at, e.Name()); isDir(below) {
+				if err := walk(below); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	return walk(dir)
 }
 
 var errPlugin = fmt.Errorf("its source is made by a plugin of Argo CD, which gtfo doesn't run")
@@ -248,7 +317,11 @@ func (im *importer) published(p *part, s doc, refs map[string]doc, chart string,
 	}
 	p.key = name
 	p.pkg = &pkg{name: path.Base(chart), version: version, engine: "helm", source: doc{"oci": strings.TrimPrefix(oci, "oci://"), "digest": digest}}
-	return im.values(p, s, refs, "", "", n)
+	err := im.values(p, s, refs, "", "", n)
+	for _, l := range p.large {
+		n.warn("its parameter %s is a large number, which a chart may print as 1e+06 where Argo CD has its digits: see that the plan changes nothing", l.name)
+	}
+	return err
 }
 
 // dnsName is a name that Kubernetes and Helm take, and no flag of a command.
@@ -286,6 +359,9 @@ func (im *importer) chart(p *part, s doc, refs map[string]doc, dir, tree string,
 		}
 	}
 	objects, err := template_(p.release, dir, p.namespace, p.inputs)
+	if err == nil {
+		objects, err = p.exact(dir, objects, n)
+	}
 	if err != nil {
 		// A value left out may be one the chart requires; Bundt renders with a
 		// stand-in for it.
@@ -320,8 +396,65 @@ func (im *importer) chart(p *part, s doc, refs map[string]doc, dir, tree string,
 	return nil, nil
 }
 
+// large is a parameter with a number of seven digits or more. A chart that prints
+// one of its values prints it as 1e+06, and one that Argo CD sets by its digits.
+type large struct{ name, digits string }
+
+func isLarge(v any) bool {
+	switch v := v.(type) {
+	case int64:
+		return v <= -1000000 || v >= 1000000
+	case []any:
+		return slices.ContainsFunc(v, isLarge)
+	}
+	return false
+}
+
+// exact has each large number of the parameters in the form, a number or a text,
+// in which the chart gives what it gives Argo CD.
+func (p *part) exact(dir string, objects []doc, n *notes) ([]doc, error) {
+	for _, l := range p.large {
+		if keys, err := keysOf(l.name); err != nil || lookup(p.inputs, keys) == nil {
+			continue // it is left out, or another stands in its place
+		}
+		want, err := template_(p.release, dir, p.namespace, p.inputs, "--set="+l.name+"="+l.digits)
+		if err != nil {
+			return nil, err
+		}
+		if reflect.DeepEqual(want, objects) {
+			continue
+		}
+		as := copied(p.inputs).(doc)
+		if err := setAt(as, l.name, texted(typed(l.digits)), true); err != nil {
+			return nil, err
+		}
+		got, err := template_(p.release, dir, p.namespace, as)
+		if err != nil || !reflect.DeepEqual(want, got) {
+			return nil, fmt.Errorf("its chart gives another object for the parameter %s as a value than Argo CD gets: give the number as a text, or have the chart read it with int64", l.name)
+		}
+		n.warn("its parameter %s is a text here: as a number the chart would print it as 1e+06", l.name)
+		p.inputs, objects = as, got
+	}
+	return objects, nil
+}
+
+// texted has each number of a value as its digits.
+func texted(v any) any {
+	switch v := v.(type) {
+	case int64:
+		return fmt.Sprint(v)
+	case []any:
+		out := make([]any, len(v))
+		for i, x := range v {
+			out[i] = texted(x)
+		}
+		return out
+	}
+	return v
+}
+
 // template_ renders a chart as Helm does, with no cluster to ask.
-func template_(release, dir, namespace string, values doc) ([]doc, error) {
+func template_(release, dir, namespace string, values doc, more ...string) ([]doc, error) {
 	f, err := os.CreateTemp("", "gtfo-values-*.yaml")
 	if err != nil {
 		return nil, err
@@ -337,7 +470,8 @@ func template_(release, dir, namespace string, values doc) ([]doc, error) {
 	if err := f.Close(); err != nil {
 		return nil, err
 	}
-	out, err := run("helm", "template", "--namespace="+namespace, "--values="+f.Name(), "--include-crds", "--", release, dir)
+	args := append([]string{"template", "--namespace=" + namespace, "--values=" + f.Name(), "--include-crds"}, more...)
+	out, err := run("helm", append(args, "--", release, dir)...)
 	if err != nil {
 		return nil, err
 	}
@@ -467,17 +601,21 @@ func (im *importer) values(p *part, s doc, refs map[string]doc, dir, tree string
 	}
 	for _, one := range asList(h["parameters"]) {
 		name, value := str(dig(one, "name")), dig(one, "value")
+		p.large = slices.DeleteFunc(p.large, func(l large) bool { return l.name == name })
 		if text, isText := value.(string); isText {
 			if strings.Contains(strings.ReplaceAll(text, "$$", ""), "$") {
 				return errVariable
 			}
-			value = strings.ReplaceAll(text, "$$", "$")
+			text = strings.ReplaceAll(text, "$$", "$")
+			if value = text; dig(one, "forceString") != true && isLarge(typed(text)) {
+				p.large = append(p.large, large{name, text})
+			}
 		}
 		if err := setAt(values, name, value, dig(one, "forceString") == true); err != nil {
 			return err
 		}
 	}
-	hidden, err := hide(values, "", false)
+	hidden, err := hide(values)
 	if err != nil {
 		return err
 	}
@@ -493,43 +631,61 @@ var errVariable = fmt.Errorf("its Helm settings use a variable of Argo CD's buil
 // noSchemas refuses a packed chart whose schema of values refers to another
 // file: Helm 3 may fetch it. One that isn't packed has no schema by now.
 func noSchemas(dir string) error {
-	return filepath.WalkDir(dir, func(p string, e fs.DirEntry, err error) error {
-		if err != nil || e.IsDir() || filepath.Ext(p) != ".tgz" || filepath.Base(filepath.Dir(p)) != "charts" {
+	return folders(dir, func(name, at string) error {
+		if name != "charts" {
+			return nil
+		}
+		packed, err := filepath.Glob(filepath.Join(at, "*.tgz"))
+		if err != nil {
 			return err
 		}
-		refused := fmt.Errorf("the packed chart %s can't be checked, or refers to a schema elsewhere: unpack it", filepath.Base(p))
-		f, err := os.Open(p)
-		if err != nil {
-			return refused
-		}
-		defer f.Close()
-		zipped, err := gzip.NewReader(f)
-		if err != nil {
-			return refused
-		}
-		// No more than a chart may hold, so a small file can't fill the memory.
-		in := tar.NewReader(io.LimitReader(zipped, 100<<20))
-		for {
-			h, err := in.Next()
-			if err == io.EOF {
-				return nil
-			}
-			if err != nil || path.Ext(h.Name) == ".tgz" {
-				return refused
-			}
-			if path.Base(h.Name) != "values.schema.json" {
-				continue
-			}
-			text, err := io.ReadAll(in)
-			if err != nil {
-				return refused
-			}
-			v, err := decode(text)
-			if err != nil || refersOut(v) {
-				return refused
+		for _, p := range packed {
+			if err := noSchemasIn(p); err != nil {
+				return err
 			}
 		}
+		return nil
 	})
+}
+
+func noSchemasIn(p string) error {
+	refused := fmt.Errorf("the packed chart %s can't be checked, or refers to a schema elsewhere: unpack it", filepath.Base(p))
+	f, err := os.Open(p)
+	if err != nil {
+		return refused
+	}
+	defer f.Close()
+	zipped, err := gzip.NewReader(f)
+	if err != nil {
+		return refused
+	}
+	// No more than a chart may hold, so a small file can't fill the memory.
+	in := tar.NewReader(io.LimitReader(zipped, 100<<20))
+	for {
+		h, err := in.Next()
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return refused
+		}
+		// Helm takes a backslash for a slash.
+		name := path.Base(strings.ReplaceAll(h.Name, "\\", "/"))
+		if path.Ext(name) == ".tgz" {
+			return refused
+		}
+		if name != "values.schema.json" {
+			continue
+		}
+		text, err := io.ReadAll(in)
+		if err != nil {
+			return refused
+		}
+		v, err := decode(text)
+		if err != nil || refersOut(v) {
+			return refused
+		}
+	}
 }
 
 // refersOut reports whether a schema refers to anything outside itself.
@@ -586,6 +742,20 @@ func overlay(under, over doc) {
 // setAt sets a parameter as helm --set reads its name: dots between keys, a
 // backslash before one that is part of a key, and [n] for an item of a list.
 func setAt(values doc, name string, value any, text bool) error {
+	keys, err := keysOf(name)
+	if err != nil {
+		return err
+	}
+	if s, isText := value.(string); isText {
+		if value = escaped.ReplaceAllString(s, "$1"); !text {
+			value = typed(s)
+		}
+	}
+	_, err = put(values, keys, value)
+	return err
+}
+
+func keysOf(name string) ([]any, error) {
 	var keys []any
 	var word strings.Builder
 	flush := func() {
@@ -604,11 +774,11 @@ func setAt(values doc, name string, value any, text bool) error {
 		case c == '[':
 			end := strings.IndexByte(name[i:], ']')
 			if end < 0 {
-				return fmt.Errorf("its parameter %s has no closing bracket", name)
+				return nil, fmt.Errorf("its parameter %s has no closing bracket", name)
 			}
 			n, err := strconv.Atoi(name[i+1 : i+end])
 			if err != nil || n < 0 || n > 1000 {
-				return fmt.Errorf("its parameter %s names no item of a list", name)
+				return nil, fmt.Errorf("its parameter %s names no item of a list", name)
 			}
 			flush()
 			keys = append(keys, n)
@@ -619,25 +789,44 @@ func setAt(values doc, name string, value any, text bool) error {
 	}
 	flush()
 	if len(keys) == 0 {
-		return fmt.Errorf("a parameter has no name")
+		return nil, fmt.Errorf("a parameter has no name")
 	}
-	if s, isText := value.(string); isText {
-		s = escaped.ReplaceAllString(s, "$1")
-		if value = s; !text {
-			value = typed(s)
+	return keys, nil
+}
+
+// lookup is the value that setAt set, nil for none.
+func lookup(v any, keys []any) any {
+	for _, k := range keys {
+		switch k := k.(type) {
+		case string:
+			v = asDoc(v)[k]
+		case int:
+			list := asList(v)
+			if k >= len(list) {
+				return nil
+			}
+			v = list[k]
 		}
 	}
-	_, err := put(values, keys, value)
-	return err
+	return v
 }
 
 // escaped is a character after a backslash, which helm --set drops.
 var escaped = regexp.MustCompile(`(?s)\\(.)`)
 
-// typed is a parameter's value as helm --set reads it. A number of seven digits
-// or more stays a text: as a value of a chart it would print as 1e+06, where Argo
-// CD has the digits.
+// itemsOf are the items of a list, parted by a comma that has no backslash before it.
+var itemsOf = regexp.MustCompile(`(?s)(?:\\.|[^,\\])+`)
+
+// typed is a parameter's value as helm --set reads it.
 func typed(s string) any {
+	if inner, ok := strings.CutPrefix(s, "{"); ok && strings.HasSuffix(inner, "}") {
+		list := []any{}
+		for _, one := range itemsOf.FindAllString(strings.TrimSuffix(inner, "}"), -1) {
+			list = append(list, typed(one))
+		}
+		return list
+	}
+	s = escaped.ReplaceAllString(s, "$1")
 	switch strings.ToLower(s) {
 	case "true":
 		return true
@@ -646,16 +835,7 @@ func typed(s string) any {
 	case "null":
 		return nil
 	}
-	if inner, ok := strings.CutPrefix(s, "{"); ok && strings.HasSuffix(inner, "}") {
-		list := []any{}
-		for one := range strings.SplitSeq(strings.TrimSuffix(inner, "}"), ",") {
-			if one != "" {
-				list = append(list, typed(one))
-			}
-		}
-		return list
-	}
-	if n, err := strconv.ParseInt(s, 10, 64); err == nil && n > -1000000 && n < 1000000 && (s == "0" || !strings.HasPrefix(s, "0")) {
+	if n, err := strconv.ParseInt(s, 10, 64); err == nil && (s == "0" || !strings.HasPrefix(s, "0")) {
 		return n
 	}
 	return s

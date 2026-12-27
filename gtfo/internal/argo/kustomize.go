@@ -36,6 +36,9 @@ func (im *importer) kustomize(p *part, s doc, dir, tree, clean string, git doc, 
 		if len(own) > 0 {
 			n.warn("the folder gives %d objects beside its Applications, which are not carried: %s", len(own), strings.Join(namesOf(own), ", "))
 		}
+		if tree == im.tree {
+			im.buildsOn(p.app.id(), dir)
+		}
 		return children, nil
 	}
 	p.pkg = &pkg{name: leaf(clean, p.app.name), version: im.opt.Version, objects: own}
@@ -47,6 +50,52 @@ func (im *importer) kustomize(p *part, s doc, dir, tree, clean string, git doc, 
 		}
 	}
 	return nil, im.kept(p, own, n)
+}
+
+// buildsOn notes the files that a kustomization takes its objects from, in itself
+// and in those it builds on.
+func (im *importer) buildsOn(id, dir string) {
+	real, err := filepath.EvalSymlinks(im.tree)
+	if err != nil {
+		return
+	}
+	seen := map[string]bool{}
+	var read func(dir string)
+	read = func(dir string) {
+		if seen[dir] {
+			return
+		}
+		seen[dir] = true
+		for _, name := range kustomizations {
+			text, err := os.ReadFile(filepath.Join(dir, name))
+			if err != nil {
+				continue
+			}
+			k, err := decodeMap(text)
+			if err != nil {
+				continue // it was built, so it is none that kustomize reads
+			}
+			files := slices.Concat(asList(k["resources"]), asList(k["bases"]), asList(k["components"]), asList(k["patchesStrategicMerge"]))
+			for _, one := range slices.Concat(asList(k["patches"]), asList(k["patchesJson6902"])) {
+				files = append(files, dig(one, "path"))
+			}
+			for _, one := range files {
+				if str(one) == "" {
+					continue
+				}
+				at, err := filepath.EvalSymlinks(filepath.Join(dir, str(one)))
+				if err != nil {
+					continue // a patch written in its place
+				}
+				if isDir(at) {
+					read(at)
+				} else if rel, err := filepath.Rel(real, at); err == nil {
+					im.builds[rel] = append(im.builds[rel], id)
+				}
+			}
+		}
+	}
+	read(dir)
 }
 
 // standsAlone builds a copy of the folder, with nothing beside it.
@@ -247,7 +296,11 @@ func setOn(k, settings doc) error {
 			}
 		case "images":
 			for _, one := range asList(v) {
-				k[field] = placed(asList(k[field]), image(str(one)))
+				new := image(str(one))
+				if len(new) == 1 {
+					return fmt.Errorf("its kustomize.images has %s, which says neither another name nor a tag or digest: kustomize refuses it", scrubbed(str(one)))
+				}
+				k[field] = placed(asList(k[field]), new)
 			}
 		case "version":
 		default:

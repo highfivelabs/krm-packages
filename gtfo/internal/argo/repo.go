@@ -58,6 +58,9 @@ func normalURL(s string) string {
 }
 
 func (r *repos) add(address, dir string) error {
+	if split(address).unclear {
+		return errUnclear
+	}
 	abs, err := filepath.Abs(dir)
 	if err != nil {
 		return err
@@ -81,10 +84,16 @@ func git(dir string, args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), err
 }
 
+var errUnclear = fmt.Errorf("the address of its repository can't be told from a user or a password in it: write it without them")
+
 // at is the commit a targetRevision names and the folder its files are in. HEAD
 // is the commit that is checked out; a branch is the remote's, where the checkout
 // knows it.
 func (r *repos) at(address, revision string) (repo *Repo, commit, tree string, err error) {
+	// Two that can't be read are not one.
+	if split(address).unclear {
+		return nil, "", "", errUnclear
+	}
 	repo, address = r.by[normalURL(address)], bare(address)
 	if repo == nil {
 		return nil, "", "", fmt.Errorf("the repository %s is not checked out here: give it with --checkout %s=DIR", address, address)

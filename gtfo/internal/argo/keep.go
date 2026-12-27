@@ -66,7 +66,7 @@ func connections(o doc) []string {
 	data := asDoc(o["data"])
 	var out []string
 	for _, k := range slices.Sorted(maps.Keys(data)) {
-		if isCredential(k, data[k], false) {
+		if isCredential(k, data[k], outside) {
 			out = append(out, k)
 		}
 	}
