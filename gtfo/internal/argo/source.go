@@ -6,6 +6,7 @@ package argo
 import (
 	"bytes"
 	"cmp"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -14,13 +15,13 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
-	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
-	"gopkg.in/yaml.v3"
+	"github.com/gobwas/glob"
+	"sigs.k8s.io/yaml"
 )
 
 // pkg is a Package: what one source of an Application holds.
@@ -32,9 +33,9 @@ type pkg struct {
 	files map[string]string
 	// objects are what it renders, for the providers and the kinds they need.
 	objects []doc
-	// from is where it comes from, for people, and tree the digest of a chart's
-	// files, to tell two charts of one name and version apart.
-	from, tree string
+	// tree is the digest of a chart's files, to tell two charts of one name and
+	// version apart.
+	tree string
 }
 
 // part is one component: a source of an Application with its settings.
@@ -56,7 +57,7 @@ type notes struct {
 }
 
 func (n *notes) warn(format string, args ...any) {
-	n.warnings = append(n.warnings, fmt.Sprintf(format, args...))
+	n.warnings = append(n.warnings, scrubbed(fmt.Sprintf(format, args...)))
 }
 
 // sourcesOf are an Application's sources, and those that only lend a value
@@ -130,14 +131,69 @@ func (im *importer) source(p *part, s doc, refs map[string]doc, n *notes) (child
 	clean := cmp.Or(strings.Trim(path.Clean("/"+where), "/"), ".")
 	p.key = normalURL(repo.URL) + "//" + clean
 	git := doc{"git": repo.URL, "commit": commit, "path": clean}
-	from := fmt.Sprintf("%s at %s, %s", clean, commit[:min(12, len(commit))], repo.URL)
-	switch {
-	case exists(dir, "Chart.yaml"):
-		return im.chart(p, s, refs, dir, tree, git, from, n)
-	case slices.ContainsFunc([]string{"kustomization.yaml", "kustomization.yml", "Kustomization"}, func(f string) bool { return exists(dir, f) }):
-		return im.kustomize(p, s, dir, tree, clean, git, from, n)
+	if s, err = overridden(s, dir, p.app.name); err != nil {
+		return nil, err
 	}
-	return im.folder(p, s, dir, git, from, n)
+	kind, err := kindOfSource(s, dir)
+	if err != nil {
+		return nil, err
+	}
+	switch kind {
+	case "helm":
+		return im.chart(p, s, refs, dir, tree, git, n)
+	case "kustomize":
+		return im.kustomize(p, s, dir, tree, clean, git, n)
+	}
+	return im.folder(p, s, dir, git, n)
+}
+
+// overridden is a source with what the files .argocd-source.yaml of its folder
+// change, in which Argo CD's Image Updater keeps the images that run.
+func overridden(s doc, dir, name string) (doc, error) {
+	out := copied(s).(doc)
+	for _, file := range []string{".argocd-source.yaml", ".argocd-source-" + name + ".yaml"} {
+		if !exists(dir, file) {
+			continue
+		}
+		text, err := os.ReadFile(filepath.Join(dir, file))
+		if err != nil {
+			return nil, err
+		}
+		more, err := decodeMap(text)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", file, err)
+		}
+		overlay(out, more)
+	}
+	for _, k := range []string{"repoURL", "path", "targetRevision", "chart", "ref"} {
+		delete(out, k)
+		if s[k] != nil {
+			out[k] = s[k]
+		}
+	}
+	return out, nil
+}
+
+// kindOfSource is the tool Argo CD would run: the one the source sets something
+// for, or else the one its files are of.
+func kindOfSource(s doc, dir string) (string, error) {
+	var set []string
+	for _, k := range []string{"directory", "helm", "kustomize"} {
+		if slices.ContainsFunc(slices.Collect(maps.Values(asDoc(s[k]))), func(v any) bool { return v != nil && v != false && v != "" }) {
+			set = append(set, k)
+		}
+	}
+	switch {
+	case len(set) > 1:
+		return "", fmt.Errorf("its source has settings for %s: Argo CD takes one of them", strings.Join(set, " and "))
+	case len(set) == 1:
+		return set[0], nil
+	case exists(dir, "Chart.yaml"):
+		return "helm", nil
+	case slices.ContainsFunc(kustomizations, func(f string) bool { return exists(dir, f) }):
+		return "kustomize", nil
+	}
+	return "directory", nil
 }
 
 func exists(dir, name string) bool {
@@ -155,18 +211,21 @@ func (im *importer) published(p *part, s doc, refs map[string]doc, chart string,
 	if !exact.MatchString(version) {
 		return fmt.Errorf("the chart %s has the version %q, which more than one may meet: name the one that runs", chart, version)
 	}
-	name := strings.TrimPrefix(strings.TrimSuffix(str(s["repoURL"]), "/"), "oci://") + "/" + chart
+	name := strings.TrimPrefix(strings.TrimSuffix(bare(str(s["repoURL"])), "/"), "oci://") + "/" + chart
 	pinned := im.opt.Charts[name+"@"+version]
 	oci, digest, ok := strings.Cut(pinned, "@")
 	if !ok {
-		return fmt.Errorf("the chart %s %s is in a registry, and Bundt takes it by its digest: give it with --chart %s@%s=REPOSITORY@sha256:DIGEST, copied into a registry that speaks OCI where %s doesn't", chart, version, name, version, str(s["repoURL"]))
+		return fmt.Errorf("the chart %s %s is in a registry, and Bundt takes it by its digest: give it with --chart %s@%s=REPOSITORY@sha256:DIGEST, copied into a registry that speaks OCI where %s doesn't", chart, version, name, version, bare(str(s["repoURL"])))
 	}
 	p.key = name
-	p.pkg = &pkg{name: path.Base(chart), version: version, engine: "helm", source: doc{"oci": strings.TrimPrefix(oci, "oci://"), "digest": digest}, from: name + " " + version}
+	p.pkg = &pkg{name: path.Base(chart), version: version, engine: "helm", source: doc{"oci": strings.TrimPrefix(oci, "oci://"), "digest": digest}}
 	return im.values(p, s, refs, "", "", n)
 }
 
-func (im *importer) chart(p *part, s doc, refs map[string]doc, dir, tree string, git doc, from string, n *notes) ([]doc, error) {
+// dnsName is a name that Kubernetes and Helm take, and no flag of a command.
+var dnsName = regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$`)
+
+func (im *importer) chart(p *part, s doc, refs map[string]doc, dir, tree string, git doc, n *notes) ([]doc, error) {
 	var meta struct {
 		Name, Version string
 		Dependencies  []struct{ Name, Alias string }
@@ -176,7 +235,7 @@ func (im *importer) chart(p *part, s doc, refs map[string]doc, dir, tree string,
 		return nil, err
 	}
 	if err := yaml.Unmarshal(text, &meta); err != nil {
-		return nil, fmt.Errorf("Chart.yaml: %w", err)
+		return nil, fmt.Errorf("Chart.yaml can't be read%s", lineOf(err))
 	}
 	if meta.Name == "" || meta.Version == "" {
 		return nil, fmt.Errorf("its chart has no name or no version")
@@ -186,7 +245,7 @@ func (im *importer) chart(p *part, s doc, refs map[string]doc, dir, tree string,
 	}
 	if text, err := os.ReadFile(filepath.Join(dir, "requirements.yaml")); err == nil && len(meta.Dependencies) == 0 {
 		if err := yaml.Unmarshal(text, &meta); err != nil {
-			return nil, fmt.Errorf("requirements.yaml: %w", err)
+			return nil, fmt.Errorf("requirements.yaml can't be read%s", lineOf(err))
 		}
 	}
 	for _, d := range meta.Dependencies {
@@ -201,17 +260,23 @@ func (im *importer) chart(p *part, s doc, refs map[string]doc, dir, tree string,
 		if len(p.hidden) == 0 {
 			return nil, err
 		}
-		n.warn("the chart was not rendered here without %s: %s", strings.Join(p.hidden, ", "), err)
+		n.warn("the chart could not be rendered here, since a value is left out (%s): %s", strings.Join(p.hidden, ", "), err)
 	}
 	children, own := parted(objects)
 	if len(children) > 0 {
+		if len(p.hidden) > 0 {
+			return nil, fmt.Errorf("its chart gives Applications, and may give them what is left out of its values (%s). Give that by Secrets", strings.Join(p.hidden, ", "))
+		}
 		if len(own) > 0 {
 			n.warn("the chart gives %d objects beside its Applications, which are not carried: %s", len(own), strings.Join(namesOf(own), ", "))
 		}
 		return children, nil
 	}
+	n.waves(own)
 	for _, o := range own {
-		if h := hookOf(o); h != "" {
+		if hookOf(o) == skipped {
+			n.warn("%s/%s is one that Argo CD never applies (its hook is Skip), and Bundt applies it as any other object of the chart: turn it off in the values", str(o["kind"]), nameOf(o))
+		} else if h := hookOf(o); h != "" {
 			n.warn("%s/%s is a hook of Argo CD (%s), and Bundt applies it as any other object of the chart: turn it off in the values if it must not run again", str(o["kind"]), nameOf(o), h)
 		}
 	}
@@ -219,7 +284,7 @@ func (im *importer) chart(p *part, s doc, refs map[string]doc, dir, tree string,
 	if err != nil {
 		return nil, err
 	}
-	p.pkg = &pkg{name: meta.Name, version: meta.Version, engine: "helm", source: git, objects: own, from: from, tree: digest}
+	p.pkg = &pkg{name: meta.Name, version: meta.Version, engine: "helm", source: git, objects: own, tree: digest}
 	return nil, nil
 }
 
@@ -230,7 +295,7 @@ func template_(release, dir, namespace string, values doc) ([]doc, error) {
 		return nil, err
 	}
 	defer os.Remove(f.Name())
-	text, err := yaml.Marshal(values)
+	text, err := json.Marshal(values)
 	if err != nil {
 		return nil, err
 	}
@@ -240,34 +305,35 @@ func template_(release, dir, namespace string, values doc) ([]doc, error) {
 	if err := f.Close(); err != nil {
 		return nil, err
 	}
-	out, err := run("", "helm", "template", release, dir, "--namespace", namespace, "--values", f.Name(), "--include-crds")
+	out, err := run("helm", "template", "--namespace="+namespace, "--values="+f.Name(), "--include-crds", "--", release, dir)
 	if err != nil {
 		return nil, err
 	}
 	return readDocs(out)
 }
 
-func run(dir, name string, args ...string) ([]byte, error) {
+// run runs a command that may reach no network. Its error says where a template
+// fails, and never what its output quotes.
+func run(name string, args ...string) ([]byte, error) {
 	cmd := exec.Command(name, args...)
-	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GIT_ALLOW_PROTOCOL=none", "NO_PROXY=", "no_proxy=")
+	for _, k := range []string{"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"} {
+		cmd.Env = append(cmd.Env, k+"=http://127.0.0.1:1", strings.ToLower(k)+"=http://127.0.0.1:1")
+	}
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
+	if errors.Is(err, exec.ErrNotFound) {
+		return nil, fmt.Errorf("%s is not installed", name)
+	}
 	if err != nil {
-		return nil, fmt.Errorf("%s %s: %s", name, args[0], cmp.Or(whatFailed(stderr.String()), err.Error()))
+		return nil, fmt.Errorf("%s %s fails%s: run it to see why", name, args[0], strings.Join(whereFails.FindAllString(stderr.String(), 1), ""))
 	}
 	return out, nil
 }
 
-// whatFailed is the line of an output that says why a command failed.
-func whatFailed(out string) string {
-	for line := range strings.Lines(out) {
-		if rest, ok := strings.CutPrefix(strings.ToLower(line), "error: "); ok {
-			return strings.TrimSpace(line[len(line)-len(rest):])
-		}
-	}
-	return firstLine(out)
-}
+// whereFails is the place in a chart that Helm's error names.
+var whereFails = regexp.MustCompile(` \(?[\w./-]+/templates/[\w./-]+:\d+(:\d+)?`)
 
 // parted splits what a source gives: the Applications and ApplicationSets, and
 // the rest but Argo CD's own.
@@ -304,6 +370,12 @@ func namesOf(objects []doc) []string {
 func (im *importer) values(p *part, s doc, refs map[string]doc, dir, tree string, n *notes) error {
 	h := asDoc(s["helm"])
 	p.release = cmp.Or(str(h["releaseName"]), p.release)
+	if len(p.release) > 53 || !dnsName.MatchString(p.release) {
+		return fmt.Errorf("its release name %q is none that Helm takes", p.release)
+	}
+	if other := str(h["namespace"]); other != "" && other != p.namespace {
+		return fmt.Errorf("its chart is rendered for the namespace %s and deployed to %s, which Bundt doesn't do", other, p.namespace)
+	}
 	if len(asList(h["fileParameters"])) > 0 {
 		return fmt.Errorf("its helm.fileParameters are not read")
 	}
@@ -341,20 +413,26 @@ func (im *importer) values(p *part, s doc, refs map[string]doc, dir, tree string
 		if err != nil {
 			return err
 		}
-		var more doc
-		if err := yaml.Unmarshal(text, &more); err != nil {
+		more, err := decodeMap(text)
+		if err != nil {
 			return fmt.Errorf("its value file %s: %w", name, err)
 		}
 		overlay(values, more)
 	}
-	if text := str(h["values"]); text != "" {
-		var more doc
-		if err := yaml.Unmarshal([]byte(text), &more); err != nil {
+	// Argo CD reads one of the two.
+	if text := str(h["values"]); text != "" && h["valuesObject"] == nil {
+		more, err := decodeMap([]byte(text))
+		if err != nil {
 			return fmt.Errorf("its helm.values: %w", err)
 		}
 		overlay(values, more)
 	}
 	overlay(values, asDoc(h["valuesObject"]))
+	for _, one := range slices.Concat(asList(h["parameters"]), asList(h["valueFiles"])) {
+		if text := cmp.Or(str(dig(one, "value")), str(one)); strings.Contains(text, "$ARGOCD_") || strings.Contains(text, "${ARGOCD_") {
+			return fmt.Errorf("its Helm settings use a variable of Argo CD's build ($ARGOCD_...), which gtfo doesn't fill in: write its value")
+		}
+	}
 	for _, one := range asList(h["parameters"]) {
 		if err := setAt(values, str(dig(one, "name")), dig(one, "value"), dig(one, "forceString") == true); err != nil {
 			return err
@@ -448,7 +526,7 @@ func setAt(values doc, name string, value any, text bool) error {
 
 // typed is a parameter's value as helm --set reads it.
 func typed(s string) any {
-	switch s {
+	switch strings.ToLower(s) {
 	case "true":
 		return true
 	case "false":
@@ -494,126 +572,6 @@ func put(v any, keys []any, value any) (any, error) {
 	return d, err
 }
 
-// credentialNames are what the name of a credential holds, as Bundt's outpost
-// reads one. A text has one in it where withPassword finds a connection string
-// with a password, a private key, or a setting of a file that names a credential.
-var (
-	credentialNames = []string{"password", "passwd", "secret", "token", "credential", "apikey", "privatekey"}
-	withPassword    = regexp.MustCompile(`[a-zA-Z][a-zA-Z0-9+.-]*://[^\s/:@]*:[^\s/@]+@|-----BEGIN [A-Z ]*PRIVATE KEY|(?im:^[\s"'-]*[\w.-]*(?:password|passwd|secret|secret[_-]?key|api[_-]?key|token|private[_-]?key)["']?\s*[:=]\s*["']?[^\s"'${\[]{3,})`)
-)
-
-// holdsMany reports whether every text below a name is a credential, as in
-// secrets: {apiKey: ..., other: ...}.
-func holdsMany(name string) bool {
-	name = strings.ToLower(name)
-	return !strings.HasSuffix(name, "pullsecrets") && slices.ContainsFunc([]string{"secrets", "passwords", "tokens", "credentials", "stringdata", "secretdata"}, func(w string) bool { return strings.HasSuffix(name, w) })
-}
-
-// isCredential reports whether a value under a name may be a credential.
-func isCredential(name string, v any, many bool) bool {
-	switch v := v.(type) {
-	case string:
-		return v != "" && (many && name != "name" || readsLikeCredential(name) || withPassword.MatchString(v))
-	case int, int64, uint64, float64:
-		name = strings.ToLower(name)
-		return strings.HasSuffix(name, "password") || strings.HasSuffix(name, "passwd")
-	}
-	return false
-}
-
-// inEnv is the name of an env entry whose value is written out and may be a
-// credential.
-func inEnv(v doc) string {
-	if name, value := str(v["name"]), v["value"]; name != "" && value != nil && isCredential(name, value, false) {
-		return name
-	}
-	return ""
-}
-
-func readsLikeCredential(name string) bool {
-	name = strings.NewReplacer("_", "", "-", "").Replace(strings.ToLower(name))
-	// These name a Secret, or a key in one.
-	if strings.HasPrefix(name, "existingsecret") || slices.ContainsFunc([]string{"existingsecret", "secretname", "secretref", "passwordkey", "tokenkey"}, func(w string) bool { return strings.HasSuffix(name, w) }) {
-		return false
-	}
-	return slices.ContainsFunc(credentialNames, func(w string) bool { return strings.Contains(name, w) })
-}
-
-// hide takes out of a chart's values each text that may be a password, and
-// returns their paths, a list's index left out, as a mark names them.
-func hide(v any, at string, many bool) (hidden []string, err error) {
-	switch v := v.(type) {
-	case map[string]any:
-		if name := inEnv(v); name != "" {
-			return nil, fmt.Errorf("the entry %s of its value %s holds a password, and an item of a list can't be left out: give it by a Secret", name, at)
-		}
-		for _, k := range slices.Sorted(maps.Keys(v)) {
-			here := k
-			if strings.ContainsAny(k, `.,[]" `) {
-				here = unmarkable
-			}
-			if at != "" {
-				here = at + "." + here
-			}
-			if !isCredential(k, v[k], many) {
-				more, err := hide(v[k], here, many || holdsMany(k))
-				if err != nil {
-					return nil, err
-				}
-				hidden = append(hidden, more...)
-				continue
-			}
-			if strings.Contains(here, unmarkable) {
-				return nil, fmt.Errorf("its value %s may be a password, and a name with a dot in it can't be marked confidential: give it by a Secret", k)
-			}
-			delete(v, k)
-			hidden = append(hidden, here)
-		}
-	case []any:
-		for i, x := range v {
-			if isCredential("", x, many) {
-				return nil, fmt.Errorf("item %d of its value %s holds a password, and an item of a list can't be left out: give it by a Secret", i, at)
-			}
-			more, err := hide(x, at, many)
-			if err != nil {
-				return nil, err
-			}
-			hidden = append(hidden, more...)
-		}
-	}
-	slices.Sort(hidden)
-	return slices.Compact(hidden), nil
-}
-
-// unmarkable stands for a key that no mark can name.
-const unmarkable = "\x00"
-
-// kustomize renders a folder with the settings of the Application. Bundt runs
-// kustomize itself where the folder alone gives the same; an overlay that
-// reaches out of its folder is kept as what it gives.
-func (im *importer) kustomize(p *part, s doc, dir, tree, clean string, git doc, from string, n *notes) ([]doc, error) {
-	settings := asDoc(s["kustomize"])
-	built, err := buildWith(tree, dir, settings)
-	if err != nil {
-		return nil, err
-	}
-	children, own := parted(built)
-	if len(children) > 0 {
-		if len(own) > 0 {
-			n.warn("the folder gives %d objects beside its Applications, which are not carried: %s", len(own), strings.Join(namesOf(own), ", "))
-		}
-		return children, nil
-	}
-	p.pkg = &pkg{name: leaf(clean, p.app.name), version: im.opt.Version, from: from, objects: own}
-	if len(settings) == 0 && !changes(own) {
-		if one, err := standsAlone(dir); err == nil && reflect.DeepEqual(one, built) {
-			p.pkg.engine, p.pkg.source = "kustomize", git
-			return nil, nil
-		}
-	}
-	return nil, im.kept(p, own, n)
-}
-
 // leaf names a Package after its folder, or after the Application where the
 // folder is the repository.
 func leaf(clean, name string) string {
@@ -623,164 +581,9 @@ func leaf(clean, name string) string {
 	return normalized(path.Base(clean))
 }
 
-// standsAlone builds a copy of the folder, with nothing beside it.
-func standsAlone(dir string) ([]doc, error) {
-	alone, err := os.MkdirTemp("", "gtfo-alone-")
-	if err != nil {
-		return nil, err
-	}
-	defer os.RemoveAll(alone)
-	if alone, err = filepath.EvalSymlinks(alone); err != nil {
-		return nil, err
-	}
-	if err := os.CopyFS(filepath.Join(alone, "x"), os.DirFS(dir)); err != nil {
-		return nil, err
-	}
-	return build(alone, filepath.Join(alone, "x"))
-}
-
-// remote is a resource kustomize would fetch.
-var remote = regexp.MustCompile(`^(https?:|ssh:|git@|git::|github\.com/|[a-z0-9.-]+\.[a-z]+/.*(\?|//))`)
-
-func build(tree, dir string) ([]doc, error) {
-	if err := local(tree, dir, map[string]bool{}); err != nil {
-		return nil, err
-	}
-	out, err := run("", "kubectl", "kustomize", dir)
-	if err != nil {
-		return nil, err
-	}
-	return readDocs(out)
-}
-
-// local refuses a kustomization that would fetch something or read out of its
-// repository, in itself or in one it builds on.
-func local(tree, dir string, seen map[string]bool) error {
-	if seen[dir] {
-		return nil
-	}
-	seen[dir] = true
-	for _, name := range []string{"kustomization.yaml", "kustomization.yml", "Kustomization"} {
-		text, err := os.ReadFile(filepath.Join(dir, name))
-		if errors.Is(err, fs.ErrNotExist) {
-			continue
-		}
-		if err != nil {
-			return err
-		}
-		var k doc
-		if err := yaml.Unmarshal(text, &k); err != nil {
-			return fmt.Errorf("%s: %w", name, err)
-		}
-		if k["helmCharts"] != nil || k["helmChartInflationGenerator"] != nil {
-			return fmt.Errorf("its kustomization renders a Helm chart, which gtfo doesn't: point the Application at the chart")
-		}
-		for _, field := range []string{"resources", "bases", "components", "crds", "generators", "transformers", "validators"} {
-			for _, one := range asList(k[field]) {
-				to := str(one)
-				if remote.MatchString(to) {
-					return fmt.Errorf("its kustomization fetches %s: gtfo reads only what is checked out here", to)
-				}
-				if strings.Contains(to, "\n") {
-					continue // written out in place
-				}
-				rel, err := filepath.Rel(tree, filepath.Join(dir, to))
-				if err != nil {
-					return err
-				}
-				at, err := inside(tree, filepath.ToSlash(rel))
-				if err != nil {
-					return fmt.Errorf("its kustomization names %s: %w", to, err)
-				}
-				if isDir(at) {
-					if err := local(tree, at, seen); err != nil {
-						return err
-					}
-				}
-			}
-		}
-	}
-	return nil
-}
-
-func isDir(p string) bool {
-	info, err := os.Stat(p)
-	return err == nil && info.IsDir()
-}
-
-// buildWith builds a folder with what an Application sets over it, written as a
-// kustomization of its own beside the repository's files.
-func buildWith(tree, dir string, settings doc) ([]doc, error) {
-	tree, err := filepath.EvalSymlinks(tree)
-	if err != nil {
-		return nil, err
-	}
-	if len(settings) == 0 {
-		return build(tree, dir)
-	}
-	over := doc{}
-	for k, v := range settings {
-		switch k {
-		case "namePrefix", "nameSuffix", "namespace", "commonLabels", "commonAnnotations", "replicas":
-			over[k] = v
-		case "patches":
-			over[k] = v
-		case "images":
-			var images []any
-			for _, one := range asList(v) {
-				images = append(images, image(str(one)))
-			}
-			over[k] = images
-		case "version":
-		default:
-			return nil, fmt.Errorf("its kustomize.%s is not read", k)
-		}
-	}
-	at, err := os.MkdirTemp(tree, ".gtfo-overlay-")
-	if err != nil {
-		return nil, err
-	}
-	defer os.RemoveAll(at)
-	rel, err := filepath.Rel(at, dir)
-	if err != nil {
-		return nil, err
-	}
-	over["apiVersion"], over["kind"], over["resources"] = "kustomize.config.k8s.io/v1beta1", "Kustomization", []any{filepath.ToSlash(rel)}
-	text, err := yaml.Marshal(over)
-	if err != nil {
-		return nil, err
-	}
-	if err := os.WriteFile(filepath.Join(at, "kustomization.yaml"), text, 0o644); err != nil {
-		return nil, err
-	}
-	return build(tree, at)
-}
-
-// image is an image of an Application, [old=]new[:tag][@digest], as a
-// kustomization has it.
-func image(s string) doc {
-	out := doc{}
-	name, to, both := strings.Cut(s, "=")
-	if !both {
-		to = name
-		name = ""
-	}
-	if at := strings.LastIndex(to, "@"); at >= 0 {
-		out["digest"], to = to[at+1:], to[:at]
-	}
-	if at := strings.LastIndex(to, ":"); at > strings.LastIndex(to, "/") {
-		out["newTag"], to = to[at+1:], to[:at]
-	}
-	out["name"] = cmp.Or(name, to)
-	if both {
-		out["newName"] = to
-	}
-	return out
-}
-
 // folder is a folder of manifests. Bundt reads it from Git where it would apply
 // the same: every file below the folder, with nothing left out.
-func (im *importer) folder(p *part, s doc, dir string, git doc, from string, n *notes) ([]doc, error) {
+func (im *importer) folder(p *part, s doc, dir string, git doc, n *notes) ([]doc, error) {
 	d := asDoc(s["directory"])
 	if d["jsonnet"] != nil {
 		return nil, fmt.Errorf("its source is Jsonnet, which gtfo doesn't run")
@@ -805,7 +608,12 @@ func (im *importer) folder(p *part, s doc, dir string, git doc, from string, n *
 			return nil
 		}
 		in := d["recurse"] == true || !strings.Contains(filepath.ToSlash(rel), "/")
-		in = in && (str(d["include"]) == "" || named(str(d["include"]), rel)) && (str(d["exclude"]) == "" || !named(str(d["exclude"]), rel))
+		if include := str(d["include"]); include != "" && !named(include, rel) {
+			in = false
+		}
+		if exclude := str(d["exclude"]); exclude != "" && named(exclude, rel) {
+			in = false
+		}
 		if !in {
 			all = false
 			return nil
@@ -816,6 +624,10 @@ func (im *importer) folder(p *part, s doc, dir string, git doc, from string, n *
 		text, err := os.ReadFile(at)
 		if err != nil {
 			return err
+		}
+		if bytes.Contains(text, []byte("+argocd:skip-file-rendering")) {
+			all = false
+			return nil
 		}
 		docs, err := readDocs(text)
 		if err != nil {
@@ -838,7 +650,8 @@ func (im *importer) folder(p *part, s doc, dir string, git doc, from string, n *
 	if len(own) == 0 {
 		return nil, fmt.Errorf("its folder %s holds no object", str(git["path"]))
 	}
-	p.pkg = &pkg{name: leaf(str(git["path"]), p.app.name), version: im.opt.Version, from: from, objects: own}
+	p.pkg = &pkg{name: leaf(str(git["path"]), p.app.name), version: im.opt.Version, objects: own}
+	n.waves(own)
 	if all && plain && !changes(own) {
 		p.pkg.engine, p.pkg.source = "manifests", git
 		return nil, nil
@@ -846,13 +659,22 @@ func (im *importer) folder(p *part, s doc, dir string, git doc, from string, n *
 	return nil, im.kept(p, own, n)
 }
 
-// named reports whether a pattern of an Application's directory, {a,b} for
-// either of two, names a file.
+// named reports whether a pattern of an Application's directory names a file. A
+// star in it crosses folders.
 func named(pattern, rel string) bool {
-	rel = filepath.ToSlash(rel)
-	alternatives := []string{pattern}
-	if inner, ok := strings.CutPrefix(pattern, "{"); ok && strings.HasSuffix(inner, "}") {
-		alternatives = strings.Split(strings.TrimSuffix(inner, "}"), ",")
+	g, err := glob.Compile(pattern)
+	return err == nil && g.Match(filepath.ToSlash(rel))
+}
+
+// waves says that the order in which Argo CD applies the objects is not carried.
+func (n *notes) waves(objects []doc) {
+	var in []doc
+	for _, o := range objects {
+		if dig(o, "metadata", "annotations", waveAnnotation) != nil {
+			in = append(in, o)
+		}
 	}
-	return slices.ContainsFunc(alternatives, func(one string) bool { return globbed(strings.TrimSpace(one), rel) })
+	if len(in) > 0 {
+		n.warn("the sync waves of %s are not carried: Bundt orders the objects of a Component by their kinds", strings.Join(namesOf(in), ", "))
+	}
 }

@@ -17,7 +17,6 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 )
@@ -40,7 +39,7 @@ type repos struct {
 // normalURL is an address as two spellings of it share it: no user, scheme,
 // .git or trailing slash, and a lower-case host.
 func normalURL(s string) string {
-	s = strings.TrimSpace(s)
+	s = bare(s)
 	if !strings.Contains(s, "://") {
 		if user, rest, ok := strings.Cut(s, "@"); ok && !strings.Contains(user, "/") {
 			host, p, _ := strings.Cut(rest, ":")
@@ -54,16 +53,6 @@ func normalURL(s string) string {
 		return s
 	}
 	return strings.ToLower(u.Hostname()) + strings.TrimSuffix(strings.TrimRight(u.Path, "/"), ".git")
-}
-
-var userInfo = regexp.MustCompile(`^([a-z+]+://)[^/@]*@`)
-
-// bare is an address without the user and password a person may keep in it.
-func bare(address string) string {
-	if strings.HasPrefix(address, "ssh://") && !strings.Contains(strings.TrimPrefix(userInfo.FindString(address), "ssh://"), ":") {
-		return address
-	}
-	return userInfo.ReplaceAllString(address, "$1")
 }
 
 func (r *repos) add(address, dir string) error {
@@ -137,6 +126,10 @@ func (r *Repo) extract(commit, work string) (string, error) {
 	var ids strings.Builder
 	for line := range strings.SplitSeq(list, "\x00") {
 		meta, name, _ := strings.Cut(line, "\t")
+		// Helm may fetch what a schema of values refers to, and Bundt checks it.
+		if path.Base(name) == "values.schema.json" {
+			continue
+		}
 		if f := strings.Fields(meta); len(f) == 3 && f[1] == "blob" {
 			files = append(files, file{f[0], f[2], name})
 			ids.WriteString(f[2] + "\n")

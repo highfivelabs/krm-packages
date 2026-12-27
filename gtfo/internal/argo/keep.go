@@ -21,14 +21,14 @@ const (
 	hookAnnotation = "argocd.argoproj.io/hook"
 	waveAnnotation = "argocd.argoproj.io/sync-wave"
 	sensitiveMark  = "hfl.dev/sensitive-fields"
+	// lastApplied is where kubectl keeps the whole object, a Secret's values too.
+	lastApplied = "kubectl.kubernetes.io/last-applied-configuration"
+	// skipped is the hook of an object that Argo CD never applies.
+	skipped = "Skip"
 )
 
 func hookOf(o doc) string {
-	h := str(dig(o, "metadata", "annotations", hookAnnotation))
-	if h == "Skip" {
-		return ""
-	}
-	return h
+	return str(dig(o, "metadata", "annotations", hookAnnotation))
 }
 
 func isSecret(o doc) bool { return str(o["apiVersion"]) == "v1" && str(o["kind"]) == "Secret" }
@@ -38,7 +38,7 @@ func isSecret(o doc) bool { return str(o["apiVersion"]) == "v1" && str(o["kind"]
 // would evaluate.
 func changes(objects []doc) bool {
 	return slices.ContainsFunc(objects, func(o doc) bool {
-		return hookOf(o) != "" || isSecret(o) && len(asDoc(o["data"]))+len(asDoc(o["stringData"])) > 0 || len(connections(o)) > 0 || evaluated(o)
+		return hookOf(o) != "" || dig(o, "metadata", "annotations", lastApplied) != nil || isSecret(o) && len(asDoc(o["data"]))+len(asDoc(o["stringData"])) > 0 || len(connections(o)) > 0 || evaluated(o)
 	})
 }
 
@@ -56,29 +56,6 @@ func evaluated(v any) bool {
 		return slices.ContainsFunc(v, evaluated)
 	}
 	return false
-}
-
-// written is the name of an environment variable of an object that has a
-// password written out.
-func written(v any) string {
-	switch v := v.(type) {
-	case map[string]any:
-		if name := inEnv(v); name != "" {
-			return name
-		}
-		for _, k := range slices.Sorted(maps.Keys(v)) {
-			if name := written(v[k]); name != "" {
-				return name
-			}
-		}
-	case []any:
-		for _, x := range v {
-			if name := written(x); name != "" {
-				return name
-			}
-		}
-	}
-	return ""
 }
 
 // connections are the keys of a ConfigMap whose text may be or hold a password.
@@ -104,18 +81,22 @@ func (im *importer) kept(p *part, objects []doc, n *notes) error {
 	p.pkg.objects = nil
 	for _, o := range objects {
 		called := str(o["kind"]) + "/" + nameOf(o)
+		if hookOf(o) == skipped {
+			n.warn("%s is left out: Argo CD never applies it (its hook is Skip)", called)
+			continue
+		}
 		if h := hookOf(o); h != "" {
 			n.warn("%s is a hook of Argo CD (%s) and is left out: Bundt would apply it as any other object, and so run it again", called, h)
 			continue
 		}
+		o = copied(o).(doc)
+		if annotations := asDoc(dig(o, "metadata", "annotations")); annotations != nil {
+			delete(annotations, lastApplied)
+		}
 		if isSecret(o) && len(asDoc(o["data"]))+len(asDoc(o["stringData"])) > 0 {
-			o = maps.Clone(o)
 			delete(o, "data")
 			delete(o, "stringData")
 			n.warn("the values of %s are left out: the Cluster keeps its own", called)
-		}
-		if name := written(o); name != "" {
-			return fmt.Errorf("%s has a password written out in the environment variable %s: move it to a Secret", called, name)
 		}
 		if keys := connections(o); len(keys) > 0 {
 			data, meta := maps.Clone(asDoc(o["data"])), maps.Clone(asDoc(o["metadata"]))
@@ -136,6 +117,9 @@ func (im *importer) kept(p *part, objects []doc, n *notes) error {
 			o = maps.Clone(o)
 			meta["annotations"], o["data"], o["metadata"] = annotations, data, meta
 			n.warn("%s holds a password in %s, which is left out: the Cluster keeps its own", called, strings.Join(keys, ", "))
+		}
+		if where := written(o); where != "" {
+			return fmt.Errorf("%s may have a password written out, which would be in the files Bundt keeps: move it to a Secret (%s)", called, where)
 		}
 		text, err := gtfo.MarshalDocs([]map[string]any{gtfo.Literal(o)})
 		if err != nil {
@@ -167,11 +151,21 @@ func digestText(files map[string]string) string {
 func digestOf(dir string) (string, error) {
 	files := map[string]string{}
 	err := filepath.WalkDir(dir, func(p string, e fs.DirEntry, err error) error {
-		if err != nil || !e.Type().IsRegular() {
+		name := strings.TrimPrefix(p, dir)
+		if err != nil || e.IsDir() {
+			return err
+		}
+		// A link counts for what it gives.
+		if isDir(p) {
+			to, err := filepath.EvalSymlinks(p)
+			if err != nil || strings.HasPrefix(dir, to) {
+				return err
+			}
+			files[name], err = digestOf(to)
 			return err
 		}
 		b, err := os.ReadFile(p)
-		files[strings.TrimPrefix(p, dir)] = string(b)
+		files[name] = string(b)
 		return err
 	})
 	return digestText(files), err

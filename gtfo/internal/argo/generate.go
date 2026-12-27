@@ -4,7 +4,6 @@
 package argo
 
 import (
-	"encoding/json"
 	"fmt"
 	"io/fs"
 	"maps"
@@ -19,6 +18,7 @@ import (
 
 	"github.com/Masterminds/sprig/v3"
 	"gopkg.in/yaml.v3"
+	sigs "sigs.k8s.io/yaml"
 )
 
 // inCluster is Argo CD's own cluster.
@@ -59,6 +59,7 @@ type generator struct {
 	clusters []Cluster
 	golang   bool
 	options  []string
+	later    bool
 }
 
 // generate are the Applications an ApplicationSet makes.
@@ -104,6 +105,9 @@ func (g generator) params(one, given doc) ([]doc, error) {
 		}
 	}
 	if given != nil {
+		// The older syntax leaves what this generator itself gives for later.
+		g := g
+		g.later = true
 		filled, err := g.fill(one, given)
 		if err != nil {
 			return nil, err
@@ -148,11 +152,17 @@ func (g generator) list(one doc) ([]doc, error) {
 		out = append(out, maps.Clone(d))
 	}
 	if text := str(one["elementsYaml"]); text != "" {
-		var more []doc
-		if err := yaml.Unmarshal([]byte(text), &more); err != nil {
+		v, err := decode([]byte(text))
+		if err != nil {
 			return nil, fmt.Errorf("elementsYaml: %w", err)
 		}
-		out = append(out, more...)
+		for _, e := range asList(v) {
+			d, ok := e.(map[string]any)
+			if !ok {
+				return nil, fmt.Errorf("an element of elementsYaml is no object")
+			}
+			out = append(out, d)
+		}
 	}
 	return out, g.template(one)
 }
@@ -244,7 +254,7 @@ func (g generator) git(one doc) ([]doc, error) {
 	for _, file := range files {
 		in := false
 		for _, want := range asList(one["files"]) {
-			ok := globbed(str(dig(want, "path")), file)
+			ok := listed(str(dig(want, "path")), file)
 			if ok && dig(want, "exclude") == true {
 				in = false
 				break
@@ -262,8 +272,8 @@ func (g generator) git(one doc) ([]doc, error) {
 		if err != nil {
 			return nil, err
 		}
-		var v any
-		if err := yaml.Unmarshal(text, &v); err != nil {
+		v, err := decode(text)
+		if err != nil {
 			return nil, fmt.Errorf("%s: %w", file, err)
 		}
 		list, isList := v.([]any)
@@ -284,7 +294,8 @@ func (g generator) git(one doc) ([]doc, error) {
 	return out, g.template(one)
 }
 
-// listing is every folder and file of a tree, but hidden folders.
+// listing is every folder of a tree but the hidden ones and those in them, and
+// every file.
 func listing(tree string) (dirs, files []string, err error) {
 	err = filepath.WalkDir(tree, func(p string, e fs.DirEntry, err error) error {
 		if err != nil || p == tree {
@@ -295,13 +306,10 @@ func listing(tree string) (dirs, files []string, err error) {
 			return err
 		}
 		rel = filepath.ToSlash(rel)
-		if e.IsDir() {
-			if strings.HasPrefix(e.Name(), ".") {
-				return fs.SkipDir
-			}
-			dirs = append(dirs, rel)
-		} else if e.Type().IsRegular() {
+		if e.Type().IsRegular() {
 			files = append(files, rel)
+		} else if e.IsDir() && !strings.Contains("/"+rel, "/.") {
+			dirs = append(dirs, rel)
 		}
 		return nil
 	})
@@ -327,26 +335,30 @@ func normalized(s string) string {
 	return strings.Trim(s, "-_.")
 }
 
-// globbed reports whether a pattern, in which ** crosses folders, names a file.
-func globbed(pattern, file string) bool {
+// listed reports whether git ls-files gives a file for a pattern, as Argo CD
+// finds them unless its newer globbing is turned on: a star crosses folders, and
+// a folder stands for all below it.
+func listed(pattern, file string) bool {
+	pattern = strings.TrimSuffix(pattern, "/")
+	if strings.HasPrefix(file, pattern+"/") {
+		return true
+	}
 	var re strings.Builder
 	for i := 0; i < len(pattern); i++ {
-		switch {
-		case strings.HasPrefix(pattern[i:], "**/"):
-			re.WriteString("(?:.*/)?")
-			i += 2
-		case strings.HasPrefix(pattern[i:], "**"):
+		end := strings.IndexByte(pattern[i:], ']')
+		switch c := pattern[i]; {
+		case c == '*':
 			re.WriteString(".*")
-			i++
-		case pattern[i] == '*':
-			re.WriteString("[^/]*")
-		case pattern[i] == '?':
-			re.WriteString("[^/]")
+		case c == '?':
+			re.WriteString(".")
+		case c == '[' && end > 1:
+			re.WriteString("[" + strings.Replace(pattern[i+1:i+end], "!", "^", 1) + "]")
+			i += end
 		default:
-			re.WriteString(regexp.QuoteMeta(pattern[i : i+1]))
+			re.WriteString(regexp.QuoteMeta(string(c)))
 		}
 	}
-	ok, err := regexp.MatchString("^(?:"+re.String()+")$", file)
+	ok, err := regexp.MatchString("^(?s:"+re.String()+")$", file)
 	return err == nil && ok
 }
 
@@ -366,7 +378,7 @@ func (g generator) matrix(one doc, selector any) ([]doc, error) {
 			return nil, err
 		}
 		for _, b := range second {
-			p, ok := merged(a, b)
+			p, ok := merged(a, b, g.golang)
 			if !ok {
 				return nil, fmt.Errorf("the two generators of a matrix give one parameter different values")
 			}
@@ -380,9 +392,10 @@ func (g generator) matrix(one doc, selector any) ([]doc, error) {
 	return out, g.template(one)
 }
 
-// merged joins the parameters of a matrix's generators; ok is false where both
-// give one, which Argo CD refuses too.
-func merged(a, b doc) (doc, bool) {
+// merged joins the parameters of a matrix's generators. Where both give one, the
+// first's holds in the newer template syntax, and ok is false in the older, in
+// which Argo CD refuses it.
+func merged(a, b doc, first bool) (doc, bool) {
 	out := maps.Clone(a)
 	for k, v := range b {
 		was, both := out[k]
@@ -392,12 +405,12 @@ func merged(a, b doc) (doc, bool) {
 		}
 		x, y := asDoc(was), asDoc(v)
 		if x == nil || y == nil {
-			if fmt.Sprint(was) != fmt.Sprint(v) {
+			if !first && fmt.Sprint(was) != fmt.Sprint(v) {
 				return nil, false
 			}
 			continue
 		}
-		m, ok := merged(x, y)
+		m, ok := merged(x, y, first)
 		if !ok {
 			return nil, false
 		}
@@ -478,10 +491,7 @@ func flattened(p doc) map[string]string {
 			out[at] = v
 		case nil:
 		default:
-			b, err := json.Marshal(v)
-			if err == nil {
-				out[at] = string(b)
-			}
+			out[at] = fmt.Sprintf("%v", floats(v))
 		}
 	}
 	walk("", p)
@@ -496,6 +506,30 @@ func flattened(p doc) map[string]string {
 		}
 	}
 	return out
+}
+
+// plainName is the name of a parameter, and no text that somebody put there.
+var plainName = regexp.MustCompile(`^[\w.\[\]-]+$`)
+
+// floats has each number as Argo CD's templates see it.
+func floats(v any) any {
+	switch v := v.(type) {
+	case map[string]any:
+		out := doc{}
+		for k, x := range v {
+			out[k] = floats(x)
+		}
+		return out
+	case []any:
+		out := make([]any, len(v))
+		for i, x := range v {
+			out[i] = floats(x)
+		}
+		return out
+	case int64:
+		return float64(v)
+	}
+	return v
 }
 
 var placeholder = regexp.MustCompile(`\{\{\s*([^{}]+?)\s*\}\}`)
@@ -518,12 +552,18 @@ func (g generator) fill(v any, params doc) (any, error) {
 			out := placeholder.ReplaceAllStringFunc(s, func(m string) string {
 				name := placeholder.FindStringSubmatch(m)[1]
 				value, ok := flat[name]
+				if !ok && g.later {
+					return m
+				}
 				if !ok {
 					unknown = name
 				}
 				return value
 			})
 			if unknown != "" {
+				if !plainName.MatchString(unknown) {
+					unknown = "a parameter"
+				}
 				return "", fmt.Errorf("the template uses %s, which no generator gives", unknown)
 			}
 			return out, nil
@@ -535,19 +575,16 @@ func (g generator) fill(v any, params doc) (any, error) {
 		funcs["normalize"] = normalized
 		funcs["slugify"] = func(args ...any) (string, error) { return "", fmt.Errorf("slugify is not read") }
 		funcs["toYaml"] = func(v any) (string, error) {
-			b, err := yaml.Marshal(v)
+			b, err := sigs.Marshal(v)
 			return strings.TrimSuffix(string(b), "\n"), err
 		}
 		t, err := template.New("").Funcs(funcs).Option(append([]string{"missingkey=default"}, g.options...)...).Parse(s)
 		if err != nil {
-			return "", err
+			return "", fmt.Errorf("a template can't be read")
 		}
 		var b strings.Builder
-		if err := t.Execute(&b, map[string]any(params)); err != nil {
-			return "", err
-		}
-		if strings.Contains(b.String(), "<no value>") {
-			return "", fmt.Errorf("the template %s uses a parameter that no generator gives", s)
+		if err := t.Execute(&b, floats(params)); err != nil || strings.Contains(b.String(), "<no value>") {
+			return "", fmt.Errorf("a template can't be filled in: it may use a parameter that no generator gives")
 		}
 		return b.String(), nil
 	}
@@ -565,7 +602,7 @@ func (g generator) fill(v any, params doc) (any, error) {
 				}
 				out[key], err = walk(x)
 				if err != nil {
-					return nil, err
+					return nil, fmt.Errorf("%s: %w", scrubbed(k), err)
 				}
 			}
 			return out, nil

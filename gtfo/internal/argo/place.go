@@ -15,8 +15,12 @@ import (
 )
 
 // placeOf is where a destination of Argo CD is in Bundt.
-func (im *importer) placeOf(spec doc) (Place, error) {
-	name, server := str(dig(spec, "destination", "name")), str(dig(spec, "destination", "server"))
+func (im *importer) placeOf(a app) (Place, error) {
+	to := asDoc(a.spec["destination"])
+	if isOwn(to) && a.within != nil {
+		to = a.within
+	}
+	name, server := str(to["name"]), str(to["server"])
 	if name == "" && server == "" {
 		return Place{}, fmt.Errorf("it has no destination cluster")
 	}
@@ -37,7 +41,19 @@ func (im *importer) placeOf(spec doc) (Place, error) {
 		return Place{}, fmt.Errorf("its destination %s is a cluster gtfo has no name for: give it with --environment %s=ENVIRONMENT@CLUSTER", server, server)
 	}
 	slug := slugOf(name)
+	if len(notSlug.ReplaceAllString(name, "-")) > 63 {
+		return Place{}, fmt.Errorf("the name of its destination %s is too long for an Environment: give one with --environment %s=ENVIRONMENT@CLUSTER", name, name)
+	}
+	if other := im.places[slug]; other != "" && other != name {
+		return Place{}, fmt.Errorf("its destination %s would have the name of %s: give each its own with --environment %s=ENVIRONMENT@CLUSTER", name, other, name)
+	}
+	im.places[slug] = name
 	return Place{Env: slug, Cluster: slug}, nil
+}
+
+// isOwn reports whether a destination is the cluster that Argo CD runs in.
+func isOwn(to doc) bool {
+	return str(to["name"]) == inCluster || strings.TrimRight(str(to["server"]), "/") == inClusterServer
 }
 
 var notSlug = regexp.MustCompile(`[^a-z0-9]+`)
@@ -75,9 +91,9 @@ func (im *importer) place(s stack, said map[string]notes) {
 	twice := map[string]map[string]int{}
 	placed := map[string]Place{}
 	for _, p := range s.parts {
-		at, err := im.placeOf(p.app.spec)
+		at, err := im.placeOf(p.app)
 		if err != nil {
-			entries[p.app.id()].Why = err.Error()
+			entries[p.app.id()].Why = scrubbed(err.Error())
 			continue
 		}
 		placed[p.app.id()] = at

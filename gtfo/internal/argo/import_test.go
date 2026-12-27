@@ -5,6 +5,9 @@ package argo
 
 import (
 	"fmt"
+	"io/fs"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -120,7 +123,7 @@ func TestAnAppOfAppsIsOneStackTemplate(t *testing.T) {
 	same(t, "adopt", shop["adopt"], true)
 	same(t, "checkout", dig(shop, "components", "checkout"), doc{
 		"namespace": "shop", "releaseName": "co",
-		"inputs": doc{"replicas": 3, "memory": "256Mi", "db": doc{"existingSecret": "db"}, "image": doc{"tag": "1.10"}, "on.top": int64(7)},
+		"inputs": doc{"replicas": int64(3), "memory": "256Mi", "db": doc{"existingSecret": "db"}, "image": doc{"tag": "1.10"}, "on.top": int64(7)},
 	})
 	i := slices.IndexFunc(r.Record, func(d doc) bool { return nameOf(d) == "shop" })
 	same(t, "marks", dig(r.Record[i], "metadata", "annotations", sensitiveMark), "spec.components.checkout.inputs.db.password,spec.components.checkout.inputs.url")
@@ -333,7 +336,7 @@ func TestWhatTheObjectsNeedIsSaid(t *testing.T) {
 		"hooked/templates/j.yaml": "apiVersion: batch/v1\nkind: Job\nmetadata: {name: j, annotations: {argocd.argoproj.io/hook: Sync}}\n",
 	}, nil)
 	same(t, "namespaces", dig(the(t, r.Prereqs, "Environment", "in-cluster"), "clusters", "in-cluster", "namespaces"), []any{"a", "e", "other"})
-	for name, why := range map[string]string{"written": "DB_PASSWORD", "base": "leads out", "range": "more than one"} {
+	for name, why := range map[string]string{"written": "password written out", "base": "leads out", "range": "more than one"} {
 		if e := entry(t, r, "Application/argocd/"+name); !strings.Contains(e.Why, why) || strings.Contains(e.Why, "hunter2") {
 			t.Errorf("%s: %q", name, e.Why)
 		}
@@ -372,4 +375,292 @@ func TestNothingIsReadTwiceOrTakenForAnother(t *testing.T) {
 	same(t, "components", dig(the(t, r.Catalog, "StackTemplate", "shop"), "components"), doc{
 		"a": doc{"package": doc{"name": "web", "version": "1.0.0"}}, "b": doc{"package": doc{"name": "web-2", "version": "1.0.0"}}, "c": doc{"package": doc{"name": "web", "version": "1.0.0"}},
 	})
+}
+
+// A repository can't have gtfo run a command, reach a network or read a file
+// that is not in it.
+func TestAHostileRepositoryRunsNothing(t *testing.T) {
+	reached := make(chan string, 20)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { reached <- r.URL.Path }))
+	defer server.Close()
+	// Go reaches 127.0.0.1 without a proxy, so what gets as far as a request is seen.
+	url := server.URL + "/x.yaml"
+	const plain = "kind: ConfigMap\napiVersion: v1\nmetadata: {name: c}\n"
+	files, apps := map[string]string{"plain/c.yaml": plain, "chart/Chart.yaml": "apiVersion: v2\nname: c\nversion: 1.0.0\n", "chart/templates/c.yaml": plain, "chart/values.schema.json": `{"$ref": "` + url + `"}`}, ""
+	why := map[string]string{"flag": "release name", "output": "release name", "patched": "fetches", "schema": ""}
+	apps += application("flag", "a", "{repoURL: "+here+", path: chart, helm: {releaseName: '--post-renderer=sh'}}") + "---\n" + application("output", "a", "{repoURL: "+here+", path: chart, helm: {releaseName: --output-dir=/tmp/x}}") +
+		"---\n" + application("schema", "a", at("chart")) + "---\n" + application("patched", "a", "{repoURL: "+here+", path: k0, kustomize: {patches: [{path: '"+url+"'}]}}")
+	files["k0/kustomization.yaml"], files["k0/c.yaml"] = "resources: [c.yaml]\n", plain
+	for i, text := range []string{
+		"patches: [{path: '" + url + "'}]", "configMapGenerator: [{name: a, files: ['a=" + url + "']}]", "configMapGenerator: [{name: a, envs: ['" + url + "']}]", "openapi: {path: '" + url + "'}",
+		"Resources: ['" + url + "']", "resources: ['" + strings.Replace(url, "http", "HTTP", 1) + "']", "resources: ['file:///tmp/x?ref=main']", "patches: [{Path: '" + url + "'}]", "transformers: [t.yaml]", "resources: ['git@example.com:a/b']",
+	} {
+		name := fmt.Sprintf("k%d", i+1)
+		files[name+"/kustomization.yaml"] = text + "\n"
+		apps += "---\n" + application(name, "a", at(name))
+		why[name] = "its kustomization"
+	}
+	files["apps/a.yaml"] = apps
+	r := importing(t, files, nil)
+	for name, want := range why {
+		if e := entry(t, r, "Application/argocd/"+name); (want == "") != (e.Why == "") || !strings.Contains(e.Why, want) {
+			t.Errorf("%s: %q, want %q", name, e.Why, want)
+		}
+	}
+	select {
+	case p := <-reached:
+		t.Errorf("something fetched %s", p)
+	default:
+	}
+}
+
+// No password reaches a document, a file, the ledger or an error, however its
+// text is laid out.
+func TestNoPasswordIsInAnyOutput(t *testing.T) {
+	const leaked = "hunter2"
+	chart := func(name, values string) string {
+		return application(name, "a", "{repoURL: "+here+", path: chart, helm: {valuesObject: "+values+"}}") + "---\n"
+	}
+	object := func(text string) string {
+		return text + "\n---\n" + "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: keep}\ndata: {a: '${B}'}\n"
+	}
+	files := map[string]string{
+		"chart/Chart.yaml": "apiVersion: v2\nname: c\nversion: 1.0.0\n", "chart/templates/c.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: c}\n",
+		"numbered/a.yaml":         object("apiVersion: v1\nkind: Secret\nmetadata: {name: s}\nstringData: {1: x, password: hunter2}"),
+		"applied/a.yaml":          object("apiVersion: v1\nkind: Secret\nmetadata: {name: s, annotations: {kubectl.kubernetes.io/last-applied-configuration: '{\"stringData\":{\"x\":\"hunter2\"}}'}}"),
+		"listed/a.yaml":           object("apiVersion: v1\nkind: List\nitems: [{apiVersion: v1, kind: List, items: [{apiVersion: v1, kind: Secret, metadata: {name: s}, stringData: {a: hunter2}}]}]"),
+		"args/a.yaml":             object("apiVersion: v1\nkind: Pod\nmetadata: {name: p}\nspec: {containers: [{name: a, args: ['--password=hunter2']}]}"),
+		"pair/a.yaml":             object("apiVersion: v1\nkind: Pod\nmetadata: {name: p}\nspec: {containers: [{name: a, args: ['--password', hunter2]}]}"),
+		"custom/a.yaml":           object("apiVersion: db.example.com/v1\nkind: User\nmetadata: {name: u}\nspec: {password: hunter2}"),
+		"base/kustomization.yaml": "resources: ['https://me:hunter2@example.com/x']\n", "literal/kustomization.yaml": "secretGenerator: [{name: a, literals: [hunter2]}]\n",
+		"apps/set.yaml": set + "  goTemplate: true\n  goTemplateOptions: [missingkey=error]\n  generators: [{list: {elements: [{a: b}]}}]\n  template: {metadata: {name: x}, spec: {source: {helm: {values: \"password: hunter2\\nenv: {{.missing}}\"}}}}\n",
+	}
+	apps := chart("numbers", "{tenants: {1: {password: hunter2}}}") + chart("below", "{adminPassword: {value: hunter2}}") + chart("oneline", `{config: '{"user":"a","password":"hunter2"}'}`) +
+		chart("semicolon", "{dsn: 'Server=a;Password=hunter2'}") + chart("export", "{script: 'export DB_PASSWORD=hunter2'}") + chart("list", "{token: [hunter2]}") +
+		application("nomap", "a", "{repoURL: "+here+", path: chart, helm: {values: hunter2}}") + "---\n" +
+		application("address", "a", "{repoURL: 'HTTPS://me:hunter2@charts.example.com', chart: c, targetRevision: 1.0.0}") + "---\n" + application("query", "a", "{repoURL: 'https://git.example.com/x?private_token=hunter2', path: x}") + "---\n" +
+		application("schemeless", "a", "{repoURL: 'me:hunter2@charts.example.com/x', chart: c, targetRevision: 1.0.0}") + "---\n"
+	files["fails/Chart.yaml"], files["fails/templates/c.yaml"] = files["chart/Chart.yaml"], "{{ fail \"the key is hunter2\" }}"
+	for _, name := range []string{"numbered", "applied", "listed", "args", "pair", "custom", "base", "literal", "fails"} {
+		apps += application(name, "a", at(name)) + "---\n"
+	}
+	files["apps/a.yaml"] = apps
+	r := importing(t, files, nil)
+	out := filepath.Join(t.TempDir(), "out")
+	must(t, r.Write(out))
+	must(t, filepath.WalkDir(out, func(p string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() {
+			return err
+		}
+		b, err := os.ReadFile(p)
+		for line := range strings.Lines(string(b)) {
+			if strings.Contains(line, leaked) {
+				t.Errorf("%s: %s", strings.TrimPrefix(p, out), line)
+			}
+		}
+		return err
+	}))
+	for _, name := range []string{"numbered", "applied", "listed", "numbers", "below", "oneline", "semicolon", "export"} {
+		if e := entry(t, r, "Application/argocd/"+name); e.Why != "" {
+			t.Errorf("%s is left out: %s", name, e.Why)
+		}
+	}
+}
+
+// Values, images and files are those that Argo CD would use.
+func TestValuesAreThoseThatArgoCDUses(t *testing.T) {
+	const chart, config = "apiVersion: v2\nname: c\nversion: 1.0.0\n", "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: c}\n"
+	const pod = "apiVersion: v1\nkind: Pod\nmetadata: {name: web}\nspec: {containers: [{name: a, image: nginx}]}\n"
+	r := importing(t, map[string]string{
+		"apps/a.yaml": application("old", "a", "{repoURL: "+here+", path: chart, helm: {valueFiles: [v.yaml]}}") + "---\n" + application("both", "a", "{repoURL: "+here+", path: chart, helm: {values: 'a: 1', valuesObject: {b: 2}}}") + "---\n" +
+			application("over", "a", at("updated")) + "---\n" + application("edited", "a", "{repoURL: "+here+", path: k, kustomize: {namePrefix: eu-, images: ['nginx=reg/nginx:2']}}") + "---\n" +
+			application("globs", "a", "{repoURL: "+here+", path: deep, directory: {recurse: true, include: '*.{yaml,yml}', exclude: '*secret*'}}") + "---\n" + application("plain", "a", "{repoURL: "+here+", path: k, directory: {recurse: true, exclude: 'kustomization.yaml'}}") + "---\n" +
+			application("build", "a", "{repoURL: "+here+", path: chart, helm: {parameters: [{name: tag, value: $ARGOCD_APP_REVISION}]}}") + "---\n" + application("space", "a", "{repoURL: "+here+", path: chart, helm: {namespace: other}}") + "---\n" +
+			"apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata: {name: lent, namespace: argocd}\nspec: {destination: {name: in-cluster, namespace: a}, sources: [{repoURL: " + here + ", ref: v}, {repoURL: " + here + ", path: chart, helm: {valueFiles: [$v/shared/x.yaml, gone.yaml], ignoreMissingValueFiles: true}}]}\n---\n" +
+			application("gone", "a", "{repoURL: "+here+", path: chart, helm: {valueFiles: [gone.yaml]}}"),
+		"shared/x.yaml": "lent: 1\n", "chart/Chart.yaml": chart, "chart/templates/c.yaml": config, "chart/v.yaml": "enabled: no\ntag: 2024-06-01\nsize: 1000000\n",
+		"updated/Chart.yaml": chart, "updated/templates/c.yaml": config + "data: {x: y}\n", "updated/.argocd-source-over.yaml": "helm: {parameters: [{name: image.tag, value: v7}]}\n",
+		"k/kustomization.yaml": "resources: [p.yaml]\nnamePrefix: dev-\nimages: [{name: nginx, newName: reg/nginx, newTag: '1'}]\n", "k/p.yaml": pod,
+		"deep/a.yml": config, "deep/x/b.yaml": strings.Replace(config, "name: c", "name: b", 1), "deep/x/secret.yaml": strings.Replace(config, "name: c", "name: s", 1), "deep/skip.yaml": "# +argocd:skip-file-rendering\n" + strings.Replace(config, "name: c", "name: k", 1),
+		"deep/never.yaml": strings.Replace(config, "name: c", "name: n, annotations: {argocd.argoproj.io/hook: Skip}", 1),
+	}, nil)
+	inputs := func(name string) any {
+		return dig(the(t, r.Record, "StackInstance", name), "components", name, "inputs")
+	}
+	same(t, "YAML 1.1", inputs("old"), doc{"enabled": false, "tag": "2024-06-01", "size": int64(1000000)})
+	same(t, "valuesObject alone", inputs("both"), doc{"b": int64(2)})
+	same(t, "Image Updater's file", inputs("over"), doc{"image": doc{"tag": "v7"}})
+	same(t, "a value file of another source", inputs("lent"), doc{"lent": int64(1)})
+	text := func(name string) string { return fmt.Sprint(r.Packages[name+"@0.1.0"]) }
+	if got := text("k"); !strings.Contains(got, "name: eu-web") || !strings.Contains(got, "image: reg/nginx:2") {
+		t.Errorf("the edited kustomization gives %s", got)
+	}
+	if got := text("deep"); !strings.Contains(got, "name: c") || !strings.Contains(got, "name: b") || strings.Contains(got, "name: s") || strings.Contains(got, "name: k") || strings.Contains(got, "name: n") {
+		t.Errorf("the folder gives %s", got)
+	}
+	if got := text("k-2"); !strings.Contains(got, "image: nginx\n") {
+		t.Errorf("the plain folder gives %s", got)
+	}
+	for name, why := range map[string]string{"build": "$ARGOCD_", "space": "namespace other", "gone": "no chart/gone.yaml"} {
+		if e := entry(t, r, "Application/argocd/"+name); !strings.Contains(e.Why, why) {
+			t.Errorf("%s: %q", name, e.Why)
+		}
+	}
+}
+
+// Two that would become one are named, not merged or dropped, and none is taken
+// over twice.
+func TestNoTwoBecomeOne(t *testing.T) {
+	to := func(server, text string) string {
+		return strings.Replace(text, "https://kubernetes.default.svc", server, 1)
+	}
+	bare := func(text string) string { return strings.Replace(text, ", namespace: argocd}", "}", 1) }
+	const arn = "arn:aws:eks:eu-west-1:111122223333:cluster/payments-production-eu-"
+	r := importing(t, map[string]string{
+		"apps/one.yaml": to("https://east", application("one", "argocd", at("c1"))), "apps/two.yaml": application("two", "argocd", at("c2")),
+		"c1/web.yaml": application("web", "a", at("ok")), "c2/web.yaml": application("web", "b", at("ok")),
+		"apps/self/self.yaml": application("self", "elsewhere", at("apps/self")), "apps/self/child.yaml": bare(application("child", "c", at("ok"))),
+		"apps/x.yaml":   to("https://a1", application("x1", "x", at("ok"))) + "---\n" + to("https://a2", application("x2", "x", at("ok"))) + "---\n" + to("https://b1", application("y1", "x", at("ok"))) + "---\n" + to("https://b2", application("y2", "x", at("ok"))),
+		"apps/set.yaml": set + "  generators: [{list: {elements: [{app: two}]}}]\n  template: {metadata: {name: '{{app}}'}, spec: {source: " + at("ok") + "}}\n",
+		"ok/web.yaml":   deployment,
+	}, func(o *Options) {
+		o.Clusters = []Cluster{{Name: "east", Server: "https://east"}, {Name: arn + "1", Server: "https://a1"}, {Name: arn + "2", Server: "https://a2"}, {Name: "b_1", Server: "https://b1"}, {Name: "b-1", Server: "https://b2"}}
+	})
+	var where []string
+	for _, d := range r.Record {
+		where = append(where, str(dig(d, "metadata", "scope"))+"/"+nameOf(d))
+	}
+	slices.Sort(where)
+	same(t, "StackInstances", where, []string{"shop/b-1/y1", "shop/east/one", "shop/in-cluster/self"})
+	count := map[string]int{}
+	for _, e := range r.Ledger {
+		if e.Why != "" {
+			count[e.Object+": "+e.Why[:11]]++
+		}
+	}
+	same(t, "left out", count, map[string]int{
+		"Application/argocd/web: another App": 1, "Application/argocd/two: another App": 1, "Application/argocd/x1: the name of": 1, "Application/argocd/x2: the name of": 1, "Application/argocd/y2: its destina": 1,
+	})
+}
+
+// A chart that gives Applications is not converted without a password it may
+// hand on, and two charts that differ only by what a link gives stay two.
+func TestAChartIsNotConvertedWithoutWhatItLacks(t *testing.T) {
+	const meta, child = "apiVersion: v2\nname: web\nversion: 1.0.0\n", "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata: {name: child}\nspec: {source: {}}\n"
+	r := importing(t, map[string]string{
+		"apps/a.yaml":       application("parent", "a", "{repoURL: "+here+", path: parent, helm: {valuesObject: {dbPassword: x}}}") + "---\n" + application("a", "a", at("one")) + "---\n" + application("b", "b", at("two")),
+		"parent/Chart.yaml": strings.Replace(meta, "web", "parent", 1), "parent/templates/a.yaml": child,
+		"one/Chart.yaml": meta, "one/templates": "link:../t1", "two/Chart.yaml": meta, "two/templates": "link:../t2",
+		"t1/c.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: c1}\n", "t2/c.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: c2}\n",
+	}, nil)
+	if e := entry(t, r, "Application/argocd/parent"); !strings.Contains(e.Why, "dbPassword") {
+		t.Errorf("the parent: %q", e.Why)
+	}
+	same(t, "a", entry(t, r, "Application/argocd/a").Package, []string{"web@1.0.0"})
+	same(t, "b", entry(t, r, "Application/argocd/b").Package, []string{"web-2@1.0.0"})
+}
+
+// Generators give what Argo CD's do: the files that git ls-files gives, values
+// of their own, and what a selector keeps.
+func TestWhatGeneratorsGive(t *testing.T) {
+	dir := checkout(t, map[string]string{"envs/a/c.json": `{"n": 1000000, "s": "x"}`, "envs/b/deep/c.json": `{"s": "y"}`, "envs/.h/c.json": `{"s": "z"}`, "envs/c.json": `{"s": "top"}`, "My_App/f": "x"})
+	r := &repos{by: map[string]*Repo{}, work: t.TempDir()}
+	must(t, r.add(here, dir))
+	clusters := []Cluster{{Name: "Dev_1", Server: "s1", Labels: map[string]string{"t": "a"}}, {Name: "p", Server: "s2"}}
+	for text, want := range map[string]struct {
+		golang bool
+		give   string
+		out    []string
+	}{
+		"{git: {repoURL: " + here + ", files: [{path: 'envs/*/c.json'}]}}":                                                                                                                 {false, "{{path}}-{{s}}", []string{"envs/.h-z", "envs/a-x", "envs/b/deep-y"}},
+		"{git: {repoURL: " + here + ", files: [{path: 'envs/**/c.json'}, {path: envs/b, exclude: true}]}}":                                                                                 {false, "{{path[1]}}", []string{".h", "a"}},
+		"{git: {repoURL: " + here + ", files: [{path: envs/a}], pathParamPrefix: in, values: {v: '{{in.path.basename}}'}}}":                                                                {false, "{{values.v}}-{{n}}-{{in.path.filename}}", []string{"a-1e+06-c.json"}},
+		"{git: {repoURL: " + here + ", directories: [{path: '*'}, {path: envs, exclude: true}]}}":                                                                                          {false, "{{path.basename}}-{{path.basenameNormalized}}", []string{"My_App-my-app"}},
+		"{clusters: {selector: {matchLabels: {t: a}}, values: {who: '{{name}}'}}}":                                                                                                         {false, "{{nameNormalized}}-{{values.who}}", []string{"dev-1-Dev_1"}},
+		"{list: {elements: [{e: a}, {e: b}]}, selector: {matchLabels: {e: b}}}":                                                                                                            {false, "{{e}}", []string{"b"}},
+		"{matrix: {generators: [{list: {elements: [{e: a}]}}, {clusters: {values: {who: '{{name}}-{{e}}'}}}]}, selector: {matchExpressions: [{key: name, operator: NotIn, values: [p]}]}}": {false, "{{values.who}}", []string{"Dev_1-a"}},
+		"{matrix: {generators: [{list: {elements: [{e: a, x: 1}]}}, {list: {elements: [{e: b}]}}]}}":                                                                                       {true, "{{.e}}{{.x}}", []string{"a1"}},
+		"{list: {elements: [{e: a}]}}": {true, "{{env \"HOME\"}}", nil},
+	} {
+		v, err := decode([]byte(text))
+		must(t, err)
+		g := generator{repos: r, clusters: clusters, golang: want.golang}
+		sets, err := g.params(asDoc(v), nil)
+		must(t, err)
+		var out []string
+		for _, one := range sets {
+			if s, err := g.fill(want.give, one); err == nil {
+				out = append(out, str(s))
+			}
+		}
+		slices.Sort(out)
+		same(t, text, out, want.out)
+	}
+}
+
+// What has no counterpart is noted, too many apps of apps in one another are
+// refused, and two Applications of one source and namespace stay two.
+func TestWhatIsNotCarriedIsNoted(t *testing.T) {
+	files := map[string]string{
+		"apps/a.yaml": strings.Replace(application("noted", "a", at("ok")), "metadata: {name: noted,", "metadata: {name: noted, annotations: {argocd.argoproj.io/sync-wave: '3'},", 1) +
+			"  ignoreDifferences: [{kind: Deployment}]\n  syncPolicy: {syncOptions: [Replace=true, CreateNamespace=true], managedNamespaceMetadata: {labels: {a: b}}}\n",
+		"apps/pair.yaml": application("pair", "argocd", at("pair")), "pair/a.yaml": application("p1", "n", at("ok")) + "---\n" + application("p2", "n", at("ok")),
+		"apps/deep.yaml": application("d0", "argocd", at("d0")), "ok/web.yaml": strings.Replace(deployment, "name: web", "name: web, annotations: {argocd.argoproj.io/sync-wave: '1'}", 1), "d6/web.yaml": deployment,
+	}
+	for i := range 6 {
+		files[fmt.Sprintf("d%d/a.yaml", i)] = application(fmt.Sprintf("d%d", i+1), "argocd", at(fmt.Sprintf("d%d", i+1)))
+	}
+	r := importing(t, files, nil)
+	notes := strings.Join(entry(t, r, "Application/argocd/noted").Notes, "\n")
+	for _, want := range []string{"ignoreDifferences", "sync wave 3", "Replace=true", "its namespace", "sync waves of Deployment/web"} {
+		if !strings.Contains(notes, want) {
+			t.Errorf("%q is not in %s", want, notes)
+		}
+	}
+	if strings.Contains(notes, "CreateNamespace") {
+		t.Errorf("Bundt does that: %s", notes)
+	}
+	same(t, "p1", entry(t, r, "Application/argocd/p1").Component, []string{"shop/in-cluster/pair-p1/pair"})
+	same(t, "p2", entry(t, r, "Application/argocd/p2").Component, []string{"shop/in-cluster/pair-p2/pair"})
+	if e := entry(t, r, "Application/argocd/d5"); !strings.Contains(e.Why, "more than 5") {
+		t.Errorf("the depth: %+v", e)
+	}
+}
+
+// A branch is the remote's where the checkout knows it, since Bundt fetches
+// that one, and a commit it lacks files of is refused, not fetched.
+func TestTheCommitIsTheOneBundtFetches(t *testing.T) {
+	from := checkout(t, map[string]string{"a": "1"})
+	run := func(dir string, args ...string) {
+		t.Helper()
+		if out, err := exec.Command("git", append([]string{"-C", dir, "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %s", args, out)
+		}
+	}
+	run(from, "branch", "-M", "live")
+	run(from, "config", "uploadpack.allowFilter", "true")
+	dir := filepath.Join(t.TempDir(), "clone")
+	run(from, "clone", "-q", "--no-checkout", "--filter=blob:none", "file://"+from, dir)
+	want, err := git(from, "rev-parse", "HEAD")
+	must(t, err)
+	run(dir, "commit", "-q", "--allow-empty", "-m", "not pushed")
+	r := &repos{by: map[string]*Repo{}, work: t.TempDir()}
+	must(t, r.add(here, dir))
+	_, commit, _, err := r.at(here, "live")
+	same(t, "commit", commit, want)
+	if err == nil || !strings.Contains(err.Error(), "without --filter") {
+		t.Errorf("the missing files: %v", err)
+	}
+}
+
+// An address in a message has no user, password or query, and neither has any
+// other text there a password.
+func TestAMessageQuotesNoPassword(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://me:pw@h/x": "https://h/x", "HTTPS://t0ken@h/x": "HTTPS://h/x", "me:pw@h/x": "h/x", "https://h/x?private_token=pw": "https://h/x",
+		"git@h:a/b": "git@h:a/b", "ssh://git@h/a": "ssh://git@h/a", "ssh://git:pw@h/a": "ssh://h/a", "h/x": "h/x",
+	} {
+		same(t, in, bare(in), want)
+	}
+	same(t, "a sentence", scrubbed("it is at https://me:pw@h/x and me:pw@h/y, with password: hunter2"), "it is at https://h/x and h/y, with (left out)")
 }

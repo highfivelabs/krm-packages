@@ -396,7 +396,9 @@ bin/gtfo argocd --repo ~/src/deploy --url https://git.example.com/acme/deploy.gi
 
 It reads commits of repositories checked out here, never a cluster, Argo CD or
 a network, so push the commit first: Bundt fetches the same one. It runs
-`helm template` and `kubectl kustomize`.
+`helm template` and `kubectl kustomize`, with no way to a network, and refuses a
+kustomization that would fetch something. A generator, transformer or validator
+of a kustomization is not read.
 
 | Argo CD | Bundt |
 | --- | --- |
@@ -416,13 +418,15 @@ it Argo CD's cluster Secrets.
 
 No password goes into a document. An input whose name or text reads like one is
 left out and marked confidential, and the Cluster keeps the value that runs. The
-values of a Secret and of a connection string in a ConfigMap are left out of the
-files Bundt keeps. gtfo goes by names and patterns, so read `bundt/record.yaml`
+values of a Secret and of a password in a ConfigMap are left out of the files
+Bundt keeps, and any other object with a password written out is not converted.
+gtfo goes by names and patterns, so read `bundt/record.yaml`
 and `packages/` before you plan them.
 
 `report.md` and `ledger.json` say what became of each document. Sync waves,
 `ignoreDifferences`, hooks and AppProjects have no counterpart, and the report
-names each. An Application or ApplicationSet that can't be converted is named
+names each. A Git generator's files are found as Argo CD does by default; its
+newer globbing, an option of its controller, gives others. An Application or ApplicationSet that can't be converted is named
 with the reason, the rest is written, and the command exits 1.
 
 ## Composing charts: `gtfo compose`

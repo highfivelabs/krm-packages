@@ -73,6 +73,8 @@ type importer struct {
 	packages map[string]*pkg
 	names    map[string]bool
 	seen     map[string]bool
+	named    map[string]bool
+	places   map[string]string          // the destination of each Environment that has its name from one
 	used     map[string]map[string]bool // the namespaces of each environment
 }
 
@@ -92,7 +94,7 @@ func Import(opt Options) (*Result, error) {
 	defer os.RemoveAll(work)
 	im := &importer{
 		opt: opt, repos: &repos{by: map[string]*Repo{}, work: work}, out: &Result{Packages: map[string]map[string]string{}},
-		packages: map[string]*pkg{}, names: map[string]bool{}, seen: map[string]bool{}, used: map[string]map[string]bool{},
+		packages: map[string]*pkg{}, names: map[string]bool{}, seen: map[string]bool{}, named: map[string]bool{}, places: map[string]string{}, used: map[string]map[string]bool{},
 	}
 	if err := im.repos.add(opt.URL, opt.Repo); err != nil {
 		return nil, err
@@ -128,6 +130,7 @@ func (im *importer) read(found declared) {
 	file := func(d doc) string { return found.file[called(str(d["kind"]), namespaceOf(d), nameOf(d))] }
 	type read struct {
 		app      app
+		homeless bool // its file names no namespace
 		parts    []part
 		children []doc
 		notes    notes
@@ -136,23 +139,28 @@ func (im *importer) read(found declared) {
 	var all []read
 	made := map[string]bool{}
 	for _, d := range found.apps {
-		r := read{app: appOf(d, file(d))}
+		r := read{app: appOf(d, file(d), argoNamespace), homeless: namespaceOf(d) == ""}
 		r.parts, r.children, r.err = im.parts(r.app, &r.notes)
 		for _, c := range r.children {
-			made[called(str(c["kind"]), cmp.Or(namespaceOf(c), r.app.namespace), nameOf(c))] = true
+			if id := appOf(c, "", im.lands(r.app)).id(); id != r.app.id() { // it may manage itself
+				made[id] = true
+			}
 		}
 		all = append(all, r)
 	}
+	given := func(r read) bool {
+		return made[r.app.id()] || r.homeless && slices.ContainsFunc(slices.Collect(maps.Keys(made)), func(id string) bool { return strings.HasSuffix(id, "/"+r.app.name) })
+	}
 	// One that another gives comes last: by then it is a component there.
 	slices.SortStableFunc(all, func(a, b read) int {
-		last := func(r read) int { return map[bool]int{true: 1}[made[r.app.id()]] }
+		last := func(r read) int { return map[bool]int{true: 1}[given(r)] }
 		return cmp.Compare(last(a), last(b))
 	})
 	for _, r := range all {
-		if im.seen[r.app.id()] {
+		if im.seen[r.app.id()] || r.homeless && im.named[r.app.name] {
 			continue
 		}
-		im.seen[r.app.id()] = true
+		im.see(r.app)
 		im.settings(r.app, &r.notes)
 		switch {
 		case r.err != nil:
@@ -161,14 +169,14 @@ func (im *importer) read(found declared) {
 			if n := len(r.parts); n > 0 {
 				r.notes.warn("%d sources beside its Applications are not carried", n)
 			}
-			im.children(r.app, r.children, r.notes, 0)
+			im.children(r.app, r.children, r.notes, []string{r.app.id()})
 		default:
 			im.place(stack{name: r.app.name, parts: r.parts}, map[string]notes{r.app.id(): r.notes})
 		}
 	}
 	for _, d := range found.sets {
-		if !made[called("ApplicationSet", namespaceOf(d), nameOf(d))] {
-			im.set(d, "", file(d))
+		if !im.seen[called("ApplicationSet", cmp.Or(namespaceOf(d), argoNamespace), nameOf(d))] {
+			im.set(d, app{namespace: argoNamespace}, file(d))
 		}
 	}
 	for _, d := range found.others {
@@ -176,49 +184,77 @@ func (im *importer) read(found declared) {
 	}
 }
 
-func appOf(d doc, file string) app {
-	return app{name: nameOf(d), namespace: namespaceOf(d), file: file, spec: asDoc(d["spec"]), annotations: asDoc(dig(d, "metadata", "annotations"))}
+// argoNamespace is where Argo CD runs unless somebody chose otherwise.
+const argoNamespace = "argocd"
+
+// see notes that an Application is read.
+func (im *importer) see(a app) { im.seen[a.id()], im.named[a.name] = true, true }
+
+// lands is the namespace that an app of apps applies an Application to that
+// names none.
+func (im *importer) lands(parent app) string {
+	return cmp.Or(str(dig(parent.spec, "destination", "namespace")), parent.namespace, argoNamespace)
+}
+
+func appOf(d doc, file, namespace string) app {
+	return app{name: nameOf(d), namespace: cmp.Or(namespaceOf(d), namespace), file: file, spec: asDoc(d["spec"]), annotations: asDoc(dig(d, "metadata", "annotations"))}
+}
+
+// within is the cluster that the Applications of an app of apps call their own.
+func within(parent app) doc {
+	if to := asDoc(parent.spec["destination"]); to != nil && !isOwn(to) {
+		return to
+	}
+	return parent.within
 }
 
 func (im *importer) left(a app, n notes, why error) {
-	im.out.Ledger = append(im.out.Ledger, Entry{Object: a.id(), File: a.file, From: a.parent, Why: why.Error(), Notes: n.warnings})
+	im.out.Ledger = append(im.out.Ledger, Entry{Object: a.id(), File: a.file, From: a.parent, Why: scrubbed(why.Error()), Notes: n.warnings})
 }
+
+// errTwice is why an Application is not converted that has another's name.
+var errTwice = fmt.Errorf("another Application of its name and namespace is read already: import each from a folder of its own with --path")
 
 // deepest is how many apps of apps may stand in one another.
 const deepest = 5
 
 // children are the Applications of an app of apps: one StackTemplate.
-func (im *importer) children(parent app, docs []doc, n notes, depth int) {
+// above are the apps of apps it is in, itself the last.
+func (im *importer) children(parent app, docs []doc, n notes, above []string) {
 	im.out.Ledger = append(im.out.Ledger, Entry{Object: parent.id(), File: parent.file, From: parent.parent, Notes: append(n.warnings, "an app of apps: its Applications are the components of "+parent.name)})
 	s := stack{name: parent.name}
 	said := map[string]notes{}
 	for _, d := range docs {
 		switch kindOf(d) {
 		case "ApplicationSet":
-			im.set(d, parent.id(), parent.file)
+			im.set(d, parent, parent.file)
 			continue
 		case "Application":
 		default:
 			im.other(d, parent.id(), parent.file)
 			continue
 		}
-		a := appOf(d, "")
-		a.parent, a.namespace = parent.id(), cmp.Or(a.namespace, parent.namespace)
+		a := appOf(d, "", im.lands(parent))
+		a.parent, a.within = parent.id(), within(parent)
+		if slices.Contains(above, a.id()) {
+			continue // it manages itself
+		}
 		if im.seen[a.id()] {
+			im.left(a, notes{}, errTwice)
 			continue
 		}
-		im.seen[a.id()] = true
+		im.see(a)
 		var its notes
 		im.settings(a, &its)
 		parts, below, err := im.parts(a, &its)
 		switch {
-		case err == nil && len(below) > 0 && depth == deepest:
+		case err == nil && len(below) > 0 && len(above) == deepest:
 			err = fmt.Errorf("more than %d apps of apps stand in one another", deepest)
 			fallthrough
 		case err != nil:
 			im.left(a, its, err)
 		case len(below) > 0:
-			im.children(a, below, its, depth+1)
+			im.children(a, below, its, append(slices.Clone(above), a.id()))
 		default:
 			s.parts, said[a.id()] = append(s.parts, parts...), its
 		}
@@ -228,8 +264,13 @@ func (im *importer) children(parent app, docs []doc, n notes, depth int) {
 
 // set is an ApplicationSet: a StackTemplate, and a StackInstance for each
 // environment it makes one for.
-func (im *importer) set(d doc, parent, file string) {
-	e := Entry{Object: called("ApplicationSet", namespaceOf(d), nameOf(d)), File: file, From: parent}
+func (im *importer) set(d doc, parent app, file string) {
+	from := ""
+	if parent.name != "" {
+		from = parent.id()
+	}
+	in := cmp.Or(namespaceOf(d), im.lands(parent))
+	e := Entry{Object: called("ApplicationSet", in, nameOf(d)), File: file, From: from}
 	if im.seen[e.Object] {
 		return
 	}
@@ -239,7 +280,7 @@ func (im *importer) set(d doc, parent, file string) {
 		err = fmt.Errorf("its generators make no Application")
 	}
 	if err != nil {
-		e.Why = err.Error()
+		e.Why = scrubbed(err.Error())
 		im.out.Ledger = append(im.out.Ledger, e)
 		return
 	}
@@ -250,8 +291,12 @@ func (im *importer) set(d doc, parent, file string) {
 	s := stack{name: nameOf(d)}
 	said := map[string]notes{}
 	for _, a := range apps {
-		a.parent = e.Object
-		im.seen[a.id()] = true
+		a.parent, a.namespace, a.within = e.Object, in, within(parent)
+		if im.seen[a.id()] {
+			im.left(a, notes{}, errTwice)
+			continue
+		}
+		im.see(a)
 		var n notes
 		im.settings(a, &n)
 		parts, children, err := im.parts(a, &n)
@@ -260,7 +305,7 @@ func (im *importer) set(d doc, parent, file string) {
 			continue
 		}
 		if len(children) > 0 {
-			im.children(a, children, n, 1)
+			im.children(a, children, n, []string{a.id()})
 			continue
 		}
 		s.parts, said[a.id()] = append(s.parts, parts...), n

@@ -5,15 +5,11 @@ package argo
 
 import (
 	"bytes"
-	"errors"
-	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"gopkg.in/yaml.v3"
 )
 
 type doc = map[string]any
@@ -26,6 +22,9 @@ type app struct {
 	parent, file string
 	spec         doc
 	annotations  doc
+	// within is the destination of the app of apps it comes from, where that is
+	// another cluster: to the Argo CD there, its own cluster is that one.
+	within doc
 }
 
 func (a app) id() string { return called("Application", a.namespace, a.name) }
@@ -79,35 +78,6 @@ func isYAML(name string) bool {
 	return slices.Contains([]string{".yaml", ".yml", ".json"}, strings.ToLower(filepath.Ext(name)))
 }
 
-// readDocs reads the documents of a text; a List's items stand for it.
-func readDocs(text []byte) ([]doc, error) {
-	var out []doc
-	in := yaml.NewDecoder(bytes.NewReader(text))
-	for {
-		var v any
-		err := in.Decode(&v)
-		if errors.Is(err, io.EOF) {
-			return out, nil
-		}
-		if err != nil {
-			return out, err
-		}
-		d, ok := v.(map[string]any)
-		if !ok {
-			continue
-		}
-		if items := asList(d["items"]); strings.HasSuffix(str(d["kind"]), "List") && items != nil {
-			for _, item := range items {
-				if one := asDoc(item); one != nil {
-					out = append(out, one)
-				}
-			}
-			continue
-		}
-		out = append(out, d)
-	}
-}
-
 // scan finds the documents of Argo CD in the files below a folder. A chart's
 // templates are no YAML, and what they give is read where an Application points
 // at the chart.
@@ -147,7 +117,7 @@ func scan(tree, under string) (declared, error) {
 			return relErr
 		}
 		if err != nil {
-			out.others = append(out.others, doc{"kind": "File", "metadata": doc{"name": rel}, "why": "it is no YAML: " + firstLine(err.Error())})
+			out.others = append(out.others, doc{"kind": "File", "metadata": doc{"name": rel}, "why": err.Error()})
 		}
 		out.sort(docs, rel)
 		return nil
@@ -175,9 +145,4 @@ func (d *declared) sort(docs []doc, file string) {
 			d.others = append(d.others, one)
 		}
 	}
-}
-
-func firstLine(s string) string {
-	line, _, _ := strings.Cut(strings.TrimSpace(s), "\n")
-	return line
 }
