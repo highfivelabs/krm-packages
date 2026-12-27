@@ -183,11 +183,21 @@ Proxy-only and ordinary subnets are made only when named. In region 1:
 
 - **Sizes.** The smallest allowed are Google's, linked in
   `values.schema.json`. Google recommends a `/23` for proxies: go up when a
-  region's load balancers carry enough traffic to need it. Changing a size
-  changes the range, which Google doesn't allow in place: add the
-  replacement under `subnets_proxy_only` with `active: false` and follow
-  [Google's steps](https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets).
-  `172.24.16.128/26` and `172.24.16.192/26` are left free for two such backups.
+  region's load balancers carry enough traffic to need it.
+  `172.24.16.128/26` and `172.24.16.192/26` are left free for two spares.
+- **Replacing a proxy-only subnet,** to change its size, is three changes of
+  values, one apply each
+  ([Google's steps](https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets)):
+  1. Add the spare to `subnets_proxy_only` with `active: false`, and let your
+     backends' firewall rules accept its range as well as the old one.
+  2. Set the spare `active: true` and the made one
+     `proxy_only.regional: {active: false}`. Google moves new connections to
+     the spare and drains the old proxies. Its drain timeout is 0 unless set,
+     and these values don't set one, so expect connections through the old
+     proxies to be cut.
+  3. Remove `regional` from `proxy_only`, which deletes the old subnet.
+
+  This has not been tried on a real network.
 - **Refused:** a made subnet that overlaps one of yours, two active proxy-only
   subnets of one purpose in a region, and more NAT subnets than the `/20` holds.
 - Each published service needs a NAT subnet of its own, and uses one address
@@ -201,6 +211,35 @@ region: `/24` at least, and Google recommends a `/16`. It makes the range and
 the `servicenetworking.googleapis.com` connection, as `psa_configs` would, so
 use one or the other. A range that overlaps a subnet, one of `region_blocks`'
 ranges or `172.17.0.0/16` is refused.
+
+### Google API addresses
+
+`google_apis: private` (or `restricted`) makes private zones on the network, so
+`*.googleapis.com`, `gcr.io` and `pkg.dev`, `us-central1-docker.pkg.dev` and
+the other locations included, resolve to that name's addresses:
+
+```yaml
+project_id: my-project
+name: my-network
+google_apis: restricted
+google_apis_domains: [run.app, gke.goog]   # more domains, none by default
+google_apis_public_rep: true               # off by default
+```
+
+| Name | Addresses |
+| --- | --- |
+| `private.googleapis.com` | `199.36.153.8` to `.11`, IPv6 `2600:2d00:2:2000::` |
+| `restricted.googleapis.com` | `199.36.153.4` to `.7`, IPv6 `2600:2d00:2:1000::` |
+
+- Both names have their own records either way, so a client can be pointed at
+  the other one by name. Use `restricted` with VPC Service Controls.
+- IPv6 records are made for a name only while its `create_googleapis_routes`
+  `-6` route is on.
+- The routes to these addresses are `create_googleapis_routes`, on for both
+  IPv4 ranges by default.
+- Regional endpoints, `<service>.<region>.rep.googleapis.com`, are not served
+  by these addresses. `google_apis_public_rep` forwards `rep.googleapis.com`
+  to Google Public DNS; the VMs must then reach public addresses.
 
 ## Values
 
@@ -317,7 +356,7 @@ deleted there.
 
 ## Changes
 
-- **0.8.0** (2026-12-27): `region_blocks.services` with `service_regions`, and `private_services_range`; `region_blocks`' ranges can't overlap one another (HFL-1919). Two active proxy-only subnets of one purpose in a region, which Google refuses, are now refused at render. Nothing else changes for values without them.
+- **0.8.0** (2026-12-27): `google_apis` makes private zones for Google's API names; `region_blocks.services` with `service_regions`, and `private_services_range`; `region_blocks`' ranges can't overlap one another (HFL-1919). Two active proxy-only subnets of one purpose in a region, which Google refuses, are now refused at render. Nothing else changes for values without them.
 - **0.7.0** (2026-12-27): `secondary_ip_blocks.numbers`, and `region_blocks` with a subnet's `region_number` (HFL-1919). No change for values without them.
 - **0.6.0** (2026-12-27): a subnet takes `secondary_ip_blocks`, secondary ranges as equal blocks of one IPv4 range, computed as Terraform's `cidrsubnet` does (HFL-1919). No change for values without it.
 - **0.5.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.

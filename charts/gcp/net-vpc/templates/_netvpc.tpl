@@ -172,10 +172,11 @@ https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets */ -}}
 {{- if lt $len 26 -}}
 {{- $range = include "cidrsubnet" (list (include "cidrsubnet" (list $proxies 2 (add $i 1))) (sub $len 23) 0) -}}
 {{- end -}}
-{{- with get $proxied (printf "%s/%t" $r.region (eq $kind "global")) -}}
+{{- $active := ne (toJson $p.active) "false" -}}
+{{- with and $active (get $proxied (printf "%s/%t" $r.region (eq $kind "global"))) -}}
 {{- fail (printf "net-vpc: service_regions %s asks for a %s proxy-only subnet, and %s is already the active one" $r.region $kind .) -}}
 {{- end -}}
-{{- $made = append $made (dict "_type" "proxy_only" "name" (printf "%s-proxy-%s" $v.name $kind) "global" (eq $kind "global") "ip_cidr_range" $range) -}}
+{{- $made = append $made (dict "_type" "proxy_only" "name" (printf "%s-proxy-%s" $v.name $kind) "global" (eq $kind "global") "active" $active "ip_cidr_range" $range) -}}
 {{- end -}}
 {{- end -}}
 {{- $free := include "cidrsubnet" (list $block 2 3) -}}

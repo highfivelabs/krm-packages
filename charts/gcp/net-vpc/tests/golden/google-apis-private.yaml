@@ -1,0 +1,294 @@
+---
+# Source: net-vpc/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: google-apis-private
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "network"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network
+  description: "Terraform-managed."
+  autoCreateSubnetworks: false
+  deleteDefaultRoutesOnCreate: false
+  routingMode: GLOBAL
+  networkFirewallPolicyEnforcementOrder: AFTER_CLASSIC_FIREWALL
+---
+# Source: net-vpc/templates/routes.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: google-apis-private-route-directpath-googleapis
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "route:directpath-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-directpath-googleapis
+  networkRef:
+    name: google-apis-private
+  destRange: "34.126.0.0/18"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: net-vpc/templates/routes.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: google-apis-private-route-private-googleapis
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "route:private-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-private-googleapis
+  networkRef:
+    name: google-apis-private
+  destRange: "199.36.153.8/30"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: net-vpc/templates/routes.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: google-apis-private-route-restricted-googleapis
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "route:restricted-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-restricted-googleapis
+  networkRef:
+    name: google-apis-private
+  destRange: "199.36.153.4/30"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: google-apis-private-dns-gcr-io-a846c22f
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_zone:gcr.io"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-gcr-io
+  dnsName: "gcr.io."
+  description: "Google APIs: gcr.io"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: google-apis-private
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: google-apis-private-dns-googleapis-com-f922cb38
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_zone:googleapis.com"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-googleapis-com
+  dnsName: "googleapis.com."
+  description: "Google APIs: googleapis.com"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: google-apis-private
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: google-apis-private-dns-pkg-dev-059e8d14
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_zone:pkg.dev"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-pkg-dev
+  dnsName: "pkg.dev."
+  description: "Google APIs: pkg.dev"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: google-apis-private
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-private-rs-a-gcr-io-201692e1
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:A gcr.io."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "gcr.io."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-private-dns-gcr-io-a846c22f
+  rrdatas:
+    - "199.36.153.8"
+    - "199.36.153.9"
+    - "199.36.153.10"
+    - "199.36.153.11"
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-private-rs-cname-gcr-io-6f6760ba
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:CNAME *.gcr.io."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "*.gcr.io."
+  type: CNAME
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-private-dns-gcr-io-a846c22f
+  rrdatas:
+    - "gcr.io."
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-private-rs-a-private-googleapis-com-88166431
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:A private.googleapis.com."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "private.googleapis.com."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-private-dns-googleapis-com-f922cb38
+  rrdatas:
+    - "199.36.153.8"
+    - "199.36.153.9"
+    - "199.36.153.10"
+    - "199.36.153.11"
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-private-rs-a-restricted-googleapis-com-e38f19ab
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:A restricted.googleapis.com."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "restricted.googleapis.com."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-private-dns-googleapis-com-f922cb38
+  rrdatas:
+    - "199.36.153.4"
+    - "199.36.153.5"
+    - "199.36.153.6"
+    - "199.36.153.7"
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-private-rs-cname-googleapis-com-e033306c
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:CNAME *.googleapis.com."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "*.googleapis.com."
+  type: CNAME
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-private-dns-googleapis-com-f922cb38
+  rrdatas:
+    - "private.googleapis.com."
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-private-rs-a-pkg-dev-ba49abb2
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:A pkg.dev."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "pkg.dev."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-private-dns-pkg-dev-059e8d14
+  rrdatas:
+    - "199.36.153.8"
+    - "199.36.153.9"
+    - "199.36.153.10"
+    - "199.36.153.11"
+---
+# Source: net-vpc/templates/google-apis-dns.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: google-apis-private-rs-cname-pkg-dev-94c0bc2f
+  labels:
+    app.kubernetes.io/instance: "google-apis-private"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "dns_record:CNAME *.pkg.dev."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "*.pkg.dev."
+  type: CNAME
+  ttl: 300
+  managedZoneRef:
+    name: google-apis-private-dns-pkg-dev-059e8d14
+  rrdatas:
+    - "pkg.dev."

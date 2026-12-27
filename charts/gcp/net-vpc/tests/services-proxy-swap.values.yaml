@@ -1,0 +1,6 @@
+# Step 2 of replacing a proxy-only subnet: the spare is active, the made one is not.
+project_id: my-project
+name: my-network
+region_blocks: {services: 172.24.0.0/13}
+service_regions: [{region: europe-west1, region_number: 1, published_services: 0, proxy_only: {regional: {active: false}}}]
+subnets_proxy_only: [{name: spare, region: europe-west1, ip_cidr_range: 172.24.18.0/23, active: true}]
