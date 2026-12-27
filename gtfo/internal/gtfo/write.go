@@ -34,10 +34,10 @@ func MarshalDocs(docs []map[string]any) ([]byte, error) {
 //
 //	krm/all.yaml                   every Config Connector object, for a plain kubectl apply
 //	packages/<package>/manifests/  each component's objects, one file per object: the
-//	                               files of its Package's manifests artifact
-//	bundt/prereqs.yaml             the Team and the Target the record names
-//	bundt/catalog.yaml             the Packages and the StackTemplate (one plan)
-//	bundt/record.yaml              the Environment and the StackInstance, which adopts (a second plan)
+//	                               files of its Package, which the plan sends
+//	bundt/prereqs.yaml             the Team, the Target and the Environment, unless Bundt has them
+//	bundt/catalog.yaml             the Packages and the StackTemplate
+//	bundt/record.yaml              the StackInstance, which adopts
 //	report.md                      what became what, and what was not carried
 func Write(dir string, res *Result, b *Bundle, header string) error {
 	before, err := writtenBefore(dir)
@@ -63,7 +63,7 @@ func Write(dir string, res *Result, b *Bundle, header string) error {
 		}
 		for i, o := range c.Objects {
 			f := filepath.Join(md, manifestName(i, o))
-			if err := writeDocs(f, []map[string]any{o.Obj}); err != nil {
+			if err := writeDocs(f, []map[string]any{literal(o.Obj).(map[string]any)}); err != nil {
 				return err
 			}
 		}
