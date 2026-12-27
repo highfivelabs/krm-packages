@@ -1,0 +1,7 @@
+# expect: are both 100.72.0.0/17: give each its own slot
+name: net
+subnets:
+- name: s
+  region: europe-west1
+  ip_cidr_range: 10.0.0.0/24
+  secondary_ip_blocks: {ip_cidr_range: 100.72.0.0/13, newbits: 4, slots: {a: 1, b: 1}}

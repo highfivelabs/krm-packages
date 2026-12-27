@@ -5,7 +5,8 @@
 # published alone, so it carries its own copy): lib/_kcc.tpl into the
 # Google Cloud charts, lib/_ack.tpl into the AWS charts (ACK) and
 # lib/_aso.tpl into the Azure charts (Azure Service Operator), lib/_krm.tpl
-# into the native charts (anthropic, openai: docs/native.md). Catalog
+# into the native charts (anthropic, openai: docs/native.md). lib/_cidr.tpl
+# goes only into the charts whose templates include cidrsubnet. Catalog
 # charts declare hfl-common as a locked OCI dependency. The template copy
 # in gtfo keeps its generated charts self-contained. The
 # placement block's schema fragment (lib/hfl-common/placement.schema.json)
@@ -21,6 +22,12 @@ for c in "${ROOT}"/charts/*/*/Chart.yaml; do
     "${ROOT}"/charts/anthropic/* | "${ROOT}"/charts/openai/*) cp "${ROOT}/lib/_krm.tpl" "$(dirname "$c")/templates/_krm.tpl" ;;
     *) cp "${ROOT}/lib/_kcc.tpl" "$(dirname "$c")/templates/_kcc.tpl" ;;
   esac
+  t="$(dirname "$c")/templates"
+  if grep -rq --exclude=_cidr.tpl 'include "cidrsubnet"' "$t"; then
+    cp "${ROOT}/lib/_cidr.tpl" "$t/_cidr.tpl"
+  else
+    rm -f "$t/_cidr.tpl"
+  fi
 done
 mkdir -p "${ROOT}/gtfo/internal/gtfo/hflcommon"
 cp "${ROOT}/lib/hfl-common/templates/_hfl-common.tpl" "${ROOT}/gtfo/internal/gtfo/hflcommon/_hfl-common.tpl"

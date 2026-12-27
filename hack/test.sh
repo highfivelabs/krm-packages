@@ -10,7 +10,9 @@
 #   1. each chart's shared helpers are the canonical copy: templates/_kcc.tpl
 #      is lib/_kcc.tpl (charts/gcp), templates/_ack.tpl is lib/_ack.tpl
 #      (charts/aws), templates/_aso.tpl is lib/_aso.tpl (charts/azure),
-#      templates/_krm.tpl is lib/_krm.tpl (charts/anthropic, charts/openai);
+#      templates/_krm.tpl is lib/_krm.tpl (charts/anthropic, charts/openai).
+#      A chart that includes cidrsubnet also has lib/_cidr.tpl, and no
+#      other chart does;
 #   2. helm lint;
 #   3. its Package document matches the chart and its outputs compile;
 #   4. each tests/<case>.values.yaml renders, matches
@@ -108,6 +110,11 @@ for dir in "${dirs[@]}"; do
     *) lib=_kcc.tpl ;;
   esac
   if cmp -s "lib/${lib}" "${dir}/templates/${lib}"; then ok; else bad "${name}: templates/${lib} differs from lib/${lib} (run hack/sync-lib.sh)"; fi
+  if grep -rq --exclude=_cidr.tpl 'include "cidrsubnet"' "${dir}/templates"; then
+    if cmp -s lib/_cidr.tpl "${dir}/templates/_cidr.tpl"; then ok; else bad "${name}: templates/_cidr.tpl differs from lib/_cidr.tpl (run hack/sync-lib.sh)"; fi
+  elif [[ -e "${dir}/templates/_cidr.tpl" ]]; then
+    bad "${name}: templates/_cidr.tpl is unused (run hack/sync-lib.sh)"
+  fi
   if out="$(bin/catalogtool chart-deps "${dir}" 2>&1)"; then ok; else bad "${name}: helm dependency build"; echo "${out}"; continue; fi
   first="$(ls "${dir}"/tests/*.values.yaml | head -1)"
   if out="$(helm lint "${dir}" -f "${first}" 2>&1)"; then ok; else bad "${name}: helm lint"; echo "${out}"; fi

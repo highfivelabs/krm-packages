@@ -43,6 +43,9 @@ ipv6_config: {}
 vpc_reuse: null
 
 # Subnets: lists of {name, ip_cidr_range, region, ...} as in fabric.
+# A subnet of `subnets` may also take secondary_ip_blocks, which fabric has
+# not: {ip_cidr_range, newbits, slots: {NAME: SLOT}} (README.md,
+# "Secondary ranges in equal blocks").
 subnets: []
 subnets_proxy_only: []
 subnets_private_nat: []

@@ -53,3 +53,39 @@ private_nat or psc) and fabric's defaults applied, as subnets.tf does.
 {{- end -}}
 {{- toJson $all -}}
 {{- end -}}
+
+{{/*
+netvpc.secondaryRanges (list KEY SUBNET USED): a subnet's secondary ranges as
+JSON, {NAME: {ip_cidr_range}}: secondary_ip_ranges as written, plus one block
+for each of secondary_ip_blocks.slots. A slot counts from 1, so it is
+cidrsubnet's netnum plus one. USED collects the blocks of every
+subnet, so that no two names get the same one.
+*/}}
+{{- define "netvpc.secondaryRanges" -}}
+{{- $key := index . 0 -}}{{- $s := index . 1 -}}{{- $used := index . 2 -}}
+{{- $all := dict -}}
+{{- range $name, $r := $s.secondary_ip_ranges }}{{ $_ := set $all $name $r }}{{ end -}}
+{{- with $s.secondary_ip_blocks -}}
+{{- $b := . -}}
+{{- range $name, $slot := $b.slots -}}
+{{- if hasKey $all $name -}}
+{{- fail (printf "net-vpc: subnet %s secondary range %s is in both secondary_ip_ranges and secondary_ip_blocks.slots" $key $name) -}}
+{{- end -}}
+{{- $at := printf "subnet %s secondary range %s" $key $name -}}
+{{- /* Checked here too: the subnet factory's data has no schema. */ -}}
+{{- if not (regexMatch `^[1-9][0-9]*$` (toJson $slot)) -}}
+{{- fail (printf "net-vpc: %s has slot %s: slots are whole numbers and start at 1" $at (toJson $slot)) -}}
+{{- end -}}
+{{- if and (le (int $b.newbits) 32) (gt (int64 $slot) (int64 (include "cidrsubnet.pow2" $b.newbits))) -}}
+{{- fail (printf "net-vpc: %s has slot %s, but newbits %s makes slots 1 to %s" $at (toJson $slot) (toJson $b.newbits) (include "cidrsubnet.pow2" $b.newbits)) -}}
+{{- end -}}
+{{- $cidr := include "cidrsubnet" (list $b.ip_cidr_range $b.newbits (sub $slot 1)) -}}
+{{- with get $used $cidr -}}
+{{- fail (printf "net-vpc: %s and %s are both %s: give each its own slot" . $at $cidr) -}}
+{{- end -}}
+{{- $_ := set $used $cidr $at -}}
+{{- $_ := set $all $name (dict "ip_cidr_range" $cidr) -}}
+{{- end -}}
+{{- end -}}
+{{- toJson $all -}}
+{{- end -}}

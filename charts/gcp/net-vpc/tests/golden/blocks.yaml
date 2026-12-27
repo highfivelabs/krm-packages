@@ -1,0 +1,108 @@
+---
+# Source: net-vpc/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: blocks
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "network"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network
+  description: "Terraform-managed."
+  autoCreateSubnetworks: false
+  deleteDefaultRoutesOnCreate: false
+  routingMode: GLOBAL
+  networkFirewallPolicyEnforcementOrder: AFTER_CLASSIC_FIREWALL
+---
+# Source: net-vpc/templates/routes.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: blocks-route-directpath-googleapis
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "route:directpath-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-directpath-googleapis
+  networkRef:
+    name: blocks
+  destRange: "34.126.0.0/18"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: net-vpc/templates/routes.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: blocks-route-private-googleapis
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "route:private-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-private-googleapis
+  networkRef:
+    name: blocks
+  destRange: "199.36.153.8/30"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: net-vpc/templates/routes.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: blocks-route-restricted-googleapis
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "route:restricted-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-restricted-googleapis
+  networkRef:
+    name: blocks
+  destRange: "199.36.153.4/30"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: blocks-subnet-europe-west1-gke
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/gke"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: gke
+  region: europe-west1
+  networkRef:
+    name: blocks
+  ipCidrRange: "10.0.0.0/24"
+  description: "Terraform-managed."
+  privateIpGoogleAccess: true
+  secondaryIpRange:
+    - rangeName: pods-blue
+      ipCidrRange: "100.72.0.0/17"
+    - rangeName: pods-green
+      ipCidrRange: "100.72.128.0/17"
+    - rangeName: pods-red
+      ipCidrRange: "100.73.0.0/17"
+    - rangeName: services
+      ipCidrRange: "192.168.0.0/24"

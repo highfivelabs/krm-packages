@@ -78,6 +78,17 @@
           }
         },
         "ip_collection": {"description": "Not supported.", "$ref": "#/definitions/stringOrNull"},
+        "secondary_ip_blocks": {
+          "description": "Secondary ranges as equal blocks of one IPv4 range, beside secondary_ip_ranges: {NAME: SLOT}, slot 1 the first block. Not a fabric variable.",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["ip_cidr_range", "newbits", "slots"],
+          "properties": {
+            "ip_cidr_range": {"type": "string"},
+            "newbits": {"type": "integer", "minimum": 0, "maximum": 32},
+            "slots": {"type": "object", "additionalProperties": {"type": "integer"}}
+          }
+        },
         "secondary_ip_ranges": {
           "type": ["object", "null"],
           "additionalProperties": {
