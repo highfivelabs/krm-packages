@@ -330,7 +330,7 @@ func TestGroup(t *testing.T) {
 		}
 	}
 	jsonEq(t, "cluster", b.Prereqs[1], `{"apiVersion": "bundt.hfl.dev/v1beta1", "kind": "Cluster",
-		"metadata": {"name": "infra"}, "spec": {"type": "cluster"}}`)
+		"metadata": {"name": "infra"}, "spec": {"homeEnvironment": "platform/prod"}}`)
 	if p := dig(b.Record[0], "spec", "cloud", "gcp", "project"); p != "demo-project" {
 		t.Errorf("environment project %v", p)
 	}

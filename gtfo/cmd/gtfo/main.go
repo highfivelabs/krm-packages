@@ -142,7 +142,7 @@ func (b *bundtFlags) register(fs *flag.FlagSet, team, env string) {
 	fs.StringVar(&b.opt.Namespace, "namespace", "", "the Environment's namespace (default: <team>-<env>)")
 	fs.StringVar(&b.opt.Version, "version", "0.1.0", "the Packages' and the StackTemplate's version")
 	fs.StringVar(&b.opt.KCCVersion, "kcc-version", "1.160.0", "the Config Connector version the Environment pins")
-	fs.BoolVar(&b.opt.Existing, "existing-environment", false, "Bundt has the Environment, its Team and its Cluster already (hosted Bundt always does): write none of them")
+	fs.BoolVar(&b.opt.Existing, "existing-environment", false, "Bundt has the Environment, its Team and its Cluster already (hosted Bundt always does): write none of them, and pin no provider; needs --namespace, one that Environment owns")
 	fs.Var(&b.providers, "provider", "NAME=VERSION: another provider the Environment pins, by Bundt's name (hfl.kcc-extensions, aws.ack-organizations, hfl.ack-extensions; repeatable)")
 	fs.BoolVar(&b.abandon, "abandon", true, "write deletion-policy abandon on every object")
 	fs.StringVar(&b.azurePolicy, "azure-reconcile-policy", "", "ASO's reconcile policy on every Azure object: skip (read only: no write, no delete), detach-on-delete (the default with --abandon) or manage (the default without)")
@@ -156,6 +156,9 @@ func (b *bundtFlags) finish(defaultName string) error {
 		b.opt.Name = defaultName
 	}
 	b.opt.Name = strings.Trim(strings.ToLower(b.opt.Name), "-")
+	if b.opt.Existing && b.opt.Namespace == "" {
+		return fmt.Errorf("--existing-environment needs --namespace: one that Environment %s/%s owns", b.opt.Team, b.opt.Env)
+	}
 	if b.opt.Namespace == "" {
 		b.opt.Namespace = b.opt.Team + "-" + b.opt.Env
 	}
@@ -366,6 +369,9 @@ func runTerragrunt(args []string, stdout io.Writer) (err error) {
 		fmt.Fprintf(stdout, "Would write adoption manifests under %s\n", b.out)
 	}
 	printScope(stdout, identity.Team, identity.Environment, b.opt.Namespace, identity.TeamStandIn, identity.EnvironmentStandIn)
+	if output.dryRun {
+		return summarizeTo(stdout, e.Result, bundle)
+	}
 	return b.planned(stdout, e.Result, bundle)
 }
 
@@ -409,6 +415,9 @@ var errBlocked = errors.New("blocked")
 func (b *bundtFlags) planned(w io.Writer, res *gtfo.Result, bundle *gtfo.Bundle) error {
 	if err := summarizeTo(w, res, bundle); err != nil {
 		return err
+	}
+	if !b.opt.Existing {
+		fmt.Fprintf(w, "\nThe plan makes Team %s, Cluster %s and Environment %s/%s. If Bundt has them, run this again with --existing-environment.\n", b.opt.Team, b.opt.Target, b.opt.Team, b.opt.Env)
 	}
 	fmt.Fprintf(w, "\nTo plan the import in Bundt, which changes nothing until the plan is approved:\n\n%s\n", gtfo.PlanCommand(b.out, bundle, b.opt.Version))
 	return nil

@@ -6,6 +6,7 @@ package gtfo
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -34,7 +35,7 @@ func TestTheImportSendsItsFiles(t *testing.T) {
 	}
 	command := PlanCommand(dir, b, "0.1.0")
 	quoted := strings.ReplaceAll(dir, "'", `'\''`)
-	want := "bnt plan -f '" + quoted + "/bundt/catalog.yaml' '" + quoted + "/bundt/record.yaml' --files 'shop-root@0.1.0=" + quoted + "/packages/shop-root/manifests'"
+	want := "bnt plan -f '" + quoted + "/bundt/prereqs.yaml' '" + quoted + "/bundt/catalog.yaml' '" + quoted + "/bundt/record.yaml' --files 'shop-root@0.1.0=" + quoted + "/packages/shop-root/manifests'"
 	if command != want {
 		t.Errorf("command\n got %s\nwant %s", command, want)
 	}
@@ -53,6 +54,36 @@ func TestTheImportSendsItsFiles(t *testing.T) {
 	}
 	if !strings.Contains(string(all), `${inputs.x} "kept"`) || strings.Contains(string(all), `${"`) {
 		t.Errorf("the export changed:\n%s", all)
+	}
+}
+
+// A folder named like a flag is still a folder.
+func TestAFolderNamedLikeAFlag(t *testing.T) {
+	_, b := shopBundle(BundtOptions{Existing: true})
+	want := "bnt plan -f ./-out/bundt/catalog.yaml ./-out/bundt/record.yaml --files shop-root@0.1.0=./-out/packages/shop-root/manifests"
+	if got := PlanCommand("-out/", b, "0.1.0"); got != want {
+		t.Errorf("command\n got %s\nwant %s", got, want)
+	}
+}
+
+// CEL reads no expression over 100,000 characters, so a long script is given in
+// parts.
+func TestALongTextIsGivenInParts(t *testing.T) {
+	script := strings.Repeat("echo ${HOME} \u2028\n", 9000)
+	written, _ := literal(script).(string)
+	var back strings.Builder
+	for _, part := range strings.Split(strings.TrimSuffix(strings.TrimPrefix(written, "${"), "}"), `"}${"`) {
+		if len(part) > 99000 {
+			t.Fatalf("a part of %d bytes", len(part))
+		}
+		text, err := strconv.Unquote(`"` + strings.Trim(part, `"`) + `"`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		back.WriteString(text)
+	}
+	if back.String() != script {
+		t.Error("the parts give another text")
 	}
 }
 

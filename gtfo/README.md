@@ -189,7 +189,8 @@ The output (`--out`) holds:
   is needed. gtfo ends by printing the `bnt plan` command that sends them.
   With `--existing-environment`, for an Environment Bundt has already, neither
   the Environment nor `prereqs.yaml`'s objects are written, so the plan changes
-  none of them; its provider pins have to be there.
+  none of them; its provider pins have to be there, and `--namespace` names
+  one it owns.
 - `report.md`: what became what, the "Module calls and catalog charts"
   table, and every finding.
 

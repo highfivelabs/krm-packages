@@ -443,7 +443,8 @@ func (b *Bundle) build(opt BundtOptions) {
 	}
 	b.Prereqs = []map[string]any{
 		{"apiVersion": bundtAPI, "kind": "Team", "metadata": map[string]any{"name": opt.Team, "displayName": opt.Team}, "spec": map[string]any{}},
-		{"apiVersion": bundtAPI, "kind": "Cluster", "metadata": map[string]any{"name": opt.Target}, "spec": map[string]any{"type": "cluster"}},
+		// Only a Cluster's home Environment may set its providers' versions.
+		{"apiVersion": bundtAPI, "kind": "Cluster", "metadata": map[string]any{"name": opt.Target}, "spec": map[string]any{"homeEnvironment": opt.Team + "/" + opt.Env}},
 	}
 }
 
