@@ -12,6 +12,7 @@ twin's, which leaves out what GKE manages (node configuration, network
 policy, logging and monitoring services, most add-ons).
 */ -}}
 {{- $v := .Values }}
+{{- include "numbered.unique" (dict "root" $ "names" (prepend ($v.additional_ip_range_pods | default list) (include "gke.podRange" .))) }}
 {{- $auto := include "gke.autopilot" . }}
 {{- include "kcc.names" (list $ (list "cluster" "serviceAccount")) }}
 {{- $name := include "gke.clusterName" . }}
@@ -331,7 +332,7 @@ spec:
     {{- end }}
   {{- end }}
   ipAllocationPolicy:
-    clusterSecondaryRangeName: {{ $v.ip_range_pods | quote }}
+    clusterSecondaryRangeName: {{ include "gke.podRange" . | quote }}
     {{- with $v.ip_range_services }}
     servicesSecondaryRangeName: {{ . | quote }}
     {{- end }}

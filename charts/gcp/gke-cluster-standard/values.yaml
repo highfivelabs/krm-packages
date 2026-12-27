@@ -72,6 +72,11 @@ max_pods_per_node: 110
 min_master_version: null
 # Monitoring configuration.
 monitoring_config: {}
+# Not in the module. A number from 1 to 99 makes the cluster <name>-<number>,
+# at most 36 characters, on the pod range pods-<number> (README.md, "Numbered
+# clusters"). name_with_region adds the region's short code before the number.
+cluster_number: null
+name_with_region: false
 # Cluster name.
 name: ""
 # Node-level configuration (the default node pool's).

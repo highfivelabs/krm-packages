@@ -1,0 +1,5 @@
+# expect: lists the pod range pods-1 twice
+name: net
+region_blocks: {nodes: 10.0.0.0/8, pods: 100.64.0.0/10}
+subnets:
+- {name: s, region: europe-west1, region_number: 1, secondary_ip_blocks: {newbits: 4, numbers: [1, 1]}}

@@ -134,6 +134,72 @@ configured from the first node pool), a `ContainerNodePool`, an
 grants (`tests/golden/basic.yaml`). The same with `mode: autopilot` and no
 node pools is `tests/autopilot.values.yaml`.
 
+## Numbered clusters
+
+`cluster_number` (1 to 99, not a module input) ties a cluster to its pod
+range: cluster `<name>-3` uses the secondary range `pods-3`.
+
+```yaml
+name: prd-pay                 # yours; the chart takes it as it is
+cluster_number: 1
+name_with_region: true        # prd-pay-nane1-1
+region: northamerica-northeast1
+network: vpc
+subnetwork: gke
+project_id: my-project
+```
+
+The names `dev-1`, `qat-1`, `stg-1` and `prd-1` are one way to use it.
+Environment, team, region and number (`prd-pay-nane1-1`) suits an
+organization with several teams and regions. The region's short code is
+`hfl-common.regionShort`'s. The range itself comes from the network:
+[`net-vpc`](../net-vpc/README.md#region-blocks) makes `pods-<number>`.
+
+- A numbered name is at most 36 characters, because the firewall rules made
+  from a cluster's name keep its first 36. The region and the number stay
+  whole. A name too long for them is cut and ends in 8 characters of its
+  SHA-256, the same for every number:
+  `checkout-platform-production-primary` becomes
+  `checkout-platform-p-<hash>-euw1-3` with the region.
+- A name typed under `names.cluster` is used as written, up to 40 characters.
+  Past 36, the firewall rule names keep only the first 36, so two clusters
+  in one project that differ after that would ask for the same rules.
+- Leave `ip_range_pods` unset; another name there is refused.
+- One chart makes one cluster, so it can't see another's number. Check that
+  no other cluster on the subnet uses it:
+  `gcloud container clusters list --format='value(name,subnetwork,ipAllocationPolicy.clusterSecondaryRangeName)'`.
+- Two clusters with one `name` and number in two regions of a project would
+  share a node service account. Set `name_with_region`, or give each its own
+  `name`.
+
+### Growing a cluster
+
+A cluster starts on its own range:
+
+```yaml
+name: prd
+cluster_number: 3             # prd-3, on pods-3
+node_pools:
+  - {name: first}
+```
+
+To add pod addresses, add a range to the subnet (`numbers: [3, 15]` in
+`net-vpc`), then list it on the cluster and add a node pool on it:
+
+```yaml
+name: prd
+cluster_number: 3
+additional_ip_range_pods: [pods-15]
+node_pools:
+  - {name: first}
+  - {name: grown, pod_range: pods-15}
+```
+
+It takes both steps: Google gives an added range only to node pools made
+after it. Ranges are listed by name, and you pick them; nothing is taken for
+you. Taking added ranges from the highest number down (15, then 14) keeps
+cluster numbers going 1, 2, 3 without gaps. A range listed twice is refused.
+
 ## Values: module inputs to Config Connector
 
 Every module input is a value of the same name (`values.yaml`,
@@ -451,6 +517,7 @@ cloud answers `generateServiceIdentity` for `gkehub.googleapis.com` with
 
 ## Changes
 
+- **0.4.0** (2026-12-27): `cluster_number` and `name_with_region` (HFL-1919, "Numbered clusters"); a pod range listed twice is now refused, with or without them; nothing else changes for values without them.
 - **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.2.0** (2026-11-12): the firewall rules (`add_cluster_firewall_rules`,
   `add_master_webhook_firewall_rules`, `add_shadow_firewall_rules` and their

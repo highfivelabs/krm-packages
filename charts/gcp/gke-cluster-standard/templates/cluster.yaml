@@ -17,7 +17,7 @@ notifications, when they are on and no topic_id is given.
 {{- include "kcc.names" (list $ (list "cluster" "topic")) }}
 {{- include "kcc.unsupported" (list $ "context" $v.context "use Bundt expressions (${...}) and valueFrom in the component's inputs instead") }}
 {{- $abandon := include "kcc.abandon" . }}
-{{- $name := include "kcc.resourceName" (list $ "cluster" "cluster" $v.name 40 "letter") }}
+{{- $name := include "numbered.clusterName" (dict "root" $ "location" $v.location) }}
 {{- $ac := include "gks.d" (list $v.access_config (dict "dns_access" dict "private_nodes" true)) | fromJson }}
 {{- $dns := include "gks.d" (list $ac.dns_access (dict "allow_external_traffic" true)) | fromJson }}
 {{- $ip := $ac.ip_access }}
@@ -354,20 +354,24 @@ spec:
   identityServiceConfig:
     enabled: true
   {{- end }}
-  {{- $ipa := or $vpc.secondary_range_blocks $vpc.secondary_range_names }}
+  {{- $names := $vpc.secondary_range_names | default dict }}
+  {{- $pods := include "numbered.podRange" (dict "root" $ "given" $names.pods "field" "vpc_config.secondary_range_names.pods") }}
+  {{- if and $vpc.secondary_range_blocks (include "numbered.number" $) }}
+  {{- fail (printf "%s: cluster_number uses a range by name: leave vpc_config.secondary_range_blocks unset" $.Chart.Name) }}
+  {{- end }}
+  {{- include "numbered.unique" (dict "root" $ "names" (prepend ($vpc.additional_ranges | default list) $pods)) }}
+  {{- $ipa := or $vpc.secondary_range_blocks $vpc.secondary_range_names $pods }}
   {{- if $ipa }}
   ipAllocationPolicy:
     {{- with $vpc.secondary_range_blocks }}
     clusterIpv4CidrBlock: {{ .pods | quote }}
     servicesIpv4CidrBlock: {{ .services | quote }}
     {{- end }}
-    {{- with $vpc.secondary_range_names }}
-    {{- with .pods }}
+    {{- with $pods }}
     clusterSecondaryRangeName: {{ . | quote }}
     {{- end }}
-    {{- with .services }}
+    {{- with $names.services }}
     servicesSecondaryRangeName: {{ . | quote }}
-    {{- end }}
     {{- end }}
     {{- with $vpc.stack_type }}
     stackType: {{ . | quote }}

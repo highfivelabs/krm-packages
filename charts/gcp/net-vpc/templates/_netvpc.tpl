@@ -53,7 +53,42 @@ private_nat or psc) and fabric's defaults applied, as subnets.tf does.
 {{- if not (hasKey $s "active") }}{{ $_ := set $s "active" true }}{{ end -}}
 {{- $_ := set $all (printf "%s/%s" $s.region $s.name) $s -}}
 {{- end -}}
+{{- include "netvpc.regionBlocks" (list . $all) -}}
 {{- toJson $all -}}
+{{- end -}}
+
+{{/*
+netvpc.regionBlocks (list ROOT SUBNETS): gives each subnet with a
+region_number its region's block of region_blocks.nodes (its ip_cidr_range)
+and of region_blocks.pods (what its secondary_ip_blocks are cut from), unless
+it names its own.
+*/}}
+{{- define "netvpc.regionBlocks" -}}
+{{- $rb := (index . 0).Values.region_blocks -}}
+{{- $taken := dict -}}
+{{- range $key, $s := index . 1 -}}
+{{- if not (kindIs "invalid" $s.region_number) -}}
+{{- if not $rb -}}{{- fail (printf "net-vpc: subnet %s has a region_number but region_blocks is not set" $key) -}}{{- end -}}
+{{- $bits := $rb.newbits -}}
+{{- if kindIs "invalid" $bits }}{{ $bits = 3 }}{{ end -}}
+{{- $last := int64 (include "cidrsubnet.pow2" $bits) -}}
+{{- $n := toJson $s.region_number -}}
+{{- if not (and (regexMatch `^[1-9][0-9]*$` $n) (le (int64 $s.region_number) $last)) -}}
+{{- fail (printf "net-vpc: subnet %s has region_number %s: with newbits %s it is a whole number from 1 to %d" $key $n (toJson $bits) $last) -}}
+{{- end -}}
+{{- with get $taken $n -}}{{- fail (printf "net-vpc: subnets %s and %s both have region_number %s" . $key $n) -}}{{- end -}}
+{{- $_ := set $taken $n $key -}}
+{{- $netnum := sub $s.region_number 1 -}}
+{{- if not $s.ip_cidr_range -}}
+{{- $_ := set $s "ip_cidr_range" (include "cidrsubnet" (list $rb.nodes $bits $netnum)) -}}
+{{- end -}}
+{{- with $s.secondary_ip_blocks -}}
+{{- if not .ip_cidr_range -}}
+{{- $_ := set . "ip_cidr_range" (include "cidrsubnet" (list $rb.pods $bits $netnum)) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
 {{- end -}}
 
 {{/*
@@ -70,6 +105,9 @@ cidrsubnet's netnum plus one. */}}
 {{- range $name, $r := $s.secondary_ip_ranges }}{{ $_ := set $all $name $r }}{{ end -}}
 {{- with $s.secondary_ip_blocks -}}
 {{- $b := . -}}
+{{- if not $b.ip_cidr_range -}}
+{{- fail (printf "net-vpc: subnet %s secondary_ip_blocks needs ip_cidr_range, or the subnet a region_number" $key) -}}
+{{- end -}}
 {{- /* Refuses a range that is no IPv4 one before it is compared. */ -}}
 {{- $_ := include "cidrsubnet" (list $b.ip_cidr_range 0 0) -}}
 {{- $new := splitList "/" $b.ip_cidr_range -}}
@@ -82,7 +120,17 @@ cidrsubnet's netnum plus one. */}}
 {{- end -}}
 {{- end -}}
 {{- $_ := set $bases $key $b.ip_cidr_range -}}
-{{- range $name, $slot := $b.slots -}}
+{{- $slots := dict -}}
+{{- range $name, $slot := $b.slots }}{{ $_ := set $slots $name $slot }}{{ end -}}
+{{- range $number := $b.numbers -}}
+{{- $name := printf "pods-%s" (toJson $number) -}}
+{{- if hasKey $slots $name -}}{{- fail (printf "net-vpc: subnet %s lists the pod range %s twice" $key $name) -}}{{- end -}}
+{{- $_ := set $slots $name $number -}}
+{{- end -}}
+{{- if not $slots -}}
+{{- fail (printf "net-vpc: subnet %s secondary_ip_blocks makes no range: give it slots or numbers" $key) -}}
+{{- end -}}
+{{- range $name, $slot := $slots -}}
 {{- if hasKey $all $name -}}
 {{- fail (printf "net-vpc: subnet %s secondary range %s is in both secondary_ip_ranges and secondary_ip_blocks.slots" $key $name) -}}
 {{- end -}}
