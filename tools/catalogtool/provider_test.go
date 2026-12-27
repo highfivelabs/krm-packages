@@ -27,6 +27,8 @@ spec:
                 - {rule: "self.zone == oldSelf.zone"}
               properties:
                 location: {type: string, description: The location.}
+                region: {type: string, description: The location of this resource.}
+                host: {type: string, description: Required. This field cannot be modified after creation.}
                 resourceID: {type: string, description: "Immutable. Optional. The name."}
                 zone: {type: string}
                 tier: {type: string, description: Any., x-kubernetes-validations: [{rule: "self == oldSelf"}]}
@@ -37,6 +39,7 @@ spec:
                   description: "Required. Immutable. The keys."
                   properties:
                     key: {type: string, description: Immutable. The key.}
+                    name: {type: string, x-kubernetes-validations: [{rule: "self == oldSelf"}]}
                 rules:
                   type: array
                   items:
@@ -98,8 +101,11 @@ func TestAProviderNamesWhatCannotChange(t *testing.T) {
 	}
 	want := map[string][]struct{ Path, Source string }{"StorageBucket": {
 		{"spec.encryption", "description"},
+		{"spec.encryption.name", "rule"},
+		{"spec.host", "description"},
 		{"spec.location", "description"},
 		{"spec.node.disk", "description"},
+		{"spec.region", "description"},
 		{"spec.resourceID", "description"},
 		{"spec.tier", "rule"},
 		{"spec.zone", "rule"},

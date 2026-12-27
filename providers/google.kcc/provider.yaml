@@ -18,6 +18,8 @@ spec:
       field: spec.resourceID
     immutable:
       AIPlatformFeatureView:
+      - path: spec.location
+        source: description
       - path: spec.optimizedConfig.automaticResources.maxReplicaCount
         source: description
       - path: spec.optimizedConfig.automaticResources.minReplicaCount
@@ -66,11 +68,22 @@ spec:
       - path: spec.predictSchemata.predictionSchemaURI
         source: description
       AIPlatformNotebookRuntimeTemplate:
+      - path: spec.location
+        source: description
       - path: spec.machineSpec
         source: description
       - path: spec.notebookRuntimeType
         source: description
       - path: spec.shieldedVMConfig
+        source: description
+      AIPlatformPersistentResource:
+      - path: spec.location
+        source: description
+      AIPlatformReasoningEngine:
+      - path: spec.location
+        source: description
+      AIPlatformSpecialistPool:
+      - path: spec.location
         source: description
       APIGatewayAPI:
       - path: spec.managedService
@@ -89,12 +102,37 @@ spec:
         source: description
       - path: spec.resourceID
         source: description
+      APIHubAPI:
+      - path: spec.location
+        source: description
+      APIHubAttribute:
+      - path: spec.location
+        source: description
+      APIHubCuration:
+      - path: spec.location
+        source: description
       APIHubDependency:
       - path: spec.consumer
         source: description
+      - path: spec.location
+        source: description
       - path: spec.supplier
         source: description
+      APIHubDeployment:
+      - path: spec.location
+        source: description
+      APIHubExternalAPI:
+      - path: spec.location
+        source: description
+      APIHubInstance:
+      - path: spec.location
+        source: description
+      APIHubPlugin:
+      - path: spec.location
+        source: description
       APIHubRuntimeProjectAttachment:
+      - path: spec.location
+        source: description
       - path: spec.runtimeProjectRef
         source: description
       APIKeysKey:
@@ -133,6 +171,9 @@ spec:
         source: description
       - path: spec.resourceID
         source: description
+      AgentRegistryBinding:
+      - path: spec.location
+        source: description
       AlloyDBBackup:
       - path: spec.description
         source: description
@@ -169,8 +210,26 @@ spec:
       ApigeeOrganization:
       - path: spec.resourceID
         source: description
+      ApigeeRegistryAPI:
+      - path: spec.location
+        source: description
+      ApigeeRegistryArtifact:
+      - path: spec.location
+        source: description
+      ApigeeRegistryInstance:
+      - path: spec.location
+        source: description
       ApigeeSyncAuthorization:
       - path: spec.resourceID
+        source: description
+      ApigeeregistryAPIDeployment:
+      - path: spec.location
+        source: description
+      ApigeeregistryAPISpec:
+      - path: spec.location
+        source: description
+      ApihubSpec:
+      - path: spec.location
         source: description
       AppEngineDomainMapping:
       - path: spec.project
@@ -205,17 +264,33 @@ spec:
       - path: spec.scope
         source: description
       AppHubServiceProjectAttachment:
+      - path: spec.location
+        source: description
       - path: spec.serviceProjectRef
         source: description
       AppOptimizeReport:
       - path: spec.location
         source: rule
+      ArtifactRegistryAttachment:
+      - path: spec.location
+        source: description
       ArtifactRegistryRepository:
+      - path: spec.kmsKeyRef
+        source: description
+      - path: spec.location
+        source: description
+      ArtifactRegistryRule:
+      - path: spec.location
+        source: description
+      ArtifactRegistryVPCSCConfig:
       - path: spec.location
         source: description
       AssuredWorkloadsWorkload:
       - path: spec.complianceRegime
         source: description
+      - path: spec.location
+        source: description
+      AutoMLDataset:
       - path: spec.location
         source: description
       BackupDRBackupPlan:
@@ -266,6 +341,8 @@ spec:
       BeyondCorpClientConnectorService:
       - path: spec.ingress.config.transportProtocol
         source: description
+      - path: spec.location
+        source: description
       BigLakeCatalog:
       - path: spec.location
         source: rule
@@ -279,6 +356,9 @@ spec:
         source: description
       - path: spec.resourceID
         source: rule
+      BigQueryAnalyticsHubQueryTemplate:
+      - path: spec.location
+        source: description
       BigQueryConnectionConnection:
       - path: spec.location
         source: rule
@@ -295,6 +375,9 @@ spec:
       - path: spec.location
         source: rule
       - path: spec.resourceID
+        source: description
+      BigQueryDataset:
+      - path: spec.location
         source: description
       BigQueryDatasetAccess:
       - path: spec.dataset
@@ -332,6 +415,9 @@ spec:
         source: description
       - path: spec.resourceID
         source: description
+      BigQueryMigrationMigrationWorkflow:
+      - path: spec.location
+        source: description
       BigQueryReservationAssignment:
       - path: spec.assignee
         source: rule
@@ -343,6 +429,8 @@ spec:
       - path: spec.edition
         source: description
       - path: spec.enforceSingleAdminProjectPerOrg
+        source: description
+      - path: spec.location
         source: description
       - path: spec.slotCount
         source: description
@@ -433,10 +521,20 @@ spec:
         source: description
       - path: spec.ethereumDetails.validatorConfig.managedValidatorClient
         source: description
+      - path: spec.location
+        source: description
+      CCInsightsAnalysisRule:
+      - path: spec.location
+        source: description
       CCInsightsConversation:
       - path: spec.dataSource.gcsSource.transcriptURI
         source: description
+      - path: spec.location
+        source: description
       - path: spec.medium
+        source: description
+      CCInsightsIssueModel:
+      - path: spec.location
         source: description
       CCInsightsPhraseMatcher:
       - path: spec.location
@@ -444,6 +542,15 @@ spec:
       CCInsightsQAScorecard:
       - path: spec.location
         source: rule
+      CCInsightsQaQuestion:
+      - path: spec.location
+        source: description
+      CCInsightsView:
+      - path: spec.location
+        source: description
+      CESApp:
+      - path: spec.location
+        source: description
       CertificateManagerCertificate:
       - path: spec.location
         source: description
@@ -477,8 +584,34 @@ spec:
       CertificateManagerTrustConfig:
       - path: spec.location
         source: rule
+      CesAgent:
+      - path: spec.location
+        source: description
+      ChronicleDataAccessLabel:
+      - path: spec.location
+        source: description
+      ChronicleDataAccessScope:
+      - path: spec.location
+        source: description
       ChronicleDataTable:
       - path: spec.columnInfo
+        source: description
+      - path: spec.location
+        source: description
+      ChronicleFindingsRefinement:
+      - path: spec.location
+        source: description
+      ChronicleNativeDashboard:
+      - path: spec.location
+        source: description
+      ChronicleReferenceList:
+      - path: spec.location
+        source: description
+      ChronicleRule:
+      - path: spec.location
+        source: description
+      ChronicleWatchlist:
+      - path: spec.location
         source: description
       CloudAssetFolderFeed:
       - path: spec.billingProject
@@ -503,10 +636,15 @@ spec:
         source: description
       - path: spec.resourceID
         source: description
+      CloudBatchResourceAllowance:
+      - path: spec.location
+        source: description
       CloudBuildConnection:
       - path: spec.bitbucketDataCenterConfig.webhookSecretSecretVersionRef
         source: description
       - path: spec.gitlabConfig.webhookSecretSecretVersionRef
+        source: description
+      - path: spec.location
         source: description
       CloudBuildTrigger:
       - path: spec.location
@@ -605,13 +743,31 @@ spec:
         source: description
       - path: spec.resourceID
         source: description
+      CloudNumberRegistryIpamAdminScope:
+      - path: spec.location
+        source: description
+      CloudNumberRegistryRegistryBook:
+      - path: spec.location
+        source: description
       CloudSchedulerJob:
       - path: spec.location
         source: description
       - path: spec.resourceID
         source: description
+      CloudSecurityComplianceCloudControl:
+      - path: spec.location
+        source: description
+      CloudSecurityComplianceFramework:
+      - path: spec.location
+        source: description
+      CloudSecurityComplianceFrameworkDeployment:
+      - path: spec.location
+        source: description
       CloudTalentSolutionCompany:
       - path: spec.tenant
+        source: description
+      CloudcontrolspartnerCustomer:
+      - path: spec.location
         source: description
       ColabRuntime:
       - path: spec.location
@@ -628,6 +784,9 @@ spec:
       - path: spec.projectRef
         source: description
       - path: spec.shieldedVMConfig
+        source: description
+      CommerceProducerPrivateOffer:
+      - path: spec.location
         source: description
       ComposerEnvironment:
       - path: spec.config.encryptionConfig
@@ -646,6 +805,12 @@ spec:
         source: description
       - path: spec.location
         source: rule
+      ComposerUserWorkloadsConfigMap:
+      - path: spec.location
+        source: description
+      ComposerUserWorkloadsSecret:
+      - path: spec.location
+        source: description
       ComputeAddress:
       - path: spec.address
         source: description
@@ -1359,9 +1524,21 @@ spec:
       ConfigDeliveryFleetPackage:
       - path: spec.location
         source: rule
+      ConfigDeliveryRelease:
+      - path: spec.location
+        source: description
       ConfigDeliveryResourceBundle:
       - path: spec.location
         source: rule
+      ConfigDeploymentGroup:
+      - path: spec.location
+        source: description
+      ConfigdeliveryVariant:
+      - path: spec.location
+        source: description
+      ConnectorsConnection:
+      - path: spec.location
+        source: description
       ContainerAnalysisNote:
       - path: spec.build.builderVersion
         source: description
@@ -1384,6 +1561,10 @@ spec:
       - path: spec.location
         source: rule
       - path: spec.oidcConfig
+        source: rule
+      - path: spec.oidcConfig.issuerUrl
+        source: rule
+      - path: spec.oidcConfig.jwks
         source: rule
       ContainerCluster:
       - path: spec.clusterAutoscaling.autoProvisioningDefaults.bootDiskKMSKeyRef
@@ -1434,6 +1615,12 @@ spec:
       - path: spec.location
         source: description
       - path: spec.namePrefix
+        source: description
+      - path: spec.networkConfig.createPodRange
+        source: description
+      - path: spec.networkConfig.podIpv4CidrBlock
+        source: description
+      - path: spec.networkConfig.podRange
         source: description
       - path: spec.nodeConfig.advancedMachineFeatures
         source: description
@@ -1489,8 +1676,19 @@ spec:
         source: description
       - path: spec.resourceID
         source: description
+      ContentWarehouseDocument:
+      - path: spec.location
+        source: description
+      ContentWarehouseRuleSet:
+      - path: spec.location
+        source: description
+      ContentWarehouseSynonymSet:
+      - path: spec.location
+        source: description
       DLPConnection:
       - path: spec.cloudSQL.connectionName
+        source: description
+      - path: spec.location
         source: description
       DLPDeidentifyTemplate:
       - path: spec.location
@@ -1500,6 +1698,9 @@ spec:
       - path: spec.projectRef
         source: description
       - path: spec.resourceID
+        source: description
+      DLPDiscoveryConfig:
+      - path: spec.location
         source: description
       DLPInspectTemplate:
       - path: spec.location
@@ -1554,6 +1755,9 @@ spec:
       DataCatalogPolicyTag:
       - path: spec.resourceID
         source: description
+      DataCatalogTag:
+      - path: spec.templateRef
+        source: description
       DataCatalogTaxonomy:
       - path: spec.region
         source: description
@@ -1578,6 +1782,21 @@ spec:
         source: description
       - path: spec.zone
         source: description
+      DataLineageProcess:
+      - path: spec.location
+        source: description
+      DataMigrationMappingRule:
+      - path: spec.location
+        source: description
+      DatabaseMigrationConversionWorkspace:
+      - path: spec.location
+        source: description
+      DatabaseMigrationMigrationJob:
+      - path: spec.location
+        source: description
+      DatabaseMigrationPrivateConnection:
+      - path: spec.location
+        source: description
       DataflowFlexTemplateJob:
       - path: spec.region
         source: description
@@ -1590,15 +1809,32 @@ spec:
         source: description
       - path: spec.zone
         source: description
+      DataformFolder:
+      - path: spec.location
+        source: description
+      DataformReleaseConfig:
+      - path: spec.location
+        source: description
       DataformRepository:
       - path: spec.region
         source: description
       - path: spec.resourceID
         source: description
+      DataformTeamFolder:
+      - path: spec.location
+        source: description
+      DataformWorkflowConfig:
+      - path: spec.location
+        source: description
+      DataformWorkspace:
+      - path: spec.location
+        source: description
       DatamigrationConnectionProfile:
       - path: spec.alloydb.settings
         source: description
       - path: spec.cloudsql.settings
+        source: description
+      - path: spec.location
         source: description
       DataplexAspectType:
       - path: spec.authorization
@@ -1606,14 +1842,26 @@ spec:
       - path: spec.location
         source: rule
       DataplexAsset:
+      - path: spec.location
+        source: description
       - path: spec.resourceSpec.name
         source: description
       - path: spec.resourceSpec.type
         source: description
+      DataplexContent:
+      - path: spec.location
+        source: description
       DataplexDataAsset:
+      - path: spec.location
+        source: description
       - path: spec.resource
         source: description
+      DataplexDataAttribute:
+      - path: spec.location
+        source: description
       DataplexDataAttributeBinding:
+      - path: spec.location
+        source: description
       - path: spec.resourceRef
         source: description
       DataplexDataProduct:
@@ -1626,13 +1874,20 @@ spec:
         source: description
       - path: spec.executionSpec.field
         source: description
+      - path: spec.location
+        source: description
       DataplexDataTaxonomy:
       - path: spec.location
         source: rule
+      DataplexEncryptionConfig:
+      - path: spec.location
+        source: description
       DataplexEntity:
       - path: spec.asset
         source: description
       - path: spec.dataPath
+        source: description
+      - path: spec.location
         source: description
       - path: spec.system
         source: description
@@ -1642,6 +1897,8 @@ spec:
       - path: spec.entrySource.ancestors
         source: description
       - path: spec.entryType
+        source: description
+      - path: spec.location
         source: description
       - path: spec.parentEntry
         source: description
@@ -1653,14 +1910,34 @@ spec:
         source: description
       - path: spec.entryReferences
         source: description
+      - path: spec.location
+        source: description
       DataplexEntryType:
       - path: spec.authorization.alternateUsePermission
         source: description
       - path: spec.location
         source: rule
+      DataplexEnvironment:
+      - path: spec.location
+        source: description
+      DataplexGlossary:
+      - path: spec.location
+        source: description
+      DataplexGlossaryCategory:
+      - path: spec.location
+        source: description
+      DataplexGlossaryTerm:
+      - path: spec.location
+        source: description
       DataplexLake:
       - path: spec.location
         source: rule
+      DataplexMetadataFeed:
+      - path: spec.location
+        source: description
+      DataplexMetadataJob:
+      - path: spec.location
+        source: description
       DataplexTask:
       - path: spec.triggerSpec.type
         source: description
@@ -1721,6 +1998,12 @@ spec:
         source: description
       - path: spec.virtualClusterConfig
         source: description
+      DataprocSession:
+      - path: spec.location
+        source: description
+      DataprocSessionTemplate:
+      - path: spec.location
+        source: description
       DataprocWorkflowTemplate:
       - path: spec.dagTimeout
         source: description
@@ -1772,6 +2055,8 @@ spec:
       - path: spec.resourceID
         source: description
       DevConnectAccountConnector:
+      - path: spec.location
+        source: description
       - path: spec.providerOauthConfig.systemProviderID
         source: description
       DevConnectConnection:
@@ -1785,9 +2070,14 @@ spec:
         source: description
       - path: spec.gitlabEnterpriseConfig.webhookSecretSecretVersion
         source: description
+      - path: spec.location
+        source: description
       DevConnectInsightsConfig:
       - path: spec.location
         source: rule
+      DeveloperConnectGitRepositoryLink:
+      - path: spec.location
+        source: description
       DialogflowAgent:
       - path: spec.defaultLanguageCode
         source: description
@@ -1837,16 +2127,40 @@ spec:
         source: description
       - path: spec.serviceDirectory.genericWebService.requestHeaders
         source: description
+      DialogflowConversationDataset:
+      - path: spec.location
+        source: description
+      DialogflowConversationModel:
+      - path: spec.location
+        source: description
       DialogflowEntityType:
       - path: spec.resourceID
         source: description
+      DialogflowEnvironment:
+      - path: spec.location
+        source: description
+      DialogflowFlow:
+      - path: spec.location
+        source: description
       DialogflowFulfillment:
       - path: spec.resourceID
+        source: description
+      DialogflowGenerator:
+      - path: spec.location
         source: description
       DialogflowIntent:
       - path: spec.parentFollowupIntentName
         source: description
       - path: spec.resourceID
+        source: description
+      DialogflowKnowledgeBase:
+      - path: spec.location
+        source: description
+      DialogflowPage:
+      - path: spec.location
+        source: description
+      DialogflowPlaybook:
+      - path: spec.location
         source: description
       DialogflowSecuritySettings:
       - path: spec.location
@@ -1854,6 +2168,9 @@ spec:
       DialogflowSipTrunk:
       - path: spec.location
         source: rule
+      DialogflowTransitionRouteGroup:
+      - path: spec.location
+        source: description
       DialogflowWebhook:
       - path: spec.agentRef
         source: rule
@@ -1884,6 +2201,15 @@ spec:
       - path: spec.projectRef
         source: description
       - path: spec.resourceID
+        source: description
+      DiscoveryEngineIdentityMappingStore:
+      - path: spec.location
+        source: description
+      DiscoveryEngineLicenseConfig:
+      - path: spec.location
+        source: description
+      DiscoveryEngineSampleQuerySet:
+      - path: spec.location
         source: description
       DiscoveryEngineSchema:
       - path: spec.dataStoreRef
@@ -1956,6 +2282,9 @@ spec:
         source: description
       - path: spec.vpcProject.projectId
         source: description
+      EdgeNetworkInterconnectAttachment:
+      - path: spec.location
+        source: description
       EdgeNetworkNetwork:
       - path: spec.description
         source: description
@@ -1982,8 +2311,23 @@ spec:
         source: description
       - path: spec.zone
         source: description
+      EdgenetworkRouter:
+      - path: spec.location
+        source: description
       EssentialContactsContact:
       - path: spec.resourceID
+        source: description
+      EventarcEnrollment:
+      - path: spec.location
+        source: description
+      EventarcGoogleAPISource:
+      - path: spec.location
+        source: description
+      EventarcMessageBus:
+      - path: spec.location
+        source: description
+      EventarcPipeline:
+      - path: spec.location
         source: description
       EventarcTrigger:
       - path: spec.channelRef
@@ -2024,6 +2368,24 @@ spec:
       - path: spec.location
         source: description
       - path: spec.resourceID
+        source: description
+      FinancialServicesBacktestResult:
+      - path: spec.location
+        source: description
+      FinancialServicesDataset:
+      - path: spec.location
+        source: description
+      FinancialServicesEngineConfig:
+      - path: spec.location
+        source: description
+      FinancialServicesInstance:
+      - path: spec.location
+        source: description
+      FinancialServicesModel:
+      - path: spec.location
+        source: description
+      FinancialServicesPredictionResult:
+      - path: spec.location
         source: description
       FirebaseAndroidApp:
       - path: spec.packageName
@@ -2076,6 +2438,8 @@ spec:
       GKEBackupBackupChannel:
       - path: spec.destinationProjectRef
         source: description
+      - path: spec.location
+        source: description
       GKEBackupBackupPlan:
       - path: spec.clusterRef
         source: description
@@ -2090,6 +2454,8 @@ spec:
         source: description
       GKEBackupRestoreChannel:
       - path: spec.destinationProjectRef
+        source: description
+      - path: spec.location
         source: description
       GKEBackupRestorePlan:
       - path: spec.backupPlanRef
@@ -2115,6 +2481,9 @@ spec:
       - path: spec.membershipRef
         source: description
       - path: spec.projectRef
+        source: description
+      GKEHubFleet:
+      - path: spec.location
         source: description
       GKEHubMembership:
       - path: spec.endpoint.gkeCluster.resourceRef.external
@@ -2153,9 +2522,21 @@ spec:
         source: description
       - path: spec.user
         source: description
+      GKEMultiCloudAWSNodePool:
+      - path: spec.location
+        source: description
+      GKEMultiCloudAzureClient:
+      - path: spec.location
+        source: description
+      GKEMultiCloudAzureNodePool:
+      - path: spec.location
+        source: description
       GKEMulticloudAttachedCluster:
       - path: spec.location
         source: rule
+      GeminiDataAnalyticsConversation:
+      - path: spec.location
+        source: description
       GrafeasNote:
       - path: spec.build.builderVersion
         source: description
@@ -2201,12 +2582,17 @@ spec:
       - path: spec.resourceID
         source: description
       HypercomputeClusterCluster:
+      - path: spec.location
+        source: description
       - path: spec.orchestrator.slurm.loginNodes.bootDisk.sizeGB
         source: description
       - path: spec.orchestrator.slurm.loginNodes.bootDisk.type
         source: description
       IAMAccessBoundaryPolicy:
       - path: spec.resourceID
+        source: description
+      IAMAccessPolicy:
+      - path: spec.location
         source: description
       IAMAuditConfig:
       - path: spec.resourceRef
@@ -2233,6 +2619,9 @@ spec:
         source: rule
       - path: spec.role
         source: rule
+      IAMPrincipalAccessBoundaryPolicy:
+      - path: spec.location
+        source: description
       IAMServiceAccount:
       - path: spec.resourceID
         source: description
@@ -2290,6 +2679,9 @@ spec:
       - path: spec.displayName
         source: description
       - path: spec.resourceID
+        source: description
+      IAPTunnelDestGroup:
+      - path: spec.location
         source: description
       IdentityPlatformConfig:
       - path: spec.notification.sendEmail.changeEmailTemplate.body
@@ -2353,6 +2745,9 @@ spec:
         source: description
       - path: spec.resourceID
         source: description
+      KMSEkmConnection:
+      - path: spec.location
+        source: description
       KMSImportJob:
       - path: spec.importMethod
         source: description
@@ -2382,6 +2777,21 @@ spec:
       - path: spec.plaintext
         source: description
       - path: spec.resourceID
+        source: description
+      LicenseManagerConfiguration:
+      - path: spec.location
+        source: description
+      LiveStreamAsset:
+      - path: spec.location
+        source: description
+      LiveStreamChannel:
+      - path: spec.location
+        source: description
+      LiveStreamDVRSession:
+      - path: spec.location
+        source: description
+      LiveStreamInput:
+      - path: spec.location
         source: description
       LoggingLink:
       - path: spec.resourceID
@@ -2418,6 +2828,9 @@ spec:
       - path: spec.projectRef
         source: description
       - path: spec.resourceID
+        source: description
+      LoggingLogScope:
+      - path: spec.location
         source: description
       LoggingLogSink:
       - path: spec.folderRef
@@ -2458,8 +2871,17 @@ spec:
         source: description
       - path: spec.resourceID
         source: description
+      ManagedKafkaACL:
+      - path: spec.location
+        source: description
       ManagedKafkaCluster:
       - path: spec.gcpConfig.kmsKeyRef
+        source: description
+      ManagedKafkaConnector:
+      - path: spec.location
+        source: description
+      ManagedKafkaSchemaRegistry:
+      - path: spec.location
         source: description
       ManagedKafkaTopic:
       - path: spec.replicationFactor
@@ -2509,12 +2931,24 @@ spec:
       MigrationCenterGroup:
       - path: spec.location
         source: rule
+      MigrationCenterImportJob:
+      - path: spec.location
+        source: description
       MigrationCenterPreferenceSet:
       - path: spec.location
         source: rule
+      MigrationCenterReportConfig:
+      - path: spec.location
+        source: description
       MigrationCenterSource:
       - path: spec.location
         source: rule
+      ModelArmorFloorSetting:
+      - path: spec.location
+        source: description
+      ModelArmorTemplate:
+      - path: spec.location
+        source: description
       MonitoringAlertPolicy:
       - path: spec.resourceID
         source: description
@@ -2584,8 +3018,22 @@ spec:
         source: description
       - path: spec.resourceID
         source: description
+      NetAppActiveDirectory:
+      - path: spec.location
+        source: description
+      NetAppHostGroup:
+      - path: spec.location
+        source: description
+      NetappQuotaRule:
+      - path: spec.location
+        source: description
+      NetappReplication:
+      - path: spec.location
+        source: description
       NetworkConnectivityDestination:
       - path: spec.ipPrefix
+        source: description
+      - path: spec.location
         source: description
       NetworkConnectivityHub:
       - path: spec.projectRef
@@ -2597,6 +3045,12 @@ spec:
         source: description
       - path: spec.migration.target
         source: description
+      NetworkConnectivityMulticloudDataTransferConfig:
+      - path: spec.location
+        source: description
+      NetworkConnectivityRegionalEndpoint:
+      - path: spec.location
+        source: description
       NetworkConnectivityServiceConnectionMap:
       - path: spec.location
         source: description
@@ -2604,6 +3058,9 @@ spec:
       - path: spec.location
         source: description
       - path: spec.projectRef
+        source: description
+      NetworkConnectivityServiceConnectionToken:
+      - path: spec.location
         source: description
       NetworkConnectivitySpoke:
       - path: spec.hubRef
@@ -2623,6 +3080,8 @@ spec:
       - path: spec.resourceID
         source: description
       NetworkConnectivityTransport:
+      - path: spec.location
+        source: description
       - path: spec.networkRef
         source: description
       - path: spec.providedActivationKey
@@ -2636,56 +3095,110 @@ spec:
         source: rule
       - path: spec.projectRef
         source: description
+      NetworkManagementVPCFlowLogsConfig:
+      - path: spec.location
+        source: description
+      NetworkSecurityAddressGroup:
+      - path: spec.location
+        source: description
       NetworkSecurityAuthorizationPolicy:
       - path: spec.location
         source: rule
       NetworkSecurityAuthzPolicy:
+      - path: spec.location
+        source: description
       - path: spec.policyProfile
+        source: description
+      NetworkSecurityBackendAuthenticationConfig:
+      - path: spec.location
+        source: description
+      NetworkSecurityClientTLSPolicy:
+      - path: spec.location
+        source: description
+      NetworkSecurityDNSThreatDetector:
+      - path: spec.location
         source: description
       NetworkSecurityFirewallEndpoint:
       - path: spec.endpointSettings.jumboFramesEnabled
+        source: description
+      - path: spec.location
+        source: description
+      NetworkSecurityFirewallEndpointAssociation:
+      - path: spec.location
+        source: description
+      NetworkSecurityGatewaySecurityPolicy:
+      - path: spec.location
         source: description
       NetworkSecurityInterceptDeployment:
       - path: spec.forwardingRuleRef
         source: description
       - path: spec.interceptDeploymentGroupRef
         source: description
+      - path: spec.location
+        source: description
       NetworkSecurityInterceptDeploymentGroup:
+      - path: spec.location
+        source: description
       - path: spec.networkRef
         source: description
       NetworkSecurityInterceptEndpointGroup:
       - path: spec.interceptDeploymentGroupRef
         source: description
+      - path: spec.location
+        source: description
       NetworkSecurityInterceptEndpointGroupAssociation:
       - path: spec.interceptEndpointGroupRef
+        source: description
+      - path: spec.location
         source: description
       - path: spec.networkRef
         source: description
       NetworkSecurityMirroringDeployment:
       - path: spec.forwardingRuleRef
         source: description
+      - path: spec.location
+        source: description
       - path: spec.mirroringDeploymentGroupRef
         source: description
       NetworkSecurityMirroringDeploymentGroup:
+      - path: spec.location
+        source: description
       - path: spec.networkRef
         source: description
       NetworkSecurityMirroringEndpointGroup:
+      - path: spec.location
+        source: description
       - path: spec.mirroringDeploymentGroupRef
         source: description
       - path: spec.type
         source: description
       NetworkSecurityMirroringEndpointGroupAssociation:
+      - path: spec.location
+        source: description
       - path: spec.mirroringEndpointGroupRef
         source: description
       - path: spec.networkRef
         source: description
+      NetworkSecurityPartnerSSEGateway:
+      - path: spec.location
+        source: description
+      NetworkSecurityPartnerSSERealm:
+      - path: spec.location
+        source: description
       NetworkSecuritySACRealm:
+      - path: spec.location
+        source: description
       - path: spec.securityService
         source: description
       NetworkSecuritySecurityProfile:
       - path: spec.customMirroringProfile.mirroringEndpointGroupRef
         source: description
+      - path: spec.location
+        source: description
       - path: spec.type
+        source: description
+      NetworkSecuritySecurityProfileGroup:
+      - path: spec.location
         source: description
       NetworkSecurityServerTLSPolicy:
       - path: spec.location
@@ -2693,6 +3206,12 @@ spec:
       - path: spec.projectRef
         source: description
       - path: spec.resourceID
+        source: description
+      NetworkSecurityTLSInspectionPolicy:
+      - path: spec.location
+        source: description
+      NetworkSecurityURLList:
+      - path: spec.location
         source: description
       NetworkServicesAuthzExtension:
       - path: spec.location
@@ -2781,6 +3300,15 @@ spec:
       NotebookInstance:
       - path: spec.zone
         source: description
+      NotebookInstanceV2:
+      - path: spec.location
+        source: description
+      NotebooksRuntime:
+      - path: spec.location
+        source: description
+      NotebooksSchedule:
+      - path: spec.location
+        source: description
       OSConfigGuestPolicy:
       - path: spec.resourceID
         source: description
@@ -2827,6 +3355,8 @@ spec:
       - path: spec.database
         source: description
       - path: spec.displayName
+        source: description
+      - path: spec.location
         source: description
       - path: spec.networkRef
         source: description
@@ -2878,10 +3408,18 @@ spec:
         source: description
       - path: spec.sourceConfig
         source: description
+      OracleDatabaseCloudExadataInfrastructure:
+      - path: spec.location
+        source: description
+      OracleDatabaseCloudVMCluster:
+      - path: spec.location
+        source: description
       OracleDatabaseExadbVMCluster:
       - path: spec.backupOdbSubnetRef
         source: description
       - path: spec.displayName
+        source: description
+      - path: spec.location
         source: description
       - path: spec.odbNetworkRef
         source: description
@@ -2932,6 +3470,8 @@ spec:
         source: description
       - path: spec.fileStripeLevel
         source: description
+      - path: spec.location
+        source: description
       - path: spec.network
         source: description
       - path: spec.reservedIPRange
@@ -2943,6 +3483,8 @@ spec:
       - path: spec.payload
         source: description
       PrivateCACAPool:
+      - path: spec.location
+        source: description
       - path: spec.tier
         source: description
       PrivateCACertificate:
@@ -2977,7 +3519,12 @@ spec:
         source: description
       - path: spec.lifetime
         source: description
+      - path: spec.location
+        source: description
       - path: spec.type
+        source: description
+      PrivateCACertificateTemplate:
+      - path: spec.location
         source: description
       PrivilegedAccessManagerEntitlement:
       - path: spec.folderRef
@@ -3065,9 +3612,16 @@ spec:
       - path: spec.constraint
         source: description
       RetailControl:
+      - path: spec.location
+        source: description
       - path: spec.solutionTypes
         source: description
+      RetailModel:
+      - path: spec.location
+        source: description
       RetailServingConfig:
+      - path: spec.location
+        source: description
       - path: spec.solutionTypes
         source: description
       RunService:
@@ -3075,7 +3629,15 @@ spec:
         source: description
       - path: spec.resourceID
         source: description
+      RunWorkerPool:
+      - path: spec.location
+        source: description
+      SQLAdminBackup:
+      - path: spec.location
+        source: description
       SQLDatabase:
+      - path: spec.instanceRef
+        source: description
       - path: spec.resourceID
         source: description
       SQLInstance:
@@ -3163,6 +3725,12 @@ spec:
       SecretManagerSecret:
       - path: spec.replication
         source: description
+      SecureSourceManagerBranchRule:
+      - path: spec.location
+        source: description
+      SecureSourceManagerHook:
+      - path: spec.location
+        source: description
       SecureSourceManagerInstance:
       - path: spec.kmsKeyRef
         source: description
@@ -3181,6 +3749,15 @@ spec:
         source: description
       - path: spec.projectRef
         source: description
+      SecurityCenterBigQueryExport:
+      - path: spec.location
+        source: description
+      SecurityCenterManagementEventThreatDetectionCustomModule:
+      - path: spec.location
+        source: description
+      SecurityCenterManagementSecurityHealthAnalyticsCustomModule:
+      - path: spec.location
+        source: description
       SecurityCenterNotificationConfig:
       - path: spec.configId
         source: description
@@ -3188,6 +3765,12 @@ spec:
         source: description
       SecurityCenterSource:
       - path: spec.resourceID
+        source: description
+      SecurityposturePosture:
+      - path: spec.location
+        source: description
+      SecurityposturePostureDeployment:
+      - path: spec.location
         source: description
       Service:
       - path: spec.resourceID
@@ -3224,6 +3807,8 @@ spec:
       - path: spec.databaseDialect
         source: description
       - path: spec.encryptionConfig
+        source: description
+      - path: spec.instanceRef
         source: description
       - path: spec.resourceID
         source: description
@@ -3306,6 +3891,9 @@ spec:
         source: description
       - path: spec.zone
         source: description
+      TPUQueuedResource:
+      - path: spec.location
+        source: description
       TPUVirtualMachine:
       - path: spec.location
         source: description
@@ -3324,16 +3912,66 @@ spec:
       - path: spec.shortName
         source: description
       TelcoAutomationBlueprint:
+      - path: spec.location
+        source: description
       - path: spec.sourceBlueprint
         source: description
       TelcoAutomationDeployment:
+      - path: spec.location
+        source: description
       - path: spec.workloadCluster
         source: description
+      TelcoAutomationOrchestrationCluster:
+      - path: spec.location
+        source: description
+      TranscoderJob:
+      - path: spec.location
+        source: description
+      TranscoderJobTemplate:
+      - path: spec.location
+        source: description
+      TranslateAdaptiveMtDataset:
+      - path: spec.location
+        source: description
+      TranslateDataset:
+      - path: spec.location
+        source: description
+      TranslateGlossary:
+      - path: spec.location
+        source: description
+      TranslateGlossaryEntry:
+      - path: spec.location
+        source: description
+      TranslateModel:
+      - path: spec.location
+        source: description
       VMMigrationDatacenterConnector:
+      - path: spec.location
+        source: description
       - path: spec.registrationID
+        source: description
+      VMMigrationGroup:
+      - path: spec.location
+        source: description
+      VMMigrationMigratingVM:
+      - path: spec.location
         source: description
       VMMigrationSource:
       - path: spec.aws.awsRegion
+        source: description
+      - path: spec.location
+        source: description
+      VMMigrationTargetProject:
+      - path: spec.location
+        source: description
+      VMwareEngineCluster:
+      - path: spec.location
+        source: description
+      VMwareEngineLoggingServer:
+      - path: spec.location
+        source: description
+      VMwareEngineManagementDNSZoneBinding:
+      - path: spec.location
         source: description
       VMwareEngineNetwork:
       - path: spec.location
@@ -3347,6 +3985,8 @@ spec:
       VMwareEnginePrivateCloud:
       - path: spec.location
         source: rule
+      - path: spec.managementCluster
+        source: description
       VMwareEnginePrivateConnection:
       - path: spec.location
         source: rule
@@ -3371,6 +4011,18 @@ spec:
         source: description
       - path: spec.subnet
         source: description
+      VectorSearchCollection:
+      - path: spec.location
+        source: description
+      VectorsearchIndex:
+      - path: spec.location
+        source: description
+      VertexAICustomJob:
+      - path: spec.location
+        source: description
+      VertexAIDataLabelingJob:
+      - path: spec.location
+        source: description
       VertexAIDataset:
       - path: spec.encryptionSpec
         source: description
@@ -3391,6 +4043,8 @@ spec:
         source: description
       - path: spec.dedicatedResources.minReplicaCount
         source: description
+      - path: spec.location
+        source: description
       VertexAIEndpoint:
       - path: spec.encryptionSpec
         source: description
@@ -3401,8 +4055,15 @@ spec:
       VertexAIExampleStore:
       - path: spec.exampleStoreConfig.vertexEmbeddingModel
         source: description
+      - path: spec.location
+        source: description
       VertexAIFeatureGroup:
       - path: spec.bigQuery.bigQuerySource
+        source: description
+      - path: spec.location
+        source: description
+      VertexAIFeatureOnlineStore:
+      - path: spec.location
         source: description
       VertexAIFeaturestoreEntityType:
       - path: spec.featurestore
@@ -3434,6 +4095,9 @@ spec:
         source: description
       - path: spec.resourceID
         source: description
+      VertexAIPipelineJob:
+      - path: spec.location
+        source: description
       VertexAISchedule:
       - path: spec.createNotebookExecutionJobRequest.notebookExecutionJob.customEnvironmentSpec.machineSpec.acceleratorType
         source: description
@@ -3445,10 +4109,21 @@ spec:
         source: description
       - path: spec.createNotebookExecutionJobRequest.notebookExecutionJob.customEnvironmentSpec.machineSpec.tpuTopology
         source: description
+      - path: spec.createPipelineJobRequest.pipelineJob.location
+        source: description
+      - path: spec.location
+        source: description
+      VertexAIStudy:
+      - path: spec.location
+        source: description
       VertexAITensorboardExperiment:
+      - path: spec.location
+        source: description
       - path: spec.source
         source: description
       VertexAITrainingPipeline:
+      - path: spec.location
+        source: description
       - path: spec.modelToUpload.artifactURI
         source: description
       - path: spec.modelToUpload.containerSpec.args
@@ -3491,6 +4166,9 @@ spec:
         source: description
       - path: spec.modelToUpload.predictSchemata.predictionSchemaURI
         source: description
+      VertexAITuningJob:
+      - path: spec.location
+        source: description
       VideoStitcherCDNKey:
       - path: spec.location
         source: description
@@ -3498,14 +4176,75 @@ spec:
         source: description
       - path: spec.resourceID
         source: description
+      VideoStitcherLiveConfig:
+      - path: spec.location
+        source: description
+      VideoStitcherSlate:
+      - path: spec.location
+        source: description
+      VideoStitcherVODConfig:
+      - path: spec.location
+        source: description
+      VisionAIAnnotation:
+      - path: spec.location
+        source: description
+      VisionAIApplication:
+      - path: spec.location
+        source: description
+      VisionAIAsset:
+      - path: spec.location
+        source: description
+      VisionAICluster:
+      - path: spec.location
+        source: description
+      VisionAICollection:
+      - path: spec.location
+        source: description
+      VisionAICorpus:
+      - path: spec.location
+        source: description
+      VisionAIDataSchema:
+      - path: spec.location
+        source: description
+      VisionAIIndex:
+      - path: spec.location
+        source: description
+      VisionAIIndexEndpoint:
+      - path: spec.location
+        source: description
+      VisionAIOperator:
+      - path: spec.location
+        source: description
+      VisionAIProcessor:
+      - path: spec.location
+        source: description
+      VisionAISearchConfig:
+      - path: spec.location
+        source: description
+      VisionAISearchHypernym:
+      - path: spec.location
+        source: description
+      VisionAIStream:
+      - path: spec.location
+        source: description
       VisionProduct:
+      - path: spec.location
+        source: description
       - path: spec.productCategory
         source: rule
+      VisionProductSet:
+      - path: spec.location
+        source: description
+      VisionReferenceImage:
+      - path: spec.location
+        source: description
       WorkflowsWorkflow:
       - path: spec.location
         source: rule
       WorkloadManagerEvaluation:
       - path: spec.kmsKeyRef
+        source: description
+      - path: spec.location
         source: description
       WorkstationCluster:
       - path: spec.networkRef
@@ -3522,25 +4261,48 @@ spec:
       - path: spec.replicaZones
         source: description
     stateful:
+    - AlloyDBBackup
     - AlloyDBCluster
     - ArtifactRegistryRepository
+    - BackupDRBackupVault
     - BigQueryDataset
     - BigQueryTable
+    - BigtableBackup
     - BigtableInstance
     - BigtableTable
     - ComputeDisk
+    - ComputeImage
+    - ComputeInstance
+    - ComputeMachineImage
+    - ComputeSnapshot
+    - DataformRepository
+    - FilestoreBackup
     - FilestoreInstance
+    - FilestoreSnapshot
     - FirestoreDatabase
+    - HealthcareConsentStore
+    - HealthcareDataset
+    - HealthcareDICOMStore
+    - HealthcareFHIRStore
+    - HealthcareHL7V2Store
     - KMSCryptoKey
+    - LoggingLogBucket
+    - ManagedKafkaCluster
+    - ManagedKafkaTopic
     - MemorystoreInstance
+    - NetAppBackupVault
     - PubSubSubscription
     - RedisCluster
     - RedisInstance
     - SecretManagerSecret
     - SecretManagerSecretVersion
+    - SecureSourceManagerRepository
+    - SourceRepoRepository
     - SpannerDatabase
     - SpannerInstance
+    - SQLAdminBackup
     - SQLDatabase
     - SQLInstance
     - StorageBucket
+    - VertexAIDataset
   version: 1.160.0

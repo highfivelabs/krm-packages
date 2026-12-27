@@ -19,27 +19,50 @@ provider:
         field: spec.resourceID
       # Deleting one of these loses what a person or an app put in it.
       stateful:
+        - AlloyDBBackup
         - AlloyDBCluster
         - ArtifactRegistryRepository
+        - BackupDRBackupVault
         - BigQueryDataset
         - BigQueryTable
+        - BigtableBackup
         - BigtableInstance
         - BigtableTable
         - ComputeDisk
+        - ComputeImage
+        - ComputeInstance
+        - ComputeMachineImage
+        - ComputeSnapshot
+        - DataformRepository
+        - FilestoreBackup
         - FilestoreInstance
+        - FilestoreSnapshot
         - FirestoreDatabase
+        - HealthcareConsentStore
+        - HealthcareDataset
+        - HealthcareDICOMStore
+        - HealthcareFHIRStore
+        - HealthcareHL7V2Store
         - KMSCryptoKey
+        - LoggingLogBucket
+        - ManagedKafkaCluster
+        - ManagedKafkaTopic
         - MemorystoreInstance
+        - NetAppBackupVault
         - PubSubSubscription
         - RedisCluster
         - RedisInstance
         - SecretManagerSecret
         - SecretManagerSecretVersion
+        - SecureSourceManagerRepository
+        - SourceRepoRepository
         - SpannerDatabase
         - SpannerInstance
+        - SQLAdminBackup
         - SQLDatabase
         - SQLInstance
         - StorageBucket
+        - VertexAIDataset
 # Fields that can't change though their CRD doesn't say so. Read each in Config
 # Connector's source, and say what a change does.
 immutable:
@@ -53,3 +76,11 @@ immutable:
       neither (config/servicemappings/storage.yaml and
       resource_storage_bucket.go of its google-beta provider), and an update
       never sends it. Read at v1.160.0; not tried on Google Cloud.
+  - kind: BigQueryDataset
+    path: spec.location
+    why: &forced >-
+      The provider in Config Connector marks the field as forcing a new
+      resource, so its webhook refuses the change
+      (google-beta/services at v1.160.0).
+  - {kind: SQLDatabase, path: spec.instanceRef, why: *forced}
+  - {kind: SpannerDatabase, path: spec.instanceRef, why: *forced}

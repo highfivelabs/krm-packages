@@ -120,7 +120,7 @@ const (
 // immutableFields are, by kind, the paths a CRD says can't change with its
 // source, and every path there is. A field inside a list is left out, since a
 // path names one field and a list's items have none of their own; so is one
-// inside a field that is named already.
+// inside a field that is named already, unless a rule of its own keeps it.
 func immutableFields(dir string) (fixed map[string]map[string]string, fields map[string]map[string]bool, err error) {
 	files, err := filepath.Glob(filepath.Join(dir, "*.yaml"))
 	if err != nil {
@@ -151,8 +151,8 @@ func immutableFields(dir string) (fixed map[string]map[string]string, fields map
 			spec, _ := properties["spec"].(map[string]any)
 			walkFields(spec, "spec", fixed[kind], fields[kind])
 		}
-		for p := range fixed[kind] {
-			if i := strings.LastIndex(p, "."); i > 0 && covered(fixed[kind], p[:i]) {
+		for p, source := range fixed[kind] {
+			if i := strings.LastIndex(p, "."); i > 0 && source != sourceRule && covered(fixed[kind], p[:i]) {
 				delete(fixed[kind], p)
 			}
 		}
@@ -210,7 +210,10 @@ func rulesOf(schema map[string]any) []string {
 // statementRe is a sentence that says a field can't change, and nothing else:
 // "Immutable. The zone.", "Required. Immutable. The zone." A sentence that says
 // it of something else, such as a value the field may name, isn't one.
-var statementRe = regexp.MustCompile(`(?i:^immutable\b)|[.!?)] +(Immutable|Cannot be updated)\.`)
+// "The location of this resource." is what Config Connector says of a location
+// that is part of the resource's name: it then fails a change with
+// "spec.location changed" (apis/<service>/<version>/<kind>_identity.go).
+var statementRe = regexp.MustCompile(`(?i:^immutable\b)|^The location of this resource\.$|[.!?)] +(Immutable|Cannot be updated)\.|(cannot|can't|may not) be (modified|changed) after`)
 
 // saysImmutable reports whether a field's description says that it can't
 // change.
