@@ -80,6 +80,16 @@ tasks:
     vars:
       CHART: '{{.CHART | default ""}}'
 
+  provider:
+    desc: Write Config Connector's Bundt Provider (providers/google.kcc/provider.yaml) from facts.yaml and the CRDs at the release in UPSTREAM.md
+    cmds:
+      - hack/provider.sh
+
+  provider-check:
+    desc: The Provider document is what `task provider` writes
+    cmds:
+      - hack/provider.sh check
+
   sync-lib:
     desc: Copy lib/_kcc.tpl (Config Connector charts), lib/_ack.tpl (charts/aws), lib/_aso.tpl (charts/azure) and lib/hfl-common's _hfl-common.tpl (every chart, and gtfo) into place
     cmds:
@@ -199,6 +209,7 @@ tasks:
       - task: test-fake-krm
       - task: examples-test
       - task: coverage-check
+      - task: provider-check
       - |
         if command -v shellcheck >/dev/null; then shellcheck -x -S warning hack/*.sh hack/*/*.sh gtfo/hack/*.sh; else echo "shellcheck not installed: scripts not linted"; fi
       - |
