@@ -146,6 +146,6 @@ a cluster is more than the tiny resources the live tests make
 
 ## Changes
 
-- **0.3.0** (2026-12-27): `cluster_number` and `name_with_region` (HFL-1919); a pod range listed twice is refused. No change for values without them.
+- **0.3.0** (2026-12-27): `cluster_number` and `name_with_region` (HFL-1919); a pod range listed twice is now refused, with or without them; nothing else changes for values without them.
 - **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.1.0** (2026-11-12): the port.

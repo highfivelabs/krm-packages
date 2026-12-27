@@ -127,6 +127,9 @@ cidrsubnet's netnum plus one. */}}
 {{- if hasKey $slots $name -}}{{- fail (printf "net-vpc: subnet %s lists the pod range %s twice" $key $name) -}}{{- end -}}
 {{- $_ := set $slots $name $number -}}
 {{- end -}}
+{{- if not $slots -}}
+{{- fail (printf "net-vpc: subnet %s secondary_ip_blocks makes no range: give it slots or numbers" $key) -}}
+{{- end -}}
 {{- range $name, $slot := $slots -}}
 {{- if hasKey $all $name -}}
 {{- fail (printf "net-vpc: subnet %s secondary range %s is in both secondary_ip_ranges and secondary_ip_blocks.slots" $key $name) -}}

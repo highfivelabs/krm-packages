@@ -183,8 +183,8 @@ node_pools:
   - {name: first}
 ```
 
-To add pod addresses, add a range to the subnet (`numbers: [1, 15]` in
-`net-vpc`, beside 3), then list it on the cluster and add a node pool on it:
+To add pod addresses, add a range to the subnet (`numbers: [3, 15]` in
+`net-vpc`), then list it on the cluster and add a node pool on it:
 
 ```yaml
 name: prd
@@ -517,7 +517,7 @@ cloud answers `generateServiceIdentity` for `gkehub.googleapis.com` with
 
 ## Changes
 
-- **0.4.0** (2026-12-27): `cluster_number` and `name_with_region` (HFL-1919, "Numbered clusters"); a pod range listed twice is refused. No change for values without them.
+- **0.4.0** (2026-12-27): `cluster_number` and `name_with_region` (HFL-1919, "Numbered clusters"); a pod range listed twice is now refused, with or without them; nothing else changes for values without them.
 - **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.2.0** (2026-11-12): the firewall rules (`add_cluster_firewall_rules`,
   `add_master_webhook_firewall_rules`, `add_shadow_firewall_rules` and their
