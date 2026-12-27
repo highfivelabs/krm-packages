@@ -417,9 +417,12 @@ func (b *bundtFlags) planned(w io.Writer, res *gtfo.Result, bundle *gtfo.Bundle)
 		return err
 	}
 	if !b.opt.Existing {
-		fmt.Fprintf(w, "\nThe plan makes Team %s, Cluster %s and Environment %s/%s. If Bundt has them, run this again with --existing-environment.\n", b.opt.Team, b.opt.Target, b.opt.Team, b.opt.Env)
+		fmt.Fprintf(w, "\nFirst plan Team %s, Cluster %s and Environment %s/%s, without any that Bundt has (--existing-environment writes none of them):\n\n%s\n", b.opt.Team, b.opt.Target, b.opt.Team, b.opt.Env, gtfo.PrereqsCommand(b.out))
+		fmt.Fprintf(w, "\nOnce the Cluster has joined and runs the providers, plan the import. It changes nothing until the plan is approved:\n\n")
+	} else {
+		fmt.Fprintf(w, "\nTo plan the import in Bundt, which changes nothing until the plan is approved:\n\n")
 	}
-	fmt.Fprintf(w, "\nTo plan the import in Bundt, which changes nothing until the plan is approved:\n\n%s\n", gtfo.PlanCommand(b.out, bundle, b.opt.Version))
+	fmt.Fprintln(w, gtfo.PlanCommand(b.out, bundle, b.opt.Version))
 	return nil
 }
 

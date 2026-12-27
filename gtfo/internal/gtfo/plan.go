@@ -58,23 +58,37 @@ func shellWord(s string) string {
 // files of the Packages Bundt keeps. Nothing changes until that plan is
 // approved.
 func PlanCommand(dir string, b *Bundle, version string) string {
-	dir = filepath.Clean(dir)
-	if strings.HasPrefix(dir, "-") {
-		dir = "." + string(filepath.Separator) + dir // not a flag; Join would take the dot off
-	}
-	in := func(file string) string { return dir + string(filepath.Separator) + filepath.Join("bundt", file) }
-	words := []string{"bnt", "plan", "-f"}
-	if len(b.Prereqs) > 0 {
-		words = append(words, in("prereqs.yaml"))
-	}
-	words = append(words, in("catalog.yaml"), in("record.yaml"))
+	in := func(file string) string { return folder(dir) + filepath.Join("bundt", file) }
+	words := []string{"bnt", "plan", "-f", in("catalog.yaml"), in("record.yaml")}
 	for _, c := range b.Components {
 		if c.Graduated == nil {
-			words = append(words, "--files", c.Package+"@"+version+"="+dir+string(filepath.Separator)+filepath.Join("packages", c.Package, "manifests"))
+			words = append(words, "--files", c.Package+"@"+version+"="+folder(dir)+filepath.Join("packages", c.Package, "manifests"))
 		}
 	}
+	return shellLine(words)
+}
+
+// PrereqsCommand is the command that plans the Team, the Cluster and the
+// Environment. It comes first and alone: a Component goes only to a Cluster that
+// has joined and runs its provider.
+func PrereqsCommand(dir string) string {
+	return shellLine([]string{"bnt", "plan", "-f", folder(dir) + filepath.Join("bundt", "prereqs.yaml")})
+}
+
+func shellLine(words []string) string {
+	out := make([]string, len(words))
 	for i, w := range words {
-		words[i] = shellWord(w)
+		out[i] = shellWord(w)
 	}
-	return strings.Join(words, " ")
+	return strings.Join(out, " ")
+}
+
+// folder is a folder as the start of a path that no command takes for a flag;
+// Join would take the dot off again.
+func folder(dir string) string {
+	dir = filepath.Clean(dir)
+	if strings.HasPrefix(dir, "-") {
+		dir = "." + string(filepath.Separator) + dir
+	}
+	return dir + string(filepath.Separator)
 }

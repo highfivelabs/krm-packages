@@ -314,7 +314,7 @@ func TestGroup(t *testing.T) {
 	if kinds[len(kinds)-1] != "StackTemplate" || len(kinds) != len(b.Components)+1 {
 		t.Errorf("catalog kinds %v", kinds)
 	}
-	inst := b.Record[1]
+	inst := b.Record[0]
 	jsonEq(t, "instance", inst, `{"apiVersion": "bundt.hfl.dev/v1beta1", "kind": "StackInstance",
 		"metadata": {"name": "shared-vpc", "scope": "platform/prod"},
 		"spec": {"stackTemplate": {"name": "shared-vpc", "version": "0.1.0"}, "adopt": true, "cloudResources": "keep",
@@ -331,7 +331,7 @@ func TestGroup(t *testing.T) {
 	}
 	jsonEq(t, "cluster", b.Prereqs[1], `{"apiVersion": "bundt.hfl.dev/v1beta1", "kind": "Cluster",
 		"metadata": {"name": "infra"}, "spec": {"homeEnvironment": "platform/prod"}}`)
-	if p := dig(b.Record[0], "spec", "cloud", "gcp", "project"); p != "demo-project" {
+	if p := dig(b.Prereqs[2], "spec", "cloud", "gcp", "project"); p != "demo-project" {
 		t.Errorf("environment project %v", p)
 	}
 	// Every object of a component has its own hfl.dev/id.

@@ -63,10 +63,10 @@ type Bundle struct {
 	Components []*Component
 	// Catalog holds the Packages and the StackTemplate.
 	Catalog []map[string]any
-	// Record holds the Environment, unless Bundt has it, and the
-	// StackInstance. One plan takes it with the catalog (PlanCommand).
+	// Record holds the StackInstance. One plan takes it with the catalog
+	// (PlanCommand).
 	Record []map[string]any
-	// Prereqs are the Team and the Target the record names, for a Bundt
+	// Prereqs are the Team, the Target and the Environment, for a Bundt
 	// that does not have them yet.
 	Prereqs []map[string]any
 	Notes   []string
@@ -434,17 +434,16 @@ func (b *Bundle) build(opt BundtOptions) {
 		instance["components"] = instValues
 	}
 	b.Record = []map[string]any{
-		{"apiVersion": bundtAPI, "kind": "Environment", "metadata": map[string]any{"name": opt.Env, "scope": opt.Team}, "spec": env},
 		{"apiVersion": bundtAPI, "kind": "StackInstance", "metadata": map[string]any{"name": opt.Name, "scope": opt.Team + "/" + opt.Env}, "spec": instance},
 	}
 	if opt.Existing {
-		b.Record = b.Record[1:]
 		return
 	}
 	b.Prereqs = []map[string]any{
 		{"apiVersion": bundtAPI, "kind": "Team", "metadata": map[string]any{"name": opt.Team, "displayName": opt.Team}, "spec": map[string]any{}},
 		// Only a Cluster's home Environment may set its providers' versions.
 		{"apiVersion": bundtAPI, "kind": "Cluster", "metadata": map[string]any{"name": opt.Target}, "spec": map[string]any{"homeEnvironment": opt.Team + "/" + opt.Env}},
+		{"apiVersion": bundtAPI, "kind": "Environment", "metadata": map[string]any{"name": opt.Env, "scope": opt.Team}, "spec": env},
 	}
 }
 

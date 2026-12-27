@@ -28,16 +28,19 @@ func TestTheImportSendsItsFiles(t *testing.T) {
 	res, b := shopBundle(BundtOptions{})
 	jsonEq(t, "source", dig(b.Catalog[0], "spec", "source"), `{"stored": true}`)
 	jsonEq(t, "providers", dig(b.Catalog[0], "spec", "providers"), `["google.kcc"]`)
-	jsonEq(t, "pins", dig(b.Record[0], "spec", "providers"), `{"google.kcc": "1.160.0"}`)
+	jsonEq(t, "pins", dig(b.Prereqs[2], "spec", "providers"), `{"google.kcc": "1.160.0"}`)
 	dir := filepath.Join(t.TempDir(), "it's here")
 	if err := Write(dir, res, b, ""); err != nil {
 		t.Fatal(err)
 	}
 	command := PlanCommand(dir, b, "0.1.0")
 	quoted := strings.ReplaceAll(dir, "'", `'\''`)
-	want := "bnt plan -f '" + quoted + "/bundt/prereqs.yaml' '" + quoted + "/bundt/catalog.yaml' '" + quoted + "/bundt/record.yaml' --files 'shop-root@0.1.0=" + quoted + "/packages/shop-root/manifests'"
+	want := "bnt plan -f '" + quoted + "/bundt/catalog.yaml' '" + quoted + "/bundt/record.yaml' --files 'shop-root@0.1.0=" + quoted + "/packages/shop-root/manifests'"
 	if command != want {
 		t.Errorf("command\n got %s\nwant %s", command, want)
+	}
+	if got, want := PrereqsCommand(dir), "bnt plan -f '"+quoted+"/bundt/prereqs.yaml'"; got != want {
+		t.Errorf("first command\n got %s\nwant %s", got, want)
 	}
 	file, err := os.ReadFile(filepath.Join(dir, "packages", "shop-root", "manifests", "000-storagebucket-acme-shop-receipts.yaml"))
 	if err != nil {
