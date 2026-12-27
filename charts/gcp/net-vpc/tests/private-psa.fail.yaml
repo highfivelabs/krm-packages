@@ -1,0 +1,5 @@
+# expect: leave psa_configs unset
+name: net
+region_blocks: {nodes: 10.0.0.0/8, pods: 100.64.0.0/10, services: 172.24.0.0/13}
+private_services_range: 172.16.0.0/16
+psa_configs: [{ranges: {a: 172.30.0.0/16}}]

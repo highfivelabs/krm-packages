@@ -47,6 +47,21 @@ vpc_reuse: null
 # of nodes as its ip_cidr_range and block N of pods for its
 # secondary_ip_blocks (README.md, "Region blocks").
 region_blocks: null
+# Not fabric's. Private DNS zones for Google's APIs: private, restricted or
+# null (off), with more domains and public regional endpoints as you choose
+# (README.md, "Google API addresses").
+google_apis: null
+google_apis_domains: []
+google_apis_public_rep: false
+# Not fabric's. Regions that get subnets from a /19 of region_blocks.services:
+# [{region, region_number, published_services: 16, nat_prefix_length: 24,
+# proxy_only: {regional: {prefix_length: 26}, global: {}},
+# subnets: {endpoints: {prefix_length: 24}, service_connection: {},
+# cloud_run: {}, attachments: {}}}] (README.md, "Services blocks").
+service_regions: []
+# Not fabric's. A range for private services access, such as 172.16.0.0/16;
+# null (the default) is off.
+private_services_range: null
 # Subnets: lists of {name, ip_cidr_range, region, ...} as in fabric.
 # A subnet of `subnets` may also take secondary_ip_blocks, which fabric has
 # not: {ip_cidr_range, newbits, slots: {NAME: SLOT},

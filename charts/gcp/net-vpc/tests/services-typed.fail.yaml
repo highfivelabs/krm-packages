@@ -1,0 +1,5 @@
+# expect: subnet europe-west1/s (172.24.0.0/20) overlaps europe-west1/net-nat-1
+name: net
+region_blocks: {services: 172.24.0.0/13}
+service_regions: [{region: europe-west1, region_number: 1}]
+subnets: [{name: s, region: europe-west1, ip_cidr_range: 172.24.0.0/20}]

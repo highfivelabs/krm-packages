@@ -1,0 +1,661 @@
+---
+# Source: net-vpc/templates/psa.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeAddress
+metadata:
+  name: services-psa-servicenetworking-googleapis-com-psa
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "psa_range:servicenetworking-googleapis-com-psa"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: servicenetworking-googleapis-com-psa
+  location: global
+  purpose: VPC_PEERING
+  addressType: INTERNAL
+  address: "172.16.0.0"
+  prefixLength: 16
+  networkRef:
+    name: services
+---
+# Source: net-vpc/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: services
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "network"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network
+  description: "Terraform-managed."
+  autoCreateSubnetworks: false
+  deleteDefaultRoutesOnCreate: false
+  routingMode: GLOBAL
+  networkFirewallPolicyEnforcementOrder: AFTER_CLASSIC_FIREWALL
+---
+# Source: net-vpc/templates/routes.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: services-route-directpath-googleapis
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "route:directpath-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-directpath-googleapis
+  networkRef:
+    name: services
+  destRange: "34.126.0.0/18"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: net-vpc/templates/routes.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: services-route-private-googleapis
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "route:private-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-private-googleapis
+  networkRef:
+    name: services
+  destRange: "199.36.153.8/30"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: net-vpc/templates/routes.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: services-route-restricted-googleapis
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "route:restricted-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-restricted-googleapis
+  networkRef:
+    name: services
+  destRange: "199.36.153.4/30"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-attachments
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-attachments"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-attachments
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.27.0/24"
+  description: "Terraform-managed."
+  privateIpGoogleAccess: true
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-cloud-run
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-cloud-run"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-cloud-run
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.26.0/24"
+  description: "Terraform-managed."
+  privateIpGoogleAccess: true
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-endpoints
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-endpoints"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-endpoints
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.24.0/24"
+  description: "Terraform-managed."
+  privateIpGoogleAccess: true
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-1
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-1"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-1
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.0.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-10
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-10"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-10
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.9.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-11
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-11"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-11
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.10.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-12
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-12"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-12
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.11.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-13
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-13"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-13
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.12.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-14
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-14"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-14
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.13.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-15
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-15"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-15
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.14.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-16
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-16"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-16
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.15.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-2
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-2"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-2
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.1.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-3
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-3"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-3
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.2.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-4
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-4"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-4
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.3.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-5
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-5"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-5
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.4.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-6
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-6"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-6
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.5.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-7
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-7"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-7
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.6.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-8
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-8"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-8
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.7.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-nat-9
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-nat-9"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-9
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.8.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-proxy-global
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-proxy-global"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-proxy-global
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.16.64/26"
+  description: "Terraform-managed proxy-only subnet for Regional HTTPS, Internal HTTPS or Cross-Regional HTTPS Internal LB."
+  purpose: GLOBAL_MANAGED_PROXY
+  role: ACTIVE
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-proxy-regional
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-proxy-regional"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-proxy-regional
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.16.0/26"
+  description: "Terraform-managed proxy-only subnet for Regional HTTPS, Internal HTTPS or Cross-Regional HTTPS Internal LB."
+  purpose: REGIONAL_MANAGED_PROXY
+  role: ACTIVE
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-my-network-service-connection
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/my-network-service-connection"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-service-connection
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.25.0/24"
+  description: "Terraform-managed."
+  privateIpGoogleAccess: true
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west2-my-network-nat-1
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west2/my-network-nat-1"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-1
+  region: europe-west2
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.32.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west2-my-network-nat-2
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west2/my-network-nat-2"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-2
+  region: europe-west2
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.33.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west2-my-network-nat-3
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west2/my-network-nat-3"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-3
+  region: europe-west2
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.34.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west2-my-network-nat-4
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west2/my-network-nat-4"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-nat-4
+  region: europe-west2
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.35.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west2-my-network-proxy-regional
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west2/my-network-proxy-regional"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: my-network-proxy-regional
+  region: europe-west2
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.50.0/23"
+  description: "Terraform-managed proxy-only subnet for Regional HTTPS, Internal HTTPS or Cross-Regional HTTPS Internal LB."
+  purpose: REGIONAL_MANAGED_PROXY
+  role: ACTIVE
+---
+# Source: net-vpc/templates/psa.yaml
+apiVersion: servicenetworking.cnrm.cloud.google.com/v1beta1
+kind: ServiceNetworkingConnection
+metadata:
+  name: services-psa-servicenetworking-googleapis-com-88f7de08
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "psa:servicenetworking.googleapis.com"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  service: servicenetworking.googleapis.com
+  networkRef:
+    name: services
+  reservedPeeringRanges:
+    - name: services-psa-servicenetworking-googleapis-com-psa

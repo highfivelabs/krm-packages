@@ -8,10 +8,11 @@ Copyright 2025 Google LLC, Apache-2.0.
 {{- $googleapis := dict
   "directpath" "34.126.0.0/18"
   "directpath-6" "2001:4860:8040::/42"
-  "private" "199.36.153.8/30"
-  "private-6" "2600:2d00:2:2000::/64"
-  "restricted" "199.36.153.4/30"
-  "restricted-6" "2600:2d00:2:1000::/64" }}
+}}
+{{- range $name, $api := include "netvpc.googleApis" . | fromJson }}
+{{- $_ := set $googleapis $name $api.range }}
+{{- $_ := set $googleapis (printf "%s-6" $name) $api.range6 }}
+{{- end }}
 {{- $routes := dict }}
 {{- if kindIs "invalid" $v.vpc_reuse }}
 {{- range $k, $on := ($v.create_googleapis_routes | default dict) }}

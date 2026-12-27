@@ -1,0 +1,4 @@
+# expect: prefix_length
+name: net
+region_blocks: {nodes: 10.0.0.0/8, pods: 100.64.0.0/10, services: 172.24.0.0/13}
+service_regions: [{region: europe-west1, region_number: 1, subnets: {endpoints: {prefix_length: 30}}}]
