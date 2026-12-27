@@ -28,6 +28,56 @@ list's length. Fails on an empty list, as Terraform does.
 {{- end -}}
 
 {{/*
+vpc.blocks: the subnets subnet_blocks works out, as JSON {USE: [CIDR, one per
+AZ]}. A use's block is cidrsubnet(cidr, newbits, number - 1), and the subnet
+of the i-th AZ is cidrsubnet(block, zone_newbits, i): the block keeps
+2^zone_newbits places, so another AZ moves no subnet.
+*/}}
+{{- define "vpc.blocks" -}}
+{{- $v := .Values -}}
+{{- $out := dict -}}
+{{- with $v.subnet_blocks -}}
+{{- $bits := .zone_newbits -}}
+{{- if kindIs "invalid" $bits }}{{ $bits = 2 }}{{ end -}}
+{{- $azs := $v.azs | default list -}}
+{{- if not $azs -}}{{- fail "vpc: subnet_blocks makes a subnet for each of azs, which is empty" -}}{{- end -}}
+{{- if gt (len $azs) (int (include "cidrsubnet.pow2" $bits)) -}}
+{{- fail (printf "vpc: a block holds %s zones with zone_newbits %s, and azs has %d" (include "cidrsubnet.pow2" $bits) (toJson $bits) (len $azs)) -}}
+{{- end -}}
+{{- if not $v.cidr -}}{{- fail "vpc: subnet_blocks cuts subnets from cidr, which is empty" -}}{{- end -}}
+{{- $taken := dict -}}
+{{- range $use := list "public" "private" "database" "elasticache" "intra" -}}
+{{- with index $v.subnet_blocks $use -}}
+{{- $last := int64 (include "cidrsubnet.pow2" .newbits) -}}
+{{- if or (lt (int64 .number) 1) (gt (int64 .number) $last) -}}
+{{- fail (printf "vpc: subnet_blocks.%s has number %s, outside the VPC's range: newbits %s makes numbers 1 to %d" $use (toJson .number) (toJson .newbits) $last) -}}
+{{- end -}}
+{{- $block := include "cidrsubnet" (list $v.cidr .newbits (sub .number 1)) -}}
+{{- /* Two blocks overlap when they agree up to the shorter prefix. */ -}}
+{{- $new := splitList "/" $block -}}
+{{- range $other, $b := $taken -}}
+{{- $old := splitList "/" $b -}}
+{{- $len := min (atoi (index $new 1)) (atoi (index $old 1)) -}}
+{{- if eq (include "cidrsubnet" (list (printf "%s/%d" (index $new 0) $len) 0 0)) (include "cidrsubnet" (list (printf "%s/%d" (index $old 0) $len) 0 0)) -}}
+{{- fail (printf "vpc: subnet_blocks.%s (%s) and subnet_blocks.%s (%s) overlap" $other $b $use $block) -}}
+{{- end -}}
+{{- end -}}
+{{- $_ := set $taken $use $block -}}
+{{- if gt (add (atoi (index $new 1)) $bits) 28 -}}
+{{- fail (printf "vpc: subnet_blocks.%s makes /%d subnets, and AWS's smallest is /28" $use (add (atoi (index $new 1)) $bits)) -}}
+{{- end -}}
+{{- $zones := list -}}
+{{- range $i := until (len $azs) -}}
+{{- $zones = append $zones (include "cidrsubnet" (list $block $bits $i)) -}}
+{{- end -}}
+{{- $_ := set $out $use $zones -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- toJson $out -}}
+{{- end -}}
+
+{{/*
 vpc.plan: the module's locals and counts, as JSON:
   create            create_vpc && putin_khuylo
   base              vpc.base
@@ -43,8 +93,13 @@ vpc.plan: the module's locals and counts, as JSON:
 {{- $p := dict "create" (and $v.create_vpc $v.putin_khuylo) "base" $base -}}
 {{- $azs := $v.azs | default list -}}
 {{- $subnets := dict -}}
+{{- $blocks := include "vpc.blocks" . | fromJson -}}
 {{- range $t := list "public" "private" "database" "elasticache" "intra" "outpost" -}}
 {{- $cidrs := index $v (printf "%s_subnets" $t) | default list -}}
+{{- if hasKey $blocks $t -}}
+{{- if $cidrs -}}{{- fail (printf "vpc: %s subnets are in both %s_subnets and subnet_blocks.%s: give one" $t $t $t) -}}{{- end -}}
+{{- $cidrs = index $blocks $t -}}
+{{- end -}}
 {{- $names := index $v (printf "%s_subnet_names" $t) | default list -}}
 {{- $suffix := index $v (printf "%s_subnet_suffix" $t) -}}
 {{- $list := list -}}
@@ -75,7 +130,7 @@ fewer public subnets than AZs, and then fails associating them. */ -}}
 {{- fail (printf "vpc: one_nat_gateway_per_az needs a public subnet in every AZ: %d public_subnets for %d azs" (len $subnets.public) (len $azs)) -}}
 {{- end -}}
 {{- $_ := set $p "subnets" $subnets -}}
-{{- $lenPublic := len ($v.public_subnets | default list) -}}
+{{- $lenPublic := len $subnets.public -}}
 {{- $lenPrivate := len $subnets.private -}}
 {{- $max := max $lenPublic $lenPrivate (len $subnets.database) (len $subnets.elasticache) -}}
 {{- $nat := $max -}}

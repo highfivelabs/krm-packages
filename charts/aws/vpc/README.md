@@ -31,7 +31,49 @@ own `NATGateway`, and three `ElasticIPAddress`es for them: the 18 objects
 of `tests/golden/basic.yaml`, the resources Terraform plans for the same
 call (less the default network ACL, route table and security group, below).
 
+## Subnet blocks
+
+`subnet_blocks` (not a module variable) works out subnets from `cidr`
+instead of taking them typed in. Each use has a size (`newbits`, the bits
+added to the VPC's prefix) and a `number`, from 1. Its block is
+`cidrsubnet(cidr, newbits, number - 1)`, and the subnet of the i-th zone in
+`azs`, from 0, is `cidrsubnet(block, zone_newbits, i)`, with `cidrsubnet`
+counting and clearing bits as Terraform's function does.
+
+```yaml
+name: my-vpc
+cidr: 10.0.0.0/16
+azs: [eu-west-1a, eu-west-1b, eu-west-1c]
+subnet_blocks:
+  private: {newbits: 2, number: 1}      # 10.0.0.0/18
+  public: {newbits: 4, number: 5}       # 10.0.64.0/20
+  database: {newbits: 4, number: 6}     # 10.0.80.0/20
+  elasticache: {newbits: 4, number: 7}  # 10.0.96.0/20
+  intra: {newbits: 4, number: 8}        # 10.0.112.0/20
+```
+
+| Use | Block | `eu-west-1a` | `eu-west-1b` | `eu-west-1c` | Kept for a fourth |
+| --- | --- | --- | --- | --- | --- |
+| private | `10.0.0.0/18` | `10.0.0.0/20` | `10.0.16.0/20` | `10.0.32.0/20` | `10.0.48.0/20` |
+| public | `10.0.64.0/20` | `10.0.64.0/22` | `10.0.68.0/22` | `10.0.72.0/22` | `10.0.76.0/22` |
+| database | `10.0.80.0/20` | `10.0.80.0/22` | `10.0.84.0/22` | `10.0.88.0/22` | `10.0.92.0/22` |
+| elasticache | `10.0.96.0/20` | `10.0.96.0/22` | `10.0.100.0/22` | `10.0.104.0/22` | `10.0.108.0/22` |
+| intra | `10.0.112.0/20` | `10.0.112.0/22` | `10.0.116.0/22` | `10.0.120.0/22` | `10.0.124.0/22` |
+
+- Uses differ in size. Private subnets are usually the largest: pods on EKS
+  take their addresses from them.
+- `zone_newbits` is 2 by default, four places a block. A zone added at the
+  end of `azs` takes the next place and moves no subnet. Reordering or
+  removing zones moves them, as it does with lists. Changing `zone_newbits`
+  moves every subnet.
+- A use is in `subnet_blocks` or in its list (`private_subnets`), not both.
+- Blocks that overlap are refused, as is a number past the VPC's range.
+  Blocks aren't checked against lists typed in for other uses; AWS refuses
+  an overlap when it applies.
+- IPv4 only. A zone's subnet smaller than `/28`, AWS's minimum, is refused.
+
 ## What it renders
+
 
 Every object is `<group>/v1alpha1` (ACK serves every kind as `v1alpha1`;
 the controllers are GA). Objects of one loop carry their index in their
@@ -169,5 +211,6 @@ is not built yet (`docs/aws.md`, "Charts").
 
 ## Changes
 
+- **0.3.0** (2026-12-27): `subnet_blocks` works out subnets from `cidr` (HFL-1919). No change for values without it.
 - **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.1.0** (2026-11-12): the port.

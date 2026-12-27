@@ -14,6 +14,10 @@
 //	    helm, spec.version equal to the chart's version, and every output
 //	    a bare CEL expression (never wrapped in ${...}) that compiles.
 //
+//	catalogtool provider CRD_DIR FACTS_YAML VERSION
+//	    Write the Bundt Provider document of an operator from its CRDs and
+//	    the facts they don't state (provider.go).
+//
 //	catalogtool upstream check [CHART_DIR...]
 //	    Check upstream/modules.yaml and each chart's upstream.yaml
 //	    against it and against the chart's Chart.yaml (upstream.go).

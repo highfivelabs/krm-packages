@@ -1,0 +1,5 @@
+# expect: private subnets are in both private_subnets and subnet_blocks.private
+name: x
+azs: [eu-west-1a, eu-west-1b]
+private_subnets: [10.0.1.0/24]
+subnet_blocks: {private: {newbits: 2, number: 1}}
