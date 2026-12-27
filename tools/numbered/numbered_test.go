@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/highfivelabs/catalog/tools/chartdeps"
 )
 
 const chart = "../../charts/gcp/gke-cluster"
@@ -23,13 +25,17 @@ func names(t *testing.T, base string, number int) (cluster string, all map[strin
 	if _, err := exec.LookPath("helm"); err != nil {
 		t.Skip("helm is not installed")
 	}
+	// A fresh checkout has no hfl-common under the chart yet.
+	if err := chartdeps.Build(chart); err != nil {
+		t.Fatal(err)
+	}
 	out, err := exec.Command("helm", "template", "c"+strconv.Itoa(number), chart,
 		"-f", chart+"/tests/numbered-long.values.yaml",
 		"--set", "name="+base, "--set", "cluster_number="+strconv.Itoa(number),
 		"--set", "firewall_ranges.pods.pods-"+strconv.Itoa(number)+"=100.64.0.0/17",
 	).CombinedOutput()
 	if err != nil {
-		t.Fatalf("helm template (run hack/test.sh gcp/gke-cluster first for the dependency): %v\n%s", err, out)
+		t.Fatalf("helm template: %v\n%s", err, out)
 	}
 	all = map[string]bool{}
 	var named []string
