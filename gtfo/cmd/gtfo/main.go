@@ -142,6 +142,7 @@ func (b *bundtFlags) register(fs *flag.FlagSet, team, env string) {
 	fs.StringVar(&b.opt.Namespace, "namespace", "", "the Environment's namespace (default: <team>-<env>)")
 	fs.StringVar(&b.opt.Version, "version", "0.1.0", "the Packages' and the StackTemplate's version")
 	fs.StringVar(&b.opt.KCCVersion, "kcc-version", "1.160.0", "the Config Connector version the Environment pins")
+	fs.BoolVar(&b.opt.Existing, "existing-environment", false, "Bundt has the Environment, its Team and its Cluster already (hosted Bundt always does): write none of them")
 	fs.Var(&b.providers, "provider", "NAME=VERSION: another provider the Environment pins, by Bundt's name (hfl.kcc-extensions, aws.ack-organizations, hfl.ack-extensions; repeatable)")
 	fs.BoolVar(&b.abandon, "abandon", true, "write deletion-policy abandon on every object")
 	fs.StringVar(&b.azurePolicy, "azure-reconcile-policy", "", "ASO's reconcile policy on every Azure object: skip (read only: no write, no delete), detach-on-delete (the default with --abandon) or manage (the default without)")
@@ -236,7 +237,7 @@ func cmdState(args []string) error {
 	if err := gtfo.WriteLedger(b.out, led); err != nil {
 		return err
 	}
-	return summarize(res, bundle)
+	return b.planned(os.Stdout, res, bundle)
 }
 
 func cmdKRM(args []string) error {
@@ -263,7 +264,7 @@ func cmdKRM(args []string) error {
 	if err := gtfo.Write(b.out, res, bundle, fmt.Sprintf("From Config Connector's export of a scan, `%s`.", in)); err != nil {
 		return err
 	}
-	return summarize(res, bundle)
+	return b.planned(os.Stdout, res, bundle)
 }
 
 func cmdTerragrunt(args []string) error { return runTerragrunt(args, os.Stdout) }
@@ -365,7 +366,7 @@ func runTerragrunt(args []string, stdout io.Writer) (err error) {
 		fmt.Fprintf(stdout, "Would write adoption manifests under %s\n", b.out)
 	}
 	printScope(stdout, identity.Team, identity.Environment, b.opt.Namespace, identity.TeamStandIn, identity.EnvironmentStandIn)
-	return summarizeTo(stdout, e.Result, bundle)
+	return b.planned(stdout, e.Result, bundle)
 }
 
 // parseFlags parses a command's flags and refuses any argument left over, so
@@ -404,7 +405,14 @@ func findCatalog() string {
 // errBlocked says the bundle cannot be planned; main exits 1 for it.
 var errBlocked = errors.New("blocked")
 
-func summarize(res *gtfo.Result, b *gtfo.Bundle) error { return summarizeTo(os.Stdout, res, b) }
+// planned summarizes what was written and prints the command that plans it.
+func (b *bundtFlags) planned(w io.Writer, res *gtfo.Result, bundle *gtfo.Bundle) error {
+	if err := summarizeTo(w, res, bundle); err != nil {
+		return err
+	}
+	fmt.Fprintf(w, "\nTo plan the import in Bundt, which changes nothing until the plan is approved:\n\n%s\n", gtfo.PlanCommand(b.out, bundle, b.opt.Version))
+	return nil
+}
 
 func summarizeTo(w io.Writer, res *gtfo.Result, b *gtfo.Bundle) error {
 	counts := map[string]int{}

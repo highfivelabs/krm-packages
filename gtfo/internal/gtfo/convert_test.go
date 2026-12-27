@@ -317,7 +317,9 @@ func TestGroup(t *testing.T) {
 	inst := b.Record[1]
 	jsonEq(t, "instance", inst, `{"apiVersion": "bundt.hfl.dev/v1beta1", "kind": "StackInstance",
 		"metadata": {"name": "shared-vpc", "scope": "platform/prod"},
-		"spec": {"stackTemplate": {"name": "shared-vpc", "version": "0.1.0"}, "adopt": true, "cloudResources": "keep"}}`)
+		"spec": {"stackTemplate": {"name": "shared-vpc", "version": "0.1.0"}, "adopt": true, "cloudResources": "keep",
+			"components": {"vpc": {"namespace": "platform-prod"}, "network-firewall-policy": {"namespace": "platform-prod"}, "root": {"namespace": "platform-prod"},
+				"skip-default-network": {"namespace": "platform-prod"}, "resource-locations": {"namespace": "platform-prod"}, "project": {"namespace": "platform-prod"}}}}`)
 	// Components are a map by name (stack-templates.md R30).
 	if _, ok := dig(b.Catalog[len(b.Catalog)-1], "spec", "components").(map[string]any); !ok {
 		t.Error("the StackTemplate's components are not a map")
