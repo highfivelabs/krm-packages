@@ -38,7 +38,7 @@ by key (by Kubernetes name), else an existing one's ID or self link.
 {{- define "netlbaxr.bsRef" -}}
 {{- $root := index . 0 -}}{{- $s := index . 1 -}}
 {{- if hasKey ($root.Values.backend_service_configs | default dict) $s -}}
-name: {{ include "kcc.name" (list $root.Release.Name "bs" $s) }}
+name: {{ include "kcc.name" (list (include "kcc.release" $root) "bs" $s) }}
 {{- else -}}
 external: {{ include "netlbaxr.link" $s | quote }}
 {{- end -}}

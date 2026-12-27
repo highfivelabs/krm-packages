@@ -31,7 +31,7 @@ whose key is a forwarding rule's: a ComputeServiceAttachment.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeBackendService
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name)) "id" "backend_service" "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $))) "id" "backend_service" "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ "backendService" "backend service" ($bs.name | default $v.name) 63 "letter") | quote }}
   location: {{ $v.region | quote }}
@@ -45,7 +45,7 @@ spec:
         {{- if $v.health_check }}
         external: {{ include "netlbint.link" $v.health_check | quote }}
         {{- else }}
-        name: {{ include "kcc.name" (list $.Release.Name) }}
+        name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
         {{- end }}
   {{- with $bs.connection_draining_timeout_sec }}
   connectionDrainingTimeoutSec: {{ . }}
@@ -68,7 +68,7 @@ spec:
       group:
         instanceGroupRef:
           {{- if hasKey ($v.group_configs | default dict) $b.group }}
-          name: {{ include "kcc.name" (list $.Release.Name "group" $b.group) }}
+          name: {{ include "kcc.name" (list (include "kcc.release" $) "group" $b.group) }}
           {{- else }}
           external: {{ include "netlbint.link" $b.group | quote }}
           {{- end }}
@@ -140,7 +140,7 @@ spec:
   {{- end }}
   ipProtocol: {{ $fr.protocol | default "TCP" | quote }}
   backendServiceRef:
-    name: {{ include "kcc.name" (list $.Release.Name) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
   loadBalancingScheme: INTERNAL
   networkRef:
     external: {{ $network | quote }}

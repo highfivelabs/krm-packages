@@ -26,7 +26,7 @@ backupdr.gcp.hfl.dev/v1beta1) with management_server_config.
 {{- include "kcc.unsupported" (list $ "vault_config.ignore_backup_plan_references" $vc.ignore_backup_plan_references "Config Connector sends no ignoreBackupPlanReferences flag on a vault's delete") }}
 {{- include "kcc.unsupported" (list $ "vault_config.allow_missing" $vc.allow_missing "Config Connector sends no allowMissing flag on a vault's delete") }}
 {{- $makeVault := and (not (kindIs "invalid" $v.name)) (not $v.vault_reuse) }}
-{{- $vaultObject := include "kcc.name" (list .Release.Name "vault") }}
+{{- $vaultObject := include "kcc.name" (list (include "kcc.release" .) "vault") }}
 {{- if $makeVault }}
 ---
 apiVersion: backupdr.cnrm.cloud.google.com/v1beta1
@@ -63,7 +63,7 @@ spec:
 apiVersion: backupdr.cnrm.cloud.google.com/v1beta1
 kind: BackupDRBackupPlan
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "plan" $key)) "id" (printf "backup_plan:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "plan" $key)) "id" (printf "backup_plan:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}
@@ -116,7 +116,7 @@ spec:
 apiVersion: backupdr.gcp.hfl.dev/v1beta1
 kind: BackupDRManagementServer
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "management-server")) "id" "management_server" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "management-server")) "id" "management_server" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}

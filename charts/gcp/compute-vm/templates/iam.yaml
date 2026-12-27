@@ -23,7 +23,7 @@ external (projects/<p>/iap_tunnel/zones/<z>/instances/<name>).
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iap-iam" $role)) "id" (printf "iap_iam:%s" $role) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iap-iam" $role)) "id" (printf "iap_iam:%s" $role) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}
@@ -38,7 +38,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iap-iam-binding" $key)) "id" (printf "iap_iam_binding:%s" $key) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iap-iam-binding" $key)) "id" (printf "iap_iam_binding:%s" $key) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}
@@ -60,7 +60,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMMember
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iap-iam-member" $key)) "id" (printf "iap_iam_member:%s" $key) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iap-iam-member" $key)) "id" (printf "iap_iam_member:%s" $key) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}

@@ -55,7 +55,7 @@ here as they stop Terraform's plan.
 {{- $_ := set $numbers $n true }}
 {{- end }}
 {{- $subnetConfig := include "cloudnat.subnetConfig" . }}
-{{- $routerObj := include "kcc.name" (list .Release.Name "router") }}
+{{- $routerObj := include "kcc.name" (list (include "kcc.release" .) "router") }}
 {{- if $v.router_create }}
 {{- if not $v.router_network }}
 {{- fail "net-cloudnat: router_network is needed to create the router (router_create is true)" }}
@@ -83,7 +83,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeRouterNAT
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "nat" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "nat" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "cloudnat.natName" . }}
   region: {{ $v.region | quote }}

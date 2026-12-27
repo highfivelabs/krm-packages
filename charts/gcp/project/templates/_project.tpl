@@ -19,7 +19,7 @@ never reusable: 6 to 30 characters). */}}
 {{- if not (kindIs "invalid" .Values.project_reuse) -}}
 external: {{ include "project.id" . }}
 {{- else -}}
-name: {{ .Release.Name }}
+name: {{ include "kcc.release" . }}
 {{- end -}}
 {{- end -}}
 
@@ -30,7 +30,7 @@ kind: Project
 {{- if not (kindIs "invalid" .Values.project_reuse) }}
 external: projects/{{ include "project.id" . }}
 {{- else }}
-name: {{ .Release.Name }}
+name: {{ include "kcc.release" . }}
 {{- end }}
 {{- end -}}
 

@@ -34,7 +34,7 @@ module writes it, so folders/<number> and <number> are the same folder.
 {{- if not (has $n $folders) }}{{ $folders = append $folders $n }}{{ end }}
 {{- end }}
 {{- range $n := $folders }}
-{{- $base := include "kcc.name" (list $.Release.Name $n) }}
+{{- $base := include "kcc.name" (list (include "kcc.release" $) $n) }}
 {{- $ref := dict "apiVersion" "resourcemanager.cnrm.cloud.google.com/v1beta1" "kind" "Folder" "external" (printf "folders/%s" $n) }}
 {{- $iam := dict }}
 {{- if eq $v.mode "authoritative" }}

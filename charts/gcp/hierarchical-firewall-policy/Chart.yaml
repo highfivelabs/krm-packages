@@ -8,7 +8,7 @@ description: >-
   Connector objects. A port of terraform-google-modules' network module,
   modules/hierarchical-firewall-policy.
 type: application
-version: 0.2.1
+version: 0.2.2
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "network-v18.3.1"
 kubeVersion: ">=1.27.0-0"
@@ -21,6 +21,7 @@ dependencies:
     version: 0.2.0
     repository: oci://cr.highfivelabs.dev/charts
 annotations:
+  hfl.dev/chart: hierarchical-firewall-policy
   hfl.dev/source: terraform-google-network/modules/hierarchical-firewall-policy
   hfl.dev/source-version: v18.3.1
   hfl.dev/source-commit: 91352bed3014ddbfb323d979b6413a90e7253acf

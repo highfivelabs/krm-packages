@@ -27,7 +27,7 @@ create_template is set.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeInstance
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name)) "id" "instance" "project" $v.project_id "abandon" (include "kcc.abandon" .) "annotations" $annotations) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .))) "id" "instance" "project" $v.project_id "abandon" (include "kcc.abandon" .) "annotations" $annotations) | nindent 2 }}
 spec:
   resourceID: {{ include "computeVm.instanceName" . | quote }}
   zone: {{ $v.zone | quote }}
@@ -73,7 +73,7 @@ spec:
         {{- if $dsrc.attach }}
         external: {{ $dsrc.attach | quote }}
         {{- else }}
-        name: {{ include "kcc.name" (list $.Release.Name "disk" $k) }}
+        name: {{ include "kcc.name" (list (include "kcc.release" $) "disk" $k) }}
         {{- end }}
     {{- end }}
   {{- end }}
@@ -81,7 +81,7 @@ spec:
     autoDelete: {{ ternary false (ne (toString $boot.auto_delete) "false") $independent }}
     {{- if $independent }}
     sourceDiskRef:
-      name: {{ include "kcc.name" (list .Release.Name "boot") }}
+      name: {{ include "kcc.name" (list (include "kcc.release" .) "boot") }}
     {{- else if or $src.snapshot $src.attach }}
     sourceDiskRef:
       external: {{ coalesce $src.snapshot $src.attach | quote }}
@@ -132,7 +132,7 @@ spec:
   serviceAccount:
     {{- if $sa.created }}
     serviceAccountRef:
-      name: {{ include "kcc.name" (list .Release.Name "sa") }}
+      name: {{ include "kcc.name" (list (include "kcc.release" .) "sa") }}
     {{- else if $sa.email }}
     serviceAccountRef:
       external: {{ $sa.email | quote }}

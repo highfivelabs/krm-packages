@@ -16,17 +16,17 @@ ID.
 {{- $v := .Values }}
 {{- $ref := dict "apiVersion" "spanner.cnrm.cloud.google.com/v1beta1" "kind" "SpannerInstance" }}
 {{- if $v.instance_create }}
-{{- $_ := set $ref "name" .Release.Name }}
+{{- $_ := set $ref "name" (include "kcc.release" .) }}
 {{- else }}
 {{- $_ := set $ref "external" (printf "projects/%s/instances/%s" $v.project_id (include "spannerInstance.id" .)) }}
 {{- end }}
-{{- include "kcc.iam" (dict "root" $ "base" .Release.Name "idPrefix" "" "resourceRef" $ref "v" (dict "iam" $v.iam "iam_bindings" $v.iam_bindings "iam_bindings_additive" $v.iam_bindings_additive)) }}
+{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.release" .) "idPrefix" "" "resourceRef" $ref "v" (dict "iam" $v.iam "iam_bindings" $v.iam_bindings "iam_bindings_additive" $v.iam_bindings_additive)) }}
 {{- range $db, $d := ($v.databases | default dict) }}
 {{- $d = $d | default dict }}
-{{- $dref := dict "apiVersion" "spanner.cnrm.cloud.google.com/v1beta1" "kind" "SpannerDatabase" "name" (include "kcc.name" (list $.Release.Name "db" $db)) }}
+{{- $dref := dict "apiVersion" "spanner.cnrm.cloud.google.com/v1beta1" "kind" "SpannerDatabase" "name" (include "kcc.name" (list (include "kcc.release" $) "db" $db)) }}
 {{- $bindings := dict }}
 {{- range $k, $b := ($d.iam_bindings | default dict) }}{{ $_ := set $bindings (printf "%s.%s" $db $k) $b }}{{ end }}
 {{- $additive := dict }}
 {{- range $k, $b := ($d.iam_bindings_additive | default dict) }}{{ $_ := set $additive (printf "%s.%s" $db $k) $b }}{{ end }}
-{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.name" (list $.Release.Name "db" $db)) "idPrefix" (printf "database:%s/" $db) "resourceRef" $dref "v" (dict "iam" $d.iam "iam_bindings" $bindings "iam_bindings_additive" $additive)) }}
+{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.name" (list (include "kcc.release" $) "db" $db)) "idPrefix" (printf "database:%s/" $db) "resourceRef" $dref "v" (dict "iam" $d.iam "iam_bindings" $bindings "iam_bindings_additive" $additive)) }}
 {{- end }}

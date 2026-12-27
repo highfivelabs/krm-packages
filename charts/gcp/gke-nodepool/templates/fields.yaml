@@ -26,10 +26,10 @@ can reset these until the ContainerNodePoolFields reconciles again
 apiVersion: container.gcp.hfl.dev/v1beta1
 kind: ContainerNodePoolFields
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "fields")) "id" "nodepool-fields" "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "fields")) "id" "nodepool-fields" "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   resourceRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   config:
     kubeletConfig:
       {{- toYaml . | nindent 6 }}

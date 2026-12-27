@@ -23,7 +23,7 @@ filter.resource_ancestors are refused: the kind has neither.
 {{- range $k := keys $channels | sortAlpha }}
 {{- $c := index $channels $k }}
 {{- include "kcc.unsupported" (list $ (printf "budget_notification_channels.%s.sensitive_labels" $k) $c.sensitive_labels "they hold secret values (auth_token, password, service_key), which the catalog does not take; set them on the channel outside the component") }}
-{{- $name := include "kcc.name" (list $.Release.Name "channel" $k) }}
+{{- $name := include "kcc.name" (list (include "kcc.release" $) "channel" $k) }}
 {{- include "kcc.unsupported" (list $ (printf "budget_notification_channels.%s.display_name" $k) $c.display_name (printf "Config Connector takes a channel's display name from its object's name, which is %s" $name)) }}
 {{- $_ := set $channelName $k $name }}
 ---
@@ -66,7 +66,7 @@ spec:
 apiVersion: billingbudgets.cnrm.cloud.google.com/v1beta1
 kind: BillingBudgetsBudget
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "budget" $k)) "id" (printf "budget:%s" $k) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "budget" $k)) "id" (printf "budget:%s" $k) "abandon" $abandon) | nindent 2 }}
 spec:
   billingAccountRef:
     external: {{ $v.id | quote }}

@@ -25,7 +25,7 @@ factories_config, not ported.
 apiVersion: privilegedaccessmanager.cnrm.cloud.google.com/v1beta1
 kind: PrivilegedAccessManagerEntitlement
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "pam" $key)) "id" (printf "pam-entitlement:%s" $key) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "pam" $key)) "id" (printf "pam-entitlement:%s" $key) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "PAM entitlement" $key 63 "letter") | quote }}
   folderRef:

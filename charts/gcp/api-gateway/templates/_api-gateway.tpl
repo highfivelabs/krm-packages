@@ -55,7 +55,7 @@ new object, and Bundt prunes the old one once the gateway has moved, as
 fabric's create_before_destroy does.
 */}}
 {{- define "apigw.configObject" -}}
-{{- include "kcc.name" (list .Release.Name "config" (include "apigw.hash" . | trunc 8)) -}}
+{{- include "kcc.name" (list (include "kcc.release" .) "config" (include "apigw.hash" . | trunc 8)) -}}
 {{- end -}}
 
 {{/*

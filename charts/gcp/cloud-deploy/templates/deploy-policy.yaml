@@ -19,7 +19,7 @@ the selectors (default every pipeline, "*").
 apiVersion: clouddeploy.gcp.hfl.dev/v1beta1
 kind: CloudDeployDeployPolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "policy" $key)) "id" (printf "deploy_policy:%s" $key) "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "policy" $key)) "id" (printf "deploy_policy:%s" $key) "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}

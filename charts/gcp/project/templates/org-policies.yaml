@@ -42,7 +42,7 @@ Ported from cloud-foundation-fabric modules/project/organization-policies.tf
 apiVersion: orgpolicy.cnrm.cloud.google.com/v1beta1
 kind: OrgPolicyPolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "org-policy" $name)) "id" (printf "org_policy:%s" $name)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "org-policy" $name)) "id" (printf "org_policy:%s" $name)) | nindent 2 }}
 spec:
   resourceID: {{ $name }}
   projectRef:

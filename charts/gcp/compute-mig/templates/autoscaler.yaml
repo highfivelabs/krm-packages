@@ -25,7 +25,7 @@ its regional one has no controller.
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: {{ ternary "ComputeRegionAutoscaler" "ComputeAutoscaler" (eq $regional "true") }}
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name)) "id" "autoscaler" "project" $v.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $))) "id" "autoscaler" "project" $v.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -38,7 +38,7 @@ spec:
   {{- else }}
   zone: {{ $v.location | quote }}
   targetRef:
-    name: {{ include "kcc.name" (list $.Release.Name) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
   {{- end }}
   {{- if not (kindIs "invalid" $v.description) }}
   description: {{ $v.description | quote }}

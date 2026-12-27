@@ -30,7 +30,7 @@ allow_alpha) per entry of log_scopes, bare project IDs as projects/<id>.
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMAuditConfig
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "audit" $service)) "id" (printf "data-access:%s" $service)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "audit" $service)) "id" (printf "data-access:%s" $service)) | nindent 2 }}
 spec:
   resourceRef:
     {{- include "project.iamRef" $ | nindent 4 }}
@@ -52,7 +52,7 @@ spec:
 apiVersion: logging.cnrm.cloud.google.com/v1beta1
 kind: LoggingLogExclusion
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "exclusion" $name)) "id" (printf "logging-exclusion:%s" $name) "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "exclusion" $name)) "id" (printf "logging-exclusion:%s" $name) "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "logging exclusion" $name 100) | quote }}
   projectRef:
@@ -79,7 +79,7 @@ spec:
 {{- include "kcc.unsupported" (list $ (printf "logging_sinks.%s.iam (true by default) on a bigquery sink" $name) true "the writer identity's grant on the dataset needs dataset IAM, which Config Connector has only as the alpha BigQueryDatasetAccess; set iam: false and grant roles/bigquery.dataEditor on the dataset elsewhere") }}
 {{- end }}
 {{- $dest := toString $s.destination }}
-{{- $kname := include "kcc.name" (list $.Release.Name "sink" $name) }}
+{{- $kname := include "kcc.name" (list (include "kcc.release" $) "sink" $name) }}
 ---
 apiVersion: logging.cnrm.cloud.google.com/v1beta1
 kind: LoggingLogSink
@@ -123,7 +123,7 @@ spec:
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMPolicyMember
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "sink-writer" $name)) "id" (printf "logging-sink-writer:%s" $name)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "sink-writer" $name)) "id" (printf "logging-sink-writer:%s" $name)) | nindent 2 }}
 spec:
   memberFrom:
     logSinkRef:
@@ -164,7 +164,7 @@ spec:
 apiVersion: logging.cnrm.cloud.google.com/v1alpha1
 kind: LoggingLogScope
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "log-scope" $name)) "id" (printf "log-scope:%s" $name) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "log-scope" $name)) "id" (printf "log-scope:%s" $name) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "log scope" $name 100) | quote }}
   projectRef:

@@ -25,14 +25,14 @@ with project_reuse, project_reuse.attributes.number.
 apiVersion: tags.cnrm.cloud.google.com/v1beta1
 kind: TagsTagBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "tag" $key)) "id" (printf "tag-binding:%s" $key)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "tag" $key)) "id" (printf "tag-binding:%s" $key)) | nindent 2 }}
 spec:
   parentRef:
     {{- if $reuse }}
     external: {{ printf "//cloudresourcemanager.googleapis.com/projects/%s" $number | quote }}
     {{- else }}
     kind: Project
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
     {{- end }}
   tagValueRef:
     external: {{ index $bindings $key | quote }}

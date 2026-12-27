@@ -65,7 +65,7 @@ the gateway's project and region. */}}
 apiVersion: networkservices.gcp.hfl.dev/v1beta1
 kind: NetworkServicesAuthzExtension
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "authz-extension" $p.suffix)) "id" (printf "%s_extension" $p.id) "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "authz-extension" $p.suffix)) "id" (printf "%s_extension" $p.id) "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}
@@ -82,7 +82,7 @@ spec:
 apiVersion: networksecurity.gcp.hfl.dev/v1beta1
 kind: NetworkSecurityAuthzPolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "authz-policy" $p.suffix)) "id" (printf "%s_policy" $p.id) "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "authz-policy" $p.suffix)) "id" (printf "%s_policy" $p.id) "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}

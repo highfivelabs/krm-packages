@@ -9,6 +9,21 @@ them). Names start with "kcc." so they never clash with a chart's own.
 */}}
 
 {{/*
+kcc.release: what this copy's objects are named after: the release, and for a
+chart a wrapper aliases, the release and the alias, so two copies in one
+release don't overwrite each other. Chart.Name is the alias there; the
+chart's own name is its hfl.dev/chart annotation.
+*/}}
+{{- define "kcc.release" -}}
+{{- $own := index (.Chart.Annotations | default dict) "hfl.dev/chart" -}}
+{{- if and $own (ne .Chart.Name $own) -}}
+{{- include "kcc.name" (list .Release.Name .Chart.Name) -}}
+{{- else -}}
+{{- .Release.Name -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 kcc.name: a Kubernetes object name (RFC 1123, at most 63 characters)
 from a list of parts joined with "-". Characters other than lower-case
 letters, digits and "-" become "-". When that changed anything, or the

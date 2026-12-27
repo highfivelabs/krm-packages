@@ -12,7 +12,7 @@ Helpers of the folders chart.
 
 {{- /* folders.object: a folder's Kubernetes name. (list $ <name>) */ -}}
 {{- define "folders.object" -}}
-{{- include "kcc.name" (list (index . 0).Release.Name (index . 1)) -}}
+{{- include "kcc.name" (list (include "kcc.release" (index . 0)) (index . 1)) -}}
 {{- end -}}
 
 {{- /*

@@ -52,7 +52,7 @@ such field), and the variables the other files of the module port.
 apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
 kind: Folder
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" $.Release.Name "id" "folder" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" $) "id" "folder" "abandon" $abandon) | nindent 2 }}
 spec:
   displayName: {{ include "folder.displayName" $ | quote }}
   {{- if hasPrefix "folders/" $v.parent }}
@@ -75,7 +75,7 @@ spec:
 apiVersion: essentialcontacts.cnrm.cloud.google.com/v1beta1
 kind: EssentialContactsContact
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "contact" $email)) "id" (printf "contact:%s" $email) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "contact" $email)) "id" (printf "contact:%s" $email) "abandon" $abandon) | nindent 2 }}
 spec:
   folderRef:
     {{- include "folder.ref" $ | nindent 4 }}
@@ -88,13 +88,13 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeFirewallPolicyAssociation
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "firewall-policy")) "id" "firewall_policy" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "firewall-policy")) "id" "firewall_policy" "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "firewall policy association" .name 63) | quote }}
   attachmentTargetRef:
     {{- if $create }}
     kind: Folder
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
     {{- else }}
     external: {{ printf "folders/%s" (include "folder.number" $) | quote }}
     {{- end }}
@@ -106,7 +106,7 @@ spec:
 apiVersion: kms.cnrm.cloud.google.com/v1beta1
 kind: KMSAutokeyConfig
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "autokey")) "id" "autokey_config" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "autokey")) "id" "autokey_config" "abandon" $abandon) | nindent 2 }}
 spec:
   folderRef:
     {{- include "folder.ref" $ | nindent 4 }}
@@ -119,12 +119,12 @@ spec:
 apiVersion: tags.cnrm.cloud.google.com/v1beta1
 kind: TagsTagBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "tag" $key)) "id" (printf "tag-binding:%s" $key)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "tag" $key)) "id" (printf "tag-binding:%s" $key)) | nindent 2 }}
 spec:
   parentRef:
     {{- if $create }}
     kind: Folder
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
     {{- else }}
     external: {{ printf "//cloudresourcemanager.googleapis.com/folders/%s" (include "folder.number" $) | quote }}
     {{- end }}
@@ -142,7 +142,7 @@ spec:
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: ComputeOrganizationSecurityPolicyAssociation
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "cloud-armor")) "id" "cloud_armor_policy" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "cloud-armor")) "id" "cloud_armor_policy" "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "Cloud Armor policy association" (.name | default (printf "folder-%s" (include "folder.number" $))) 63) | quote }}
   attachmentId: {{ printf "folders/%s" (include "folder.number" $) | quote }}

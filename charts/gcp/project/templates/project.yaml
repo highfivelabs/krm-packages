@@ -37,7 +37,7 @@ essential contacts.
 apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
 kind: Project
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "project" "annotations" $annotations "abandon" (include "kcc.abandon" .)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "project" "annotations" $annotations "abandon" (include "kcc.abandon" .)) | nindent 2 }}
 spec:
   resourceID: {{ $id }}
   name: {{ $v.descriptive_name | default $id | quote }}
@@ -58,7 +58,7 @@ spec:
 apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
 kind: ResourceManagerLien
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (printf "%s-lien" $.Release.Name) "id" "lien") | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (printf "%s-lien" (include "kcc.release" $)) "id" "lien") | nindent 2 }}
 spec:
   parent:
     projectRef:
@@ -77,7 +77,7 @@ spec:
 apiVersion: essentialcontacts.cnrm.cloud.google.com/v1beta1
 kind: EssentialContactsContact
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "contact" $email)) "id" (printf "contact:%s" $email)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "contact" $email)) "id" (printf "contact:%s" $email)) | nindent 2 }}
 spec:
   projectRef:
     {{- include "project.ref" $ | nindent 4 }}

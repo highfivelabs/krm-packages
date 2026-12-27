@@ -26,7 +26,7 @@ when the chart creates it, else its full name. */}}
 apiVersion: cloudbuild.gcp.hfl.dev/v1beta1
 kind: CloudBuildConnection
 {{- if .Values.connection_create }}
-name: {{ .Release.Name }}
+name: {{ include "kcc.release" . }}
 {{- else }}
 external: {{ include "cbConnection.id" . | quote }}
 {{- end }}

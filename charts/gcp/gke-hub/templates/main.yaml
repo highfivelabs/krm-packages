@@ -26,7 +26,7 @@ Controller bundles (README.md, "Values").
 apiVersion: gkehub.cnrm.cloud.google.com/v1beta1
 kind: GKEHubMembership
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "membership" $key)) "id" (printf "membership:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "membership" $key)) "id" (printf "membership:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ $key (printf "%s membership" $key) $key 63 "letter") | quote }}
   location: {{ $location | quote }}
@@ -49,7 +49,7 @@ spec:
 apiVersion: gkehub.cnrm.cloud.google.com/v1beta1
 kind: GKEHubFeature
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "feature" $name)) "id" (printf "feature:%s" $name) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "feature" $name)) "id" (printf "feature:%s" $name) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $name | quote }}
   location: global
@@ -59,7 +59,7 @@ spec:
   spec:
     multiclusteringress:
       configMembershipRef:
-        name: {{ include "kcc.name" (list $.Release.Name "membership" $f) }}
+        name: {{ include "kcc.name" (list (include "kcc.release" $) "membership" $f) }}
   {{- end }}
 {{- end }}
 {{- end }}
@@ -74,15 +74,15 @@ spec:
 apiVersion: gkehub.cnrm.cloud.google.com/v1beta1
 kind: GKEHubFeatureMembership
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name $feature $key)) "id" (printf "%s-membership:%s" $feature $key) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) $feature $key)) "id" (printf "%s-membership:%s" $feature $key) "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
   location: global
   featureRef:
-    name: {{ include "kcc.name" (list $.Release.Name "feature" $feature) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $) "feature" $feature) }}
   membershipRef:
-    name: {{ include "kcc.name" (list $.Release.Name "membership" $key) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $) "membership" $key) }}
   membershipLocation: {{ $location | quote }}
   {{- if eq $feature "servicemesh" }}
   mesh:

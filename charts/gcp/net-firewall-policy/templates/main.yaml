@@ -28,7 +28,7 @@ Rules are keyed and named as fabric keys them, "<direction>/<name>".
 {{- $hier := kindIs "invalid" $v.region }}
 {{- $regional := and (not $hier) (ne $v.region "global") }}
 {{- $policy := include "kcc.resourceName" (list $ "policy" "firewall policy" $v.name 63 "letter") }}
-{{- $policyObject := include "kcc.name" (list .Release.Name "policy") }}
+{{- $policyObject := include "kcc.name" (list (include "kcc.release" .) "policy") }}
 {{- $project := ternary "" $v.parent_id $hier }}
 {{- $rules := include "nfwp.rules" (list $ false) | fromJson }}
 {{- $mirroring := include "nfwp.rules" (list $ true) | fromJson }}
@@ -106,7 +106,7 @@ apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeNetworkFirewallPolicyAssociation
 {{- end }}
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "association" $key)) "id" (printf "association:%s" $key) "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "association" $key)) "id" (printf "association:%s" $key) "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $name | quote }}
   firewallPolicyRef:
@@ -144,7 +144,7 @@ apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: ComputeNetworkFirewallPolicyRule
 {{- end }}
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "rule" $key)) "id" (printf "rule:%s" $key) "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "rule" $key)) "id" (printf "rule:%s" $key) "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   firewallPolicyRef:
     name: {{ $policyObject }}
@@ -206,7 +206,7 @@ spec:
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: ComputeNetworkFirewallPolicyPacketMirroringRule
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "rule" $key)) "id" (printf "rule:%s" $key) "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "rule" $key)) "id" (printf "rule:%s" $key) "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   firewallPolicyRef:
     name: {{ $policyObject }}

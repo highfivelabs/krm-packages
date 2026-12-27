@@ -31,7 +31,7 @@ workstations.env. factories_config (files read from disk) is refused.
 apiVersion: workstations.cnrm.cloud.google.com/v1beta1
 kind: WorkstationCluster
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "cluster" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "cluster" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -67,7 +67,7 @@ spec:
 {{- include "kcc.unsupported" (list $ (printf "%s.gce_instance.accelerators" $what) $gi.accelerators $gap) }}
 {{- include "kcc.unsupported" (list $ (printf "%s.gce_instance.boost_configs" $what) $gi.boost_configs $gap) }}
 {{- end }}
-{{- $cfgName := include "kcc.name" (list $.Release.Name "config" $ck) }}
+{{- $cfgName := include "kcc.name" (list (include "kcc.release" $) "config" $ck) }}
 {{- $cfgPath := printf "%s/workstationConfigs/%s" $clusterPath $ck }}
 ---
 apiVersion: workstations.cnrm.cloud.google.com/v1beta1
@@ -76,7 +76,7 @@ metadata:
   {{- include "kcc.metadata" (dict "root" $ "name" $cfgName "id" (printf "config:%s" $ck) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   parentRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   resourceID: {{ $ck | quote }}
   {{- with $c.display_name }}
   displayName: {{ . | quote }}
@@ -191,7 +191,7 @@ spec:
 apiVersion: workstations.cnrm.cloud.google.com/v1beta1
 kind: Workstation
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "ws" $ck $wk)) "id" (printf "workstation:%s-%s" $ck $wk) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "ws" $ck $wk)) "id" (printf "workstation:%s-%s" $ck $wk) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   parentRef:
     name: {{ $cfgName }}

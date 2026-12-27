@@ -74,7 +74,7 @@ reference.
 {{- define "vpcsc.policyRef" -}}
 {{- $v := .Values -}}
 {{- if $v.access_policy_create -}}
-name: {{ .Release.Name }}
+name: {{ include "kcc.release" . }}
 {{- else if $v.access_policy -}}
 {{- include "vpcsc.context" (list $ "access_policy" $v.access_policy) -}}
 external: {{ printf "accessPolicies/%s" (toString $v.access_policy) | quote }}
@@ -97,7 +97,7 @@ object's name; anything else is an access level's resource name
 {{- if not (hasKey $levels $k) -}}
 {{- fail (printf "%s: %s: access level %q is not defined in access_levels" $root.Chart.Name $where $k) -}}
 {{- end -}}
-name: {{ include "kcc.name" (list $root.Release.Name "level" $k) }}
+name: {{ include "kcc.name" (list (include "kcc.release" $root) "level" $k) }}
 {{- else -}}
 {{- include "vpcsc.context" (list $root $where $ref) -}}
 external: {{ $ref | quote }}

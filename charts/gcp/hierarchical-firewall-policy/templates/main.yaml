@@ -23,7 +23,7 @@ so Config Connector resolves its number, which the cloud assigns.
 {{- $abandon := include "kcc.abandon" . }}
 {{- $parent := splitList "/" $v.parent_node }}
 {{- $policyName := include "kcc.resourceName" (list $ "policy" "firewall policy" $v.policy_name 63 "letter") }}
-{{- $policyObject := .Release.Name }}
+{{- $policyObject := (include "kcc.release" .) }}
 {{- /* locals.attachment_targets: toset(flatten([formatlist("folders/%s", var.target_folders), local.org])) */}}
 {{- $targets := list }}
 {{- range $f := ($v.target_folders | default list) }}{{ $targets = append $targets (printf "folders/%s" $f) }}{{ end }}
@@ -59,7 +59,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeFirewallPolicyAssociation
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "association" $t)) "id" (printf "association:%s" $t) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "association" $t)) "id" (printf "association:%s" $t) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $name | quote }}
   attachmentTargetRef:
@@ -76,7 +76,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeFirewallPolicyRule
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "rule" $p)) "id" (printf "rule:%s" $p) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "rule" $p)) "id" (printf "rule:%s" $p) "abandon" $abandon) | nindent 2 }}
 spec:
   firewallPolicyRef:
     name: {{ $policyObject }}

@@ -129,6 +129,7 @@ Not applied live.
 
 ## Changes
 
+- **0.3.2** (2026-12-27): two aliases of this chart in one release no longer overwrite each other's objects; names are unchanged without an alias (HFL-1922).
 - **0.3.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.2.0** (2026-11-15): `iam` renders config-connector-extensions'
   `IAMBinding` per role on the function (exact, as fabric's binding),

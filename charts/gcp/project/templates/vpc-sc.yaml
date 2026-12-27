@@ -42,7 +42,7 @@ known only after apply. Exclusions are refused with fabric's message.
 apiVersion: accesscontextmanager.cnrm.cloud.google.com/v1beta1
 kind: AccessContextManagerServicePerimeterResource
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "vpc-sc")) "id" "vpc_sc" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "vpc-sc")) "id" "vpc_sc" "abandon" $abandon) | nindent 2 }}
 spec:
   perimeterNameRef:
     external: {{ .perimeter_name | quote }}
@@ -50,7 +50,7 @@ spec:
     {{- if $reuse }}
     external: {{ printf "projects/%s" $number | quote }}
     {{- else }}
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
     {{- end }}
 {{- end }}
 {{- with $v.cloud_armor_policy }}
@@ -68,7 +68,7 @@ spec:
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: ComputeOrganizationSecurityPolicyAssociation
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "cloud-armor")) "id" "cloud_armor_policy" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "cloud-armor")) "id" "cloud_armor_policy" "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "Cloud Armor policy association" (.name | default (printf "project-%s" $number)) 63) | quote }}
   attachmentId: {{ printf "projects/%s" $number | quote }}

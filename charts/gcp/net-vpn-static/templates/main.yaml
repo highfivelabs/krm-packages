@@ -29,7 +29,7 @@ ComputeRoute per tunnel and remote range, through that tunnel.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeTargetVPNGateway
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name)) "id" "gateway" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $))) "id" "gateway" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $gwName | quote }}
   region: {{ $v.region | quote }}
@@ -40,7 +40,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeAddress
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name)) "id" "address" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $))) "id" "address" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ "address" "address" (printf "vpn-%s" $v.name) 63 "letter") | quote }}
   location: {{ $v.region | quote }}
@@ -51,7 +51,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeForwardingRule
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name (replace "_" "-" $key))) "id" $key "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) (replace "_" "-" $key))) "id" $key "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "forwarding rule" (printf "vpn-%s-%s" $v.name (replace "_" "-" $key)) 63 "letter") | quote }}
   location: {{ $v.region | quote }}
@@ -62,18 +62,18 @@ spec:
   {{- if $create }}
   ipAddress:
     addressRef:
-      name: {{ include "kcc.name" (list $.Release.Name) }}
+      name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
   {{- else if $v.gateway_address }}
   ipAddress:
     ip: {{ $v.gateway_address | quote }}
   {{- end }}
   target:
     targetVPNGatewayRef:
-      name: {{ include "kcc.name" (list $.Release.Name) }}
+      name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
 {{- end }}
 {{- range $key := keys ($v.tunnels | default dict) | sortAlpha }}
 {{- $t := index $v.tunnels $key }}
-{{- $tunnel := include "kcc.name" (list $.Release.Name "tunnel" $key) }}
+{{- $tunnel := include "kcc.name" (list (include "kcc.release" $) "tunnel" $key) }}
 ---
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeVPNTunnel
@@ -83,7 +83,7 @@ spec:
   resourceID: {{ include "kcc.cloudName" (list $ "VPN tunnel" (printf "%s-%s" $v.name $key) 63 "letter") | quote }}
   region: {{ $v.region | quote }}
   targetVPNGatewayRef:
-    name: {{ include "kcc.name" (list $.Release.Name) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
   peerIp: {{ $t.peer_ip | quote }}
   localTrafficSelector: {{ toJson $t.traffic_selectors.local }}
   remoteTrafficSelector: {{ toJson $t.traffic_selectors.remote }}
@@ -97,7 +97,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeRoute
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "route" $rk)) "id" (printf "route:%s" $rk) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "route" $rk)) "id" (printf "route:%s" $rk) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "route" (printf "vpn-%s-%s" $v.name $rk) 63 "letter") | quote }}
   networkRef:

@@ -28,7 +28,7 @@ requires it. IAM, on the pool, is in iam.yaml.
 apiVersion: privateca.cnrm.cloud.google.com/v1beta1
 kind: PrivateCACAPool
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "ca_pool" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "ca_pool" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -59,7 +59,7 @@ spec:
 apiVersion: privateca.cnrm.cloud.google.com/v1beta1
 kind: PrivateCACertificateAuthority
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "ca" $key)) "id" (printf "ca:%s" $key) "project" $v.project_id "abandon" $abandon "labels" ($c.labels | default dict)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "ca" $key)) "id" (printf "ca:%s" $key) "project" $v.project_id "abandon" $abandon "labels" ($c.labels | default dict)) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -67,7 +67,7 @@ spec:
   resourceID: {{ $key | quote }}
   caPoolRef:
     {{- if $create }}
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
     {{- else }}
     external: {{ include "cas.poolId" $ | quote }}
     {{- end }}

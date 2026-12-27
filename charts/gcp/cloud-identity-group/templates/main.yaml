@@ -19,7 +19,7 @@ member (MEMBER).
 apiVersion: cloudidentity.cnrm.cloud.google.com/v1beta1
 kind: CloudIdentityGroup
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "group" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "group" "abandon" $abandon) | nindent 2 }}
 spec:
   parent: {{ $v.customer_id | quote }}
   groupKey:
@@ -37,10 +37,10 @@ spec:
 apiVersion: cloudidentity.cnrm.cloud.google.com/v1beta1
 kind: CloudIdentityMembership
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name (trimSuffix "s" $kind) $m)) "id" (printf "%s:%s" (trimSuffix "s" $kind) $m) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) (trimSuffix "s" $kind) $m)) "id" (printf "%s:%s" (trimSuffix "s" $kind) $m) "abandon" $abandon) | nindent 2 }}
 spec:
   groupRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   preferredMemberKey:
     id: {{ $m | quote }}
   roles:

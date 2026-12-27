@@ -19,7 +19,7 @@ Copyright 2025 Google LLC, Apache-2.0.
 {{- if and (not $ipv6Only) (not $s.ip_cidr_range) }}
 {{- fail (printf "net-vpc: subnet %s needs ip_cidr_range (or ipv6.ipv6_only)" $key) }}
 {{- end }}
-{{- $name := include "kcc.name" (list $.Release.Name "subnet" $s.region $s.name) }}
+{{- $name := include "kcc.name" (list (include "kcc.release" $) "subnet" $s.region $s.name) }}
 ---
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeSubnetwork

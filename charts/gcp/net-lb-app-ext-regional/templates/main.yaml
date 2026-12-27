@@ -28,7 +28,7 @@ certificates are the shared _netlbapp.tpl's.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeForwardingRule
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "fr")) "id" "forwarding_rule" "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "fr")) "id" "forwarding_rule" "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "forwarding rule" $v.name 63 "letter") | quote }}
   location: {{ $region | quote }}
@@ -56,14 +56,14 @@ spec:
     {{- else }}
     targetHTTPProxyRef:
     {{- end }}
-      name: {{ include "kcc.name" (list $.Release.Name) }}
+      name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
 {{- if $https }}
 {{- $tp := $v.https_proxy_config | default dict }}
 ---
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeTargetHTTPSProxy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name)) "id" "target_proxy" "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $))) "id" "target_proxy" "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ "targetProxy" "target proxy" ($tp.name | default $v.name) 63 "letter") | quote }}
   location: {{ $region | quote }}
@@ -90,14 +90,14 @@ spec:
     external: {{ include "netlbapp.link" . | quote }}
   {{- end }}
   urlMapRef:
-    name: {{ include "kcc.name" (list $.Release.Name) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
 {{- else }}
 {{- $tp := $v.http_proxy_config | default dict }}
 ---
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeTargetHTTPProxy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name)) "id" "target_proxy" "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $))) "id" "target_proxy" "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ "targetProxy" "target proxy" ($tp.name | default $v.name) 63 "letter") | quote }}
   location: {{ $region | quote }}
@@ -106,5 +106,5 @@ spec:
   httpKeepAliveTimeoutSec: {{ int $tp.http_keepalive_timeout }}
   {{- end }}
   urlMapRef:
-    name: {{ include "kcc.name" (list $.Release.Name) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
 {{- end }}

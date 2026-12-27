@@ -4,4 +4,4 @@ SPDX-License-Identifier: Apache-2.0
 Ported from cloud-foundation-fabric modules/gcs/iam.tf (v60.0.0),
 Copyright 2025 Google LLC, Apache-2.0.
 */ -}}
-{{- include "kcc.iam" (dict "root" $ "base" .Release.Name "idPrefix" "" "resourceRef" (include "gcs.iamRef" . | fromYaml) "v" .Values) }}
+{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.release" .) "idPrefix" "" "resourceRef" (include "gcs.iamRef" . | fromYaml) "v" .Values) }}

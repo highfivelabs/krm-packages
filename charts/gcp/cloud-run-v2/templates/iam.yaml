@@ -25,7 +25,7 @@ refused (RunService has no iapEnabled).
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iam" $role)) "id" (printf "iam:%s" $role) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iam" $role)) "id" (printf "iam:%s" $role) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}
@@ -37,5 +37,5 @@ spec:
 {{- end }}
 {{- else }}
 {{- $kind := ternary "RunJob" "RunService" (eq $t "JOB") }}
-{{- include "kcc.iam" (dict "root" $ "base" .Release.Name "idPrefix" "" "resourceRef" (dict "apiVersion" "run.cnrm.cloud.google.com/v1beta1" "kind" $kind "name" .Release.Name) "v" (dict "iam" $v.iam)) }}
+{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.release" .) "idPrefix" "" "resourceRef" (dict "apiVersion" "run.cnrm.cloud.google.com/v1beta1" "kind" $kind "name" (include "kcc.release" .)) "v" (dict "iam" $v.iam)) }}
 {{- end }}

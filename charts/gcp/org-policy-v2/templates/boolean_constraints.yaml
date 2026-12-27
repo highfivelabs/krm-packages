@@ -18,18 +18,18 @@ false and the rule has no allow or deny.
 {{- $v := .Values }}
 {{- $spec := include "orgpolicy.rules" (dict "root" $ "dry" false) | fromJson }}
 {{- $dry := include "orgpolicy.rules" (dict "root" $ "dry" true) | fromJson }}
-{{- include "orgpolicy.policy" (dict "root" $ "name" .Release.Name "id" "policy"
+{{- include "orgpolicy.policy" (dict "root" $ "name" (include "kcc.release" .) "id" "policy"
       "parent" (printf "%ss/%s" $v.policy_root (toString $v.policy_root_id))
       "spec" (ternary $spec dict (gt (len $spec.rules) 0))
       "dryRun" (ternary $dry dict (gt (len $dry.rules) 0))) }}
 {{- if ne $v.policy_root "project" }}
 {{- range $f := ($v.exclude_folders | default list | uniq | sortAlpha) }}
-{{ include "orgpolicy.policy" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "exclude-folder" $f)) "id" (printf "exclude-folder:%s" $f)
+{{ include "orgpolicy.policy" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "exclude-folder" $f)) "id" (printf "exclude-folder:%s" $f)
       "parent" (printf "folders/%s" $f)
       "spec" (dict "rules" (list (dict "enforce" false)))) }}
 {{- end }}
 {{- range $p := ($v.exclude_projects | default list | uniq | sortAlpha) }}
-{{ include "orgpolicy.policy" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "exclude-project" $p)) "id" (printf "exclude-project:%s" $p)
+{{ include "orgpolicy.policy" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "exclude-project" $p)) "id" (printf "exclude-project:%s" $p)
       "parent" (printf "projects/%s" $p)
       "spec" (dict "rules" (list (dict "enforce" false)))) }}
 {{- end }}

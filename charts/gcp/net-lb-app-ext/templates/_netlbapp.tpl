@@ -87,7 +87,7 @@ by key (by Kubernetes name), else an existing one's ID or self link.
 {{- define "netlbapp.bsRef" -}}
 {{- $root := index . 0 -}}{{- $s := index . 1 -}}
 {{- if hasKey ($root.Values.backend_service_configs | default dict) $s -}}
-name: {{ include "kcc.name" (list $root.Release.Name "bs" $s) }}
+name: {{ include "kcc.name" (list (include "kcc.release" $root) "bs" $s) }}
 {{- else -}}
 external: {{ include "netlbapp.link" $s | quote }}
 {{- end -}}
@@ -100,7 +100,7 @@ self link (a bucket when it holds /backendBuckets/). (list $ service) */ -}}
 {{- $root := index . 0 -}}{{- $s := index . 1 -}}
 {{- if hasKey ($root.Values.backend_buckets_config | default dict) $s -}}
 backendBucketRef:
-  name: {{ include "kcc.name" (list $root.Release.Name "bucket" $s) }}
+  name: {{ include "kcc.name" (list (include "kcc.release" $root) "bucket" $s) }}
 {{- else if and (not (hasKey ($root.Values.backend_service_configs | default dict) $s)) (contains "/backendBuckets/" $s) -}}
 backendBucketRef:
   external: {{ include "netlbapp.link" $s | quote }}
@@ -193,7 +193,7 @@ self link. (list $ policy) */ -}}
 {{- with $p.error_service }}
 errorServiceRef:
   {{- if hasKey ($root.Values.backend_buckets_config | default dict) . }}
-  name: {{ include "kcc.name" (list $root.Release.Name "bucket" .) }}
+  name: {{ include "kcc.name" (list (include "kcc.release" $root) "bucket" .) }}
   {{- else }}
   external: {{ include "netlbapp.bsID" (list $root .) | quote }}
   {{- end }}
@@ -312,7 +312,7 @@ balancer's region when the entry sets is_regional. */ -}}
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeHealthCheck
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "hc" $k)) "id" (printf "health_check:%s" $k) "project" (include "netlbapp.project" (list $ $hc)) "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "hc" $k)) "id" (printf "health_check:%s" $k) "project" (include "netlbapp.project" (list $ $hc)) "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "health check" ($hc.name | default (printf "%s-%s" $v.name $k)) 63 "letter") | quote }}
   location: {{ ternary $c.region "global" (and (or $c.hcRegional (eq (toString $hc.is_regional) "true")) (not (empty $c.region))) | quote }}
@@ -352,7 +352,7 @@ it has a name, in the entry's project or the chart's. */ -}}
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeInstanceGroup
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "group" $k)) "id" (printf "group:%s" $k) "project" (include "netlbapp.project" (list $ $g)) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "group" $k)) "id" (printf "group:%s" $k) "project" (include "netlbapp.project" (list $ $g)) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "instance group" ($g.name | default (printf "%s-%s" $v.name $k)) 63 "letter") | quote }}
   zone: {{ $g.zone | quote }}
@@ -442,7 +442,7 @@ chart's, or an existing one's ID or self link. */ -}}
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeBackendService
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "bs" $k)) "id" (printf "backend_service:%s" $k) "project" (include "netlbapp.project" (list $ $bs)) "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "bs" $k)) "id" (printf "backend_service:%s" $k) "project" (include "netlbapp.project" (list $ $bs)) "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   resourceID: {{ include "netlbapp.bsName" (list $ $k) | quote }}
   location: {{ $loc | quote }}
@@ -454,7 +454,7 @@ spec:
     {{- range $h := . }}
     - healthCheckRef:
         {{- if hasKey $hcs $h }}
-        name: {{ include "kcc.name" (list $.Release.Name "hc" $h) }}
+        name: {{ include "kcc.name" (list (include "kcc.release" $) "hc" $h) }}
         {{- else }}
         external: {{ include "netlbapp.link" $h | quote }}
         {{- end }}
@@ -517,7 +517,7 @@ spec:
       group:
         {{- if hasKey $groups $b.group }}
         instanceGroupRef:
-          name: {{ include "kcc.name" (list $.Release.Name "group" $b.group) }}
+          name: {{ include "kcc.name" (list (include "kcc.release" $) "group" $b.group) }}
         {{- else if hasKey $negs $b.group }}
         {{- $n := index $negs $b.group }}
         networkEndpointGroupRef:
@@ -533,7 +533,7 @@ spec:
           {{- $sl := $n.cloudrun | default $n.cloudfunction | default $n.serverless_deployment | default dict }}
           external: {{ printf "projects/%s/regions/%s/networkEndpointGroups/%s" (include "netlbapp.project" (list $ $n)) $sl.region (include "netlbapp.negName" (list $ $b.group)) | quote }}
           {{- else }}
-          name: {{ include "kcc.name" (list $.Release.Name "neg" $b.group) }}
+          name: {{ include "kcc.name" (list (include "kcc.release" $) "neg" $b.group) }}
           {{- end }}
         {{- else if contains "/instanceGroups/" $b.group }}
         instanceGroupRef:
@@ -718,7 +718,7 @@ per entry, named <name>-<key>:
 {{- fail (printf "%s: Only one type of NEG can be configured at a time." $.Chart.Name) }}
 {{- end }}
 {{- $type := index $types 0 }}
-{{- $negObject := include "kcc.name" (list $.Release.Name "neg" $k) }}
+{{- $negObject := include "kcc.name" (list (include "kcc.release" $) "neg" $k) }}
 {{- $desc := $v.description }}
 {{- if $c.negEntryDesc }}{{ $desc = $n.description | default $v.description }}{{ end }}
 {{- if or (eq $type "gce") (eq $type "hybrid") }}
@@ -748,7 +748,7 @@ spec:
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: ComputeNetworkEndpoint
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "ep" $k $ek)) "id" (printf "endpoint:%s-%s" $k $ek) "project" $negProject "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "ep" $k $ek)) "id" (printf "endpoint:%s-%s" $k $ek) "project" $negProject "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $negProject | quote }}
@@ -842,7 +842,7 @@ spec:
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: ComputeRegionNetworkEndpoint
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "ep" $k $ek)) "id" (printf "internet_endpoint:%s-%s" $k $ek) "project" $negProject "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "ep" $k $ek)) "id" (printf "internet_endpoint:%s-%s" $k $ek) "project" $negProject "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $negProject | quote }}
@@ -874,7 +874,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1alpha1
 kind: ComputeGlobalNetworkEndpoint
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "ep" $k $ek)) "id" (printf "global_endpoint:%s-%s" $k $ek) "project" $negProject "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "ep" $k $ek)) "id" (printf "global_endpoint:%s-%s" $k $ek) "project" $negProject "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $negProject | quote }}
@@ -935,7 +935,7 @@ fabric takes it. */ -}}
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeURLMap
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name)) "id" "url_map" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $))) "id" "url_map" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ "urlMap" "URL map" $v.name 63 "letter") | quote }}
   location: {{ include "netlbapp.location" . | quote }}
@@ -1134,7 +1134,7 @@ is a reference to a Kubernetes Secret, {secretName, key}
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeSSLCertificate
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "cert" $k)) "id" (printf "ssl_certificate:%s" $k) "project" $v.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "cert" $k)) "id" (printf "ssl_certificate:%s" $k) "project" $v.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "SSL certificate" ($s.name | default (printf "%s-%s" $v.name $k)) 63 "letter") | quote }}
   location: {{ include "netlbapp.location" $ | quote }}
@@ -1154,7 +1154,7 @@ managed ones (by ID: a reference by name is to a ComputeSSLCertificate). */ -}}
 - external: {{ include "netlbapp.link" . | quote }}
 {{- end }}
 {{- range $k := keys ($sc.create_configs | default dict) | sortAlpha }}
-- name: {{ include "kcc.name" (list $.Release.Name "cert" $k) }}
+- name: {{ include "kcc.name" (list (include "kcc.release" $) "cert" $k) }}
 {{- end }}
 {{- range $k := keys ($sc.managed_configs | default dict) | sortAlpha }}
 {{- $m := index $sc.managed_configs $k }}

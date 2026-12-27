@@ -19,11 +19,11 @@ SQLSSLCert per common name. All on the primary.
 apiVersion: sql.cnrm.cloud.google.com/v1beta1
 kind: SQLDatabase
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "db" $db)) "id" (printf "database:%s" $db) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "db" $db)) "id" (printf "database:%s" $db) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $db | quote }}
   instanceRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
 {{- end }}
 {{- range $key := keys ($v.users | default dict) | sortAlpha }}
 {{- $u := index $v.users $key | default dict }}
@@ -52,11 +52,11 @@ password_version is not used by fabric's module either. */}}
 apiVersion: sql.cnrm.cloud.google.com/v1beta1
 kind: SQLUser
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "user" $key)) "id" (printf "user:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "user" $key)) "id" (printf "user:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $name | quote }}
   instanceRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   type: {{ $type }}
   {{- with $host }}
   host: {{ . | quote }}
@@ -70,9 +70,9 @@ spec:
 apiVersion: sql.cnrm.cloud.google.com/v1beta1
 kind: SQLSSLCert
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "cert" $cn)) "id" (printf "client-certificate:%s" $cn) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "cert" $cn)) "id" (printf "client-certificate:%s" $cn) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   commonName: {{ $cn | quote }}
   instanceRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
 {{- end }}

@@ -99,7 +99,7 @@ user's are references to a Kubernetes Secret: docs/secrets.md).
 {{- $prefix := include "alloydb.prefix" . }}
 {{- $zonal := ne (toString $v.availability_type) "REGIONAL" }}
 {{- $psa := $nc.psa_config | default dict }}
-{{- $secName := printf "%s-secondary" .Release.Name }}
+{{- $secName := printf "%s-secondary" (include "kcc.release" .) }}
 {{- /* The instances, users and the secondary cluster name their cluster by
 its cloud name (external), not by the object's name: Config Connector
 deletes an AlloyDBInstance only while the object its clusterRef names
@@ -111,7 +111,7 @@ leave the instances' objects undeletable (README.md, "Tests"). */}}
 apiVersion: alloydb.cnrm.cloud.google.com/v1beta1
 kind: AlloyDBCluster
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "cluster" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "cluster" "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $clusterID }}
   projectRef:
@@ -142,7 +142,7 @@ spec:
 apiVersion: alloydb.cnrm.cloud.google.com/v1beta1
 kind: AlloyDBInstance
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "instance" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "instance" "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $instanceID }}
   clusterRef:
@@ -161,7 +161,7 @@ spec:
 apiVersion: alloydb.cnrm.cloud.google.com/v1beta1
 kind: AlloyDBInstance
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "read-pool" $key)) "id" (printf "read-pool:%s" $key) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "read-pool" $key)) "id" (printf "read-pool:%s" $key) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $id }}
   clusterRef:
@@ -240,7 +240,7 @@ spec:
 apiVersion: alloydb.cnrm.cloud.google.com/v1beta1
 kind: AlloyDBUser
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "user" $key)) "id" (printf "user:%s" $key) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "user" $key)) "id" (printf "user:%s" $key) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $key | quote }}
   clusterRef:

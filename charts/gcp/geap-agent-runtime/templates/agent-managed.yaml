@@ -44,7 +44,7 @@ has_deployment_spec decides whether the block is sent at all. */}}
 apiVersion: aiplatform.gcp.hfl.dev/v1beta1
 kind: AIPlatformReasoningEngine
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "agent" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "agent" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -74,7 +74,7 @@ spec:
     {{- end }}
     {{- if include "geapAgentRuntime.saCreate" . }}
     serviceAccountRef:
-      name: {{ include "kcc.name" (list .Release.Name "sa") }}
+      name: {{ include "kcc.name" (list (include "kcc.release" .) "sa") }}
     {{- else if $sa.email }}
     serviceAccountRef:
       external: {{ $sa.email | quote }}

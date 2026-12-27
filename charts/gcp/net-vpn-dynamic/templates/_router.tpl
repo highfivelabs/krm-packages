@@ -79,7 +79,7 @@ unique (the schema checks the type and the priority's range).
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: ComputeRouterRoutePolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $root "name" (include "kcc.name" (list $root.Release.Name "route-policy" $key)) "id" (printf "route_policy:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $root "name" (include "kcc.name" (list (include "kcc.release" $root) "route-policy" $key)) "id" (printf "route_policy:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $root "route policy" $key 63 "letter") | quote }}
   projectRef:
@@ -145,7 +145,7 @@ custom_learned_ip_ranges.
 {{- range $f := list "md5_authentication_key" "export_policies" "import_policies" "custom_learned_ip_ranges" }}
 {{- include "kcc.unsupported" (list $root (printf "tunnels.%s.bgp_peer.%s" $key $f) (index $p $f) "ComputeRouterPeer has no md5AuthenticationKey, importPolicies, exportPolicies or customLearnedIpRanges") }}
 {{- end }}
-{{- $iface := include "kcc.name" (list $root.Release.Name "interface" $key) }}
+{{- $iface := include "kcc.name" (list (include "kcc.release" $root) "interface" $key) }}
 ---
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeRouterInterface
@@ -165,7 +165,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeRouterPeer
 metadata:
-  {{- include "kcc.metadata" (dict "root" $root "name" (include "kcc.name" (list $root.Release.Name "bgp-peer" $key)) "id" (printf "bgp_peer:%s" $key) "project" $v.project_id "abandon" .abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $root "name" (include "kcc.name" (list (include "kcc.release" $root) "bgp-peer" $key)) "id" (printf "bgp_peer:%s" $key) "project" $v.project_id "abandon" .abandon) | nindent 2 }}
 spec:
   resourceID: {{ .peerName | quote }}
   region: {{ $v.region | quote }}

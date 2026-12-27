@@ -43,7 +43,7 @@ The policy rules are in policy-rules.yaml.
 apiVersion: networksecurity.gcp.hfl.dev/v1beta1
 kind: NetworkSecurityGatewaySecurityPolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "policy")) "id" "gateway_security_policy" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "policy")) "id" "gateway_security_policy" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}
@@ -63,7 +63,7 @@ spec:
 apiVersion: networksecurity.gcp.hfl.dev/v1beta1
 kind: NetworkSecurityTLSInspectionPolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "tls")) "id" "tls_inspection_policy" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "tls")) "id" "tls_inspection_policy" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}
@@ -82,7 +82,7 @@ spec:
 apiVersion: networksecurity.gcp.hfl.dev/v1beta1
 kind: NetworkSecurityURLList
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "url-list" $k)) "id" (printf "url_list:%s" $k) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "url-list" $k)) "id" (printf "url_list:%s" $k) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}
@@ -100,7 +100,7 @@ spec:
 apiVersion: networkservices.gcp.hfl.dev/v1beta1
 kind: NetworkServicesGateway
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "gateway" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "gateway" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}
@@ -146,7 +146,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeServiceAttachment
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "psc")) "id" "service_attachment" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "psc")) "id" "service_attachment" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}

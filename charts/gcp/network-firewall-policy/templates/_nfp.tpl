@@ -17,7 +17,7 @@ with the namePrefix in front.
 nfp.policyObject: the policy's Kubernetes name.
 */}}
 {{- define "nfp.policyObject" -}}
-{{- include "kcc.name" (list .Release.Name "policy") -}}
+{{- include "kcc.name" (list (include "kcc.release" .) "policy") -}}
 {{- end -}}
 
 {{/*

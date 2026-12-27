@@ -20,7 +20,7 @@ resource_type_selector says otherwise.
 apiVersion: kms.cnrm.cloud.google.com/v1beta1
 kind: KMSKeyHandle
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "key-handle" $key)) "id" (printf "kms-autokey:%s" $key) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "key-handle" $key)) "id" (printf "kms-autokey:%s" $key) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "KMS key handle" $key 63 "letter") | quote }}
   projectRef:

@@ -15,7 +15,7 @@ refused in agent.yaml.
 {{- if include "geapAgentRuntime.saCreate" . }}
 {{- $v := .Values }}
 {{- $sa := $v.service_account_config | default dict }}
-{{- $saName := include "kcc.name" (list .Release.Name "sa") }}
+{{- $saName := include "kcc.name" (list (include "kcc.release" .) "sa") }}
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMServiceAccount
 metadata:
@@ -28,7 +28,7 @@ spec:
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMPolicyMember
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "sa" $role)) "id" (printf "iam-member-sa:%s" $role) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "sa" $role)) "id" (printf "iam-member-sa:%s" $role) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceRef:
     apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1

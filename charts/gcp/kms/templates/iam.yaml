@@ -13,11 +13,11 @@ to the existing keyring by its id.
 {{- $v := .Values }}
 {{- $ringRef := dict "apiVersion" "kms.cnrm.cloud.google.com/v1beta1" "kind" "KMSKeyRing" }}
 {{- if $v.keyring_create }}
-{{- $_ := set $ringRef "name" .Release.Name }}
+{{- $_ := set $ringRef "name" (include "kcc.release" .) }}
 {{- else }}
 {{- $_ := set $ringRef "external" (include "kms.keyringId" .) }}
 {{- end }}
-{{- include "kcc.iam" (dict "root" $ "base" .Release.Name "idPrefix" "" "resourceRef" $ringRef "v" (dict "iam" $v.iam "iam_bindings" $v.iam_bindings "iam_bindings_additive" $v.iam_bindings_additive)) }}
+{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.release" .) "idPrefix" "" "resourceRef" $ringRef "v" (dict "iam" $v.iam "iam_bindings" $v.iam_bindings "iam_bindings_additive" $v.iam_bindings_additive)) }}
 {{- $keys := $v.keys | default dict }}
 {{- range $key := keys $keys | sortAlpha }}
 {{- $k := index $keys $key }}

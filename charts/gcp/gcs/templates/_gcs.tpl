@@ -17,7 +17,7 @@ makes, or the existing bucket by name. */}}
 apiVersion: storage.cnrm.cloud.google.com/v1beta1
 kind: StorageBucket
 {{- if .Values.bucket_create }}
-name: {{ .Release.Name }}
+name: {{ include "kcc.release" . }}
 {{- else }}
 external: {{ include "gcs.bucketName" . }}
 {{- end }}
@@ -26,7 +26,7 @@ external: {{ include "gcs.bucketName" . }}
 {{/* gcs.bucketRef: the bucket as a typed reference (bucketRef). */}}
 {{- define "gcs.bucketRef" -}}
 {{- if .Values.bucket_create -}}
-name: {{ .Release.Name }}
+name: {{ include "kcc.release" . }}
 {{- else -}}
 external: {{ include "gcs.bucketName" . }}
 {{- end -}}

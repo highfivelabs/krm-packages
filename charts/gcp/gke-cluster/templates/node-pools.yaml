@@ -34,12 +34,12 @@ collide with another component's and take no namePrefix.
 apiVersion: container.cnrm.cloud.google.com/v1beta1
 kind: ContainerNodePool
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name (ternary "windows-pool" "pool" $windows) $name)) "id" (printf "%s:%s" (ternary "windows-pool" "pool" $windows) $name) "project" $v.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) (ternary "windows-pool" "pool" $windows) $name)) "id" (printf "%s:%s" (ternary "windows-pool" "pool" $windows) $name) "project" $v.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   resourceID: {{ $name }}
   location: {{ $location | quote }}
   clusterRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   {{- with $p.node_locations }}
   nodeLocations: {{ splitList "," . | toJson }}
   {{- end }}

@@ -15,13 +15,13 @@ ported").
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeSharedVPCHostProject
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (printf "%s-shared-vpc-host" .Release.Name) "id" "shared_vpc_host" "project" $id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (printf "%s-shared-vpc-host" (include "kcc.release" .)) "id" "shared_vpc_host" "project" $id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
 {{- range $sp := ($h.service_projects | default list) }}
 ---
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeSharedVPCServiceProject
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "shared-vpc-service" $sp)) "id" (printf "shared_vpc_service_project:%s" $sp) "project" $id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "shared-vpc-service" $sp)) "id" (printf "shared_vpc_service_project:%s" $sp) "project" $id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   projectRef:
     external: {{ trimPrefix "projects/" $sp | quote }}
@@ -37,7 +37,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeSharedVPCServiceProject
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (printf "%s-shared-vpc" .Release.Name) "id" "shared_vpc_service" "project" $host "abandon" (include "kcc.abandon" .)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (printf "%s-shared-vpc" (include "kcc.release" .)) "id" "shared_vpc_service" "project" $host "abandon" (include "kcc.abandon" .)) | nindent 2 }}
 spec:
   projectRef:
     {{- include "project.ref" $ | nindent 4 }}
@@ -48,5 +48,5 @@ spec:
 {{- range $k, $b := ($c.iam_bindings_additive | default dict) }}
 {{- $_ := set $additive $k $b }}
 {{- end }}
-{{- include "kcc.iam" (dict "root" $ "base" (printf "%s-host" .Release.Name) "idPrefix" "host:" "resourceRef" (dict "apiVersion" "resourcemanager.cnrm.cloud.google.com/v1beta1" "kind" "Project" "external" (printf "projects/%s" $host)) "v" (dict "iam_bindings_additive" $additive)) }}
+{{- include "kcc.iam" (dict "root" $ "base" (printf "%s-host" (include "kcc.release" .)) "idPrefix" "host:" "resourceRef" (dict "apiVersion" "resourcemanager.cnrm.cloud.google.com/v1beta1" "kind" "Project" "external" (printf "projects/%s" $host)) "v" (dict "iam_bindings_additive" $additive)) }}
 {{- end }}

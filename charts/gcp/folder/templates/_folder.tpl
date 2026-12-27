@@ -19,7 +19,7 @@ the default), "" when it uses the existing folder id names. */}}
 {{/* folder.ref: the folder as a typed reference (folderRef). */}}
 {{- define "folder.ref" -}}
 {{- if include "folder.create" . -}}
-name: {{ .Release.Name }}
+name: {{ include "kcc.release" . }}
 {{- else -}}
 external: {{ printf "folders/%s" (include "folder.number" .) | quote }}
 {{- end -}}
@@ -30,7 +30,7 @@ external: {{ printf "folders/%s" (include "folder.number" .) | quote }}
 apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
 kind: Folder
 {{- if include "folder.create" . }}
-name: {{ .Release.Name }}
+name: {{ include "kcc.release" . }}
 {{- else }}
 external: {{ printf "folders/%s" (include "folder.number" .) | quote }}
 {{- end }}

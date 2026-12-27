@@ -25,13 +25,13 @@ Google Cloud labels (README.md, "Values").
 apiVersion: servicedirectory.cnrm.cloud.google.com/v1beta1
 kind: ServiceDirectoryNamespace
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "namespace" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "namespace" "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $nsID | quote }}
   location: {{ $v.location | quote }}
   projectRef:
     external: {{ $v.project_id | quote }}
-{{- include "kcc.iam" (dict "root" $ "base" .Release.Name "idPrefix" "" "resourceRef" (dict "apiVersion" "servicedirectory.cnrm.cloud.google.com/v1beta1" "kind" "ServiceDirectoryNamespace" "name" .Release.Name) "v" (dict "iam" $v.iam)) }}
+{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.release" .) "idPrefix" "" "resourceRef" (dict "apiVersion" "servicedirectory.cnrm.cloud.google.com/v1beta1" "kind" "ServiceDirectoryNamespace" "name" (include "kcc.release" .)) "v" (dict "iam" $v.iam)) }}
 {{- range $svc := keys ($v.services | default dict) | sortAlpha }}
 {{- $s := index $v.services $svc }}
 {{- range $k, $val := ($s.metadata | default dict) }}
@@ -39,7 +39,7 @@ spec:
 {{- include "kcc.unsupported" (list $ (printf "services.%s.metadata.%s" $svc $k) "set" "ServiceDirectoryService carries its metadata as metadata.labels, so a key and its value must be valid Google Cloud labels (lower-case letters, digits, _ and -, at most 63 characters)") }}
 {{- end }}
 {{- end }}
-{{- $svcName := include "kcc.name" (list $.Release.Name "service" $svc) }}
+{{- $svcName := include "kcc.name" (list (include "kcc.release" $) "service" $svc) }}
 ---
 apiVersion: servicedirectory.cnrm.cloud.google.com/v1beta1
 kind: ServiceDirectoryService
@@ -48,7 +48,7 @@ metadata:
 spec:
   resourceID: {{ $svc | quote }}
   namespaceRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
 {{- include "kcc.iam" (dict "root" $ "base" $svcName "idPrefix" (printf "service:%s/" $svc) "resourceRef" (dict "apiVersion" "servicedirectory.cnrm.cloud.google.com/v1beta1" "kind" "ServiceDirectoryService" "name" $svcName) "v" (dict "iam" (index ($v.service_iam | default dict) $svc))) }}
 {{- range $ep := $s.endpoints }}
 {{- $key := printf "%s/%s" $svc $ep }}
@@ -62,7 +62,7 @@ spec:
 apiVersion: servicedirectory.cnrm.cloud.google.com/v1beta1
 kind: ServiceDirectoryEndpoint
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "endpoint" $key)) "id" (printf "endpoint:%s" $key) "labels" $c.metadata "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "endpoint" $key)) "id" (printf "endpoint:%s" $key) "labels" $c.metadata "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $ep | quote }}
   serviceRef:

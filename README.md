@@ -70,6 +70,17 @@ and `tags` (cloud labels) that it puts on every object, so Bundt can supply
 names and identity labels from a team's naming convention
 (`docs/design.md`, "Names, labels and tags").
 
+## Two copies of a chart in one release
+
+A wrapper chart can depend on a chart twice under two aliases. The Google Cloud
+charts then add the alias to their object names, so the copies stay apart;
+without an alias names are as before. `project-wrapper` refuses an alias. Give
+each copy its own cloud names in its values too, where a chart takes one.
+
+The AWS, Azure, OpenAI and Anthropic charts don't do this yet: two copies of
+one overwrite each other's objects without an error. Use one alias of a chart
+per release, or install each copy as its own release.
+
 ## Run CI locally
 
 Every job in `.github/workflows/` is a `task` call; the steps around it

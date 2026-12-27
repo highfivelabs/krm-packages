@@ -51,7 +51,7 @@ registry, else the gateway's region. */}}
 {{- fail "geap-agent-gateway: Set at most one of 'agent_id', 'endpoint_id', 'mcp_server_id', or 'registry' per rule." }}
 {{- end }}
 {{- end }}
-{{- $policyObject := include "kcc.name" (list $.Release.Name "access-policy" $key) }}
+{{- $policyObject := include "kcc.name" (list (include "kcc.release" $) "access-policy" $key) }}
 {{- if kindIs "invalid" $p.policy_reuse }}
 ---
 apiVersion: iam.gcp.hfl.dev/v1beta1
@@ -132,7 +132,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1alpha1
 kind: IAMPolicyBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "policy-binding" $key)) "id" (printf "policy_binding:%s" $key) "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "policy-binding" $key)) "id" (printf "policy_binding:%s" $key) "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "policy binding" ($p.binding_id | default $key) 63) | quote }}
   projectRef:

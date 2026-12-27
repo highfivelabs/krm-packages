@@ -24,7 +24,7 @@ tag binding, in the dataset's location.
 apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
 kind: BigQueryDataset
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "dataset" "project" $v.project_id "abandon" $abandon "annotations" $annotations) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "dataset" "project" $v.project_id "abandon" $abandon "annotations" $annotations) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -98,7 +98,7 @@ spec:
 apiVersion: tags.cnrm.cloud.google.com/v1beta1
 kind: TagsLocationTagBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "tag" $tk)) "id" (printf "tag:%s" $tk) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "tag" $tk)) "id" (printf "tag:%s" $tk) "project" $v.project_id) | nindent 2 }}
 spec:
   parentRef:
     external: {{ printf "//bigquery.googleapis.com/%s" (include "bigqueryDataset.id" $) | quote }}

@@ -20,7 +20,7 @@ projects (projects/<number>).
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: ComputeOrganizationSecurityPolicyAssociation
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "cloud-armor")) "id" "cloud_armor_policy" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "cloud-armor")) "id" "cloud_armor_policy" "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "Cloud Armor policy association" (.name | default (printf "organization-%s" $number)) 63) | quote }}
   attachmentId: {{ include "organization.id" $ | quote }}

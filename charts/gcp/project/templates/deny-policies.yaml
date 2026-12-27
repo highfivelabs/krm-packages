@@ -28,7 +28,7 @@ context.
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMDenyPolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "deny" $key)) "id" (printf "iam_deny_policy:%s" $key) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "deny" $key)) "id" (printf "iam_deny_policy:%s" $key) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $key | quote }}
   projectRef:

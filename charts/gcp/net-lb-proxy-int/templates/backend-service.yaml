@@ -24,7 +24,7 @@ group's ID or self link.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeBackendService
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name)) "id" "backend_service" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $))) "id" "backend_service" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ "backendService" "backend service" ($bs.name | default $v.name) 63 "letter") | quote }}
   location: {{ $v.region | quote }}
@@ -39,7 +39,7 @@ spec:
   {{- else if not (kindIs "invalid" $v.health_check_config) }}
   healthChecks:
     - healthCheckRef:
-        name: {{ include "kcc.name" (list $.Release.Name) }}
+        name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
   {{- end }}
   {{- end }}
   {{- if not (kindIs "invalid" $bs.affinity_cookie_ttl_sec) }}
@@ -68,7 +68,7 @@ spec:
       group:
         {{- if hasKey $groups $b.group }}
         instanceGroupRef:
-          name: {{ include "kcc.name" (list $.Release.Name "group" $b.group) }}
+          name: {{ include "kcc.name" (list (include "kcc.release" $) "group" $b.group) }}
         {{- else if hasKey $negs $b.group }}
         {{- $n := index $negs $b.group }}
         networkEndpointGroupRef:
@@ -77,7 +77,7 @@ spec:
           {{- else if not (kindIs "invalid" $n.internet) }}
           external: {{ printf "projects/%s/regions/%s/networkEndpointGroups/%s" $v.project_id $n.internet.region (include "netlbpi.negName" (list $ $b.group)) | quote }}
           {{- else }}
-          name: {{ include "kcc.name" (list $.Release.Name "neg" $b.group) }}
+          name: {{ include "kcc.name" (list (include "kcc.release" $) "neg" $b.group) }}
           {{- end }}
         {{- else if contains "/instanceGroups/" $b.group }}
         instanceGroupRef:

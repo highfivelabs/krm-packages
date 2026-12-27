@@ -130,7 +130,7 @@ scheduling:
 serviceAccount:
   {{- if $sa.created }}
   serviceAccountRef:
-    name: {{ include "kcc.name" (list .Release.Name "sa") }}
+    name: {{ include "kcc.name" (list (include "kcc.release" .) "sa") }}
   {{- else if $sa.email }}
   serviceAccountRef:
     external: {{ $sa.email | quote }}
@@ -164,7 +164,7 @@ shieldedInstanceConfig:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeInstanceTemplate
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "template" $hash)) "id" "template" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "template" $hash)) "id" "template" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
 spec:
   resourceID: {{ printf "%s-%s" $base $hash | quote }}
   {{- $spec | nindent 2 }}

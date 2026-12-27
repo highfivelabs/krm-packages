@@ -46,7 +46,7 @@ oauthConfig.clientSecret.valueFrom.secretKeyRef, never the secret itself
 apiVersion: looker.gcp.hfl.dev/v1alpha1
 kind: LookerInstance
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "instance" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "instance" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}

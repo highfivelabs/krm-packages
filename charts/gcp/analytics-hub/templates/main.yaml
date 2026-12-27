@@ -23,7 +23,7 @@ factories_config (listings read from files) is refused. IAM is in iam.yaml.
 apiVersion: bigqueryanalyticshub.cnrm.cloud.google.com/v1beta1
 kind: BigQueryAnalyticsHubDataExchange
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "data_exchange" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "data_exchange" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -46,13 +46,13 @@ spec:
 apiVersion: bigqueryanalyticshub.cnrm.cloud.google.com/v1beta1
 kind: BigQueryAnalyticsHubListing
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "listing" $key)) "id" (printf "listing:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "listing" $key)) "id" (printf "listing:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
   location: {{ $v.region | quote }}
   dataExchangeRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   resourceID: {{ $key | quote }}
   displayName: {{ $key | quote }}
   {{- with $l.description }}

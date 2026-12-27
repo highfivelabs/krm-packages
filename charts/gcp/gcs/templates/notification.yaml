@@ -9,7 +9,7 @@ the topic's publisher binding.
 {{- if and $n $n.enabled }}
 {{- $create := true }}
 {{- if and $n.create_topic (not (kindIs "invalid" $n.create_topic.create)) }}{{ $create = $n.create_topic.create }}{{ end }}
-{{- $topic := printf "%s-topic" .Release.Name }}
+{{- $topic := printf "%s-topic" (include "kcc.release" .) }}
 {{- if $create }}
 ---
 apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
@@ -42,7 +42,7 @@ spec:
 apiVersion: storage.cnrm.cloud.google.com/v1beta1
 kind: StorageNotification
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (printf "%s-notification" .Release.Name) "id" "notification" "project" .Values.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (printf "%s-notification" (include "kcc.release" .)) "id" "notification" "project" .Values.project_id) | nindent 2 }}
 spec:
   bucketRef:
     {{- include "gcs.bucketRef" . | nindent 4 }}

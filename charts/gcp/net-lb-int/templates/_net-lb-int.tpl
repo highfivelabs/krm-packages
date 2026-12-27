@@ -23,5 +23,5 @@ the "" key, else <name>-<key>, with the namePrefix. (list $ key) */ -}}
 release name for the "" key, else <release>-<part>-<key>. (list $ part key) */ -}}
 {{- define "netlbint.k8sName" -}}
 {{- $root := index . 0 }}{{ $part := index . 1 }}{{ $k := index . 2 -}}
-{{- if eq $k "" -}}{{ include "kcc.name" (list $root.Release.Name $part) }}{{- else -}}{{ include "kcc.name" (list $root.Release.Name $part $k) }}{{- end -}}
+{{- if eq $k "" -}}{{ include "kcc.name" (list (include "kcc.release" $root) $part) }}{{- else -}}{{ include "kcc.name" (list (include "kcc.release" $root) $part $k) }}{{- end -}}
 {{- end -}}

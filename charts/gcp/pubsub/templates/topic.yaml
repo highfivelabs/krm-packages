@@ -17,7 +17,7 @@ google_pubsub_topic.default: the PubSubTopic.
 apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
 kind: PubSubSchema
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "schema")) "id" "schema" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "schema")) "id" "schema" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ printf "%s-schema" $topic | quote }}
   projectRef:
@@ -29,7 +29,7 @@ spec:
 apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
 kind: PubSubTopic
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "topic" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "topic" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $topic | quote }}
   {{- with $v.kms_key }}
@@ -49,6 +49,6 @@ spec:
   {{- with $v.schema }}
   schemaSettings:
     schemaRef:
-      name: {{ include "kcc.name" (list $.Release.Name "schema") }}
+      name: {{ include "kcc.name" (list (include "kcc.release" $) "schema") }}
     encoding: {{ .msg_encoding | default "ENCODING_UNSPECIFIED" | quote }}
   {{- end }}

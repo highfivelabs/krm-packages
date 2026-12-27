@@ -37,7 +37,7 @@ conditions (tag keys and values take none), tags_config.force_context_ids
 {{- fail (printf "project: network_tags.%s: The network attribute must be 'ALL' or a valid VPC network name (project_id/vpc_name)." $k) }}
 {{- end }}
 {{- end }}
-{{- $keyName := include "kcc.name" (list $.Release.Name $kind $k) }}
+{{- $keyName := include "kcc.name" (list (include "kcc.release" $) $kind $k) }}
 {{- $keyRef := dict "apiVersion" "tags.cnrm.cloud.google.com/v1beta1" "kind" "TagsTagKey" }}
 {{- if $t.id }}
 {{- $_ := set $keyRef "external" $t.id }}
@@ -67,7 +67,7 @@ spec:
 {{- end }}
 {{- range $vk := keys $values | sortAlpha }}
 {{- $vv := index $values $vk | default dict }}
-{{- $valueName := include "kcc.name" (list $.Release.Name $kind $k $vk) }}
+{{- $valueName := include "kcc.name" (list (include "kcc.release" $) $kind $k $vk) }}
 {{- $valueRef := dict "apiVersion" "tags.cnrm.cloud.google.com/v1beta1" "kind" "TagsTagValue" }}
 {{- if $vv.id }}
 {{- $_ := set $valueRef "external" $vv.id }}

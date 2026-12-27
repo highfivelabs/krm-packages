@@ -37,14 +37,14 @@ v1beta1 kind (Config Connector's own is v1alpha1).
 {{- end }}
 {{- $cert := dict }}
 {{- range $key, $c := $v.certificates }}
-{{- $_ := set $cert $key (include "kcc.name" (list $.Release.Name "certificate" $key)) }}
+{{- $_ := set $cert $key (include "kcc.name" (list (include "kcc.release" $) "certificate" $key)) }}
 {{- end }}
 {{- $dns := dict }}
 {{- range $key, $d := $v.dns_authorizations }}
-{{- $_ := set $dns $key (include "kcc.name" (list $.Release.Name "dns-authorization" $key)) }}
+{{- $_ := set $dns $key (include "kcc.name" (list (include "kcc.release" $) "dns-authorization" $key)) }}
 {{- end }}
 {{- if $v.map }}
-{{- $mapObj := include "kcc.name" (list $.Release.Name "map") }}
+{{- $mapObj := include "kcc.name" (list (include "kcc.release" $) "map") }}
 ---
 apiVersion: certificatemanager.cnrm.cloud.google.com/v1beta1
 kind: CertificateManagerCertificateMap
@@ -62,7 +62,7 @@ spec:
 apiVersion: certificatemanager.cnrm.cloud.google.com/v1beta1
 kind: CertificateManagerCertificateMapEntry
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "entry" $key)) "id" (printf "entry:%s" $key) "project" $p "labels" $e.labels "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "entry" $key)) "id" (printf "entry:%s" $key) "project" $p "labels" $e.labels "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "map entry" $key 63 "letter") | quote }}
   projectRef:
@@ -160,7 +160,7 @@ spec:
 apiVersion: certificatemanager.gcp.hfl.dev/v1beta1
 kind: CertificateManagerCertificateIssuanceConfig
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "issuance-config" $key)) "id" (printf "issuance_config:%s" $key) "project" $p "labels" $i.labels "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "issuance-config" $key)) "id" (printf "issuance_config:%s" $key) "project" $p "labels" $i.labels "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "issuance config" $key 63 "letter") | quote }}
   projectRef:

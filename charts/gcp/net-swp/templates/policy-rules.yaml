@@ -55,7 +55,7 @@ optional() does; the factory's lookup(v, "allow", true) keeps a null. */}}
 apiVersion: networksecurity.gcp.hfl.dev/v1beta1
 kind: NetworkSecurityGatewaySecurityPolicyRule
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "rule" $k)) "id" (printf "policy_rule:%s" $k) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "rule" $k)) "id" (printf "policy_rule:%s" $k) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}

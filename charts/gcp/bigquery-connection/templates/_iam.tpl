@@ -40,7 +40,7 @@ Arguments (a dict):
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $root "name" (include "kcc.name" (compact (list $root.Release.Name $base "iam" $role))) "id" (printf "%siam:%s" $idp $role) "project" $.project) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $root "name" (include "kcc.name" (compact (list (include "kcc.release" $root) $base "iam" $role))) "id" (printf "%siam:%s" $idp $role) "project" $.project) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}
@@ -57,7 +57,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $root "name" (include "kcc.name" (compact (list $root.Release.Name $base "iam-binding" $key))) "id" (printf "%siam-binding:%s" $idp $key) "project" $.project) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $root "name" (include "kcc.name" (compact (list (include "kcc.release" $root) $base "iam-binding" $key))) "id" (printf "%siam-binding:%s" $idp $key) "project" $.project) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}
@@ -80,7 +80,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMMember
 metadata:
-  {{- include "kcc.metadata" (dict "root" $root "name" (include "kcc.name" (compact (list $root.Release.Name $base "iam-member" $key))) "id" (printf "%siam-member:%s" $idp $key) "project" $.project) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $root "name" (include "kcc.name" (compact (list (include "kcc.release" $root) $base "iam-member" $key))) "id" (printf "%siam-member:%s" $idp $key) "project" $.project) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}

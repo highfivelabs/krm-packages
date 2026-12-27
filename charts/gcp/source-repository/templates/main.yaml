@@ -19,7 +19,7 @@ template.project_id other than project_id is refused.
 apiVersion: sourcerepo.cnrm.cloud.google.com/v1beta1
 kind: SourceRepoRepository
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "repository" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "repository" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ "repository" "repository" $v.name 128) | quote }}
 {{- range $key := keys ($v.triggers | default dict) | sortAlpha }}
@@ -32,7 +32,7 @@ spec:
 apiVersion: cloudbuild.cnrm.cloud.google.com/v1beta1
 kind: CloudBuildTrigger
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "trigger" $key)) "id" (printf "trigger:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "trigger" $key)) "id" (printf "trigger:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   location: global
   filename: {{ $t.filename | quote }}
@@ -51,7 +51,7 @@ spec:
   {{- end }}
   triggerTemplate:
     repoRef:
-      name: {{ $.Release.Name }}
+      name: {{ include "kcc.release" $ }}
     {{- with $tpl.branch_name }}
     branchName: {{ . | quote }}
     {{- end }}

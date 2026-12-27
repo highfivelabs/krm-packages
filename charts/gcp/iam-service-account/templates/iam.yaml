@@ -7,7 +7,7 @@ Ported from cloud-foundation-fabric modules/iam-service-account/iam.tf
 IAM on the service account (the account is the resource), then roles
 granted to it on other resources (the account is the member).
 */ -}}
-{{- include "kcc.iam" (dict "root" $ "base" .Release.Name "idPrefix" "" "resourceRef" (dict "apiVersion" "iam.cnrm.cloud.google.com/v1beta1" "kind" "IAMServiceAccount" "name" .Release.Name) "v" .Values) }}
+{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.release" .) "idPrefix" "" "resourceRef" (dict "apiVersion" "iam.cnrm.cloud.google.com/v1beta1" "kind" "IAMServiceAccount" "name" (include "kcc.release" .)) "v" .Values) }}
 {{- /*
 Each grant: {kind, external, role, condition}. Fabric's *_roles
 ({ID: [ROLES]}) and *_bindings ({KEY: {<id field>, role, condition}})
@@ -46,7 +46,7 @@ both become one IAMPolicyMember per role, with the account as member.
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMPolicyMember
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "grant" $key)) "id" (printf "grant-%s" $key)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "grant" $key)) "id" (printf "grant-%s" $key)) | nindent 2 }}
 spec:
   resourceRef:
     {{- /* Config Connector needs apiVersion to resolve an external reference's kind */}}
@@ -56,7 +56,7 @@ spec:
   role: {{ $g.role | quote }}
   memberFrom:
     serviceAccountRef:
-      name: {{ $.Release.Name }}
+      name: {{ include "kcc.release" $ }}
   {{- with $g.condition }}
   condition:
     {{- include "kcc.condition" . | nindent 4 }}

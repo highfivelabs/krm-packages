@@ -9,4 +9,4 @@ one IAMPartialPolicy, iam_bindings (bindings2) one IAMBinding each, and
 iam_bindings_additive (members) one IAMPolicyMember each (docs/design.md, "IAM").
 */ -}}
 {{- $v := .Values }}
-{{- include "kcc.iam" (dict "root" $ "base" .Release.Name "idPrefix" "" "resourceRef" (dict "apiVersion" "artifactregistry.cnrm.cloud.google.com/v1beta1" "kind" "ArtifactRegistryRepository" "name" .Release.Name) "v" (dict "iam" $v.iam "iam_by_principals" $v.iam_by_principals "iam_bindings" $v.iam_bindings "iam_bindings_additive" $v.iam_bindings_additive)) }}
+{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.release" .) "idPrefix" "" "resourceRef" (dict "apiVersion" "artifactregistry.cnrm.cloud.google.com/v1beta1" "kind" "ArtifactRegistryRepository" "name" (include "kcc.release" .)) "v" (dict "iam" $v.iam "iam_by_principals" $v.iam_by_principals "iam_bindings" $v.iam_bindings "iam_bindings_additive" $v.iam_bindings_additive)) }}

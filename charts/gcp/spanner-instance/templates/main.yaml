@@ -36,7 +36,7 @@ databases entry. The IAM is in iam.yaml.
 apiVersion: spanner.gcp.hfl.dev/v1beta1
 kind: SpannerInstanceConfig
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "config")) "id" "instance_config" "project" $v.project_id "labels" ($auto.labels | default dict) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "config")) "id" "instance_config" "project" $v.project_id "labels" ($auto.labels | default dict) "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -64,7 +64,7 @@ spec:
 apiVersion: spanner.cnrm.cloud.google.com/v1beta1
 kind: SpannerInstance
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "instance" "project" $v.project_id "labels" ($i.labels | default dict) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "instance" "project" $v.project_id "labels" ($i.labels | default dict) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $id | quote }}
   config: {{ $config.name | quote }}
@@ -110,12 +110,12 @@ spec:
 apiVersion: spanner.cnrm.cloud.google.com/v1beta1
 kind: SpannerDatabase
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "db" $db)) "id" (printf "database:%s" $db) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "db" $db)) "id" (printf "database:%s" $db) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $db | quote }}
   instanceRef:
     {{- if $v.instance_create }}
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
     {{- else }}
     external: {{ $id | quote }}
     {{- end }}

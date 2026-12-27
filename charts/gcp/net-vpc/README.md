@@ -357,6 +357,7 @@ deleted there.
 
 ## Changes
 
+- **0.8.1** (2026-12-27): two aliases of this chart in one release no longer overwrite each other's objects; names are unchanged without an alias (HFL-1922).
 - **0.8.0** (2026-12-27): `google_apis` makes private zones for Google's API names; `region_blocks.services` with `service_regions`, and `private_services_range`; `region_blocks`' ranges can't overlap one another (HFL-1919). Two active proxy-only subnets of one purpose in a region, which Google refuses, are now refused at render. Nothing else changes for values without them.
 - **0.7.0** (2026-12-27): `secondary_ip_blocks.numbers`, and `region_blocks` with a subnet's `region_number` (HFL-1919). No change for values without them.
 - **0.6.0** (2026-12-27): a subnet takes `secondary_ip_blocks`, secondary ranges as equal blocks of one IPv4 range, computed as Terraform's `cidrsubnet` does (HFL-1919). No change for values without it.

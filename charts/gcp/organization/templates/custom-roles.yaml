@@ -20,7 +20,7 @@ description "Terraform-managed." unless given, as fabric sets them.
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMCustomRole
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "role" $key)) "id" (printf "custom-role:%s" $key) "annotations" (dict "cnrm.cloud.google.com/organization-id" (include "organization.number" $)) "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "role" $key)) "id" (printf "custom-role:%s" $key) "annotations" (dict "cnrm.cloud.google.com/organization-id" (include "organization.number" $)) "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   resourceID: {{ $key | quote }}
   title: {{ $r.title | default (printf "Custom role %s" $key) | quote }}

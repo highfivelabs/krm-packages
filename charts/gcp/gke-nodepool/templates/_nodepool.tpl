@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 else name (or, when it is null, the component's name) with the namePrefix
 in front (at most 40 characters, starting with a letter). */}}
 {{- define "nodepool.name" -}}
-{{- include "kcc.resourceName" (list . "nodepool" "node pool" (.Values.name | default .Release.Name) 40 "letter") -}}
+{{- include "kcc.resourceName" (list . "nodepool" "node pool" (.Values.name | default (include "kcc.release" .)) 40 "letter") -}}
 {{- end -}}
 
 {{/* nodepool.saId: the created service account's ID: names.serviceAccount
@@ -14,7 +14,7 @@ in full when set; else the local part of service_account.email, or
 tf-gke-<name>, as fabric names it, with the namePrefix in front. */}}
 {{- define "nodepool.saId" -}}
 {{- $sa := .Values.service_account -}}
-{{- $derived := ternary (splitList "@" (toString $sa.email) | first) (printf "tf-gke-%s" (.Values.name | default .Release.Name)) (not (empty $sa.email)) -}}
+{{- $derived := ternary (splitList "@" (toString $sa.email) | first) (printf "tf-gke-%s" (.Values.name | default (include "kcc.release" .))) (not (empty $sa.email)) -}}
 {{- include "kcc.resourceName" (list . "serviceAccount" "service account" $derived 30 "letter") -}}
 {{- end -}}
 

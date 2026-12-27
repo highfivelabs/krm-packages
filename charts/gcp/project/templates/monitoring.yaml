@@ -30,7 +30,7 @@ metrics scope.
 apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
 kind: MonitoringNotificationChannel
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "channel" $key)) "id" (printf "notification-channel:%s" $key) "project" $project "labels" ($c.user_labels | default dict) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "channel" $key)) "id" (printf "notification-channel:%s" $key) "project" $project "labels" ($c.user_labels | default dict) "abandon" $abandon) | nindent 2 }}
 spec:
   type: {{ $c.type | quote }}
   {{- with $c.description }}
@@ -58,7 +58,7 @@ spec:
 apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
 kind: MonitoringAlertPolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "alert" $key)) "id" (printf "alert:%s" $key) "project" $project "labels" ($a.user_labels | default dict) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "alert" $key)) "id" (printf "alert:%s" $key) "project" $project "labels" ($a.user_labels | default dict) "abandon" $abandon) | nindent 2 }}
 spec:
   displayName: {{ $a.display_name | quote }}
   combiner: {{ $a.combiner | quote }}
@@ -72,7 +72,7 @@ spec:
   notificationChannels:
     {{- range $ch := . }}
     {{- if hasKey $channels $ch }}
-    - name: {{ include "kcc.name" (list $.Release.Name "channel" $ch) }}
+    - name: {{ include "kcc.name" (list (include "kcc.release" $) "channel" $ch) }}
     {{- else }}
     - external: {{ $ch | quote }}
     {{- end }}
@@ -196,7 +196,7 @@ spec:
 apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
 kind: MonitoringMonitoredProject
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "metric-scope" $scope)) "id" (printf "metric-scope:%s" $scope) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "metric-scope" $scope)) "id" (printf "metric-scope:%s" $scope) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $project | quote }}
   metricsScope: {{ $scope | quote }}

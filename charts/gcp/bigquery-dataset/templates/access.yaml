@@ -29,7 +29,7 @@ no routine (dataset_access: true carries routines in the dataset's list).
 apiVersion: bigquery.cnrm.cloud.google.com/v1alpha1
 kind: BigQueryDatasetAccess
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "access" $k)) "id" (printf "access:%s" $k) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "access" $k)) "id" (printf "access:%s" $k) "project" $v.project_id) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -43,7 +43,7 @@ spec:
 apiVersion: bigquery.cnrm.cloud.google.com/v1alpha1
 kind: BigQueryDatasetAccess
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "authorized-view" $k)) "id" (printf "authorized-view:%s" $k) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "authorized-view" $k)) "id" (printf "authorized-view:%s" $k) "project" $v.project_id) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -59,7 +59,7 @@ spec:
 apiVersion: bigquery.cnrm.cloud.google.com/v1alpha1
 kind: BigQueryDatasetAccess
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "authorized-dataset" $k)) "id" (printf "authorized-dataset:%s" $k) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "authorized-dataset" $k)) "id" (printf "authorized-dataset:%s" $k) "project" $v.project_id) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}

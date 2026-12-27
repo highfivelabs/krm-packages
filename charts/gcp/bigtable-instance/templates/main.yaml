@@ -20,7 +20,7 @@ iam.yaml.
 apiVersion: bigtable.cnrm.cloud.google.com/v1beta1
 kind: BigtableInstance
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "instance" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "instance" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $id | quote }}
   displayName: {{ coalesce $v.display_name $v.name | quote }}
@@ -59,11 +59,11 @@ spec:
 apiVersion: bigtable.cnrm.cloud.google.com/v1beta1
 kind: BigtableTable
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "table" $t)) "id" (printf "table:%s" $t) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "table" $t)) "id" (printf "table:%s" $t) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $t | quote }}
   instanceRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   {{- with $table.column_families }}
   columnFamily:
   {{- range $cf, $_ := . }}
@@ -83,12 +83,12 @@ spec:
 apiVersion: bigtable.cnrm.cloud.google.com/v1beta1
 kind: BigtableGCPolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "gc" $t $cf)) "id" (printf "gc-policy:%s/%s" $t $cf) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "gc" $t $cf)) "id" (printf "gc-policy:%s/%s" $t $cf) "project" $v.project_id) | nindent 2 }}
 spec:
   instanceRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   tableRef:
-    name: {{ include "kcc.name" (list $.Release.Name "table" $t) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $) "table" $t) }}
   columnFamily: {{ $cf | quote }}
   {{- with $p.gc_rules }}
   gcRules: {{ . | quote }}
