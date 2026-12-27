@@ -89,7 +89,7 @@ func TestGroupCycleBlocks(t *testing.T) {
 func TestEnvironmentUsesClusters(t *testing.T) {
 	b := Group([]*Object{cycleObj("a", "module.a.t.one")}, BundtOptions{Name: "x", Team: "t", Env: "e", Target: "gke-1", Namespace: "ns-1"})
 	var env map[string]any
-	for _, d := range b.Record {
+	for _, d := range append(append([]map[string]any{}, b.Prereqs...), b.Record...) {
 		if d["kind"] == "Environment" {
 			env = d["spec"].(map[string]any)
 		}

@@ -32,9 +32,9 @@ type BundtOptions struct {
 	// hfl.ack-extensions. One the objects need and this does not pin is
 	// left out of the Environment, with a note.
 	Providers map[string]string
-	// Registry is where the Packages' manifests artifacts are pushed
-	// (`<Registry>/<package>`); their digests are known only after the push.
-	Registry string
+	// Existing says that Bundt has the Environment, its Team and its Cluster
+	// already: none of them is written, so the plan changes none of them.
+	Existing bool
 	// Graduation, when set, says which calls graduate to an input set of a
 	// catalog chart (Graduate); the rest keep frozen Packages.
 	Graduation *Graduation
@@ -61,12 +61,12 @@ type Bundle struct {
 	// Removed are the files of an earlier run that Write removed.
 	Removed    []string
 	Components []*Component
-	// Catalog holds the Packages and the StackTemplate (published by one plan).
+	// Catalog holds the Packages and the StackTemplate.
 	Catalog []map[string]any
-	// Record holds the Environment and the StackInstance (a second
-	// plan, once the catalog is published).
+	// Record holds the StackInstance. One plan takes it with the catalog
+	// (PlanCommand).
 	Record []map[string]any
-	// Prereqs are the Team and the Target the record names, for a Bundt
+	// Prereqs are the Team, the Target and the Environment, for a Bundt
 	// that does not have them yet.
 	Prereqs []map[string]any
 	Notes   []string
@@ -348,8 +348,11 @@ func (b *Bundle) build(opt BundtOptions) {
 				"annotations": map[string]any{"gtfo.hfl.dev/manifests": "packages/" + c.Package + "/manifests"},
 			},
 			"spec": map[string]any{
-				"version":   opt.Version,
-				"engine":    "manifests",
+				"version": opt.Version,
+				"engine":  "manifests",
+				// Bundt keeps the files itself: they go with the plan
+				// (PlanCommand), and no registry is needed.
+				"source":    map[string]any{"stored": true},
 				"outputs":   map[string]any{},
 				"providers": providerList(c.Objects),
 			},
@@ -382,10 +385,10 @@ func (b *Bundle) build(opt BundtOptions) {
 	for _, c := range b.Components {
 		objs := c.Objects
 		if c.Graduated != nil {
-			pins["kcc"] = kccVersion // the catalog's charts render Config Connector's kinds
+			pins[kccProvider] = kccVersion // the catalog's charts render Config Connector's kinds
 		}
 		for _, n := range providerNames(objs) {
-			if n == "kcc" {
+			if n == kccProvider {
 				pins[n] = kccVersion
 			} else if v := opt.Providers[n]; v != "" {
 				pins[n] = v
@@ -415,16 +418,32 @@ func (b *Bundle) build(opt BundtOptions) {
 		"adopt":          true,
 		"cloudResources": "keep",
 	}
+	// A component goes in the namespace named after its StackInstance unless
+	// told otherwise, and the Environment has another one.
+	if opt.Namespace != "" {
+		for _, c := range b.Components {
+			v, _ := instValues[c.Name].(map[string]any)
+			if v == nil {
+				v = map[string]any{}
+				instValues[c.Name] = v
+			}
+			v["namespace"] = opt.Namespace
+		}
+	}
 	if len(instValues) > 0 {
 		instance["components"] = instValues
 	}
 	b.Record = []map[string]any{
-		{"apiVersion": bundtAPI, "kind": "Environment", "metadata": map[string]any{"name": opt.Env, "scope": opt.Team}, "spec": env},
 		{"apiVersion": bundtAPI, "kind": "StackInstance", "metadata": map[string]any{"name": opt.Name, "scope": opt.Team + "/" + opt.Env}, "spec": instance},
+	}
+	if opt.Existing {
+		return
 	}
 	b.Prereqs = []map[string]any{
 		{"apiVersion": bundtAPI, "kind": "Team", "metadata": map[string]any{"name": opt.Team, "displayName": opt.Team}, "spec": map[string]any{}},
-		{"apiVersion": bundtAPI, "kind": "Cluster", "metadata": map[string]any{"name": opt.Target}, "spec": map[string]any{"type": "cluster"}},
+		// Only a Cluster's home Environment may set its providers' versions.
+		{"apiVersion": bundtAPI, "kind": "Cluster", "metadata": map[string]any{"name": opt.Target}, "spec": map[string]any{"homeEnvironment": opt.Team + "/" + opt.Env}},
+		{"apiVersion": bundtAPI, "kind": "Environment", "metadata": map[string]any{"name": opt.Env, "scope": opt.Team}, "spec": env},
 	}
 }
 
@@ -489,15 +508,18 @@ func literalIfFrozen(p convert.Pair, g *Graduated, graduated map[string]bool) an
 	return p.Value
 }
 
+// kccProvider is Config Connector's name in Bundt.
+const kccProvider = "google.kcc"
+
 // providerOf is the Bundt provider (providers.md R10) an object's
-// apiVersion belongs to: Config Connector's (still pinned as kcc),
+// apiVersion belongs to: Config Connector's,
 // config-connector-extensions', one ACK controller's, ack-extensions' or
 // github-krm-extensions'.
 func providerOf(apiVersion string) string {
 	g, _, _ := strings.Cut(apiVersion, "/")
 	switch {
 	case strings.HasSuffix(g, ".cnrm.cloud.google.com"):
-		return "kcc"
+		return kccProvider
 	case strings.HasSuffix(g, ".gcp.hfl.dev"):
 		return "hfl.kcc-extensions"
 	case strings.HasSuffix(g, ".services.k8s.aws"):

@@ -314,10 +314,12 @@ func TestGroup(t *testing.T) {
 	if kinds[len(kinds)-1] != "StackTemplate" || len(kinds) != len(b.Components)+1 {
 		t.Errorf("catalog kinds %v", kinds)
 	}
-	inst := b.Record[1]
+	inst := b.Record[0]
 	jsonEq(t, "instance", inst, `{"apiVersion": "bundt.hfl.dev/v1beta1", "kind": "StackInstance",
 		"metadata": {"name": "shared-vpc", "scope": "platform/prod"},
-		"spec": {"stackTemplate": {"name": "shared-vpc", "version": "0.1.0"}, "adopt": true, "cloudResources": "keep"}}`)
+		"spec": {"stackTemplate": {"name": "shared-vpc", "version": "0.1.0"}, "adopt": true, "cloudResources": "keep",
+			"components": {"vpc": {"namespace": "platform-prod"}, "network-firewall-policy": {"namespace": "platform-prod"}, "root": {"namespace": "platform-prod"},
+				"skip-default-network": {"namespace": "platform-prod"}, "resource-locations": {"namespace": "platform-prod"}, "project": {"namespace": "platform-prod"}}}}`)
 	// Components are a map by name (stack-templates.md R30).
 	if _, ok := dig(b.Catalog[len(b.Catalog)-1], "spec", "components").(map[string]any); !ok {
 		t.Error("the StackTemplate's components are not a map")
@@ -328,8 +330,8 @@ func TestGroup(t *testing.T) {
 		}
 	}
 	jsonEq(t, "cluster", b.Prereqs[1], `{"apiVersion": "bundt.hfl.dev/v1beta1", "kind": "Cluster",
-		"metadata": {"name": "infra"}, "spec": {"type": "cluster"}}`)
-	if p := dig(b.Record[0], "spec", "cloud", "gcp", "project"); p != "demo-project" {
+		"metadata": {"name": "infra"}, "spec": {"homeEnvironment": "platform/prod"}}`)
+	if p := dig(b.Prereqs[2], "spec", "cloud", "gcp", "project"); p != "demo-project" {
 		t.Errorf("environment project %v", p)
 	}
 	// Every object of a component has its own hfl.dev/id.

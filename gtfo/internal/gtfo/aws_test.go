@@ -154,7 +154,7 @@ func TestProvidersFollowTheObjects(t *testing.T) {
 	b := Group(res.Objects, BundtOptions{Name: "org", Team: "platform", Env: "global", Target: "t", Version: "0.1.0", Namespace: "n",
 		KCCVersion: "1.160.0", Providers: map[string]string{"aws.ack-organizations": "1.7.0"}})
 	var env map[string]any
-	for _, d := range b.Record {
+	for _, d := range append(append([]map[string]any{}, b.Prereqs...), b.Record...) {
 		if d["kind"] == "Environment" {
 			env = d
 		}

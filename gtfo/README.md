@@ -178,15 +178,20 @@ The output (`--out`) holds:
 - `packages/<package>/manifests/`: the frozen Packages.
 - `graduation/<component>/`: the values, the render, the state's objects and
   their differences.
-- `bundt/prereqs.yaml` (a Team and a Cluster), `bundt/catalog.yaml` (the
-  Packages and the StackTemplate) and `bundt/record.yaml` (the Environment
-  and the StackInstance), as Bundt's `bundt.hfl.dev/v1beta1` documents. The
+- `bundt/prereqs.yaml` (a Team, a Cluster and the Environment),
+  `bundt/catalog.yaml` (the Packages and the StackTemplate) and
+  `bundt/record.yaml` (the StackInstance), as Bundt's `bundt.hfl.dev/v1beta1` documents. The
   StackInstance carries `adopt: true` and `cloudResources: keep`. A
   graduated call is a StackTemplate component naming the chart's Package,
   with the call's literal arguments as inputs; its per-environment arguments
   are the StackInstance's `spec.components.<c>.inputs`. A frozen Package
-  has no `spec.source` yet: publish its manifests and name the digest before
-  the plan.
+  says `source: {stored: true}`: Bundt keeps its files itself, so no registry
+  is needed. gtfo ends by printing the two `bnt plan` commands: the first
+  for `prereqs.yaml`, and, once the Cluster has joined and runs the providers,
+  the import with its files. With `--existing-environment`, for an Environment
+  Bundt has already, `prereqs.yaml` is empty and there is only the import; the
+  Environment's provider pins have to be there, and `--namespace` names one it
+  owns.
 - `report.md`: what became what, the "Module calls and catalog charts"
   table, and every finding.
 
@@ -264,7 +269,7 @@ Mapped so far (tf-infra's organization and Identity Center, 2026-11-26):
 and `_account_assignment` (Cloud Control `PermissionSet`, `Assignment`).
 
 The Environment pins the providers the objects need, by Bundt's names
-(`providers.md` R10): `kcc` for Config Connector's kinds,
+(`providers.md` R10): `google.kcc` for Config Connector's kinds,
 `hfl.kcc-extensions`, `aws.ack-<service>`, `hfl.ack-extensions`. Give the
 versions with `--provider NAME=VERSION` (repeatable); one left unpinned is
 a note in the report, not a guess.
