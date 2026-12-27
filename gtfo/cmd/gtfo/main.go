@@ -8,6 +8,7 @@
 //	gtfo state  --kcc DIR --state terraform.tfstate --out DIR [bundt flags]
 //	gtfo terragrunt --kcc DIR --estate DIR --states DIR --out DIR [bundt flags]
 //	gtfo krm    --krm DIR|FILE --out DIR [bundt flags]
+//	gtfo argocd --repo DIR --url URL --out DIR
 //	gtfo names  --assets assets.json
 //	gtfo compare A.yaml B.yaml
 //	gtfo compose --kcc DIR --state terraform.tfstate --out DIR
@@ -61,6 +62,8 @@ func main() {
 		err = cmdLedger(args[1:])
 	case "krm":
 		err = cmdKRM(args[1:])
+	case "argocd":
+		err = cmdArgoCD(args[1:], os.Stdout)
 	case "names":
 		err = cmdNames(args[1:])
 	case "synth":
@@ -108,6 +111,10 @@ func usage() {
   gtfo check --estate DIR [--map FILE] [--diagram] [--units DIR --kcc DIR] [--strict-codeowners]
                      (regenerate the map and selected outputs from source and .gtfo.yaml files; exit 1 on drift)
   gtfo krm     --krm DIR|FILE --out DIR [same Bundt flags]
+  gtfo argocd  --repo DIR --url URL --out DIR [--path DIR --revision REV --clusters FILE --checkout URL=DIR --chart CHART@VERSION=REPOSITORY@DIGEST
+                     --environment DESTINATION=ENVIRONMENT@CLUSTER --team T --version V --existing-environment]
+                     (Argo CD Applications and ApplicationSets, read from commits in Git: a StackTemplate for each app of apps
+                      and ApplicationSet, a Component for each Application; exit 1 when one is not converted)
   gtfo synth   --root DIR --tfvars FILE --out STATE [--terraform BIN --project P]
                      (a synthetic state: Terraform plans the root module offline, repeatedly)
   gtfo names   --assets FILE      (full resource names for config-connector export)
