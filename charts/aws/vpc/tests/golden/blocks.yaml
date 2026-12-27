@@ -1,0 +1,691 @@
+---
+# Source: vpc/templates/subnet-groups.yaml
+apiVersion: elasticache.services.k8s.aws/v1alpha1
+kind: CacheSubnetGroup
+metadata:
+  name: blocks-elasticache-subnet-group
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "elasticache-subnet-group"
+spec:
+  cacheSubnetGroupName: "my-vpc"
+  cacheSubnetGroupDescription: "ElastiCache subnet group for my-vpc"
+  subnetRefs:
+    -
+      from:
+        name: blocks-elasticache-0
+    -
+      from:
+        name: blocks-elasticache-1
+    -
+      from:
+        name: blocks-elasticache-2
+  tags:
+    - key: "Name"
+      value: "my-vpc"
+---
+# Source: vpc/templates/subnet-groups.yaml
+apiVersion: rds.services.k8s.aws/v1alpha1
+kind: DBSubnetGroup
+metadata:
+  name: blocks-database-subnet-group
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "database-subnet-group"
+spec:
+  name: "my-vpc"
+  description: "Database subnet group for my-vpc"
+  subnetRefs:
+    -
+      from:
+        name: blocks-database-0
+    -
+      from:
+        name: blocks-database-1
+    -
+      from:
+        name: blocks-database-2
+  tags:
+    - key: "Name"
+      value: "my-vpc"
+---
+# Source: vpc/templates/gateways.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: ElasticIPAddress
+metadata:
+  name: blocks-nat-eip-0
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "nat-eip-0"
+spec:
+  tags:
+    - key: "Name"
+      value: "my-vpc-eu-west-1a"
+---
+# Source: vpc/templates/gateways.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: ElasticIPAddress
+metadata:
+  name: blocks-nat-eip-1
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "nat-eip-1"
+spec:
+  tags:
+    - key: "Name"
+      value: "my-vpc-eu-west-1b"
+---
+# Source: vpc/templates/gateways.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: ElasticIPAddress
+metadata:
+  name: blocks-nat-eip-2
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "nat-eip-2"
+spec:
+  tags:
+    - key: "Name"
+      value: "my-vpc-eu-west-1c"
+---
+# Source: vpc/templates/gateways.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: InternetGateway
+metadata:
+  name: blocks-igw
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "igw"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  tags:
+    - key: "Name"
+      value: "my-vpc"
+---
+# Source: vpc/templates/gateways.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: NATGateway
+metadata:
+  name: blocks-nat-0
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "nat-0"
+spec:
+  allocationRef:
+    from:
+      name: blocks-nat-eip-0
+  subnetRef:
+    from:
+      name: blocks-public-0
+  tags:
+    - key: "Name"
+      value: "my-vpc-eu-west-1a"
+---
+# Source: vpc/templates/gateways.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: NATGateway
+metadata:
+  name: blocks-nat-1
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "nat-1"
+spec:
+  allocationRef:
+    from:
+      name: blocks-nat-eip-1
+  subnetRef:
+    from:
+      name: blocks-public-1
+  tags:
+    - key: "Name"
+      value: "my-vpc-eu-west-1b"
+---
+# Source: vpc/templates/gateways.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: NATGateway
+metadata:
+  name: blocks-nat-2
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "nat-2"
+spec:
+  allocationRef:
+    from:
+      name: blocks-nat-eip-2
+  subnetRef:
+    from:
+      name: blocks-public-2
+  tags:
+    - key: "Name"
+      value: "my-vpc-eu-west-1c"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: RouteTable
+metadata:
+  name: blocks-public-rt-0
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "public-route-table-0"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  routes:
+    - destinationCIDRBlock: 0.0.0.0/0
+      gatewayRef:
+        from:
+          name: blocks-igw
+  tags:
+    - key: "Name"
+      value: "my-vpc-public"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: RouteTable
+metadata:
+  name: blocks-private-rt-0
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "private-route-table-0"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  routes:
+    - destinationCIDRBlock: 0.0.0.0/0
+      natGatewayRef:
+        from:
+          name: blocks-nat-0
+  tags:
+    - key: "Name"
+      value: "my-vpc-private-eu-west-1a"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: RouteTable
+metadata:
+  name: blocks-private-rt-1
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "private-route-table-1"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  routes:
+    - destinationCIDRBlock: 0.0.0.0/0
+      natGatewayRef:
+        from:
+          name: blocks-nat-1
+  tags:
+    - key: "Name"
+      value: "my-vpc-private-eu-west-1b"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: RouteTable
+metadata:
+  name: blocks-private-rt-2
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "private-route-table-2"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  routes:
+    - destinationCIDRBlock: 0.0.0.0/0
+      natGatewayRef:
+        from:
+          name: blocks-nat-2
+  tags:
+    - key: "Name"
+      value: "my-vpc-private-eu-west-1c"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: RouteTable
+metadata:
+  name: blocks-intra-rt-0
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "intra-route-table-0"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  tags:
+    - key: "Name"
+      value: "my-vpc-intra"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-public-0
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "public-subnet-0"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.64.0/22"
+  availabilityZone: "eu-west-1a"
+  mapPublicIPOnLaunch: false
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-public-rt-0
+  tags:
+    - key: "Name"
+      value: "my-vpc-public-eu-west-1a"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-public-1
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "public-subnet-1"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.68.0/22"
+  availabilityZone: "eu-west-1b"
+  mapPublicIPOnLaunch: false
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-public-rt-0
+  tags:
+    - key: "Name"
+      value: "my-vpc-public-eu-west-1b"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-public-2
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "public-subnet-2"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.72.0/22"
+  availabilityZone: "eu-west-1c"
+  mapPublicIPOnLaunch: false
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-public-rt-0
+  tags:
+    - key: "Name"
+      value: "my-vpc-public-eu-west-1c"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-private-0
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "private-subnet-0"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.0.0/20"
+  availabilityZone: "eu-west-1a"
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-private-rt-0
+  tags:
+    - key: "Name"
+      value: "my-vpc-private-eu-west-1a"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-private-1
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "private-subnet-1"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.16.0/20"
+  availabilityZone: "eu-west-1b"
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-private-rt-1
+  tags:
+    - key: "Name"
+      value: "my-vpc-private-eu-west-1b"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-private-2
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "private-subnet-2"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.32.0/20"
+  availabilityZone: "eu-west-1c"
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-private-rt-2
+  tags:
+    - key: "Name"
+      value: "my-vpc-private-eu-west-1c"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-database-0
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "database-subnet-0"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.80.0/22"
+  availabilityZone: "eu-west-1a"
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-private-rt-0
+  tags:
+    - key: "Name"
+      value: "my-vpc-db-eu-west-1a"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-database-1
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "database-subnet-1"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.84.0/22"
+  availabilityZone: "eu-west-1b"
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-private-rt-1
+  tags:
+    - key: "Name"
+      value: "my-vpc-db-eu-west-1b"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-database-2
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "database-subnet-2"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.88.0/22"
+  availabilityZone: "eu-west-1c"
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-private-rt-2
+  tags:
+    - key: "Name"
+      value: "my-vpc-db-eu-west-1c"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-elasticache-0
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "elasticache-subnet-0"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.96.0/22"
+  availabilityZone: "eu-west-1a"
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-private-rt-0
+  tags:
+    - key: "Name"
+      value: "my-vpc-elasticache-eu-west-1a"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-elasticache-1
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "elasticache-subnet-1"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.100.0/22"
+  availabilityZone: "eu-west-1b"
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-private-rt-1
+  tags:
+    - key: "Name"
+      value: "my-vpc-elasticache-eu-west-1b"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-elasticache-2
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "elasticache-subnet-2"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.104.0/22"
+  availabilityZone: "eu-west-1c"
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-private-rt-2
+  tags:
+    - key: "Name"
+      value: "my-vpc-elasticache-eu-west-1c"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-intra-0
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "intra-subnet-0"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.112.0/22"
+  availabilityZone: "eu-west-1a"
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-intra-rt-0
+  tags:
+    - key: "Name"
+      value: "my-vpc-intra-eu-west-1a"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-intra-1
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "intra-subnet-1"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.116.0/22"
+  availabilityZone: "eu-west-1b"
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-intra-rt-0
+  tags:
+    - key: "Name"
+      value: "my-vpc-intra-eu-west-1b"
+---
+# Source: vpc/templates/subnets.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: Subnet
+metadata:
+  name: blocks-intra-2
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "intra-subnet-2"
+spec:
+  vpcRef:
+    from:
+      name: blocks-vpc
+  cidrBlock: "10.0.120.0/22"
+  availabilityZone: "eu-west-1c"
+  enableResourceNameDNSARecord: false
+  routeTableRefs:
+    -
+      from:
+        name: blocks-intra-rt-0
+  tags:
+    - key: "Name"
+      value: "my-vpc-intra-eu-west-1c"
+---
+# Source: vpc/templates/vpc.yaml
+apiVersion: ec2.services.k8s.aws/v1alpha1
+kind: VPC
+metadata:
+  name: blocks-vpc
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: vpc
+  annotations:
+    hfl.dev/id: "vpc"
+spec:
+  cidrBlocks:
+    - "10.0.0.0/16"
+  instanceTenancy: "default"
+  enableDNSHostnames: true
+  enableDNSSupport: true
+  # manage_default_security_group: the default security group without its
+  # rules, as the module's aws_default_security_group with none leaves it.
+  disallowSecurityGroupDefaultRules: true
+  tags:
+    - key: "Name"
+      value: "my-vpc"

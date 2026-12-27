@@ -48,6 +48,10 @@ deletionPolicies: {}
 amazon_side_asn: "64512"
 # A list of availability zones names or ids in the region
 azs: []
+# Not in the module. Subnets worked out from cidr instead of typed in:
+# {zone_newbits: 2, private: {newbits, number}, public: ..., database: ...,
+# elasticache: ..., intra: ...} (README.md, "Subnet blocks").
+subnet_blocks: null
 # (Optional) The IPv4 CIDR block for the VPC. CIDR can be explicitly set or it
 # can be derived from IPAM using `ipv4_netmask_length` & `ipv4_ipam_pool_id`
 cidr: "10.0.0.0/16"
