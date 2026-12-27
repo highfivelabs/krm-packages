@@ -1,0 +1,4 @@
+# expect: subnet_blocks.public (10.0.0.0/20) and subnet_blocks.private (10.0.0.0/18) overlap
+name: x
+azs: [eu-west-1a, eu-west-1b]
+subnet_blocks: {private: {newbits: 2, number: 1}, public: {newbits: 4, number: 1}}
