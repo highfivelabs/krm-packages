@@ -1,0 +1,6 @@
+# expect: psa_configs range a (172.24.0.0/16) overlaps europe-west1/net-nat-1
+name: net
+project_id: my-project
+region_blocks: {services: 172.24.0.0/13}
+service_regions: [{region: europe-west1, region_number: 1}]
+psa_configs: [{ranges: {a: 172.24.0.0/16}}]

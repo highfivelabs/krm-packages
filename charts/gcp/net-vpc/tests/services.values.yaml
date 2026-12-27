@@ -1,0 +1,14 @@
+# README, "Services blocks"
+project_id: my-project
+name: my-network
+region_blocks: {nodes: 10.0.0.0/8, pods: 100.64.0.0/10, services: 172.24.0.0/13}
+service_regions:
+  - region: europe-west1
+    region_number: 1
+    proxy_only: {regional: {}, global: {}}
+    subnets: {endpoints: {}, service_connection: {}, cloud_run: {}, attachments: {}}
+  - region: europe-west2
+    region_number: 2
+    published_services: 4
+    proxy_only: {regional: {prefix_length: 23}}
+private_services_range: 172.16.0.0/16   # off unless set

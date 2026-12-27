@@ -54,6 +54,8 @@ private_nat or psc) and fabric's defaults applied, as subnets.tf does.
 {{- $_ := set $all (printf "%s/%s" $s.region $s.name) $s -}}
 {{- end -}}
 {{- include "netvpc.regionBlocks" (list . $all) -}}
+{{- include "netvpc.serviceBlocks" (list . $all) -}}
+{{- include "netvpc.privateServices" (list . $all) -}}
 {{- toJson $all -}}
 {{- end -}}
 
@@ -69,6 +71,7 @@ it names its own.
 {{- range $key, $s := index . 1 -}}
 {{- if not (kindIs "invalid" $s.region_number) -}}
 {{- if not $rb -}}{{- fail (printf "net-vpc: subnet %s has a region_number but region_blocks is not set" $key) -}}{{- end -}}
+{{- if not (and $rb.nodes $rb.pods) -}}{{- fail (printf "net-vpc: subnet %s has a region_number, which needs region_blocks.nodes and region_blocks.pods" $key) -}}{{- end -}}
 {{- $bits := $rb.newbits -}}
 {{- if kindIs "invalid" $bits }}{{ $bits = 3 }}{{ end -}}
 {{- $last := int64 (include "cidrsubnet.pow2" $bits) -}}
@@ -91,6 +94,157 @@ it names its own.
 {{- end -}}
 {{- end -}}
 
+{{/* netvpc.ranges SUBNETS: every IPv4 range they name, as JSON {WHAT: CIDR}. */}}
+{{- define "netvpc.ranges" -}}
+{{- $out := dict -}}
+{{- range $key, $s := . -}}
+{{- with $s.ip_cidr_range }}{{ $_ := set $out (printf "subnet %s" $key) . }}{{ end -}}
+{{- with $s.secondary_ip_blocks }}{{ with .ip_cidr_range }}{{ $_ := set $out (printf "subnet %s secondary_ip_blocks" $key) . }}{{ end }}{{ end -}}
+{{- range $name, $r := $s.secondary_ip_ranges -}}
+{{- with $r.ip_cidr_range }}{{ $_ := set $out (printf "subnet %s range %s" $key $name) . }}{{ end -}}
+{{- end -}}
+{{- end -}}
+{{- toJson $out -}}
+{{- end -}}
+
+{{/*
+netvpc.serviceBlocks (list ROOT SUBNETS): for each of service_regions, adds
+the subnets asked for of the region's /19 of region_blocks.services:
+published_services NAT subnets from its first /20, proxy-only subnets from
+the /21 after it, and ordinary subnets of a /24 slot each in the last /21.
+The smallest sizes are in values.schema.json, each with its source.
+*/}}
+{{- define "netvpc.serviceBlocks" -}}
+{{- $root := index . 0 -}}{{- $all := index . 1 -}}
+{{- $v := $root.Values -}}
+{{- $numbers := dict -}}
+{{- $regions := dict -}}
+{{- /* The typed subnets' ranges, which a made one must stay clear of, and the
+regions that keep their own active proxy-only subnet of a kind. */ -}}
+{{- $typed := include "netvpc.ranges" $all | fromJson -}}
+{{- range $c := $v.psa_configs -}}
+{{- range $name, $cidr := $c.ranges -}}{{- $_ := set $typed (printf "psa_configs range %s" $name) $cidr -}}{{- end -}}
+{{- end -}}
+{{- /* One active proxy-only subnet of a purpose in a region:
+https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets */ -}}
+{{- $proxied := dict -}}
+{{- range $key, $s := $all -}}
+{{- if and (eq $s._type "proxy_only") (ne (toJson $s.active) "false") -}}
+{{- $kind := printf "%s/%t" $s.region (default false $s.global) -}}
+{{- with get $proxied $kind -}}{{- fail (printf "net-vpc: %s and %s are both active proxy-only subnets of one purpose in a region: set active: false on the backup" . $key) -}}{{- end -}}
+{{- $_ := set $proxied $kind $key -}}
+{{- end -}}
+{{- end -}}
+{{- range $r := $v.service_regions -}}
+{{- $base := ($v.region_blocks | default dict).services -}}
+{{- if not $base -}}{{- fail "net-vpc: service_regions needs region_blocks.services" -}}{{- end -}}
+{{- $have := atoi (index (splitList "/" (include "cidrsubnet" (list $base 0 0))) 1) -}}
+{{- if gt $have 19 -}}{{- fail (printf "net-vpc: region_blocks.services %s holds no /19" $base) -}}{{- end -}}
+{{- $blocks := int64 (include "cidrsubnet.pow2" (sub 19 $have)) -}}
+{{- $n := toJson $r.region_number -}}
+{{- if or (lt (int64 $r.region_number) 1) (gt (int64 $r.region_number) $blocks) -}}
+{{- fail (printf "net-vpc: service_regions %s has region_number %s: %s holds blocks 1 to %d" $r.region $n $base $blocks) -}}
+{{- end -}}
+{{- with get $numbers $n -}}{{- fail (printf "net-vpc: service_regions %s and %s both have region_number %s" . $r.region $n) -}}{{- end -}}
+{{- if hasKey $regions $r.region -}}{{- fail (printf "net-vpc: service_regions lists %s twice" $r.region) -}}{{- end -}}
+{{- $_ := set $numbers $n $r.region -}}
+{{- $_ := set $regions $r.region $n -}}
+{{- $block := include "cidrsubnet" (list $base (sub 19 $have) (sub $r.region_number 1)) -}}
+{{- $count := $r.published_services -}}
+{{- if kindIs "invalid" $count }}{{ $count = 16 }}{{ end -}}
+{{- $made := list -}}
+{{- $published := include "cidrsubnet" (list $block 1 0) -}}
+{{- $nat := int ($r.nat_prefix_length | default 24) -}}
+{{- $fit := int (include "cidrsubnet.pow2" (sub $nat 20)) -}}
+{{- if gt (int $count) $fit -}}
+{{- fail (printf "net-vpc: service_regions %s: a /20 holds %d NAT subnets of /%d, and published_services is %d" $r.region $fit $nat (int $count)) -}}
+{{- end -}}
+{{- range $i := until (int $count) -}}
+{{- $made = append $made (dict "_type" "psc" "name" (printf "%s-nat-%d" $v.name (add $i 1)) "ip_cidr_range" (include "cidrsubnet" (list $published (sub $nat 20) $i))) -}}
+{{- end -}}
+{{- /* A /26 takes its place in the first /24 of the /21; a larger one its own /23. */ -}}
+{{- $proxies := include "cidrsubnet" (list $block 2 2) -}}
+{{- range $i, $kind := list "regional" "global" -}}
+{{- $p := index ($r.proxy_only | default dict) $kind -}}
+{{- if kindIs "map" $p -}}
+{{- $len := int ($p.prefix_length | default 26) -}}
+{{- $range := include "cidrsubnet" (list $proxies 5 $i) -}}
+{{- if lt $len 26 -}}
+{{- $range = include "cidrsubnet" (list (include "cidrsubnet" (list $proxies 2 (add $i 1))) (sub $len 23) 0) -}}
+{{- end -}}
+{{- with get $proxied (printf "%s/%t" $r.region (eq $kind "global")) -}}
+{{- fail (printf "net-vpc: service_regions %s asks for a %s proxy-only subnet, and %s is already the active one" $r.region $kind .) -}}
+{{- end -}}
+{{- $made = append $made (dict "_type" "proxy_only" "name" (printf "%s-proxy-%s" $v.name $kind) "global" (eq $kind "global") "ip_cidr_range" $range) -}}
+{{- end -}}
+{{- end -}}
+{{- $free := include "cidrsubnet" (list $block 2 3) -}}
+{{- range $i, $kind := list "endpoints" "service_connection" "cloud_run" "attachments" -}}
+{{- $p := index ($r.subnets | default dict) $kind -}}
+{{- if kindIs "map" $p -}}
+{{- $len := int ($p.prefix_length | default 24) -}}
+{{- $slot := include "cidrsubnet" (list $free 3 $i) -}}
+{{- $made = append $made (dict "_type" "regular" "name" (printf "%s-%s" $v.name (replace "_" "-" $kind)) "ip_cidr_range" (include "cidrsubnet" (list $slot (sub $len 24) 0))) -}}
+{{- end -}}
+{{- end -}}
+{{- range $s := $made -}}
+{{- $key := printf "%s/%s" $r.region $s.name -}}
+{{- if hasKey $all $key -}}{{- fail (printf "net-vpc: subnet %s is made by service_regions: give yours another name" $key) -}}{{- end -}}
+{{- range $what, $range := $typed -}}
+{{- if include "cidrsubnet.overlap" (list $range $s.ip_cidr_range) -}}
+{{- fail (printf "net-vpc: %s (%s) overlaps %s (%s), which service_regions makes" $what $range $key $s.ip_cidr_range) -}}
+{{- end -}}
+{{- end -}}
+{{- $_ := set $s "region" $r.region -}}
+{{- $_ := set $all $key $s -}}
+{{- end -}}
+{{- end -}}
+{{- /* A region has one number, for its clusters and its services. */ -}}
+{{- range $key, $s := $all -}}
+{{- if not (kindIs "invalid" $s.region_number) -}}
+{{- $n := toJson $s.region_number -}}
+{{- $mine := get $regions $s.region -}}
+{{- $theirs := get $numbers $n -}}
+{{- if or (and $mine (ne $mine $n)) (and $theirs (ne $theirs $s.region)) -}}
+{{- fail (printf "net-vpc: subnet %s has region_number %s, which service_regions gives otherwise: a region has one number" $key $n) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+netvpc.privateServices (list ROOT SUBNETS): the ranges of region_blocks must
+not overlap one another, nor private_services_range any of them, a subnet's
+ranges or 172.17.0.0/16.
+*/}}
+{{- define "netvpc.privateServices" -}}
+{{- $v := (index . 0).Values -}}
+{{- $rb := $v.region_blocks | default dict -}}
+{{- $others := dict -}}
+{{- range $k := list "nodes" "pods" "services" -}}
+{{- with index $rb $k -}}
+{{- $name := printf "region_blocks.%s" $k -}}
+{{- $new := . -}}
+{{- range $other, $range := $others -}}
+{{- if include "cidrsubnet.overlap" (list $range $new) -}}{{- fail (printf "net-vpc: %s (%s) and %s (%s) overlap" $other $range $name $new) -}}{{- end -}}
+{{- end -}}
+{{- $_ := set $others $name $new -}}
+{{- end -}}
+{{- end -}}
+{{- with $v.private_services_range -}}
+{{- $private := . -}}
+{{- if contains ":" $private -}}{{- fail "net-vpc: private_services_range must be IPv4" -}}{{- end -}}
+{{- /* https://docs.cloud.google.com/vpc/docs/configure-private-services-access */ -}}
+{{- $_ := set $others "172.17.0.0/16, which Google advises against" "172.17.0.0/16" -}}
+{{- range $what, $range := include "netvpc.ranges" (index $ 1) | fromJson -}}
+{{- $_ := set $others $what $range -}}
+{{- end -}}
+{{- range $other, $range := $others -}}
+{{- if include "cidrsubnet.overlap" (list $range $private) -}}{{- fail (printf "net-vpc: private_services_range %s overlaps %s (%s)" $private $other $range) -}}{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
 {{/*
 netvpc.secondaryRanges (list KEY SUBNET BASES): a subnet's secondary ranges as
 JSON, {NAME: {ip_cidr_range}}: secondary_ip_ranges as written, plus one block
@@ -108,14 +262,8 @@ cidrsubnet's netnum plus one. */}}
 {{- if not $b.ip_cidr_range -}}
 {{- fail (printf "net-vpc: subnet %s secondary_ip_blocks needs ip_cidr_range, or the subnet a region_number" $key) -}}
 {{- end -}}
-{{- /* Refuses a range that is no IPv4 one before it is compared. */ -}}
-{{- $_ := include "cidrsubnet" (list $b.ip_cidr_range 0 0) -}}
-{{- $new := splitList "/" $b.ip_cidr_range -}}
 {{- range $other, $base := $bases -}}
-{{- /* Two ranges overlap when they agree up to the shorter prefix. */ -}}
-{{- $old := splitList "/" $base -}}
-{{- $len := min (atoi (index $new 1)) (atoi (index $old 1)) -}}
-{{- if eq (include "cidrsubnet" (list (printf "%s/%d" (index $new 0) $len) 0 0)) (include "cidrsubnet" (list (printf "%s/%d" (index $old 0) $len) 0 0)) -}}
+{{- if include "cidrsubnet.overlap" (list $base $b.ip_cidr_range) -}}
 {{- fail (printf "net-vpc: secondary_ip_blocks of subnets %s (%s) and %s (%s) overlap: cut each its own range" $other $base $key $b.ip_cidr_range) -}}
 {{- end -}}
 {{- end -}}

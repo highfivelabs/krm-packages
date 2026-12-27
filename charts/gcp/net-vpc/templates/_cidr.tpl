@@ -11,6 +11,15 @@ and results are those of Terraform's function of the same name.
 */ -}}
 {{- define "cidrsubnet.pow2" -}}{{- $p := 1 -}}{{- range until (int .) -}}{{- $p = mul $p 2 -}}{{- end -}}{{- $p -}}{{- end -}}
 
+{{/* cidrsubnet.overlap (list A B): "true" when the two IPv4 ranges share an address. */}}
+{{- define "cidrsubnet.overlap" -}}
+{{- $a := splitList "/" (include "cidrsubnet" (list (index . 0) 0 0)) -}}
+{{- $b := splitList "/" (include "cidrsubnet" (list (index . 1) 0 0)) -}}
+{{- /* They do when they agree up to the shorter prefix. */ -}}
+{{- $len := min (atoi (index $a 1)) (atoi (index $b 1)) -}}
+{{- if eq (include "cidrsubnet" (list (printf "%s/%d" (index $a 0) $len) 0 0)) (include "cidrsubnet" (list (printf "%s/%d" (index $b 0) $len) 0 0)) -}}true{{- end -}}
+{{- end -}}
+
 {{- define "cidrsubnet" -}}
 {{- $prefix := index . 0 -}}
 {{- if contains ":" $prefix -}}{{- fail (printf "cidrsubnet: %s is IPv6: only IPv4 is supported" $prefix) -}}{{- end -}}

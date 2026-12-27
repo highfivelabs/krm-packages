@@ -94,12 +94,12 @@ spec:
   region: asia-south1
   networkRef:
     name: regions
-  ipCidrRange: "172.16.0.0/20"
+  ipCidrRange: "192.168.0.0/20"
   description: "Terraform-managed."
   privateIpGoogleAccess: true
   secondaryIpRange:
     - rangeName: pods-1
-      ipCidrRange: "172.24.0.0/17"
+      ipCidrRange: "172.20.0.0/17"
 ---
 # Source: net-vpc/templates/subnets.yaml
 apiVersion: compute.cnrm.cloud.google.com/v1beta1

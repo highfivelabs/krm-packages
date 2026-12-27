@@ -115,10 +115,10 @@ subnets:
   # A ninth region names ranges of its own, so nothing is renumbered.
   - name: gke
     region: asia-south1
-    ip_cidr_range: 172.16.0.0/20
+    ip_cidr_range: 192.168.0.0/20
     secondary_ip_blocks:
-      ip_cidr_range: 172.24.0.0/13
-      newbits: 4
+      ip_cidr_range: 172.20.0.0/14
+      newbits: 3
       numbers: [1]
 ```
 
@@ -142,6 +142,65 @@ choose it first. Google has more than 32 regions (43 in December 2026).
 | 4 | 16 | `/14` | 8 | `/12` |
 | 5 | 32 | `/15` | 4 | `/13` |
 | 6 | 64 | `/16` | 2 | `/14` |
+
+### Services blocks
+
+A region that publishes or uses private endpoints, or runs Google's proxy load
+balancers, takes a `/19` of `region_blocks.services` by its number. A region
+with no clusters needs only this:
+
+```yaml
+project_id: my-project
+name: my-network
+region_blocks: {nodes: 10.0.0.0/8, pods: 100.64.0.0/10, services: 172.24.0.0/13}
+service_regions:
+  - region: europe-west1
+    region_number: 1
+    proxy_only: {regional: {}, global: {}}
+    subnets: {endpoints: {}, service_connection: {}, cloud_run: {}, attachments: {}}
+  - region: europe-west2
+    region_number: 2
+    published_services: 4
+    proxy_only: {regional: {prefix_length: 23}}
+private_services_range: 172.16.0.0/16   # off unless set
+```
+
+Region 1's block is `172.24.0.0/19` and region 2's `172.24.32.0/19`. A `/13`
+has 64 of them, and the number here may be any of the 64, whatever
+`region_blocks.newbits` is. A region with clusters uses the same number.
+
+Proxy-only and ordinary subnets are made only when named. In region 1:
+
+| Value | Subnet | Range | Size: default, smallest |
+| --- | --- | --- | --- |
+| `published_services` (default 16), `nat_prefix_length` | `<name>-nat-1` on, Private Service Connect NAT | `172.24.0.0/24` to `172.24.15.0/24` | `/24`, `/29` |
+| `proxy_only.regional` | `<name>-proxy-regional` | `172.24.16.0/26` (a larger one in `172.24.18.0/23`) | `/26`, `/26` |
+| `proxy_only.global` | `<name>-proxy-global` | `172.24.16.64/26` (a larger one in `172.24.20.0/23`) | `/26`, `/26` |
+| `subnets.endpoints` | `<name>-endpoints`, endpoints you make | `172.24.24.0/24` | `/24`, `/29` |
+| `subnets.service_connection` | `<name>-service-connection`, endpoints Google makes by a service connection policy | `172.24.25.0/24` | `/24`, `/29` |
+| `subnets.cloud_run` | `<name>-cloud-run`, Direct VPC egress | `172.24.26.0/24` | `/24`, `/26` |
+| `subnets.attachments` | `<name>-attachments`, network attachments, internal load balancers, single VMs | `172.24.27.0/24` | `/24`, `/29` |
+
+- **Sizes.** The smallest allowed are Google's, linked in
+  `values.schema.json`. Google recommends a `/23` for proxies: go up when a
+  region's load balancers carry enough traffic to need it. Changing a size
+  changes the range, which Google doesn't allow in place: add the
+  replacement under `subnets_proxy_only` with `active: false` and follow
+  [Google's steps](https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets).
+  `172.24.16.128/26` and `172.24.16.192/26` are left free for two such backups.
+- **Refused:** a made subnet that overlaps one of yours, two active proxy-only
+  subnets of one purpose in a region, and more NAT subnets than the `/20` holds.
+- Each published service needs a NAT subnet of its own, and uses one address
+  for each consumer endpoint connected to it.
+- `172.24.28.0/22` of region 1 is free. For one private endpoint to Google's
+  APIs, which is an address outside every subnet, we suggest keeping
+  `172.23.255.1`; the chart doesn't make it.
+
+`private_services_range` is one range for the whole network, not for each
+region: `/24` at least, and Google recommends a `/16`. It makes the range and
+the `servicenetworking.googleapis.com` connection, as `psa_configs` would, so
+use one or the other. A range that overlaps a subnet, one of `region_blocks`'
+ranges or `172.17.0.0/16` is refused.
 
 ## Values
 
@@ -258,6 +317,7 @@ deleted there.
 
 ## Changes
 
+- **0.8.0** (2026-12-27): `region_blocks.services` with `service_regions`, and `private_services_range`; `region_blocks`' ranges can't overlap one another (HFL-1919). Two active proxy-only subnets of one purpose in a region, which Google refuses, are now refused at render. Nothing else changes for values without them.
 - **0.7.0** (2026-12-27): `secondary_ip_blocks.numbers`, and `region_blocks` with a subnet's `region_number` (HFL-1919). No change for values without them.
 - **0.6.0** (2026-12-27): a subnet takes `secondary_ip_blocks`, secondary ranges as equal blocks of one IPv4 range, computed as Terraform's `cidrsubnet` does (HFL-1919). No change for values without it.
 - **0.5.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
