@@ -821,15 +821,16 @@ func TestWhatIsNotHereIsRefused(t *testing.T) {
 	}
 	const chart = "apiVersion: v2\nname: c\nversion: 1.0.0\n"
 	files := map[string]string{
-		"apps/a.yaml": application("out", "a", at("out")) + "---\n" + application("in", "a", at("in")) + "---\n" + application("dollar", "a", "{repoURL: "+here+", path: in, helm: {parameters: [{name: a, value: a$x}]}}") + "---\n" +
+		"apps/a.yaml": application("out", "a", at("out")) + "---\n" + application("in", "a", at("in")) + "---\n" + application("bracket", "a", at("'env[eu]/out'")) + "---\n" + application("dollar", "a", "{repoURL: "+here+", path: in, helm: {parameters: [{name: a, value: a$x}]}}") + "---\n" +
 			application("signs", "a", "{repoURL: "+here+", path: in, helm: {parameters: [{name: a, value: a$$b}, {name: p, value: 'C:\\dir'}, {name: big, value: '123456789012'}, {name: m, value: '42'}]}}") + "---\n" + application("cycle", "a", "{repoURL: "+here+", path: cyc, helm: {valuesObject: {password: hunter2}}}"),
 		"out/Chart.yaml": chart, "out/charts/sub-1.0.0.tgz": packed(`{"properties": {"a": {"$ref": "http://127.0.0.1:1/x"}}}`), "in/Chart.yaml": chart, "in/charts/sub-1.0.0.tgz": packed(`{"$defs": {"a": {}}, "properties": {"a": {"$ref": "#/$defs/a"}}}`),
 		"cyc/Chart.yaml": chart, "cyc/l": "link:../y", "y/l": "link:../cyc", "y/a": "x",
 	}
+	files["env[eu]/out/Chart.yaml"], files["env[eu]/out/charts/sub-1.0.0.tgz"] = chart, files["out/charts/sub-1.0.0.tgz"]
 	files["in/templates/c.yaml"] = "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: c}\n"
 	files["cyc/templates/c.yaml"] = files["in/templates/c.yaml"]
 	r := importing(t, files, nil)
-	for name, want := range map[string]string{"out": "packed chart", "in": "", "dollar": "variable", "signs": "", "cycle": ""} {
+	for name, want := range map[string]string{"out": "packed chart", "bracket": "packed chart", "in": "", "dollar": "variable", "signs": "", "cycle": ""} {
 		if e := entry(t, r, "Application/argocd/"+name); (want == "") != (e.Why == "") || !strings.Contains(e.Why, want) {
 			t.Errorf("%s: %q", name, e.Why)
 		}

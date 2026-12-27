@@ -82,6 +82,9 @@ type importer struct {
 	// builds are the files of it that the kustomization of an app of apps builds
 	// on, each with those apps: what it declares is there only as they give it.
 	builds map[string][]string
+	// known has what a first reading of the same commit found: every app of apps,
+	// whichever gives it, and what each of them gives and builds on.
+	known *importer
 }
 
 // stack is what becomes one StackTemplate: an app of apps, an ApplicationSet or
@@ -91,6 +94,13 @@ type stack struct {
 	parts []part
 }
 
+func newImporter(opt Options, from *repos) *importer {
+	return &importer{
+		opt: opt, repos: from, out: &Result{Packages: map[string]map[string]string{}},
+		packages: map[string]*pkg{}, names: map[string]bool{}, seen: map[string]bool{}, before: map[string][]given{}, places: map[string]string{}, used: map[string]map[string]bool{}, builds: map[string][]string{},
+	}
+}
+
 // Import reads the Applications of a repository.
 func Import(opt Options) (*Result, error) {
 	work, err := os.MkdirTemp("", "gtfo-argo-")
@@ -98,10 +108,7 @@ func Import(opt Options) (*Result, error) {
 		return nil, err
 	}
 	defer os.RemoveAll(work)
-	im := &importer{
-		opt: opt, repos: &repos{by: map[string]*Repo{}, work: work}, out: &Result{Packages: map[string]map[string]string{}},
-		packages: map[string]*pkg{}, names: map[string]bool{}, seen: map[string]bool{}, before: map[string][]given{}, places: map[string]string{}, used: map[string]map[string]bool{}, builds: map[string][]string{},
-	}
+	im := newImporter(opt, &repos{by: map[string]*Repo{}, work: work})
 	if err := im.repos.add(opt.URL, opt.Repo); err != nil {
 		return nil, err
 	}
@@ -121,7 +128,10 @@ func Import(opt Options) (*Result, error) {
 	if len(found.apps)+len(found.sets) == 0 {
 		return nil, fmt.Errorf("no Application or ApplicationSet of Argo CD is in %s of %s", cmp.Or(opt.Path, "."), bare(opt.URL))
 	}
-	im.tree = tree
+	first := newImporter(opt, im.repos)
+	first.known, first.tree = first, tree
+	first.read(found)
+	im.known, im.tree = first, tree
 	im.read(found)
 	under := cmp.Or(strings.Trim(path.Clean("/"+opt.Path), "/"), ".")
 	for _, m := range repo.modules[commit] {
@@ -130,7 +140,7 @@ func Import(opt Options) (*Result, error) {
 		}
 	}
 	for _, e := range found.twice {
-		if len(im.builds[e.File]) == 0 {
+		if len(im.known.builds[e.File]) == 0 {
 			im.out.Ledger = append(im.out.Ledger, e)
 		}
 	}
@@ -153,8 +163,15 @@ func (im *importer) read(found declared) {
 		notes    notes
 		err      error
 	}
-	var all []read
+	var all, given []read
 	made := map[string]bool{}
+	for _, of := range im.known.before {
+		for _, g := range of {
+			if g.by != "" && g.by != g.id {
+				made[g.id] = true
+			}
+		}
+	}
 	for _, d := range found.apps {
 		r := read{app: appOf(d, file(d), argoNamespace), homeless: namespaceOf(d) == ""}
 		r.parts, r.children, r.err = im.parts(r.app, &r.notes)
@@ -168,27 +185,19 @@ func (im *importer) read(found declared) {
 	below := func(r read) bool {
 		return made[r.app.id()] || r.homeless && slices.ContainsFunc(slices.Collect(maps.Keys(made)), func(id string) bool { return strings.HasSuffix(id, "/"+r.app.name) })
 	}
-	// One that another gives comes last: by then it is a component there.
-	slices.SortStableFunc(all, func(a, b read) int {
-		last := func(r read) int {
-			byAnother := slices.ContainsFunc(im.builds[r.app.file], func(id string) bool { return id != r.app.id() })
-			return map[bool]int{true: 1}[below(r) || byAnother]
-		}
-		return cmp.Compare(last(a), last(b))
-	})
-	for _, r := range all {
+	place := func(r read) {
 		if im.built(r.app.id(), r.app.file) {
-			continue
+			return
 		}
 		if already, same := im.already("Application", r.app.name, r.app.id(), r.app.spec, r.homeless); already {
 			if !same {
 				im.left(r.app, r.notes, errTwice)
 			}
-			continue
+			return
 		}
 		if by := im.givenBy("Application", r.app.name); by != "" && r.homeless {
 			im.left(r.app, r.notes, errOther(by))
-			continue
+			return
 		}
 		im.see(r.app, r.homeless)
 		im.settings(r.app, &r.notes)
@@ -204,6 +213,14 @@ func (im *importer) read(found declared) {
 			im.place(stack{name: r.app.name, parts: r.parts}, map[string]notes{r.app.id(): r.notes})
 		}
 	}
+	// One that another gives comes last: by then it is a component there.
+	for _, r := range all {
+		if below(r) {
+			given = append(given, r)
+			continue
+		}
+		place(r)
+	}
 	for _, d := range found.sets {
 		id := called("ApplicationSet", cmp.Or(namespaceOf(d), argoNamespace), nameOf(d))
 		if im.built(id, file(d)) {
@@ -216,6 +233,9 @@ func (im *importer) read(found declared) {
 			}
 		}
 		im.set(d, app{namespace: argoNamespace}, file(d))
+	}
+	for _, r := range given {
+		place(r)
 	}
 	for _, d := range found.others {
 		im.other(d, "", file(d))
@@ -253,7 +273,7 @@ func (im *importer) givenBy(kind, name string) string {
 // built reports whether a file is read as a part of what another app of apps
 // builds on it, and says so. One may manage itself.
 func (im *importer) built(id, file string) bool {
-	if !slices.ContainsFunc(im.builds[file], func(by string) bool { return by != id && im.seen[by] }) {
+	if !slices.ContainsFunc(im.known.builds[file], func(by string) bool { return by != id && im.known.seen[by] }) {
 		return false
 	}
 	if !im.seen[id] {

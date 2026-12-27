@@ -359,8 +359,11 @@ func (im *importer) chart(p *part, s doc, refs map[string]doc, dir, tree string,
 		}
 	}
 	objects, err := template_(p.release, dir, p.namespace, p.inputs)
-	if err == nil {
-		objects, err = p.exact(dir, objects, n)
+	if err := p.exact(dir, n); err != nil {
+		return nil, err
+	}
+	if err == nil && len(p.large) > 0 {
+		objects, err = template_(p.release, dir, p.namespace, p.inputs)
 	}
 	if err != nil {
 		// A value left out may be one the chart requires; Bundt renders with a
@@ -411,31 +414,89 @@ func isLarge(v any) bool {
 }
 
 // exact has each large number of the parameters in the form, a number or a text,
-// in which the chart gives what it gives Argo CD.
-func (p *part) exact(dir string, objects []doc, n *notes) ([]doc, error) {
+// in which the chart gives what it gives Argo CD. A chart may need a value that is
+// left out, so each of those has a stand-in here.
+func (p *part) exact(dir string, n *notes) error {
+	render := func(inputs doc, more ...string) ([]doc, error) {
+		full := copied(inputs).(doc)
+		for _, h := range p.hidden {
+			if err := setAt(full, h, "stand-in", true); err != nil {
+				return nil, err
+			}
+		}
+		return template_(p.release, dir, p.namespace, full, more...)
+	}
 	for _, l := range p.large {
-		if keys, err := keysOf(l.name); err != nil || lookup(p.inputs, keys) == nil {
+		keys, err := keysOf(l.name)
+		if err != nil || !reflect.DeepEqual(lookup(p.inputs, keys), typed(l.digits)) {
 			continue // it is left out, or another stands in its place
 		}
-		want, err := template_(p.release, dir, p.namespace, p.inputs, "--set="+l.name+"="+l.digits)
+		refused := fmt.Errorf("its chart may give another object for the parameter %s as a value than Argo CD gets: give the number as a text, or have the chart read it with int64", l.name)
+		// Two readings of one input differ in what the chart makes up, such as a password.
+		one, err := render(p.inputs, "--set="+l.name+"="+l.digits)
 		if err != nil {
-			return nil, err
+			return fmt.Errorf("%w (%w)", refused, err)
 		}
-		if reflect.DeepEqual(want, objects) {
+		other, err := render(p.inputs, "--set="+l.name+"="+l.digits)
+		if err != nil {
+			return err
+		}
+		if got, err := render(p.inputs); err == nil && alike(asAny(got), asAny(one), asAny(other)) {
 			continue
 		}
 		as := copied(p.inputs).(doc)
 		if err := setAt(as, l.name, texted(typed(l.digits)), true); err != nil {
-			return nil, err
+			return err
 		}
-		got, err := template_(p.release, dir, p.namespace, as)
-		if err != nil || !reflect.DeepEqual(want, got) {
-			return nil, fmt.Errorf("its chart gives another object for the parameter %s as a value than Argo CD gets: give the number as a text, or have the chart read it with int64", l.name)
+		if got, err := render(as); err != nil || !alike(asAny(got), asAny(one), asAny(other)) {
+			return refused
 		}
 		n.warn("its parameter %s is a text here: as a number the chart would print it as 1e+06", l.name)
-		p.inputs, objects = as, got
+		p.inputs = as
 	}
-	return objects, nil
+	return nil
+}
+
+func asAny(objects []doc) any {
+	out := make([]any, len(objects))
+	for i, o := range objects {
+		out[i] = o
+	}
+	return out
+}
+
+// alike reports whether got is what one and other are, but for each text in which
+// those two differ.
+func alike(got, one, other any) bool {
+	switch one := one.(type) {
+	case map[string]any:
+		got, other := asDoc(got), asDoc(other)
+		if got == nil || other == nil || len(got) != len(one) || len(other) != len(one) {
+			return false
+		}
+		for k := range one {
+			if _, has := got[k]; !has || !alike(got[k], one[k], other[k]) {
+				return false
+			}
+		}
+		return true
+	case []any:
+		got, other := asList(got), asList(other)
+		if len(got) != len(one) || len(other) != len(one) {
+			return false
+		}
+		for i := range one {
+			if !alike(got[i], one[i], other[i]) {
+				return false
+			}
+		}
+		return true
+	case string:
+		if text, isText := got.(string); isText && one != other {
+			return !strings.Contains(text, "e+")
+		}
+	}
+	return reflect.DeepEqual(got, one)
 }
 
 // texted has each number of a value as its digits.
@@ -635,12 +696,15 @@ func noSchemas(dir string) error {
 		if name != "charts" {
 			return nil
 		}
-		packed, err := filepath.Glob(filepath.Join(at, "*.tgz"))
+		files, err := os.ReadDir(at)
 		if err != nil {
 			return err
 		}
-		for _, p := range packed {
-			if err := noSchemasIn(p); err != nil {
+		for _, f := range files {
+			if filepath.Ext(f.Name()) != ".tgz" {
+				continue
+			}
+			if err := noSchemasIn(filepath.Join(at, f.Name())); err != nil {
 				return err
 			}
 		}

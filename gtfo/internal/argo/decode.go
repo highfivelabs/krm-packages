@@ -196,7 +196,7 @@ func split(s string) address {
 	} else if !strings.HasPrefix(strings.ToLower(scheme), "http") || strings.Trim(name, blanked) == "" {
 		a.secret = false
 	}
-	if scheme != "" && !anyHost.MatchString(server) {
+	if scheme != "" && !anyHost.MatchString(server) && (server != "" || !strings.EqualFold(scheme, "file://")) {
 		return address{clean: scheme + unclear, secret: a.secret, unclear: true}
 	}
 	if isSSH && login != "" && aUser.MatchString(login) {
@@ -236,17 +236,19 @@ func scrubbed(s string) string {
 		return ""
 	})
 	s = strings.ReplaceAll(known.ReplaceAllString(s, "(left out)"), "\x02", "@")
+	found := settings(s)
+	slices.SortFunc(found, func(a, b [2]int) int { return cmp.Compare(a[0], b[0]) })
 	var out strings.Builder
-	for {
-		// The first of them: the places of one kind stand before those of the next.
-		found := settings(s)
-		if len(found) == 0 {
-			return out.String() + s
+	at := 0
+	for _, f := range found {
+		if f[1] <= at {
+			continue
 		}
-		first := slices.MinFunc(found, func(a, b [2]int) int { return cmp.Compare(a[0], b[0]) })
+		if f[0] >= at {
+			out.WriteString(s[at:f[0]] + "(left out)")
+		}
 		// A value may go on after what looks like its end.
-		to := first[1] + len(toBlank.FindString(s[first[1]:]))
-		out.WriteString(s[:first[0]] + "(left out)")
-		s = s[to:]
+		at = f[1] + len(toBlank.FindString(s[f[1]:]))
 	}
+	return out.String() + s[at:]
 }

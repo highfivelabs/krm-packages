@@ -122,13 +122,18 @@ func TestAnAddressIsReadFromItsServer(t *testing.T) {
 	const h = "https://git.example.com/x"
 	for in, want := range map[string]string{
 		"https://me:hunter2#1@git.example.com/x": h, "https://me:hunter2?1@git.example.com/x": h, "https://me:2024/hunter2@git.example.com/x": h, "https://hunt/er2@git.example.com/x": h, "https://git.example.com/x?token=hunter2": h, "https://git.example.com/x#hunter2": h,
-		"me:hunter2#1@git.example.com/x": "git.example.com/x", "https://me:pw@h.example.com/x@v1": "https://h.example.com/x@v1", "ssh://git@git.example.com/a": "ssh://git@git.example.com/a", "../base": "../base",
+		"me:hunter2#1@git.example.com/x": "git.example.com/x", "https://me:pw@h.example.com/x@v1": "https://h.example.com/x@v1", "ssh://git@git.example.com/a": "ssh://git@git.example.com/a", "../base": "../base", "file:///srv/git/x": "file:///srv/git/x",
 	} {
 		same(t, in, bare(in), want)
 	}
 	for _, in := range []string{"https://me:hunter2", "https://my.token:2024/hunter2@git.example.com/x", "https://my.token/hunter2@git.example.com/x", "https://git.example.com/x?t=p@hunter2", "https://"} {
 		if got := split(in); !got.unclear || strings.Contains(got.clean, "hunter2") || strings.Contains(got.clean, "my.token") {
 			t.Errorf("%s: %+v", in, got)
+		}
+	}
+	for other, one := range map[string]bool{"https://git.example.com:443/x": true, "https://git.example.com:8443/x": false} {
+		if got := normalURL(h) == normalURL(other); got != one {
+			t.Errorf("%s is %s: %v", other, h, got)
 		}
 	}
 	r := importing(t, map[string]string{"apps/a.yaml": application("b", "n", "{repoURL: 'https://me:hunter2', path: m}"), "m/a.yaml": deployment}, nil)

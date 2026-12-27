@@ -17,6 +17,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -54,7 +55,11 @@ func normalURL(s string) string {
 	if err != nil {
 		return s
 	}
-	return strings.ToLower(u.Hostname()) + strings.TrimSuffix(strings.TrimRight(u.Path, "/"), ".git")
+	host := strings.ToLower(u.Host)
+	if slices.Contains([]string{"22", "80", "443"}, u.Port()) {
+		host = strings.TrimSuffix(host, ":"+u.Port())
+	}
+	return host + strings.TrimSuffix(strings.TrimRight(u.Path, "/"), ".git")
 }
 
 func (r *repos) add(address, dir string) error {
