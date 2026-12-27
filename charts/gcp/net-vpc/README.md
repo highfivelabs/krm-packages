@@ -50,10 +50,26 @@ subnets:
         pods-red: 3
     secondary_ip_ranges:
       services: {ip_cidr_range: 192.168.0.0/24}
+  - name: gke
+    region: europe-west2
+    ip_cidr_range: 10.0.1.0/24
+    secondary_ip_blocks:
+      ip_cidr_range: 100.80.0.0/13
+      newbits: 4
+      slots:
+        pods-gold: 1
 ```
 
 `pods-blue` is `100.72.0.0/17`, `pods-green` `100.72.128.0/17` and
-`pods-red` `100.73.0.0/17` (`tests/golden/blocks.yaml`).
+`pods-red` `100.73.0.0/17`, and `pods-gold` in the second region is
+`100.80.0.0/17` (`tests/golden/blocks.yaml`).
+
+Slots are numbered in each subnet on its own, so give each region its own
+range. Here one `100.64.0.0/10` is cut into a `/13` for each:
+`cidrsubnet("100.64.0.0/10", 3, 1)` is `100.72.0.0/13` and
+`cidrsubnet("100.64.0.0/10", 3, 2)` is `100.80.0.0/13` (`terraform console`
+prints them). Two subnets whose ranges overlap are refused, whatever their
+slots.
 
 - Under `subnets` only: the subnet factory's data refuses it.
 - A slot is the block's number, from 1. It is written down, so adding or
@@ -68,11 +84,9 @@ subnets:
   it refuses a negative `newbits` or `netnum`, and it takes them as numbers,
   not strings.
 - A name is in `secondary_ip_blocks.slots` or in `secondary_ip_ranges`, not
-  both. Two names that come to the same block, in one subnet or two, are
-  refused.
-- The chart does not check blocks against ranges written by hand, or blocks
-  of different sizes against each other. Google Cloud refuses an overlap
-  when it applies.
+  both. Two names with the same slot are refused.
+- The chart does not check blocks against ranges written by hand. Google
+  Cloud refuses an overlap when it applies.
 - Not a fabric variable, so `subnet_secondary_ranges` outputs the computed
   ranges like any other.
 

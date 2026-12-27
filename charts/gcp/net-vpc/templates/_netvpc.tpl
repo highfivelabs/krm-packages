@@ -57,18 +57,31 @@ private_nat or psc) and fabric's defaults applied, as subnets.tf does.
 {{- end -}}
 
 {{/*
-netvpc.secondaryRanges (list KEY SUBNET USED): a subnet's secondary ranges as
+netvpc.secondaryRanges (list KEY SUBNET BASES): a subnet's secondary ranges as
 JSON, {NAME: {ip_cidr_range}}: secondary_ip_ranges as written, plus one block
-for each of secondary_ip_blocks.slots. A slot counts from 1, so it is
-cidrsubnet's netnum plus one. USED collects the blocks of every
-subnet, so that no two names get the same one.
-*/}}
+for each of secondary_ip_blocks.slots. BASES collects the range each subnet's
+blocks are cut from; no two may overlap, as when regions that number their
+clusters alike share one. A slot counts from 1, so it is
+cidrsubnet's netnum plus one. */}}
 {{- define "netvpc.secondaryRanges" -}}
-{{- $key := index . 0 -}}{{- $s := index . 1 -}}{{- $used := index . 2 -}}
+{{- $key := index . 0 -}}{{- $s := index . 1 -}}{{- $bases := index . 2 -}}
 {{- $all := dict -}}
+{{- $used := dict -}}
 {{- range $name, $r := $s.secondary_ip_ranges }}{{ $_ := set $all $name $r }}{{ end -}}
 {{- with $s.secondary_ip_blocks -}}
 {{- $b := . -}}
+{{- /* Refuses a range that is no IPv4 one before it is compared. */ -}}
+{{- $_ := include "cidrsubnet" (list $b.ip_cidr_range 0 0) -}}
+{{- $new := splitList "/" $b.ip_cidr_range -}}
+{{- range $other, $base := $bases -}}
+{{- /* Two ranges overlap when they agree up to the shorter prefix. */ -}}
+{{- $old := splitList "/" $base -}}
+{{- $len := min (atoi (index $new 1)) (atoi (index $old 1)) -}}
+{{- if eq (include "cidrsubnet" (list (printf "%s/%d" (index $new 0) $len) 0 0)) (include "cidrsubnet" (list (printf "%s/%d" (index $old 0) $len) 0 0)) -}}
+{{- fail (printf "net-vpc: secondary_ip_blocks of subnets %s (%s) and %s (%s) overlap: cut each its own range" $other $base $key $b.ip_cidr_range) -}}
+{{- end -}}
+{{- end -}}
+{{- $_ := set $bases $key $b.ip_cidr_range -}}
 {{- range $name, $slot := $b.slots -}}
 {{- if hasKey $all $name -}}
 {{- fail (printf "net-vpc: subnet %s secondary range %s is in both secondary_ip_ranges and secondary_ip_blocks.slots" $key $name) -}}

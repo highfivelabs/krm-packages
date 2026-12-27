@@ -14,3 +14,11 @@ subnets:
         pods-red: 3
     secondary_ip_ranges:
       services: {ip_cidr_range: 192.168.0.0/24}
+  - name: gke
+    region: europe-west2
+    ip_cidr_range: 10.0.1.0/24
+    secondary_ip_blocks:
+      ip_cidr_range: 100.80.0.0/13
+      newbits: 4
+      slots:
+        pods-gold: 1

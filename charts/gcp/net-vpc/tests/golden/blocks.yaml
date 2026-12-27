@@ -106,3 +106,26 @@ spec:
       ipCidrRange: "100.73.0.0/17"
     - rangeName: services
       ipCidrRange: "192.168.0.0/24"
+---
+# Source: net-vpc/templates/subnets.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: blocks-subnet-europe-west2-gke
+  labels:
+    app.kubernetes.io/instance: "blocks"
+    app.kubernetes.io/name: net-vpc
+  annotations:
+    hfl.dev/id: "subnet:europe-west2/gke"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: gke
+  region: europe-west2
+  networkRef:
+    name: blocks
+  ipCidrRange: "10.0.1.0/24"
+  description: "Terraform-managed."
+  privateIpGoogleAccess: true
+  secondaryIpRange:
+    - rangeName: pods-gold
+      ipCidrRange: "100.80.0.0/17"
