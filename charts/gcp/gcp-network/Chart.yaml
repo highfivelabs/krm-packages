@@ -1,0 +1,35 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: gcp-network
+description: >-
+  A Google Cloud network as one package: the VPC, a subnet with node and pod
+  ranges for each cluster, proxy-only subnets where asked, Cloud NAT, and ingress rules for Google's health checks and the network's
+  own proxies, as Config Connector objects. Not a module port.
+type: application
+version: 0.1.0
+kubeVersion: ">=1.27.0-0"
+keywords: [gcp, config-connector, network, vpc, nat, firewall, wrapper]
+home: https://github.com/highfivelabs/krm-packages
+# The rendering is the small charts' own, from their libraries (net-vpc,
+# net-cloudnat, net-vpc-firewall), so each resource is written in one place.
+dependencies:
+  - name: hfl-common
+    version: 0.2.0
+    repository: oci://cr.highfivelabs.dev/charts
+  - name: gcp-net-vpc-lib
+    version: 0.1.0
+    repository: file://../../../lib/gcp-net-vpc-lib
+  - name: gcp-net-cloudnat-lib
+    version: 0.1.0
+    repository: file://../../../lib/gcp-net-cloudnat-lib
+  - name: gcp-net-vpc-firewall-lib
+    version: 0.1.0
+    repository: file://../../../lib/gcp-net-vpc-firewall-lib
+annotations:
+  hfl.dev/chart: gcp-network
+  # Not a port of one module: upstream checks skip a chart marked as a
+  # wrapper (it has no upstream.yaml); net-vpc, net-cloudnat and
+  # net-vpc-firewall carry the pins.
+  hfl.dev/kind: wrapper
+  hfl.dev/config-connector: "1.160.0"

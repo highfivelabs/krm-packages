@@ -1,0 +1,7 @@
+# expect: gcp-network: subnets_proxy_only spare is 172.24.22.0/27: a proxy-only subnet is a /26 at least
+project_id: my-project
+name: prd-us1
+regions:
+  - {region: us-central1, region_number: 1, clusters: [1], proxy_only: {regional: {}}}
+subnets_proxy_only:
+  - {name: spare, region: us-central1, ip_cidr_range: 172.24.22.0/27, active: false}

@@ -7,7 +7,7 @@ description: >-
   network, as Config Connector objects. A port of Cloud Foundation
   Fabric's net-vpc-firewall module.
 type: application
-version: 0.3.0
+version: 0.3.1
 # The fabric release this chart was ported from (UPSTREAM.md).
 appVersion: "fabric-v60.0.0"
 kubeVersion: ">=1.27.0-0"
@@ -19,6 +19,9 @@ dependencies:
   - name: hfl-common
     version: 0.2.0
     repository: oci://cr.highfivelabs.dev/charts
+  - name: gcp-net-vpc-firewall-lib
+    version: 0.1.0
+    repository: file://../../../lib/gcp-net-vpc-firewall-lib
 annotations:
   hfl.dev/chart: net-vpc-firewall
   hfl.dev/source: cloud-foundation-fabric/modules/net-vpc-firewall

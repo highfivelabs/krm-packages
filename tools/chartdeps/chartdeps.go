@@ -6,6 +6,7 @@ package chartdeps
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -43,7 +44,8 @@ func readManifest(path string) (manifest, error) {
 	return result, nil
 }
 
-// Build uses Chart.lock to materialize missing dependencies. A file://
+// Build uses Chart.lock to materialize missing dependencies, and ones whose
+// file:// source has changed since they were packaged. A file://
 // chart is prepared before Helm packages it into its parent, so its own
 // dependencies are available after packaging as well as in the checkout.
 func Build(dir string) error {
@@ -71,6 +73,13 @@ func build(dir string, active map[string]bool) error {
 		archive := filepath.Join(dir, "charts", dep.Name+"-"+dep.Version+".tgz")
 		vendored := filepath.Join(dir, "charts", dep.Name, "Chart.yaml")
 		present = present && (fileExists(archive) || (dep.Repository == "" && fileExists(vendored)))
+		if local, ok := strings.CutPrefix(dep.Repository, "file://"); present && ok {
+			stale, err := newerThan(filepath.Join(dir, local), archive, map[string]bool{dir: true})
+			if err != nil {
+				return err
+			}
+			present = !stale
+		}
 	}
 	if present {
 		return nil
@@ -127,4 +136,51 @@ func CheckLibraryPin(dir string) error {
 		pin = found[0]
 	}
 	return nil
+}
+
+// newerThan reports whether the chart in dir, or one it takes by file://, has
+// changed since archive was written. What is built into charts/ doesn't count.
+func newerThan(dir, archive string, seen map[string]bool) (bool, error) {
+	if seen[dir] {
+		return false, nil
+	}
+	seen[dir] = true
+	built, err := os.Stat(archive)
+	if err != nil {
+		return false, err
+	}
+	newer := false
+	err = filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() && path == filepath.Join(dir, "charts") {
+			return filepath.SkipDir
+		}
+		info, err := entry.Info()
+		if err != nil {
+			return err
+		}
+		// A directory's time moves when charts/ is built in it, so only files count.
+		if !entry.IsDir() && info.ModTime().After(built.ModTime()) {
+			newer = true
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	if err != nil || newer {
+		return newer, err
+	}
+	chart, err := readManifest(filepath.Join(dir, "Chart.yaml"))
+	if err != nil {
+		return false, err
+	}
+	for _, dep := range chart.Dependencies {
+		if local, ok := strings.CutPrefix(dep.Repository, "file://"); ok {
+			if newer, err = newerThan(filepath.Join(dir, local), archive, seen); err != nil || newer {
+				return newer, err
+			}
+		}
+	}
+	return false, nil
 }

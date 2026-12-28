@@ -1,0 +1,17 @@
+# Four region blocks, an entry region with no clusters, a larger proxy-only
+# subnet, and the firewall rules narrowed.
+project_id: my-project
+name: prd-us1
+labels: {hfl.dev/team: network}
+tags: {env: prd}
+deletion_policy: ABANDON
+deletionPolicies: {"nat:us-central1": delete}
+region_blocks: {newbits: 2}
+pod_prefix_length: 18
+regions:
+  - {region: us-central1, region_number: 1, clusters: [1, 15], proxy_only: {regional: {prefix_length: 23}}}
+  - {region: us-east1, region_number: 3, proxy_only: {global: {}}}
+firewall:
+  health_checks: {ports: ["80", "443"]}
+  passthrough_health_checks: {enabled: false}
+  iap_ssh: {enabled: true}

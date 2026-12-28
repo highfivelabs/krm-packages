@@ -1,0 +1,178 @@
+{{- /*
+Copyright 2026 High Five Labs
+SPDX-License-Identifier: Apache-2.0
+
+The network. This chart turns its few values into the small charts' values
+and calls their libraries, so each resource is written where the small
+chart writes it. Every value a library reads is given here: a library has
+no values.yaml of its own.
+*/ -}}
+{{- $v := .Values }}
+{{- $rb := $v.region_blocks }}
+{{- /* Each range is cut into region blocks, and a region's block into one
+range for each cluster. cidrsubnet refuses what isn't an IPv4 range, before
+its length is read. */}}
+{{- $lengths := dict }}
+{{- range $kind, $setting := dict "nodes" "node_prefix_length" "pods" "pod_prefix_length" }}
+{{- $range := index $rb $kind }}
+{{- $_ := include "cidrsubnet" (list $range 0 0) }}
+{{- $block := add (atoi (index (splitList "/" $range) 1)) (int $rb.newbits) }}
+{{- $length := int (index $v $setting) }}
+{{- if lt $length (int $block) }}
+{{- fail (printf "gcp-network: %s is %d, but a region's block of region_blocks.%s %s is a /%d" $setting $length $kind $range (int $block)) }}
+{{- end }}
+{{- $_ := set $lengths $kind (sub $length $block) }}
+{{- end }}
+{{- $blocks := int64 (include "cidrsubnet.pow2" $rb.newbits) }}
+{{- /* The clusters a region holds: as many as the smaller of its two blocks. */}}
+{{- $room := int64 (include "cidrsubnet.pow2" (min $lengths.nodes $lengths.pods)) }}
+
+{{- $seen := dict }}
+{{- $numbers := dict }}
+{{- $subnets := list }}
+{{- $services := list }}
+{{- $natRegions := list }}
+{{- range $r := $v.regions }}
+{{- if hasKey $seen $r.region }}
+{{- fail (printf "gcp-network: regions lists %s twice" $r.region) }}
+{{- end }}
+{{- $_ := set $seen $r.region true }}
+{{- $n := toJson $r.region_number }}
+{{- if gt (int64 $r.region_number) $blocks }}
+{{- fail (printf "gcp-network: region %s has region_number %s: with region_blocks.newbits %s it is a whole number from 1 to %d" $r.region $n (toJson $rb.newbits) $blocks) }}
+{{- end }}
+{{- with get $numbers $n }}
+{{- fail (printf "gcp-network: regions %s and %s both have region_number %s" . $r.region $n) }}
+{{- end }}
+{{- $_ := set $numbers $n $r.region }}
+{{- $proxy := $r.proxy_only | default dict }}
+{{- $spare := false }}
+{{- range $s := $v.subnets_proxy_only }}
+{{- if eq $s.region $r.region }}{{ $spare = true }}{{ end }}
+{{- end }}
+{{- if not (or $r.clusters $spare (kindIs "map" $proxy.regional) (kindIs "map" $proxy.global)) }}
+{{- fail (printf "gcp-network: region %s has no clusters and asks for no proxy-only subnet, so it makes nothing" $r.region) }}
+{{- end }}
+{{- if $r.clusters }}
+{{- $natRegions = append $natRegions $r.region }}
+{{- $nodes := include "cidrsubnet" (list $rb.nodes $rb.newbits (sub $r.region_number 1)) }}
+{{- $pods := include "cidrsubnet" (list $rb.pods $rb.newbits (sub $r.region_number 1)) }}
+{{- range $c := $r.clusters }}
+{{- if gt (int64 $c) $room }}
+{{- fail (printf "gcp-network: region %s has cluster %s, but its blocks %s for nodes and %s for pods hold clusters 1 to %d" $r.region (toJson $c) $nodes $pods $room) }}
+{{- end }}
+{{- $range := dict "ip_cidr_range" (include "cidrsubnet" (list $pods $lengths.pods (sub $c 1))) }}
+{{- $subnets = append $subnets (dict "name" (printf "%s-%s" $v.name (toJson $c)) "region" $r.region "description" "" "ip_cidr_range" (include "cidrsubnet" (list $nodes $lengths.nodes (sub $c 1))) "secondary_ip_ranges" (dict (printf "pods-%s" (toJson $c)) $range)) }}
+{{- end }}
+{{- end }}
+{{- with $r.proxy_only }}
+{{- $services = append $services (dict "region" $r.region "region_number" $r.region_number "published_services" 0 "proxy_only" .) }}
+{{- end }}
+{{- end }}
+
+{{- /* A listed proxy-only subnet is in one of the regions, and /26 at least:
+https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets */}}
+{{- range $s := $v.subnets_proxy_only }}
+{{- if not (hasKey $seen $s.region) }}
+{{- fail (printf "gcp-network: subnets_proxy_only %s is in %s, which regions doesn't list" $s.name $s.region) }}
+{{- end }}
+{{- $_ := include "cidrsubnet" (list $s.ip_cidr_range 0 0) }}
+{{- if gt (atoi (index (splitList "/" $s.ip_cidr_range) 1)) 26 }}
+{{- fail (printf "gcp-network: subnets_proxy_only %s is %s: a proxy-only subnet is a /26 at least" $s.name $s.ip_cidr_range) }}
+{{- end }}
+{{- end }}
+
+{{- /* What every library's values share. */}}
+{{- $shared := dict "project_id" $v.project_id "names" (dict) "namePrefix" $v.namePrefix "labels" $v.labels "tags" $v.tags "deletion_policy" $v.deletion_policy "deletionPolicies" $v.deletionPolicies "global" $v.global }}
+{{- $vpc := merge (dict
+  "name" $v.name
+  "description" ""
+  "auto_create_subnetworks" false
+  "delete_default_routes_on_create" false
+  "routing_mode" "GLOBAL"
+  "firewall_policy_enforcement_order" "AFTER_CLASSIC_FIREWALL"
+  "region_blocks" $rb
+  "subnets" $subnets
+  "subnets_proxy_only" $v.subnets_proxy_only
+  "service_regions" $services) (deepCopy $shared) }}
+{{- $vpcCtx := dict "Values" $vpc "Release" .Release "Chart" .Chart }}
+{{- $network := include "netvpc.networkName" $vpcCtx }}
+{{- /* Each library's documents start with their own "---". */}}
+{{- include "netvpc.network" $vpcCtx }}
+{{- include "netvpc.subnetObjects" $vpcCtx }}
+{{- /* The routers and rules name the network's object, so Config Connector
+waits for it. */}}
+{{- $networkObject := include "kcc.release" $vpcCtx }}
+
+{{- range $region := $natRegions }}
+{{- $nat := merge (dict
+  "name" $v.name
+  "region" $region
+  "type" "PUBLIC"
+  "router_create" true
+  "router_network" $network
+  "addresses" (list)
+  "rules" (list)
+  "config_port_allocation" (dict)
+  "config_source_subnetworks" (dict)
+  "config_timeouts" (dict)) (deepCopy $shared) }}
+{{- $release := include "kcc.release" $ }}
+{{- include "cloudnat.gateway" (dict "Values" $nat "Release" $.Release "Chart" $.Chart
+  "natObject" (include "kcc.name" (list $release "nat" $region))
+  "routerObject" (include "kcc.name" (list $release "router" $region))
+  "idSuffix" (printf ":%s" $region)
+  "networkObject" $networkObject) }}
+{{- end }}
+
+{{- /* The proxy rule's sources: every proxy-only subnet the network makes,
+the spares too. A listed one must be clear of every other range. */}}
+{{- $all := include "netvpc.subnets" $vpcCtx | fromJson }}
+{{- $proxyRanges := list }}
+{{- range $key, $s := $all }}
+{{- if eq $s._type "proxy_only" }}{{ $proxyRanges = append $proxyRanges $s.ip_cidr_range }}{{ end }}
+{{- end }}
+{{- range $spare := $v.subnets_proxy_only }}
+{{- $mine := printf "%s/%s" $spare.region $spare.name }}
+{{- range $key, $s := $all }}
+{{- if ne $key $mine }}
+{{- $ranges := list $s.ip_cidr_range }}
+{{- range $secondary := $s.secondary_ip_ranges }}{{ $ranges = append $ranges $secondary.ip_cidr_range }}{{ end }}
+{{- range $range := $ranges }}
+{{- if include "cidrsubnet.overlap" (list $range $spare.ip_cidr_range) }}
+{{- fail (printf "gcp-network: subnets_proxy_only %s (%s) overlaps %s (%s)" $mine $spare.ip_cidr_range $key $range) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{- $rules := dict }}
+{{- range $rule := list
+  (list "health_checks" "health-checks" "Google's health checks and load balancers." $v.firewall.health_checks.source_ranges)
+  (list "passthrough_health_checks" "passthrough-health-checks" "Health checks of global external passthrough load balancers." $v.firewall.passthrough_health_checks.source_ranges)
+  (list "proxies" "proxies" "The network's own proxy-only subnets." $proxyRanges)
+  (list "iap_ssh" "iap-ssh" "SSH through Identity-Aware Proxy." $v.firewall.iap_ssh.source_ranges) }}
+{{- $key := index $rule 0 }}
+{{- $setting := index $v.firewall $key }}
+{{- $ranges := index $rule 3 }}
+{{- if and $setting.enabled (or (ne $key "proxies") $ranges) }}
+{{- /* A rule without a source range would admit every address. */}}
+{{- if not $ranges }}
+{{- fail (printf "gcp-network: firewall.%s.source_ranges is empty: a rule with no source range admits every address. Set firewall.%s.enabled: false instead" $key $key) }}
+{{- end }}
+{{- /* No ports is every TCP port: the opposite of a rule for SSH. */}}
+{{- if and (eq $key "iap_ssh") (not $setting.ports) }}
+{{- fail "gcp-network: firewall.iap_ssh.ports is empty, which opens every TCP port. List the ports, such as [\"22\"]" }}
+{{- end }}
+{{- $allow := dict "protocol" "tcp" }}
+{{- with $setting.ports }}{{ $_ := set $allow "ports" . }}{{ end }}
+{{- $_ := set $rules (printf "%s-%s" $v.name (index $rule 1)) (dict "description" (index $rule 2) "source_ranges" $ranges "rules" (list $allow)) }}
+{{- end }}
+{{- end }}
+{{- $firewall := merge (dict
+  "network" $network
+  "ingress_rules" $rules
+  "egress_rules" (dict)
+  "named_ranges" (dict)
+  "factories_data" (dict "rules" (dict) "cidr_tpl" (dict))) (deepCopy $shared) }}
+{{- include "firewall.rules" (dict "Values" $firewall "Release" .Release "Chart" .Chart "networkObject" $networkObject) }}

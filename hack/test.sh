@@ -110,9 +110,13 @@ for dir in "${dirs[@]}"; do
     *) lib=_kcc.tpl ;;
   esac
   if cmp -s "lib/${lib}" "${dir}/templates/${lib}"; then ok; else bad "${name}: templates/${lib} differs from lib/${lib} (run hack/sync-lib.sh)"; fi
+  # A helper is wanted by the chart's own templates or by those of a
+  # file:// library it depends on (lib/<name>, rendered in this chart).
+  used=("${dir}/templates")
+  while read -r l; do used+=("lib/${l}/templates"); done < <(sed -n 's|^ *repository: file://.*/lib/\([a-z0-9-]*\)$|\1|p' "${dir}/Chart.yaml")
   for helper in _cidr.tpl:cidrsubnet _numbered.tpl:numbered; do
     f="${helper%:*}"
-    if grep -rqE --exclude="$f" "include \"${helper#*:}[.\"]" "${dir}/templates"; then
+    if grep -rqE --exclude="$f" "include \"${helper#*:}[.\"]" "${used[@]}"; then
       if cmp -s "lib/$f" "${dir}/templates/$f"; then ok; else bad "${name}: templates/$f differs from lib/$f (run hack/sync-lib.sh)"; fi
     elif [[ -e "${dir}/templates/$f" ]]; then
       bad "${name}: templates/$f is unused (run hack/sync-lib.sh)"

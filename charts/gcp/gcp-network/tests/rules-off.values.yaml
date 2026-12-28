@@ -1,0 +1,9 @@
+# Every default rule off: the network has proxies and gets no rule for them.
+project_id: my-project
+name: prd-us1
+regions:
+  - {region: us-central1, region_number: 1, clusters: [1], proxy_only: {regional: {}}}
+firewall:
+  health_checks: {enabled: false}
+  passthrough_health_checks: {enabled: false}
+  proxies: {enabled: false}

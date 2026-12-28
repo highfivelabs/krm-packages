@@ -1,0 +1,6 @@
+# expect: gcp-network: regions us-central1 and us-west1 both have region_number 1
+project_id: my-project
+name: prd-us1
+regions:
+  - {region: us-central1, region_number: 1, clusters: [1]}
+  - {region: us-west1, region_number: 1, proxy_only: {regional: {}}}

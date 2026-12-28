@@ -1,0 +1,7 @@
+# expect: gcp-network: subnets_proxy_only us-central1/spare (10.0.0.0/24) overlaps us-central1/prd-us1-1 (10.0.0.0/22)
+project_id: my-project
+name: prd-us1
+regions:
+  - {region: us-central1, region_number: 1, clusters: [1], proxy_only: {regional: {}}}
+subnets_proxy_only:
+  - {name: spare, region: us-central1, ip_cidr_range: 10.0.0.0/24, active: false}

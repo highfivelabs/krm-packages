@@ -1,0 +1,7 @@
+# Four region blocks and two clusters: cluster 2's subnet is 10.0.4.0/22 and
+# its pods 100.64.128.0/17.
+project_id: my-project
+name: prd-us1
+region_blocks: {newbits: 2}
+regions:
+  - {region: us-central1, region_number: 1, clusters: [1, 2]}
