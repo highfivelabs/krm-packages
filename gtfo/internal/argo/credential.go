@@ -24,7 +24,7 @@ var (
 	// credentialNames are what the name of a credential holds.
 	credentialNames = []string{
 		"password", "passwd", "passphrase", "passcode", "secret", "token", "credential", "privatekey", "apikey", "accesskey", "accountkey", "signingkey", "encryptionkey",
-		"licensekey", "masterkey", "sessionkey", "sharedkey", "authkey", "jwtkey", "hmackey", "sshkey", "deploykey", "storagekey", "servicekey", "connectionstring", "dockerconfigjson",
+		"licensekey", "masterkey", "sessionkey", "sharedkey", "authkey", "jwtkey", "hmackey", "sshkey", "deploykey", "storagekey", "servicekey", "connectionstring", "sharedaccesssignature", "instrumentationkey", "dockerconfigjson",
 	}
 	// credentialWords are those only as a word of their own, or at the end.
 	credentialWords = []string{"pass", "pwd", "pw"}
@@ -97,7 +97,9 @@ var (
 		`|authorization(?:["']?\s*[:=]\s*["']?|\s+["'])(?:basic|bearer|token)\s+[^\s"']+|^\s*(?:basic|bearer)\s+\S{6,}\s*$|"auth"\s*:\s*"[^"]+` +
 		`|(?m:^\s*(?:requirepass|masterauth)\s+\S+)|\blogin\s+\S+\s+password\s+\S+` +
 		// SQL and commands: PASSWORD 'x', curl -u me:x, mysql -px.
-		`|\b(?:password|identified\s+by)\s+(?:'[^'\n]+'|"[^"\n]+")|\s(?:-u|--user)[ =]["']?[a-z][^\s:"']*:[^\s"']+|\bmysql\w*\s(?:[^\n|;]*\s)?-p[^\s"'][^\s]*`)
+		`|\b(?:password|identified\s+by)\s+(?:'[^'\n]+'|"[^"\n]+")|\s(?:-u|--user)[ =]["']?[a-z][^\s:"']*:[^\s"']+|\bcurl\s(?:[^\n|;]*\s)?-u["']?[a-z][^\s:"']*:[^\s"']+` +
+		`|\bmysql\w*\s(?:[^\n|;]*\s)?(?-i:-p)["']?[^\s"']\S*` +
+		`|\b(?:sshpass|(?:docker|podman|registry)\s+login)\s(?:[^\n|;]*\s)?(?-i:-p)[ =]?["']?[^\s"'-]\S*|\bredis-cli\s(?:[^\n|;]*\s)?-a[ =]["']?[^\s"'-]\S*`)
 	// packed is the start of a PEM text or of a registry's logins in base64.
 	packed = regexp.MustCompile(`LS0tLS1CRUdJTi[A-Za-z0-9+/]+|eyJhdXRocyI6[A-Za-z0-9+/]+`)
 	// loginIn is a login before an address with no scheme, which has a port or a
@@ -174,6 +176,8 @@ const (
 	ofOne
 	// ofMany is below passwords, secrets, tokens or secretEnv, whose keys may be anybody's names.
 	ofMany
+	// inASecret is below the data of a Secret, where every value may be one.
+	inASecret
 )
 
 // under is what the values below a name stand in.
@@ -199,6 +203,8 @@ func under(name string) depth {
 func saysSecret(name string, in depth) bool {
 	flat := flatName(name)
 	switch {
+	case in == inASecret:
+		return true
 	case in == outside || slices.Contains(aboutOne, flat):
 		return false
 	case in == near:
@@ -307,7 +313,7 @@ func inDocuments(v string) (held, parsed bool) {
 			parsed = yaml.UnmarshalStrict([]byte(one), new(any)) == nil
 		}
 		// A command with a colon in it reads as a map: curl -H "Authorization: x".
-		if m := asDoc(d); len(m) == 1 && !strings.Contains(strings.TrimSpace(one), "\n") && strings.Contains(slices.Collect(maps.Keys(m))[0], " ") {
+		if m := asDoc(d); len(m) == 1 && !strings.Contains(strings.TrimSpace(one), "\n") && strings.ContainsAny(slices.Collect(maps.Keys(m))[0], `"'`) {
 			parsed = false
 			continue
 		}
@@ -345,8 +351,8 @@ func settings(text string) [][2]int {
 					quoted = i < len(m)-2
 				}
 			}
-			// A connection string sets things in its turn.
-			if one == setting && strings.HasSuffix(flatName(name), "connectionstring") && anySetting.MatchString(value) {
+			// A connection string whose password is a variable is judged by what it sets.
+			if one == setting && strings.HasSuffix(flatName(name), "connectionstring") && anySetting.MatchString(value) && strings.Contains(strings.SplitN(text[at+from:], "\n", 2)[0], blanked) {
 				at += from
 				continue
 			}
@@ -363,7 +369,6 @@ func settings(text string) [][2]int {
 			}
 			if isSetTo(name, value, outside) && !aFile.MatchString(name) && (one != flag || !option.MatchString(value)) {
 				out = append(out, [2]int{at + m[2], at + to})
-				from = to
 			}
 			// A value may set something in its turn.
 			at += max(from, m[3])
@@ -466,12 +471,16 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 			}
 			// The values of a Secret, wherever one stands.
 			if (k == "data" || k == "stringData") && str(v["kind"]) == "Secret" {
-				its = ofMany
+				its = inASecret
 			}
 			if !isCredential(k, v[k], its) {
-				if k == "data" && its == ofMany || k == "stringData" && its == ofMany {
+				_, isMap := v[k].(map[string]any)
+				_, isList := v[k].([]any)
+				// passwords.items may be a list of them, and secret.names is none.
+				isMap = isMap || isList && (slices.Contains(aboutOne, flatName(k)) || slices.Contains(aboutLogin, flatName(k)))
+				if its == inASecret {
 					// every value below may be one
-				} else if _, isMap := v[k].(map[string]any); isMap && its != outside && endsWith(flatName(k), []string{"ref", "reference"}) {
+				} else if isMap && its != outside && endsWith(flatName(k), []string{"ref", "reference"}) {
 					its = near
 				} else if its > near && !readsLikeCredential(k) && !saysSecret(k, its) && (!isMap || slices.Contains(aboutAll, flatName(k))) {
 					its = outside

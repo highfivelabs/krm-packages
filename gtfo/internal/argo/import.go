@@ -82,6 +82,12 @@ type importer struct {
 	// builds are the files of it that the kustomization of an app of apps builds
 	// on, each with those apps: what it declares is there only as they give it.
 	builds map[string][]string
+	// gives are the apps of apps that give an Application or ApplicationSet,
+	// whether or not it is read there.
+	gives map[string][]string
+	// makes has the ApplicationSet that makes an Application. A file with one of its
+	// name is another Application, and is read first.
+	makes map[string]string
 	// known has what a first reading of the same commit found: every app of apps,
 	// whichever gives it, and what each of them gives and builds on.
 	known *importer
@@ -97,7 +103,7 @@ type stack struct {
 func newImporter(opt Options, from *repos) *importer {
 	return &importer{
 		opt: opt, repos: from, out: &Result{Packages: map[string]map[string]string{}},
-		packages: map[string]*pkg{}, names: map[string]bool{}, seen: map[string]bool{}, before: map[string][]given{}, places: map[string]string{}, used: map[string]map[string]bool{}, builds: map[string][]string{},
+		packages: map[string]*pkg{}, names: map[string]bool{}, seen: map[string]bool{}, before: map[string][]given{}, places: map[string]string{}, used: map[string]map[string]bool{}, builds: map[string][]string{}, gives: map[string][]string{}, makes: map[string]string{},
 	}
 }
 
@@ -163,32 +169,16 @@ func (im *importer) read(found declared) {
 		notes    notes
 		err      error
 	}
-	var all, given []read
-	made := map[string]bool{}
-	for _, of := range im.known.before {
-		for _, g := range of {
-			if g.by != "" && g.by != g.id {
-				made[g.id] = true
-			}
-		}
-	}
+	var all []read
 	for _, d := range found.apps {
 		r := read{app: appOf(d, file(d), argoNamespace), homeless: namespaceOf(d) == ""}
 		r.parts, r.children, r.err = im.parts(r.app, &r.notes)
 		for _, c := range r.children {
-			if id := appOf(c, "", im.lands(r.app)).id(); id != r.app.id() { // it may manage itself
-				made[id] = true
-			}
+			im.give(called(kindOf(c), cmp.Or(namespaceOf(c), im.lands(r.app)), nameOf(c)), r.app.id())
 		}
 		all = append(all, r)
 	}
-	below := func(r read) bool {
-		return made[r.app.id()] || r.homeless && slices.ContainsFunc(slices.Collect(maps.Keys(made)), func(id string) bool { return strings.HasSuffix(id, "/"+r.app.name) })
-	}
 	place := func(r read) {
-		if im.built(r.app.id(), r.app.file) {
-			return
-		}
 		if already, same := im.already("Application", r.app.name, r.app.id(), r.app.spec, r.homeless); already {
 			if !same {
 				im.left(r.app, r.notes, errTwice)
@@ -213,30 +203,25 @@ func (im *importer) read(found declared) {
 			im.place(stack{name: r.app.name, parts: r.parts}, map[string]notes{r.app.id(): r.notes})
 		}
 	}
-	// One that another gives comes last: by then it is a component there.
-	for _, r := range all {
-		if below(r) {
-			given = append(given, r)
-			continue
-		}
-		place(r)
-	}
-	for _, d := range found.sets {
+	placeSet := func(d doc) {
 		id := called("ApplicationSet", cmp.Or(namespaceOf(d), argoNamespace), nameOf(d))
-		if im.built(id, file(d)) {
-			continue
-		}
 		if already, _ := im.already("ApplicationSet", nameOf(d), id, asDoc(d["spec"]), namespaceOf(d) == ""); !already && namespaceOf(d) == "" {
 			if by := im.givenBy("ApplicationSet", nameOf(d)); by != "" {
 				im.out.Ledger = append(im.out.Ledger, Entry{Object: id, File: file(d), Why: errOther(by).Error()})
-				continue
+				return
 			}
 		}
 		im.set(d, app{namespace: argoNamespace}, file(d))
 	}
-	for _, r := range given {
-		place(r)
+	// One that another gives comes last: by then it is a component there.
+	var later []declaration
+	for _, r := range all {
+		later = im.now(later, declaration{r.app.id(), r.app.file, r.homeless, func() { place(r) }})
 	}
+	for _, d := range found.sets {
+		later = im.now(later, declaration{called("ApplicationSet", cmp.Or(namespaceOf(d), argoNamespace), nameOf(d)), file(d), namespaceOf(d) == "", func() { placeSet(d) }})
+	}
+	im.rest(later)
 	for _, d := range found.others {
 		im.other(d, "", file(d))
 	}
@@ -270,16 +255,103 @@ func (im *importer) givenBy(kind, name string) string {
 	return ""
 }
 
-// built reports whether a file is read as a part of what another app of apps
-// builds on it, and says so. One may manage itself.
-func (im *importer) built(id, file string) bool {
-	if !slices.ContainsFunc(im.known.builds[file], func(by string) bool { return by != id && im.known.seen[by] }) {
-		return false
+// declaration is an Application or ApplicationSet in a file.
+type declaration struct {
+	id, file string
+	homeless bool // it names no namespace
+	read     func()
+}
+
+// give notes that an app of apps gives an Application or ApplicationSet. One may
+// manage itself.
+func (im *importer) give(id, by string) {
+	if id != by && !slices.Contains(im.gives[id], by) {
+		im.gives[id] = append(im.gives[id], by)
 	}
-	if !im.seen[id] {
-		im.out.Ledger = append(im.out.Ledger, Entry{Object: id, File: file, Notes: []string{"the kustomization of an app of apps builds on this file: only what that gives is read"}})
+}
+
+// builders are the other apps of apps whose kustomization builds on a file: what
+// it declares is read only as they give it.
+func (im *importer) builders(d declaration) []string {
+	return slices.DeleteFunc(slices.Clone(im.known.builds[d.file]), func(by string) bool { return by == d.id || !im.known.seen[by] })
+}
+
+// givers are all that give what a file declares. Where the file names no
+// namespace, they may give it in any.
+func (im *importer) givers(d declaration) []string {
+	out := append(im.builders(d), im.known.gives[d.id]...)
+	if d.homeless {
+		kind, _, _ := strings.Cut(d.id, "/")
+		name := d.id[strings.LastIndex(d.id, "/"):]
+		for _, id := range slices.Sorted(maps.Keys(im.known.gives)) {
+			if strings.HasPrefix(id, kind+"/") && strings.HasSuffix(id, name) {
+				out = append(out, im.known.gives[id]...)
+			}
+		}
 	}
-	return true
+	return slices.DeleteFunc(out, func(by string) bool { return by == d.id })
+}
+
+// now reads a declaration that nothing gives, and adds any other to later.
+func (im *importer) now(later []declaration, d declaration) []declaration {
+	if len(im.givers(d)) > 0 {
+		return append(later, d)
+	}
+	d.read()
+	return later
+}
+
+// rest reads what others give, or says that they do. Two may give each other, as
+// where Argo CD manages itself: then nothing outside gives either, and one is
+// read from its file. So every declaration is read, or another that gives it is.
+func (im *importer) rest(later []declaration) {
+	by := maps.Clone(im.known.gives)
+	for id, set := range im.known.makes {
+		by[id] = append(slices.Clone(by[id]), set)
+	}
+	for _, d := range later {
+		by[d.id] = im.givers(d)
+	}
+	above := func(id string) map[string]bool {
+		all := map[string]bool{}
+		for next := slices.Clone(by[id]); len(next) > 0; next = next[1:] {
+			if !all[next[0]] {
+				all[next[0]] = true
+				next = append(next, by[next[0]]...)
+			}
+		}
+		return all
+	}
+	// first is one that only those give which it gives itself, or else any.
+	first := func(unread []declaration) declaration {
+		for _, d := range unread {
+			if !slices.ContainsFunc(slices.Collect(maps.Keys(above(d.id))), func(id string) bool { return !above(id)[d.id] }) {
+				return d
+			}
+		}
+		return unread[0]
+	}
+	done := map[string]bool{} // by name and file, since two files may have one name
+	for {
+		unread := slices.DeleteFunc(slices.Clone(later), func(d declaration) bool {
+			return done[d.id+" "+d.file] || im.seen[d.id] || slices.ContainsFunc(by[d.id], func(id string) bool { return im.seen[id] })
+		})
+		if len(unread) == 0 {
+			break
+		}
+		d := first(unread)
+		done[d.id+" "+d.file] = true
+		d.read()
+	}
+	for _, d := range later {
+		switch {
+		case done[d.id+" "+d.file]:
+		case len(im.builders(d)) == 0:
+			d.read()
+		case !im.seen[d.id]:
+			im.out.Ledger = append(im.out.Ledger, Entry{Object: d.id, File: d.file, Notes: []string{"the kustomization of an app of apps builds on this file: only what that gives is read"}})
+		}
+	}
 }
 
 // already reports whether an Application or ApplicationSet is read, and whether
@@ -336,9 +408,14 @@ func (im *importer) children(parent app, docs []doc, n notes, above []string) {
 	s := stack{name: parent.name}
 	said := map[string]notes{}
 	for _, d := range docs {
+		im.give(called(kindOf(d), cmp.Or(namespaceOf(d), im.lands(parent)), nameOf(d)), parent.id())
+	}
+	for _, d := range docs {
 		switch kindOf(d) {
 		case "ApplicationSet":
-			im.set(d, parent, parent.file)
+			if id := called("ApplicationSet", cmp.Or(namespaceOf(d), im.lands(parent)), nameOf(d)); !slices.Contains(above, id) { // it may make this one
+				im.set(d, parent, parent.file)
+			}
 			continue
 		case "Application":
 		default:
@@ -409,6 +486,7 @@ func (im *importer) set(d doc, parent app, file string) {
 	said := map[string]notes{}
 	for _, a := range apps {
 		a.parent, a.namespace, a.within = e.Object, in, within(parent)
+		im.makes[a.id()] = e.Object
 		if im.seen[a.id()] {
 			im.left(a, notes{}, errTwice)
 			continue
@@ -422,7 +500,7 @@ func (im *importer) set(d doc, parent app, file string) {
 			continue
 		}
 		if len(children) > 0 {
-			im.children(a, children, n, []string{a.id()})
+			im.children(a, children, n, []string{e.Object, a.id()})
 			continue
 		}
 		s.parts, said[a.id()] = append(s.parts, parts...), n

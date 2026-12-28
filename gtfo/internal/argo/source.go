@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"cmp"
 	"compress/gzip"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -420,9 +421,11 @@ func (p *part) exact(dir string, n *notes) error {
 	render := func(inputs doc, more ...string) ([]doc, error) {
 		full := copied(inputs).(doc)
 		for _, h := range p.hidden {
-			if err := setAt(full, h, "stand-in", true); err != nil {
+			keys, err := keysOf(h)
+			if err != nil {
 				return nil, err
 			}
+			full = asDoc(stood(full, keys))
 		}
 		return template_(p.release, dir, p.namespace, full, more...)
 	}
@@ -432,23 +435,32 @@ func (p *part) exact(dir string, n *notes) error {
 			continue // it is left out, or another stands in its place
 		}
 		refused := fmt.Errorf("its chart may give another object for the parameter %s as a value than Argo CD gets: give the number as a text, or have the chart read it with int64", l.name)
-		// Two readings of one input differ in what the chart makes up, such as a password.
-		one, err := render(p.inputs, "--set="+l.name+"="+l.digits)
+		// Two readings of one input differ in what the chart makes up, such as a
+		// password or the time. What is compared to them is read between the two.
+		asSet := func() ([]doc, error) { return render(p.inputs, "--set="+l.name+"="+l.digits) }
+		one, err := asSet()
 		if err != nil {
 			return fmt.Errorf("%w (%w)", refused, err)
 		}
-		other, err := render(p.inputs, "--set="+l.name+"="+l.digits)
+		got, bad := render(p.inputs)
+		other, err := asSet()
 		if err != nil {
 			return err
 		}
-		if got, err := render(p.inputs); err == nil && alike(asAny(got), asAny(one), asAny(other)) {
+		long := inShort(lookup(p.inputs, keys))
+		if bad == nil && alike(asAny(got), asAny(one), asAny(other), long) {
 			continue
 		}
 		as := copied(p.inputs).(doc)
 		if err := setAt(as, l.name, texted(typed(l.digits)), true); err != nil {
 			return err
 		}
-		if got, err := render(as); err != nil || !alike(asAny(got), asAny(one), asAny(other)) {
+		got, bad = render(as)
+		last, err := asSet()
+		if err != nil {
+			return err
+		}
+		if bad != nil || !alike(asAny(got), asAny(other), asAny(last), long) {
 			return refused
 		}
 		n.warn("its parameter %s is a text here: as a number the chart would print it as 1e+06", l.name)
@@ -465,9 +477,46 @@ func asAny(objects []doc) any {
 	return out
 }
 
-// alike reports whether got is what one and other are, but for each text in which
-// those two differ.
-func alike(got, one, other any) bool {
+// stood has a stand-in at a place in the values, in each entry of a list. It is
+// long, since a chart may want a password to be.
+func stood(v any, keys []any) any {
+	if list, isList := v.([]any); isList {
+		for i, x := range list {
+			list[i] = stood(x, keys)
+		}
+		return list
+	}
+	if len(keys) == 0 {
+		return "Stand1n0forWhatIsLeftOut0here"
+	}
+	d, isMap := v.(map[string]any)
+	if !isMap {
+		if v != nil {
+			return v
+		}
+		d = doc{}
+	}
+	key := fmt.Sprint(keys[0])
+	d[key] = stood(d[key], keys[1:])
+	return d
+}
+
+// inShort finds the numbers of a value as a chart prints them: 1.5e+06, also with
+// something else in the place of the plus.
+func inShort(v any) *regexp.Regexp {
+	var all []string
+	for _, x := range append(slices.Clone(asList(v)), v) {
+		if n, isNumber := x.(int64); isNumber {
+			short, power, _ := strings.Cut(strconv.FormatFloat(float64(n), 'e', -1, 64), "e+")
+			all = append(all, regexp.QuoteMeta(short)+`e(?:%2[Bb]|[\W_])?`+power)
+		}
+	}
+	return regexp.MustCompile(`e\+\d\d|` + strings.Join(all, "|"))
+}
+
+// alike reports whether got is what one and other are, but for each text or number
+// in which those two differ. Such a text may have no number in its short form.
+func alike(got, one, other any, short *regexp.Regexp) bool {
 	switch one := one.(type) {
 	case map[string]any:
 		got, other := asDoc(got), asDoc(other)
@@ -475,7 +524,7 @@ func alike(got, one, other any) bool {
 			return false
 		}
 		for k := range one {
-			if _, has := got[k]; !has || !alike(got[k], one[k], other[k]) {
+			if _, has := got[k]; !has || !alike(got[k], one[k], other[k], short) {
 				return false
 			}
 		}
@@ -486,18 +535,30 @@ func alike(got, one, other any) bool {
 			return false
 		}
 		for i := range one {
-			if !alike(got[i], one[i], other[i]) {
+			if !alike(got[i], one[i], other[i], short) {
 				return false
 			}
 		}
 		return true
 	case string:
 		if text, isText := got.(string); isText && one != other {
-			return !strings.Contains(text, "e+")
+			for _, packed := range inBase64.FindAllString(text, -1) {
+				if plain, err := base64.RawStdEncoding.DecodeString(packed); err == nil && short.Match(plain) {
+					return false
+				}
+			}
+			return !short.MatchString(text)
+		}
+	case int64:
+		if _, isNumber := got.(int64); isNumber && one != other {
+			return true
 		}
 	}
 	return reflect.DeepEqual(got, one)
 }
+
+// inBase64 is what may be a text in base64.
+var inBase64 = regexp.MustCompile(`[A-Za-z0-9+/]{8,}`)
 
 // texted has each number of a value as its digits.
 func texted(v any) any {
