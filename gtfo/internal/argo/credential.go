@@ -111,8 +111,10 @@ var (
 		`|\b(?:password|identified\s+by)\s+(?:'[^'\n]+'|"[^"\n]+")|\s(?:-u|--user)[ =]["']?[a-z][^\s:"']*:[^\s"']+|\bcurl\s(?:` + inCommand + `\s)?-[a-z]{0,6}u ?["']?[a-z][^\s:"']*:[^\s"']+` +
 		`|\b(?:mysql\w*|mariadb(?:-\w+)?)\s(?:` + inCommand + `\s)?(?-i:-p)["']?[^\s"']\S*` +
 		`|\b(?:sshpass\s+(?:-[^\sp]\S*\s+)*|(?:docker|podman|nerdctl|registry|oc|az)\s+login\s(?:` + inCommand + `\s)?)(?-i:-p)[ =]?["']?` + noVariable + `|\b(?:redis|valkey)-cli\s(?:` + inCommand + `\s)?-a[ =]["']?` + noVariable)
-	inQuotes = regexp.MustCompile(`'[^'\n]*'|"[^"\n]*"`)
-	inAWord  = regexp.MustCompile("[\\s;|&'\"\\\\]")
+	inQuotes    = regexp.MustCompile(`'[^'\n]*'|"[^"\n]*"`)
+	inAWord     = regexp.MustCompile("[\\s;|&'\"\\\\]")
+	afterDollar = regexp.MustCompile(`\$\w+`)
+	aName       = regexp.MustCompile(`^\$[A-Z_][A-Z0-9_]*$`)
 	// packed is the start of a PEM text or of a registry's logins in base64.
 	packed = regexp.MustCompile(`LS0tLS1CRUdJTi[A-Za-z0-9+/]+|eyJhdXRocyI6[A-Za-z0-9+/]+`)
 	// loginIn is a login before an address with no scheme, which has a port or a
@@ -568,22 +570,41 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 // words, such as [mysql, -px], holds a password when it is read as one line.
 func inWords(list []any) bool {
 	options := false
-	var asIs, words []string
+	var asIs, quoted, words []string
 	for _, x := range list {
 		if !isPlain(x) {
 			return false
 		}
 		word := blank(fmt.Sprint(x))
 		options = options || strings.HasPrefix(word, "-")
-		asIs, words = append(asIs, strings.ReplaceAll(word, blanked, "")), append(words, oneWord(word))
+		words = append(words, oneWord(word, true))
+		word = strings.ReplaceAll(word, blanked, "")
+		asIs = append(asIs, word)
+		if strings.ContainsAny(word, " ;|&\n") && !strings.Contains(word, "'") {
+			word = "'" + word + "'"
+		}
+		quoted = append(quoted, word)
 	}
-	return options && (known.MatchString(strings.Join(asIs, " ")) || known.MatchString(strings.Join(words, " ")))
+	// A word may be the start of a command, hold a whole one that gives its options
+	// on (mysql "$@"), or be a password with anything in it.
+	return options && slices.ContainsFunc([][]string{asIs, quoted, words}, func(line []string) bool { return known.MatchString(strings.Join(line, " ")) })
 }
 
 // oneWord is a word of a command with a comma for whatever would end it where the
-// command is read as a line: a space, a quote or what ends the command.
-func oneWord(word string) string {
-	return inAWord.ReplaceAllString(strings.ReplaceAll(word, blanked, ""), ",")
+// command is read as a line: a space, a quote or what ends the command. Where it is
+// literal, the shell puts nothing in it, and only $NAME or ${name} is read as a
+// variable: $ecret1 is a password.
+func oneWord(word string, literal bool) string {
+	word = strings.ReplaceAll(word, blanked, "")
+	if literal {
+		word = afterDollar.ReplaceAllStringFunc(word, func(m string) string {
+			if aName.MatchString(m) {
+				return m
+			}
+			return "," + m[1:]
+		})
+	}
+	return inAWord.ReplaceAllString(word, ",")
 }
 
 // inItsForm reports whether a text, blanked, holds what known finds, as it is or
@@ -595,7 +616,7 @@ func inItsForm(marked string) bool {
 // unquoted is a text with each part in quotes as one word without them, so that
 // mysql '-pa b' reads as mysql -pa,b does.
 func unquoted(text string) string {
-	return strings.ReplaceAll(inQuotes.ReplaceAllStringFunc(text, func(m string) string { return oneWord(m[1 : len(m)-1]) }), blanked, "")
+	return strings.ReplaceAll(inQuotes.ReplaceAllStringFunc(text, func(m string) string { return oneWord(m[1:len(m)-1], m[0] == '\'') }), blanked, "")
 }
 
 // copied is a value that shares nothing with another.

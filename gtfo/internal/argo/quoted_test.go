@@ -73,7 +73,10 @@ func TestAQuotedPasswordOfEachClientIsSeen(t *testing.T) {
 
 // A word that is the start of a command itself is read as one.
 func TestACommandBegunInOneWordIsSeen(t *testing.T) {
-	for _, one := range []string{`["docker login", -u, a, -p, hunter2]`, `["redis-cli -h h", -a, hunter2]`, `["mysql -h h", -phunter2]`} {
+	for _, one := range []string{`["docker login", -u, a, -p, hunter2]`, `["redis-cli -h h", -a, hunter2]`, `["mysql -h h", -phunter2]`,
+		`[sh, -c, 'exec mysql "$@"', --, -e, "SELECT 1; SELECT 2", -phunter2]`, `[sh, -c, 'exec mysql "$@"', --], args: [-e, "SELECT 1; SELECT 2", -phunter2]`,
+		`[redis-cli, -a, $hunter2]`, `[sshpass, -p$hunter2, ssh, h]`, `"redis-cli -a '$hunter2' ping"`,
+	} {
 		var pod doc
 		must(t, yaml.Unmarshal([]byte("spec: {containers: [{name: a, command: "+one+"}]}"), &pod))
 		if where := written(pod); where == "" || strings.Contains(where, "hunter2") {
@@ -85,7 +88,7 @@ func TestACommandBegunInOneWordIsSeen(t *testing.T) {
 // What a client takes from a variable, or takes as no password, stays.
 func TestAClientWithoutAPasswordIsKept(t *testing.T) {
 	for _, one := range []string{
-		`[mysql, "-h", "my db", -P3306]`, `[mysql, -p, "my db"]`, `[redis-cli, -a, "", ping]`, `[mysql, -e, "select 1; select -px"]`, `"mysql '-p' 'db'"`, `"mysql \"-h\" \"h\" '-P3306'"`,
+		`[mysql, "-h", "my db", -P3306]`, `[mysql, -p, "my db"]`, `[redis-cli, -a, "", ping]`, `[redis-cli, -a, $REDIS_AUTH]`, `"redis-cli -a \"$pw\" ping"`, `"redis-cli -a '$PASSWORD' ping"`, `[mysql, -e, "select 1; select -px"]`, `"mysql '-p' 'db'"`, `"mysql \"-h\" \"h\" '-P3306'"`,
 		`[redis-cli, -a, "$(REDIS_AUTH)", ping]`, `"redis-cli '-a' \"$REDIS_AUTH\" ping"`, `"redis-cli ping && ls '-a' '/data'"`,
 		`[sshpass, -p, "$(PW)", ssh, -p, "2222", h]`, `"sshpass '-e' ssh '-p' '2222' h"`, `[docker, login, -u, a, -p, "$(TOKEN)"]`, `"docker login '-u' 'a' '-p' \"$TOKEN\" h"`,
 		`[curl, -u, "me:$(PASSWORD)", h]`, `[curl, -H, "Accept: a/b; q=1", h]`, `"curl '-H' 'Accept: a/b' h"`, `[sh, -c, "mysqladmin ping -h db", "--", "-x"]`,
@@ -144,7 +147,7 @@ func TestEachKeptFolderSaysToReadIt(t *testing.T) {
 
 // A message doesn't quote a password that quotes hide from the patterns.
 func TestAMessageLeavesOutAQuotedPassword(t *testing.T) {
-	for _, said := range []string{"run mysql '-pfoo hunter2'", `'redis-cli' "-a" "a hunter2" ping`} {
+	for _, said := range []string{"run mysql '-pfoo hunter2'", `'redis-cli' "-a" "a hunter2" ping`, `run mysql -p"foo hunter2"`, "curl -u 'me:foo hunter2' h"} {
 		if got := scrubbed(said); strings.Contains(got, "hunter2") {
 			t.Errorf("%s: %s", said, got)
 		}
