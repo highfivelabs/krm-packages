@@ -206,7 +206,7 @@ func TestWhatBundtKeepsHoldsNoSecret(t *testing.T) {
 			t.Errorf("the files lack %s: %s", has, all)
 		}
 	}
-	if n := entry(t, r, "Application/argocd/reports").Notes; len(n) != 3 {
+	if n := entry(t, r, "Application/argocd/reports").Notes; len(n) != 4 {
 		t.Errorf("it says %v", n)
 	}
 }

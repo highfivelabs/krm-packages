@@ -109,8 +109,10 @@ var (
 		`|(?m:^\s*(?:requirepass|masterauth)\s+\S+)|\blogin\s+\S+\s+password\s+\S+` +
 		// SQL and commands: PASSWORD 'x', curl -u me:x, mysql -px.
 		`|\b(?:password|identified\s+by)\s+(?:'[^'\n]+'|"[^"\n]+")|\s(?:-u|--user)[ =]["']?[a-z][^\s:"']*:[^\s"']+|\bcurl\s(?:` + inCommand + `\s)?-[a-z]{0,6}u ?["']?[a-z][^\s:"']*:[^\s"']+` +
-		`|\bmysql\w*\s(?:` + inCommand + `\s)?(?-i:-p)["']?[^\s"']\S*` +
-		`|\b(?:sshpass\s+(?:-[^\sp]\S*\s+)*|(?:docker|podman|nerdctl|registry|oc|az)\s+login\s(?:` + inCommand + `\s)?)(?-i:-p)[ =]?["']?` + noVariable + `|\bredis-cli\s(?:` + inCommand + `\s)?-a[ =]["']?` + noVariable)
+		`|\b(?:mysql\w*|mariadb(?:-\w+)?)\s(?:` + inCommand + `\s)?(?-i:-p)["']?[^\s"']\S*` +
+		`|\b(?:sshpass\s+(?:-[^\sp]\S*\s+)*|(?:docker|podman|nerdctl|registry|oc|az)\s+login\s(?:` + inCommand + `\s)?)(?-i:-p)[ =]?["']?` + noVariable + `|\b(?:redis|valkey)-cli\s(?:` + inCommand + `\s)?-a[ =]["']?` + noVariable)
+	inQuotes = regexp.MustCompile(`'[^'\n]*'|"[^"\n]*"`)
+	inAWord  = regexp.MustCompile("[\\s;|&'\"\\\\]")
 	// packed is the start of a PEM text or of a registry's logins in base64.
 	packed = regexp.MustCompile(`LS0tLS1CRUdJTi[A-Za-z0-9+/]+|eyJhdXRocyI6[A-Za-z0-9+/]+`)
 	// loginIn is a login before an address with no scheme, which has a port or a
@@ -287,7 +289,7 @@ func isSetTo(name, v string, in depth) bool {
 // inText reports whether a text holds a credential.
 func inText(v string) bool {
 	marked := blank(v)
-	if known.MatchString(strings.ReplaceAll(marked, blanked, "")) || len(logins(marked)) > 0 {
+	if inItsForm(marked) || len(logins(marked)) > 0 {
 		return true
 	}
 	for _, one := range packed.FindAllString(v, -1) {
@@ -470,7 +472,7 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 			entry = ""
 		}
 		for _, k := range slices.Sorted(maps.Keys(v)) {
-			if marked := blank(k); known.MatchString(marked) || len(logins(marked)) > 0 || strings.ContainsAny(k, ":= ") && len(settings(marked)) > 0 {
+			if marked := blank(k); inItsForm(marked) || len(logins(marked)) > 0 || strings.ContainsAny(k, ":= ") && len(settings(marked)) > 0 {
 				return nil, fmt.Errorf("a name in its value %s holds a password: give it by a Secret", where)
 			}
 			here := k
@@ -566,19 +568,34 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 // words, such as [mysql, -px], holds a password when it is read as one line.
 func inWords(list []any) bool {
 	options := false
-	var words []string
+	var asIs, words []string
 	for _, x := range list {
 		if !isPlain(x) {
 			return false
 		}
-		word := fmt.Sprint(x)
+		word := blank(fmt.Sprint(x))
 		options = options || strings.HasPrefix(word, "-")
-		if strings.ContainsAny(word, " ;|&\n") && !strings.Contains(word, "'") {
-			word = "'" + word + "'"
-		}
-		words = append(words, word)
+		asIs, words = append(asIs, strings.ReplaceAll(word, blanked, "")), append(words, oneWord(word))
 	}
-	return options && known.MatchString(strings.ReplaceAll(blank(strings.Join(words, " ")), blanked, ""))
+	return options && (known.MatchString(strings.Join(asIs, " ")) || known.MatchString(strings.Join(words, " ")))
+}
+
+// oneWord is a word of a command with a comma for whatever would end it where the
+// command is read as a line: a space, a quote or what ends the command.
+func oneWord(word string) string {
+	return inAWord.ReplaceAllString(strings.ReplaceAll(word, blanked, ""), ",")
+}
+
+// inItsForm reports whether a text, blanked, holds what known finds, as it is or
+// where quotes stand around an option or a word.
+func inItsForm(marked string) bool {
+	return known.MatchString(strings.ReplaceAll(marked, blanked, "")) || known.MatchString(unquoted(marked))
+}
+
+// unquoted is a text with each part in quotes as one word without them, so that
+// mysql '-pa b' reads as mysql -pa,b does.
+func unquoted(text string) string {
+	return strings.ReplaceAll(inQuotes.ReplaceAllStringFunc(text, func(m string) string { return oneWord(m[1 : len(m)-1]) }), blanked, "")
 }
 
 // copied is a value that shares nothing with another.
@@ -681,7 +698,7 @@ func described(v any, name string) string {
 			}
 		}
 	case string:
-		if v = blank(v); known.MatchString(v) || len(logins(v)) > 0 {
+		if v = blank(v); inItsForm(v) || len(logins(v)) > 0 {
 			return "the description of " + name
 		}
 	}

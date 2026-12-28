@@ -86,8 +86,9 @@ func (im *importer) kept(p *part, objects []doc, n *notes) error {
 	if err != nil {
 		return err
 	}
+	n.warn("Bundt keeps its objects as files. Read them for a password before you plan them")
 	if len(ids) > 0 {
-		n.warn("Bundt keeps its objects as files, since some of one kind have no %s: each of those gets one. Read the files for a password before you plan them", idAnnotation)
+		n.warn("some of its objects of one kind have no %s: each of those gets one in the files", idAnnotation)
 	}
 	for i, o := range objects {
 		called := str(o["kind"]) + "/" + nameOf(o)
