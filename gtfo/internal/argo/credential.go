@@ -613,6 +613,7 @@ func oneWord(word string, literal bool) string {
 			}
 			return "," + m[1:]
 		})
+		word = strings.ReplaceAll(word, "`", ",")
 	}
 	return inAWord.ReplaceAllString(word, ",")
 }
