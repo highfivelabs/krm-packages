@@ -34,13 +34,17 @@ func nameless(objects []doc) (map[int]string, error) {
 	counted := func(o doc) bool {
 		return hookOf(o) == "" && str(dig(o, "metadata", "annotations", "helm.sh/hook")) == "" && str(o["kind"]) != "CustomResourceDefinition"
 	}
-	kinds, taken := map[string]int{}, map[string]int{}
+	kinds, taken, written := map[string]int{}, map[string]int{}, map[string]bool{}
 	for _, o := range objects {
 		if !counted(o) {
 			continue
 		}
-		kinds[str(o["kind"])]++
+		kinds[keyOf(str(o["kind"]))]++
 		if id := idOf(o); id != "" {
+			if written[id] {
+				return nil, fmt.Errorf("two of its objects have the %s %s, and Bundt asks each for its own", idAnnotation, id)
+			}
+			written[id] = true
 			taken[id]++
 		}
 		for _, form := range forms {
@@ -51,7 +55,7 @@ func nameless(objects []doc) (map[int]string, error) {
 	for i, o := range objects {
 		// The only one of its kind is known by it, unless another has that for its id.
 		kind := str(o["kind"])
-		if !counted(o) || idOf(o) != "" || kinds[kind] < 2 && taken[keyOf(kind)] == 0 {
+		if !counted(o) || idOf(o) != "" || kinds[keyOf(kind)] < 2 && taken[keyOf(kind)] == 0 {
 			continue
 		}
 		for _, form := range forms {

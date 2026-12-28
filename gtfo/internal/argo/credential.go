@@ -33,8 +33,10 @@ var (
 	// credentialNames are what the name of a credential holds.
 	credentialNames = []string{
 		"password", "passwd", "passphrase", "passcode", "secret", "token", "credential", "privatekey", "apikey", "accesskey", "accountkey", "signingkey", "encryptionkey",
-		"licensekey", "masterkey", "sessionkey", "sharedkey", "authkey", "jwtkey", "hmackey", "sshkey", "deploykey", "storagekey", "servicekey", "fernetkey", "appkey", "aeskey", "erlangcookie", "connectionstring", "sharedaccesssignature", "instrumentationkey", "dockerconfigjson",
+		"licensekey", "masterkey", "sessionkey", "sharedkey", "authkey", "jwtkey", "hmackey", "sshkey", "deploykey", "storagekey", "servicekey", "connectionstring", "sharedaccesssignature", "instrumentationkey", "dockerconfigjson",
 	}
+	// credentialEnds are those only at the end of a name: appKeyspace is none.
+	credentialEnds = []string{"fernetkey", "appkey", "aeskey", "erlangcookie", "pass", "pwd"}
 	// credentialWords are those only as a word of their own, or at the end.
 	credentialWords = []string{"pass", "pwd", "pw"}
 	noPassword      = regexp.MustCompile(`(?:by|com|tres|under|over|sur)pass$`)
@@ -166,7 +168,7 @@ func readsLikeCredential(name string) bool {
 		return false
 	}
 	return slices.ContainsFunc(credentialNames, func(w string) bool { return strings.Contains(flat, w) }) ||
-		endsWith(digits.ReplaceAllString(flat, ""), []string{"pass", "pwd"}) && !noPassword.MatchString(digits.ReplaceAllString(flat, "")) ||
+		endsWith(digits.ReplaceAllString(flat, ""), credentialEnds) && !noPassword.MatchString(digits.ReplaceAllString(flat, "")) ||
 		slices.ContainsFunc(word.FindAllString(name, -1), func(w string) bool {
 			return slices.Contains(credentialWords, digits.ReplaceAllString(strings.ToLower(w), ""))
 		})
@@ -455,6 +457,9 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 	switch v := v.(type) {
 	case map[string]any:
 		entry, valued := inEnv(v)
+		if command, args := asList(v["command"]), asList(v["args"]); command != nil && args != nil && inWords(slices.Concat(command, args)) {
+			return nil, fmt.Errorf("the command and args of its value %s hold a password, and an item of a list can't be left out: give it by a Secret", where)
+		}
 		held := fmt.Errorf("the entry %s of its value %s holds a password, and an item of a list can't be left out: give it by a Secret", scrubbed(entry), where)
 		if isPlain(v[valued]) {
 			if isSetTo(entry, fmt.Sprint(v[valued]), outside) {
@@ -524,9 +529,8 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 			hidden = append(hidden, here)
 		}
 	case []any:
-		// A command as a list of its words is judged as one text too.
-		if words := joined(v); known.MatchString(strings.ReplaceAll(blank(words), blanked, "")) {
-			return nil, fmt.Errorf("its value %s is a command with a password in it, and an item of a list can't be left out: give it by a Secret", where)
+		if inWords(v) {
+			return nil, fmt.Errorf("its value %s has the words of a command with a password in it, and an item of a list can't be left out: give it by a Secret", where)
 		}
 		// A text in a list of these is the name of a Secret.
 		names := slices.ContainsFunc(secretsByName, func(n string) bool {
@@ -558,17 +562,23 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 	return slices.Compact(hidden), nil
 }
 
-// joined is a list of texts as one line, "" for any other list.
-func joined(list []any) string {
+// inWords reports whether a list that has the options of a command among its
+// words, such as [mysql, -px], holds a password when it is read as one line.
+func inWords(list []any) bool {
+	options := false
 	var words []string
 	for _, x := range list {
-		word, isText := x.(string)
-		if !isText {
-			return ""
+		if !isPlain(x) {
+			return false
+		}
+		word := fmt.Sprint(x)
+		options = options || strings.HasPrefix(word, "-")
+		if strings.ContainsAny(word, " ;|&\n") && !strings.Contains(word, "'") {
+			word = "'" + word + "'"
 		}
 		words = append(words, word)
 	}
-	return strings.Join(words, " ")
+	return options && known.MatchString(strings.ReplaceAll(blank(strings.Join(words, " ")), blanked, ""))
 }
 
 // copied is a value that shares nothing with another.

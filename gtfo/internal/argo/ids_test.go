@@ -84,9 +84,13 @@ func TestNoTwoIDsAreOne(t *testing.T) {
 	})
 	must(t, err)
 	same(t, "ids", got, map[int]string{0: "v1/service/web", 1: "serving.knative.dev/service/web", 2: "x/v1/configMap/a", 3: "y/v1/configMap/a", 5: "v1/secret/b", 6: "sqlInstance/a", 7: "sqlInstance/b", 10: "deployment/a"})
+	lone, err := nameless([]doc{of("a.example.com/v1", "SQLInstance", "a", "", ""), of("b.example.com/v1", "SqlInstance", "b", "", "")})
+	must(t, err)
+	same(t, "two kinds that read alike", lone, map[int]string{0: "sqlInstance/a", 1: "sqlInstance/b"})
 	for what, two := range map[string][]doc{
 		"without metadata": {{"kind": "Conf"}, {"kind": "Conf"}},
 		"with no name":     {of("batch/v1", "Job", "", "", ""), of("batch/v1", "Job", "", "", "")},
+		"of one id":        {of("v1", "Service", "a", "", "x"), of("v1", "Pod", "a", "", "x")},
 		"the same":         {of("v1", "Service", "a", "", ""), of("v1", "Service", "a", "", "")},
 	} {
 		if ids, err := nameless(two); err == nil {
@@ -112,7 +116,7 @@ func TestObjectsThatCannotBeToldApartLeaveOutTheirs(t *testing.T) {
 // an environment has to be seen.
 func TestAPasswordInAListOfWordsIsSeen(t *testing.T) {
 	for _, one := range []string{
-		`command: [curl, -u, "me:hunter2", x]`, `command: [mysql, -phunter2]`, `args: [redis-cli, -a, hunter2]`,
+		`command: [curl, -u, "me:hunter2", x]`, `command: [mysql, -phunter2]`, `command: [redis-cli], args: [-a, hunter2]`, `command: [redis-cli, -p, 6379, -a, hunter2]`, `command: [mysql, -e, "select 1; select 2", -phunter2]`, `args: [redis-cli, -a, hunter2]`,
 		`env: [{name: AIRFLOW__CORE__FERNET_KEY, value: hunter2}]`, `env: [{name: APP_KEY, value: hunter2}]`, `env: [{name: AES_KEY, value: hunter2}]`, `env: [{name: RABBITMQ_ERLANG_COOKIE, value: hunter2}]`,
 	} {
 		var pod doc
@@ -121,7 +125,10 @@ func TestAPasswordInAListOfWordsIsSeen(t *testing.T) {
 			t.Errorf("%s: %q", one, where)
 		}
 	}
-	for _, one := range []string{`command: [mysql, -p, "$(PASSWORD)"]`, `args: [redis-server, --port, "6379"]`, `args: [serve, -u, "1000:1000", -a, x]`, `env: [{name: APP_KEY_NAME, value: main}]`} {
+	for _, one := range []string{`command: [mysql, -p, "$(PASSWORD)"]`, `args: [redis-server, --port, "6379"]`, `args: [serve, -u, "1000:1000", -a, x]`, `env: [{name: APP_KEY_NAME, value: main}]`,
+		`tiers: [basic, premium]`, `schemes: [Basic, Bearer]`, `pages: [login, register, password, reset]`, `disabled: [requirepass, save]`, `initCommands: ["mysqladmin ping -h db", "mkdir -pv /data"]`,
+		`env: [{name: APP_KEYCLOAK_REALM, value: shop}]`, `env: [{name: APP_KEYSPACE, value: orders}]`, `env: [{name: AES_KEY_BITS, value: "256"}]`, `app-keycloak: {hosts: [a.example.com]}`,
+	} {
 		var pod doc
 		must(t, yaml.Unmarshal([]byte("spec: {containers: [{name: a, "+one+"}]}"), &pod))
 		if where := written(pod); where != "" {
