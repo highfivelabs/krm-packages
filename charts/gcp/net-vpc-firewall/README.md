@@ -53,6 +53,13 @@ objects, which a Package does not output (`docs/design.md`, "Outputs").
 ## Differences from the module
 
 - `disabled: false` is rendered on every custom rule, as fabric sends it.
+- `named_ranges.health-checkers` also has `136.124.104.0/22` and
+  `136.124.108.0/22`, where Google's health checks for global external
+  passthrough Network Load Balancers come from
+  ([Google's list](https://docs.cloud.google.com/load-balancing/docs/firewall-rules)).
+  So a rule converted from Terraform that names `health-checkers` allows these
+  two ranges more than the module's did. The default HTTP and HTTPS rules'
+  ranges are the module's.
 - A rule whose name is in more than one of the factory files, `egress_rules`
   and `ingress_rules` is the last one's, as fabric's `merge` makes it.
 
@@ -94,6 +101,7 @@ the network, and gone from Google Cloud.
 
 ## Changes
 
+- **0.3.0** (2026-12-27): `health-checkers` adds `136.124.104.0/22` and `136.124.108.0/22`; a rule that names it allows them after the upgrade (HFL-1919).
 - **0.2.2** (2026-12-27): two aliases of this chart in one release no longer overwrite each other's objects; names are unchanged without an alias (HFL-1922).
 - **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.1.0** (2026-11-12): the port: custom, factory and default rules.
