@@ -53,6 +53,12 @@ func TestAPasswordIsSeenInWhatLooksOrdinary(t *testing.T) {
 		{"hidden", "run: 'oc login -u a -p hunter2 h'"},
 		{"kept", "secrets: [{name: db, items: [{key: tls.crt, path: ca.crt}]}]"},
 		{"kept", "passwords: {items: [{key: db, path: db.txt}]}"},
+		{"hidden", "secrets: [{path: /etc/app/api.key, key: hunter2}]"},
+		{"hidden", "apiKeys: [{path: /v1/orders, key: hunter2}]"},
+		{"hidden", "run: \"mysql -e 'delete from s where a < 1 && b = 2' -phunter2 app\""},
+		{"hidden", "run: \"mysql -e it's -phunter2 app\""},
+		{"hidden", "run: 'docker login -u ci -p ${DOCKER_PAT:-hunter2} h'"},
+		{"kept", "run: 'docker login -u ci -p ${DOCKER_PAT} h'"},
 		{"hidden", "passwords: {items: [{key: db, path: db.txt, value: hunter2}]}"},
 	} {
 		if got := judge(t, c.text); got != c.want {

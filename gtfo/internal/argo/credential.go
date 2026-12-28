@@ -21,10 +21,12 @@ import (
 // and what a message quotes are all judged by isCredential and inText.
 
 const (
-	// inCommand is the rest of one command, over lines that a backslash joins.
-	inCommand = `(?:\\\r?\n|[^\n|;&]|&[^\n&])*`
-	// noVariable is a password written out, and no variable or what a command prints.
-	noVariable = "[^\\s\"'$`-]\\S*"
+	// inCommand is the rest of one command, over lines that a backslash joins and
+	// with whatever stands in quotes.
+	inCommand = `(?:\\\r?\n|'[^'\n]*'|"[^"\n]*"|[^\n|;&]|&[^\n&])*`
+	// noVariable is a password written out, or the default of a variable, and no
+	// variable or what a command prints.
+	noVariable = "(?:[^\\s\"'$`-]\\S*|\\$\\{\\w+:?[-=][^\\s}$\"'`]+)"
 )
 
 var (
@@ -478,8 +480,8 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 			if k == "key" && in < ofMany && (v["name"] != nil || v["path"] != nil) {
 				its = outside
 			}
-			// Beside a path it is one that is mounted there.
-			if (k == "key" || k == "path") && in != inASecret && v["key"] != nil && v["path"] != nil {
+			// Beside a path in items it is one that is mounted there.
+			if (k == "key" || k == "path") && in != inASecret && v["key"] != nil && v["path"] != nil && strings.HasSuffix("."+at, ".items") {
 				its = outside
 			}
 			ofEntry := entry != "" && k == valued
