@@ -1088,6 +1088,15 @@ flowchart LR
 
 Catalog builds bundle the library before releasing a chart.
 
+**Network libraries (HFL-1921).** `net-vpc` (network and subnets),
+`net-cloudnat` and `net-vpc-firewall` render through library charts in
+`lib/` that `gcp-network` depends on too. Helm passes a parent's values to a
+dependency as written, so a parent can't work them out; it can work them out
+and call a library's template. The libraries are one for each chart, so a
+change to one bumps only the charts that use it. They are `file://`
+dependencies, bundled when a chart is packaged. A library reads values its
+caller gives: it has no `values.yaml`.
+
 ## From Terraform
 
 What a team does to move a fabric module to a Bundt component:

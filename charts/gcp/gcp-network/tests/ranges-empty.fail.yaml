@@ -1,0 +1,5 @@
+# expect: gcp-network: firewall.health_checks.source_ranges is empty: a rule with no source range admits every address
+project_id: my-project
+name: prd-us1
+firewall: {health_checks: {source_ranges: []}}
+regions: [{region: us-central1, region_number: 1, clusters: [1]}]

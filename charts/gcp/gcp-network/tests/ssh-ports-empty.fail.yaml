@@ -1,0 +1,5 @@
+# expect: gcp-network: firewall.iap_ssh.ports is empty, which opens every TCP port
+project_id: my-project
+name: prd-us1
+firewall: {iap_ssh: {enabled: true, ports: []}}
+regions: [{region: us-central1, region_number: 1, clusters: [1]}]

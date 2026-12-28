@@ -1,0 +1,5 @@
+# expect: firewall.health_checks.source_ranges.0: Does not match pattern
+project_id: my-project
+name: prd-us1
+firewall: {health_checks: {source_ranges: ["1.2.3.4/0"]}}
+regions: [{region: us-central1, region_number: 1, clusters: [1]}]

@@ -1,0 +1,36 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# The Bundt Package for this chart (see ../iam-service-account/package.yaml).
+# Outputs are the ones of net-vpc's Package a cluster takes, from the same
+# objects: the subnet maps are keyed "<region>/<name>".
+apiVersion: hfl.dev/v1
+kind: Package
+metadata:
+  name: gcp-network
+spec:
+  version: 0.1.0
+  engine: helm
+  providers: [kcc]
+  outputs:
+    name: resources.network.spec.resourceID
+    self_link: resources.network.status.selfLink
+    id: >-
+      'projects/' + resources.network.metadata.annotations['cnrm.cloud.google.com/project-id']
+      + '/global/networks/' + resources.network.spec.resourceID
+    project_id: inputs.project_id
+    subnet_ids: >-
+      resources.transformMapEntry(k, v,
+        v.kind == 'ComputeSubnetwork' && !has(v.spec.purpose),
+        {k.substring(7): 'projects/' + v.metadata.annotations['cnrm.cloud.google.com/project-id']
+          + '/regions/' + v.spec.region + '/subnetworks/' + v.spec.resourceID})
+    subnet_self_links: >-
+      resources.transformMapEntry(k, v,
+        v.kind == 'ComputeSubnetwork' && !has(v.spec.purpose),
+        {k.substring(7): v.status.selfLink})
+    subnet_secondary_ranges: >-
+      resources.transformMapEntry(k, v,
+        v.kind == 'ComputeSubnetwork' && !has(v.spec.purpose),
+        {k.substring(7): has(v.spec.secondaryIpRange)
+          ? v.spec.secondaryIpRange.transformMapEntry(i, r, {r.rangeName: r.ipCidrRange})
+          : {}})

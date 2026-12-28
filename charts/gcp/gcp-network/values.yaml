@@ -1,0 +1,79 @@
+# Copyright 2026 High Five Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# gcp-network: one Google Cloud network. README.md says what each value
+# renders. A network needs project_id, name and regions.
+
+# The project of the network.
+project_id: ""
+# The network's name, such as prd-us1: at most 37 characters, since every
+# other name starts with it.
+name: ""
+
+# The regions, one line each:
+#   - {region: us-central1, region_number: 1, clusters: [1]}
+# region_number picks the region's block of each range in region_blocks. It
+# is written, never a place in this list, so adding a region moves none.
+# clusters are the numbers of the region's GKE clusters: number N gets the
+# subnet <name>-N for its nodes, with the secondary range pods-N. A region
+# with clusters gets a Cloud NAT.
+# proxy_only: {regional: {}, global: {}} asks for Google's proxy-only
+# subnets, each with prefix_length (26 to 23) and active (false keeps it as
+# the spare of a replacement). A region may have them and no clusters.
+regions: []
+
+# One range for nodes, pods and services each, cut into 2^newbits region
+# blocks. newbits 3 is 8 regions. Changing any of these later moves every
+# block, so choose them first.
+region_blocks:
+  nodes: 10.0.0.0/8
+  pods: 100.64.0.0/10
+  services: 172.24.0.0/13 # proxy-only subnets; a /19 for each region_number
+  newbits: 3
+# More proxy-only subnets, to replace one the regions made (README,
+# "Replacing a proxy-only subnet"): {name, region, ip_cidr_range, active,
+# global}, as in the net-vpc chart.
+subnets_proxy_only: []
+
+# The size of each cluster's node subnet and of its pod range.
+node_prefix_length: 22
+pod_prefix_length: 17
+
+# Ingress rules of the network. Each can be turned off or narrowed
+# (source_ranges, and ports: empty is every TCP port).
+firewall:
+  # Google's health checks and load balancers.
+  # https://docs.cloud.google.com/load-balancing/docs/firewall-rules
+  health_checks:
+    enabled: true
+    source_ranges: [35.191.0.0/16, 130.211.0.0/22, 209.85.152.0/22, 209.85.204.0/22]
+    ports: []
+  # Health checks of global external passthrough Network Load Balancers.
+  passthrough_health_checks:
+    enabled: true
+    source_ranges: [136.124.104.0/22, 136.124.108.0/22]
+    ports: []
+  # The network's own proxies: from its proxy-only subnets, the spares too,
+  # so it follows a replacement. No rule without such a subnet.
+  proxies:
+    enabled: true
+    ports: []
+  # SSH through Google's sign-in (IAP).
+  # https://docs.cloud.google.com/iap/docs/using-tcp-forwarding
+  iap_ssh:
+    enabled: false
+    source_ranges: [35.235.240.0/20]
+    ports: ["22"]
+
+# An optional convenience: "<namePrefix>-" in front of every cloud name.
+# Empty (the default) changes nothing.
+namePrefix: ""
+# Kubernetes labels on every object (docs/design.md, "Names, labels and
+# tags").
+labels: {}
+# Cloud labels on every resource.
+tags: {}
+# DELETE (the default) or ABANDON, for every object of the chart.
+deletion_policy: null
+# abandon or delete by resource, keyed by the object's hfl.dev/id.
+deletionPolicies: {}

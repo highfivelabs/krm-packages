@@ -101,6 +101,7 @@ the network, and gone from Google Cloud.
 
 ## Changes
 
+- **0.3.1** (2026-12-27): the rules are rendered by the library chart `lib/gcp-net-vpc-firewall-lib`, which `gcp-network` shares; no object changes (HFL-1921).
 - **0.3.0** (2026-12-27): `health-checkers` adds `136.124.104.0/22` and `136.124.108.0/22`; a rule that names it allows them after the upgrade (HFL-1919).
 - **0.2.2** (2026-12-27): two aliases of this chart in one release no longer overwrite each other's objects; names are unchanged without an alias (HFL-1922).
 - **0.2.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.

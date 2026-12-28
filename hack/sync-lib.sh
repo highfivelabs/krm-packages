@@ -6,8 +6,8 @@
 # Google Cloud charts, lib/_ack.tpl into the AWS charts (ACK) and
 # lib/_aso.tpl into the Azure charts (Azure Service Operator), lib/_krm.tpl
 # into the native charts (anthropic, openai: docs/native.md). lib/_cidr.tpl
-# and lib/_numbered.tpl go only into the charts whose templates include their
-# helpers. Catalog
+# and lib/_numbered.tpl go only into the charts whose templates, or whose
+# file:// libraries' templates, include their helpers. Catalog
 # charts declare hfl-common as a locked OCI dependency. The template copy
 # in gtfo keeps its generated charts self-contained. The
 # placement block's schema fragment (lib/hfl-common/placement.schema.json)
@@ -24,9 +24,13 @@ for c in "${ROOT}"/charts/*/*/Chart.yaml; do
     *) cp "${ROOT}/lib/_kcc.tpl" "$(dirname "$c")/templates/_kcc.tpl" ;;
   esac
   t="$(dirname "$c")/templates"
+  # A helper is wanted by the chart's own templates or by those of a file://
+  # library it depends on.
+  used=("$t")
+  while read -r l; do used+=("${ROOT}/lib/${l}/templates"); done < <(sed -n 's|^ *repository: file://.*/lib/\([a-z0-9-]*\)$|\1|p' "$c")
   for helper in _cidr.tpl:cidrsubnet _numbered.tpl:numbered; do
     f="${helper%:*}"
-    if grep -rqE --exclude="$f" "include \"${helper#*:}[.\"]" "$t"; then
+    if grep -rqE --exclude="$f" "include \"${helper#*:}[.\"]" "${used[@]}"; then
       cp "${ROOT}/lib/${f:?}" "${t:?}/${f:?}"
     else
       rm -f "${t:?}/${f:?}"

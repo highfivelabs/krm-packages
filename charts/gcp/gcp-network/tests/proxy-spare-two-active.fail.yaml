@@ -1,0 +1,7 @@
+# expect: net-vpc: service_regions us-central1 asks for a regional proxy-only subnet, and us-central1/spare is already the active one
+project_id: my-project
+name: prd-us1
+regions:
+  - {region: us-central1, region_number: 1, clusters: [1], proxy_only: {regional: {}}}
+subnets_proxy_only:
+  - {name: spare, region: us-central1, ip_cidr_range: 172.24.22.0/24}

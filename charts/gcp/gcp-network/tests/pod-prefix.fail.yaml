@@ -1,0 +1,5 @@
+# expect: gcp-network: pod_prefix_length is 12, but a region's block of region_blocks.pods 100.64.0.0/10 is a /13
+project_id: my-project
+name: prd-us1
+pod_prefix_length: 12
+regions: [{region: us-central1, region_number: 1, clusters: [1]}]

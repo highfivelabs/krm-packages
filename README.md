@@ -43,7 +43,9 @@ task check                   # what CI runs: gofmt, vet, Go tests, task test, ex
 ```
 
 Charts: `iam-service-account`, `gcs`, `net-vpc`, `net-cloudnat` (a Cloud
-NAT and its router), `project` (partial),
+NAT and its router), `gcp-network` (a whole network as one package: VPC,
+subnets, NAT and firewall rules, built from the libraries those charts
+render with), `project` (partial),
 `gke-cluster` (partial), a GKE cluster in Standard or Autopilot mode ported
 from terraform-google-modules' kubernetes-engine `beta-private-cluster` and
 its Autopilot twin, `secret-manager` (partial: global secrets, their

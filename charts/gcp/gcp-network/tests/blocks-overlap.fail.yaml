@@ -1,0 +1,5 @@
+# expect: region_blocks.nodes (10.0.0.0/8) and region_blocks.pods (10.0.0.0/10) overlap
+project_id: my-project
+name: prd-us1
+region_blocks: {pods: 10.0.0.0/10}
+regions: [{region: us-central1, region_number: 1, clusters: [1]}]

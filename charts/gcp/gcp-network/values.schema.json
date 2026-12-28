@@ -1,0 +1,430 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "gcp-network values",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "project_id",
+    "name",
+    "regions",
+    "region_blocks",
+    "node_prefix_length",
+    "pod_prefix_length",
+    "firewall"
+  ],
+  "properties": {
+    "hfl-common": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "global": {
+          "type": "object"
+        }
+      }
+    },
+    "gcp-net-vpc-lib": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "global": {
+          "type": "object"
+        }
+      }
+    },
+    "gcp-net-cloudnat-lib": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "global": {
+          "type": "object"
+        }
+      }
+    },
+    "gcp-net-vpc-firewall-lib": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "global": {
+          "type": "object"
+        }
+      }
+    },
+    "project_id": {
+      "description": "The project of the network.",
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "description": "The network's name. At most 37 characters: the longest name made from it, <name>-passthrough-health-checks, is then 63.",
+      "type": "string",
+      "pattern": "^[a-z]([-a-z0-9]*[a-z0-9])?$",
+      "maxLength": 37
+    },
+    "regions": {
+      "description": "The regions of the network.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "region",
+          "region_number"
+        ],
+        "properties": {
+          "region": {
+            "type": "string",
+            "pattern": "^[a-z]+-[a-z]+[0-9]+$"
+          },
+          "region_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "clusters": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            },
+            "uniqueItems": true
+          },
+          "proxy_only": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "regional": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "description": "/26 at least, /23 recommended: https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets",
+                "properties": {
+                  "prefix_length": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 23,
+                    "maximum": 26
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "global": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "description": "/26 at least, /23 recommended: https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets",
+                "properties": {
+                  "prefix_length": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 23,
+                    "maximum": 26
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "region_blocks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes",
+        "pods",
+        "services",
+        "newbits"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "string"
+        },
+        "pods": {
+          "type": "string"
+        },
+        "services": {
+          "type": "string"
+        },
+        "newbits": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        }
+      }
+    },
+    "subnets_proxy_only": {
+      "description": "Proxy-only subnets beside the ones the regions make, to replace one: https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "region",
+          "ip_cidr_range"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$"
+          },
+          "region": {
+            "type": "string",
+            "pattern": "^[a-z]+-[a-z]+[0-9]+$"
+          },
+          "ip_cidr_range": {
+            "type": "string",
+            "pattern": "^((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])/(3[0-2]|[12][0-9]|[1-9])$"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "global": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "node_prefix_length": {
+      "description": "Each cluster's node subnet. A subnet's smallest range is /29: https://docs.cloud.google.com/vpc/docs/subnets",
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 29
+    },
+    "pod_prefix_length": {
+      "description": "Each cluster's pod range.",
+      "type": "integer",
+      "minimum": 9,
+      "maximum": 29
+    },
+    "firewall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "health_checks",
+        "passthrough_health_checks",
+        "proxies",
+        "iap_ssh"
+      ],
+      "properties": {
+        "health_checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "ports": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9]{1,5}(-[0-9]{1,5})?$"
+              }
+            },
+            "source_ranges": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])/(3[0-2]|[12][0-9]|[1-9])$"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "passthrough_health_checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "ports": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9]{1,5}(-[0-9]{1,5})?$"
+              }
+            },
+            "source_ranges": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])/(3[0-2]|[12][0-9]|[1-9])$"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "proxies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "ports": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9]{1,5}(-[0-9]{1,5})?$"
+              }
+            }
+          }
+        },
+        "iap_ssh": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "ports": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9]{1,5}(-[0-9]{1,5})?$"
+              }
+            },
+            "source_ranges": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])/(3[0-2]|[12][0-9]|[1-9])$"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    },
+    "namePrefix": {
+      "description": "Optional convenience (not a Terraform variable): <namePrefix>- in front of every derived cloud name, never one set under names. A DNS label. Empty changes nothing.",
+      "type": "string",
+      "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+    },
+    "labels": {
+      "description": "Kubernetes labels on every object; an unprefixed key also becomes a Google Cloud label (Config Connector copies it).",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 63
+      }
+    },
+    "tags": {
+      "description": "Cloud labels on every resource (Google Cloud labels: lower-case letters, digits, _ and -).",
+      "type": [
+        "object",
+        "null"
+      ],
+      "propertyNames": {
+        "pattern": "^[a-z]([a-z0-9_-]{0,61}[a-z0-9])?$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^([a-z0-9]([a-z0-9_-]{0,61}[a-z0-9])?)?$"
+      }
+    },
+    "deletion_policy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "DELETE",
+        "ABANDON",
+        "PREVENT",
+        null
+      ]
+    },
+    "deletionPolicies": {
+      "type": "object",
+      "description": "abandon or delete by resource (its hfl.dev/id), overriding deletion_policy for that resource (lib/hfl-common).",
+      "additionalProperties": {
+        "enum": [
+          "abandon",
+          "delete"
+        ]
+      }
+    },
+    "global": {
+      "type": "object",
+      "description": "Helm's global values. global.bundt.deletionPolicy: abandon is set by Bundt's planner only, at render time, to keep every resource during a cutover; it accepts only abandon (lib/hfl-common).",
+      "properties": {
+        "bundt": {
+          "type": "object",
+          "properties": {
+            "deletionPolicy": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "abandon",
+                null
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

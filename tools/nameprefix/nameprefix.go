@@ -95,8 +95,9 @@ func Sets(chartDir, p string) ([]string, error) {
 	}
 	var c struct {
 		Dependencies []struct {
-			Name  string `yaml:"name"`
-			Alias string `yaml:"alias"`
+			Name       string `yaml:"name"`
+			Alias      string `yaml:"alias"`
+			Repository string `yaml:"repository"`
 		} `yaml:"dependencies"`
 	}
 	if err := yaml.Unmarshal(data, &c); err != nil {
@@ -107,6 +108,15 @@ func Sets(chartDir, p string) ([]string, error) {
 		if d.Name == chartdeps.Library {
 			continue
 		}
+		if local, ok := strings.CutPrefix(d.Repository, "file://"); ok {
+			library, err := isLibrary(filepath.Join(chartDir, local))
+			if err != nil {
+				return nil, err
+			}
+			if library {
+				continue
+			}
+		}
 		key := d.Name
 		if d.Alias != "" {
 			key = d.Alias
@@ -114,6 +124,22 @@ func Sets(chartDir, p string) ([]string, error) {
 		out = append(out, key+".namePrefix="+p)
 	}
 	return out, nil
+}
+
+// isLibrary reports whether the chart at dir is a library chart: it renders
+// nothing of its own and takes no values.
+func isLibrary(dir string) (bool, error) {
+	data, err := os.ReadFile(filepath.Join(dir, "Chart.yaml"))
+	if err != nil {
+		return false, err
+	}
+	var c struct {
+		Type string `yaml:"type"`
+	}
+	if err := yaml.Unmarshal(data, &c); err != nil {
+		return false, fmt.Errorf("%s/Chart.yaml: %w", dir, err)
+	}
+	return c.Type == "library", nil
 }
 
 func render(chartDir, release, values string, set ...string) ([]byte, error) {

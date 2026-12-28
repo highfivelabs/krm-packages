@@ -1,0 +1,11 @@
+# The middle step of replacing a region's proxy-only /26 with a /24: the
+# spare is active, the made one is the backup, and the rule names both.
+project_id: my-project
+name: prd-us1
+regions:
+  - {region: us-central1, region_number: 1, clusters: [1], proxy_only: {regional: {active: false}}}
+  - {region: europe-west1, region_number: 2}
+subnets_proxy_only:
+  - {name: prd-us1-proxy-regional-2, region: us-central1, ip_cidr_range: 172.24.22.0/24}
+  # The smallest a proxy-only subnet can be, and a region with nothing else.
+  - {name: prd-us1-proxy-regional-2, region: europe-west1, ip_cidr_range: 172.24.54.0/26}
