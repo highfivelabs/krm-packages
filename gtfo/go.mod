@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	github.com/Masterminds/sprig/v3 v3.3.0
-	github.com/gobwas/glob v0.2.3
+	github.com/gobwas/glob v1.1.0
 	github.com/google/cel-go v0.30.0
 	github.com/hashicorp/hcl/v2 v2.25.0
 	github.com/highfivelabs/catalog/tools v0.0.0
