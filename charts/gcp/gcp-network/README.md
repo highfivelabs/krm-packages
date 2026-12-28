@@ -146,6 +146,37 @@ connects `servicenetworking.googleapis.com`, as `<name>-psa`. A range that
 overlaps another of the network's, or `172.17.0.0/16`, is refused. The project needs the Service
 Networking API.
 
+## Changing a network
+
+Seven usual changes, from this network:
+
+```yaml
+project_id: my-project
+name: prd-us1
+regions:
+  - {region: us-central1, region_number: 1, clusters: [1], proxy_only: {regional: {}}, published_services: 1}
+```
+
+| Change | What you type | Objects |
+| --- | --- | --- |
+| 1. Another cluster | `clusters: [1, 2]` | 1 subnet created |
+| 2. A second region with clusters | Under `regions`: `- {region: us-east4, region_number: 2, clusters: [1]}` | A router, a NAT, the cluster's subnet and 16 published-service subnets created |
+| 3. An entry region, with no clusters | Under `regions`: `- {region: europe-west1, region_number: 3, proxy_only: {regional: {}}, published_services: 1}` | 2 subnets created; the proxies' rule changed |
+| 4. A `/24` for the region's `/26` of proxies, step 1 | `subnets_proxy_only: [{name: prd-us1-proxy-regional-2, region: us-central1, ip_cidr_range: 172.24.22.0/24, active: false}]` | 1 subnet created; the proxies' rule changed |
+| 4, step 2 | `active: true` on the spare, `proxy_only: {regional: {active: false}}` in the region | 2 subnets changed: their roles |
+| 4, step 3 | `proxy_only: {}` in the region | 1 subnet deleted; the proxies' rule changed |
+| 5. Google's APIs on the restricted addresses | `google_apis: restricted` | 3 DNS records changed |
+| 6. A fix to Cloud NAT alone | The package's version | Only what the fix changes |
+| 7. No more published service | `published_services: 0` in the region | 1 subnet deleted |
+
+The counts are from this chart's renders. None of these has been applied to a
+real network.
+
+For change 6, the NAT is rendered by `lib/gcp-net-cloudnat-lib`, so a fix to
+it arrives as a new version of this chart, and a network can't take a new NAT
+while staying on the old rest. For change 7, published services are counted,
+not named (above).
+
 ## How it is built
 
 The chart turns these values into the values of three small charts and calls
