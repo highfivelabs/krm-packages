@@ -97,7 +97,7 @@ Every job in `.github/workflows/` is a `task` call; the steps around it
 only check out the code and install tools. The same commands run here:
 
 ```sh
-task ci:tools       # task, helm, kubeconform, actionlint at ci.yml's pins
+task ci:tools       # task, helm, kubeconform, actionlint, kubectl at ci.yml's pins
                     # into ~/.local/hfl-tools; put that first on PATH
                     # (shellcheck: your package manager, as the runner's image)
 task ci             # ci.yml's pull-request job (task check) at those pins

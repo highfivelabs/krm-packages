@@ -4,10 +4,11 @@
 #
 # The tools ci.yml's check job installs, at the versions ci.yml pins
 # (its env: TASK_VERSION, HELM_VERSION, KUBECONFORM_VERSION,
-# ACTIONLINT_VERSION), into one directory. ci.yml's "Install kubeconform
+# ACTIONLINT_VERSION, KUBECTL_VERSION), into one directory. ci.yml's "Install kubeconform
 # and actionlint" step runs this script; on a laptop, `task ci:tools` does.
 #
-#   hack/ci/tools.sh [TOOL...]   task, helm, kubeconform, actionlint (default: all)
+#   hack/ci/tools.sh [TOOL...]   task, helm, kubeconform, actionlint, kubectl
+#                                (default: all)
 #
 # The directory is $HFL_TOOLS (default ~/.local/hfl-tools, the path
 # ci.yml caches). Put it first on PATH; hack/ci/gate.sh fails unless the
@@ -67,6 +68,19 @@ install_helm() {
   echo "tools: helm $v"
 }
 
+install_kubectl() {
+  local v; v="$(pin KUBECTL_VERSION)"
+  if current kubectl "$v" version --client; then echo "tools: kubectl $v (already)"; return; fi
+  local url="https://dl.k8s.io/release/$v/bin/$os/$arch/kubectl" tmp="$DIR/.kubectl" sum got
+  curl -fsSL -o "$tmp" "$url"
+  sum="$(curl -fsSL "$url.sha256")"
+  if command -v sha256sum >/dev/null; then got="$(sha256sum "$tmp")"; else got="$(shasum -a 256 "$tmp")"; fi
+  [[ "${got%% *}" == "$sum" ]] || die "kubectl $v: checksum does not match"
+  chmod +x "$tmp"
+  mv "$tmp" "$DIR/kubectl"
+  echo "tools: kubectl $v"
+}
+
 # A `go install`ed binary reports "development" to -v; its module version
 # is in its build info.
 install_go_tool() {
@@ -80,14 +94,15 @@ install_go_tool() {
 
 mkdir -p "$DIR"
 tools=("$@")
-[[ ${#tools[@]} -gt 0 ]] || tools=(task helm kubeconform actionlint)
+[[ ${#tools[@]} -gt 0 ]] || tools=(task helm kubeconform actionlint kubectl)
 for t in "${tools[@]}"; do
   case "$t" in
     task) install_task ;;
     helm) install_helm ;;
     kubeconform) install_go_tool kubeconform github.com/yannh/kubeconform/cmd/kubeconform "$(pin KUBECONFORM_VERSION)" ;;
     actionlint) install_go_tool actionlint github.com/rhysd/actionlint/cmd/actionlint "$(pin ACTIONLINT_VERSION)" ;;
-    *) die "unknown tool $t (task, helm, kubeconform, actionlint)" ;;
+    kubectl) install_kubectl ;;
+    *) die "unknown tool $t (task, helm, kubeconform, actionlint, kubectl)" ;;
   esac
 done
 case ":$PATH:" in
