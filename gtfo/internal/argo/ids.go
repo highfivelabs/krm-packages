@@ -4,6 +4,7 @@
 package argo
 
 import (
+	"fmt"
 	"strings"
 	"unicode"
 )
@@ -17,8 +18,8 @@ func idOf(o doc) string { return str(dig(o, "metadata", "annotations", idAnnotat
 
 // nameless are the objects that need an id and have none, by their place in the
 // list, each with the id Bundt would write: its kind and name, and what else it
-// takes to tell it from the others.
-func nameless(objects []doc) map[int]string {
+// takes to tell it from the others. It fails where nothing does.
+func nameless(objects []doc) (map[int]string, error) {
 	forms := []func(doc) string{
 		func(o doc) string { return keyOf(str(o["kind"])) + "/" + nameOf(o) },
 		func(o doc) string {
@@ -31,7 +32,7 @@ func nameless(objects []doc) map[int]string {
 	}
 	// Bundt counts neither a hook of Helm nor a CRD, and a hook of Argo CD is left out.
 	counted := func(o doc) bool {
-		return hookOf(o) == "" && dig(o, "metadata", "annotations", "helm.sh/hook") == nil && str(o["kind"]) != "CustomResourceDefinition"
+		return hookOf(o) == "" && str(dig(o, "metadata", "annotations", "helm.sh/hook")) == "" && str(o["kind"]) != "CustomResourceDefinition"
 	}
 	kinds, taken := map[string]int{}, map[string]int{}
 	for _, o := range objects {
@@ -48,16 +49,22 @@ func nameless(objects []doc) map[int]string {
 	}
 	out := map[int]string{}
 	for i, o := range objects {
-		if !counted(o) || kinds[str(o["kind"])] < 2 || idOf(o) != "" {
+		// The only one of its kind is known by it, unless another has that for its id.
+		kind := str(o["kind"])
+		if !counted(o) || idOf(o) != "" || kinds[kind] < 2 && taken[keyOf(kind)] == 0 {
 			continue
 		}
 		for _, form := range forms {
-			if out[i] = form(o); taken[out[i]] == 1 {
+			if id := form(o); nameOf(o) != "" && taken[id] == 1 {
+				out[i] = id
 				break
 			}
 		}
+		if out[i] == "" {
+			return nil, fmt.Errorf("Bundt can't tell its objects of the kind %s apart: one has no name, or two are the same. Give each an %s", kind, idAnnotation)
+		}
 	}
-	return out
+	return out, nil
 }
 
 // keyOf is how Bundt writes a kind in an id: SQLInstance is sqlInstance.

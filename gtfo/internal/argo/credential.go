@@ -33,7 +33,7 @@ var (
 	// credentialNames are what the name of a credential holds.
 	credentialNames = []string{
 		"password", "passwd", "passphrase", "passcode", "secret", "token", "credential", "privatekey", "apikey", "accesskey", "accountkey", "signingkey", "encryptionkey",
-		"licensekey", "masterkey", "sessionkey", "sharedkey", "authkey", "jwtkey", "hmackey", "sshkey", "deploykey", "storagekey", "servicekey", "connectionstring", "sharedaccesssignature", "instrumentationkey", "dockerconfigjson",
+		"licensekey", "masterkey", "sessionkey", "sharedkey", "authkey", "jwtkey", "hmackey", "sshkey", "deploykey", "storagekey", "servicekey", "fernetkey", "appkey", "aeskey", "erlangcookie", "connectionstring", "sharedaccesssignature", "instrumentationkey", "dockerconfigjson",
 	}
 	// credentialWords are those only as a word of their own, or at the end.
 	credentialWords = []string{"pass", "pwd", "pw"}
@@ -524,6 +524,10 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 			hidden = append(hidden, here)
 		}
 	case []any:
+		// A command as a list of its words is judged as one text too.
+		if words := joined(v); known.MatchString(strings.ReplaceAll(blank(words), blanked, "")) {
+			return nil, fmt.Errorf("its value %s is a command with a password in it, and an item of a list can't be left out: give it by a Secret", where)
+		}
 		// A text in a list of these is the name of a Secret.
 		names := slices.ContainsFunc(secretsByName, func(n string) bool {
 			steps := strings.Split(at, ".")
@@ -552,6 +556,19 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 	}
 	slices.Sort(hidden)
 	return slices.Compact(hidden), nil
+}
+
+// joined is a list of texts as one line, "" for any other list.
+func joined(list []any) string {
+	var words []string
+	for _, x := range list {
+		word, isText := x.(string)
+		if !isText {
+			return ""
+		}
+		words = append(words, word)
+	}
+	return strings.Join(words, " ")
 }
 
 // copied is a value that shares nothing with another.
