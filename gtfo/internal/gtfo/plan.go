@@ -92,3 +92,15 @@ func folder(dir string) string {
 	}
 	return dir + string(filepath.Separator)
 }
+
+// Literal is an object as a file that Bundt evaluates holds it (literal).
+func Literal(o map[string]any) map[string]any { return literal(o).(map[string]any) }
+
+// ShellLine is a command as a shell reads it.
+func ShellLine(words ...string) string { return shellLine(words) }
+
+// Folder is a folder as the start of a path in a command.
+func Folder(dir string) string { return folder(dir) }
+
+// ProviderOf is the Bundt provider that serves an apiVersion, "" for none.
+func ProviderOf(apiVersion string) string { return providerOf(apiVersion) }

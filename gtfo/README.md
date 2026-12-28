@@ -384,6 +384,56 @@ path, so the rest of its block still converts (`master_auth` keeps
 `internal/gtfo/testdata/stateformats/` were written by Terraform
 1.17.2 and OpenTofu 1.10.7 (`stateformats_test.go`).
 
+## Argo CD: `gtfo argocd`
+
+`gtfo argocd` reads the Applications and ApplicationSets of a repository and
+writes the Bundt documents that take over what they deploy, with no restart:
+
+```sh
+bin/gtfo argocd --repo ~/src/deploy --url https://git.example.com/acme/deploy.git \
+  --path clusters/live --clusters clusters.yaml --out import
+```
+
+It reads commits of repositories checked out here, never a cluster, Argo CD or
+a network, so push the commit first: Bundt fetches the same one. It runs
+`helm template` and `kubectl kustomize`, with no way to a network, and refuses a
+kustomization that would fetch something. It does not convert a source with a
+Git submodule, a plugin, a variable of Argo CD's build (`$ARGOCD_...`), a
+generator, transformer or validator of a kustomization, or a packed chart whose
+schema refers to another file. It leaves a chart's own `values.schema.json`
+unchecked: Bundt checks it.
+
+| Argo CD | Bundt |
+| --- | --- |
+| an app of apps | a StackTemplate, each of its Applications a Component |
+| an ApplicationSet (list, cluster, Git and matrix generators) | a StackTemplate, and a StackInstance for each Environment it deploys to |
+| any other Application | a StackTemplate with one Component |
+| a chart in Git | a `helm` Package at that commit, with the Application's values as inputs and its release name |
+| a chart in a registry | the same, by the digest that `--chart` gives |
+| a folder or a kustomization that stands alone | a `manifests` or `kustomize` Package at that commit |
+| an overlay, a folder with an include, or one the Application changes | a Package whose files Bundt keeps: what it renders to, in `packages/` |
+| a destination | an Environment and a Cluster of its name, or those `--environment` gives |
+
+`--clusters` is a YAML list of the clusters Argo CD knows, for the cluster
+generator and for destinations given by their address. Each has `name`,
+`server`, `labels` and `annotations`; any other field is refused, so never give
+it Argo CD's cluster Secrets.
+
+gtfo keeps passwords out of what it writes, as far as it can tell one. An input
+whose name or text reads like one is left out and marked confidential, the
+report names it, and the Cluster keeps the value that runs. The values of a
+Secret and of a password in a ConfigMap are left out of the files Bundt keeps,
+and any other object with a password written out is not converted. gtfo goes by
+names and patterns, and can miss one: read `bundt/record.yaml` and `packages/`
+before you commit or plan them.
+
+`report.md` and `ledger.json` say what became of each document. Sync waves,
+`ignoreDifferences`, hooks and AppProjects have no counterpart, and the report
+names each. A Git generator's files are found as Argo CD does by default; its
+newer globbing, an option of its controller, gives others. An Application or
+ApplicationSet that can't be converted is named with the reason, the rest is
+written, and the command exits 1.
+
 ## Composing charts: `gtfo compose`
 
 Where no catalog chart ports a call's module, `gtfo compose` authors
