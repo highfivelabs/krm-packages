@@ -1,0 +1,129 @@
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeFirewall
+metadata:
+  name: apis-off-rule-prd-us1-health-checks
+  labels:
+    app.kubernetes.io/instance: "apis-off"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "rule:prd-us1-health-checks"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: "prd-us1-health-checks"
+  networkRef:
+    name: apis-off
+  description: "Google's health checks and load balancers."
+  direction: "INGRESS"
+  priority: 1000
+  disabled: false
+  sourceRanges: ["35.191.0.0/16","130.211.0.0/22","209.85.152.0/22","209.85.204.0/22"]
+  allow:
+    - protocol: "tcp"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeFirewall
+metadata:
+  name: apis-off-rule-prd-us1-passthrough-health-checks
+  labels:
+    app.kubernetes.io/instance: "apis-off"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "rule:prd-us1-passthrough-health-checks"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: "prd-us1-passthrough-health-checks"
+  networkRef:
+    name: apis-off
+  description: "Health checks of global external passthrough load balancers."
+  direction: "INGRESS"
+  priority: 1000
+  disabled: false
+  sourceRanges: ["136.124.104.0/22","136.124.108.0/22"]
+  allow:
+    - protocol: "tcp"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: apis-off
+  labels:
+    app.kubernetes.io/instance: "apis-off"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "network"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1
+  autoCreateSubnetworks: false
+  deleteDefaultRoutesOnCreate: false
+  routingMode: GLOBAL
+  networkFirewallPolicyEnforcementOrder: AFTER_CLASSIC_FIREWALL
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRouter
+metadata:
+  name: apis-off-router-us-central1
+  labels:
+    app.kubernetes.io/instance: "apis-off"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "router:us-central1"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-nat
+  region: "us-central1"
+  networkRef:
+    name: apis-off
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRouterNAT
+metadata:
+  name: apis-off-nat-us-central1
+  labels:
+    app.kubernetes.io/instance: "apis-off"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "nat:us-central1"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1
+  region: "us-central1"
+  routerRef:
+    name: apis-off-router-us-central1
+  type: PUBLIC
+  natIpAllocateOption: AUTO_ONLY
+  sourceSubnetworkIpRangesToNat: ALL_SUBNETWORKS_ALL_IP_RANGES
+  enableEndpointIndependentMapping: true
+  enableDynamicPortAllocation: false
+  logConfig:
+    enable: false
+    filter: ALL
+  maxPortsPerVm: 65536
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: apis-off-subnet-us-central1-prd-us1-1
+  labels:
+    app.kubernetes.io/instance: "apis-off"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-1"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-1
+  region: us-central1
+  networkRef:
+    name: apis-off
+  ipCidrRange: "10.0.0.0/22"
+  privateIpGoogleAccess: true
+  secondaryIpRange:
+    - rangeName: pods-1
+      ipCidrRange: "100.64.0.0/17"

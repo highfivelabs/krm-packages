@@ -1,0 +1,9 @@
+# Restricted Google APIs, private services access, a smaller services block and
+# an entry region that only publishes one service.
+project_id: my-project
+name: prd-us1
+google_apis: restricted
+private_services_range: 172.16.0.0/16
+regions:
+  - {region: us-central1, region_number: 1, clusters: [1], published_services: 0, subnets: {endpoints: {}, cloud_run: {prefix_length: 26}}}
+  - {region: europe-west1, region_number: 2, proxy_only: {regional: {}}, published_services: 1, nat_prefix_length: 29}

@@ -102,6 +102,75 @@ spec:
 ---
 # Source: gcp-network/templates/network.yaml
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: full-route-directpath-googleapis
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "route:directpath-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-directpath-googleapis
+  networkRef:
+    name: full
+  destRange: "34.126.0.0/18"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: full-route-private-googleapis
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "route:private-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-private-googleapis
+  networkRef:
+    name: full
+  destRange: "199.36.153.8/30"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: full-route-restricted-googleapis
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "route:restricted-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-restricted-googleapis
+  networkRef:
+    name: full
+  destRange: "199.36.153.4/30"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeRouter
 metadata:
   name: full-router-us-central1
@@ -202,6 +271,374 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeSubnetwork
 metadata:
+  name: full-subnet-us-central1-prd-us1-nat-1
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-1"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-1
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.0.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-10
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-10"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-10
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.9.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-11
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-11"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-11
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.10.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-12
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-12"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-12
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.11.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-13
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-13"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-13
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.12.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-14
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-14"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-14
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.13.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-15
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-15"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-15
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.14.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-16
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-16"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-16
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.15.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-2
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-2"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-2
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.1.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-3
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-3"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-3
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.2.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-4
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-4"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-4
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.3.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-5
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-5"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-5
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.4.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-6
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-6"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-6
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.5.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-7
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-7"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-7
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.6.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-8
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-8"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-8
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.7.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-central1-prd-us1-nat-9
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-nat-9"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-9
+  region: us-central1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.8.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
   name: full-subnet-us-central1-prd-us1-proxy-regional
   labels:
     app.kubernetes.io/instance: "full"
@@ -226,6 +663,374 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeSubnetwork
 metadata:
+  name: full-subnet-us-east1-prd-us1-nat-1
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-1"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-1
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.64.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-10
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-10"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-10
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.73.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-11
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-11"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-11
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.74.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-12
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-12"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-12
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.75.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-13
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-13"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-13
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.76.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-14
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-14"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-14
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.77.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-15
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-15"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-15
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.78.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-16
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-16"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-16
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.79.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-2
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-2"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-2
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.65.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-3
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-3"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-3
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.66.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-4
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-4"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-4
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.67.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-5
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-5"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-5
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.68.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-6
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-6"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-6
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.69.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-7
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-7"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-7
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.70.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-8
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-8"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-8
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.71.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: full-subnet-us-east1-prd-us1-nat-9
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "subnet:us-east1/prd-us1-nat-9"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-nat-9
+  region: us-east1
+  networkRef:
+    name: full
+  ipCidrRange: "172.24.72.0/24"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
   name: full-subnet-us-east1-prd-us1-proxy-global
   labels:
     app.kubernetes.io/instance: "full"
@@ -245,3 +1050,248 @@ spec:
   description: "Terraform-managed proxy-only subnet for Regional HTTPS, Internal HTTPS or Cross-Regional HTTPS Internal LB."
   purpose: GLOBAL_MANAGED_PROXY
   role: ACTIVE
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: full-dns-gcr-io-d65a8e7d
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "dns_zone:gcr.io"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-gcr-io
+  dnsName: "gcr.io."
+  description: "Google APIs: gcr.io"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: full
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: full-dns-googleapis-com-a5bc8c51
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "dns_zone:googleapis.com"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-googleapis-com
+  dnsName: "googleapis.com."
+  description: "Google APIs: googleapis.com"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: full
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: full-dns-pkg-dev-f213584f
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "dns_zone:pkg.dev"
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: prd-us1-pkg-dev
+  dnsName: "pkg.dev."
+  description: "Google APIs: pkg.dev"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: full
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: full-rs-a-gcr-io-714fd4e5
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "dns_record:A gcr.io."
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  name: "gcr.io."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: full-dns-gcr-io-d65a8e7d
+  rrdatas:
+    - "199.36.153.8"
+    - "199.36.153.9"
+    - "199.36.153.10"
+    - "199.36.153.11"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: full-rs-cname-gcr-io-1d22633b
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "dns_record:CNAME *.gcr.io."
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  name: "*.gcr.io."
+  type: CNAME
+  ttl: 300
+  managedZoneRef:
+    name: full-dns-gcr-io-d65a8e7d
+  rrdatas:
+    - "gcr.io."
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: full-rs-a-private-googleapis-com-5b6c4f00
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "dns_record:A private.googleapis.com."
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  name: "private.googleapis.com."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: full-dns-googleapis-com-a5bc8c51
+  rrdatas:
+    - "199.36.153.8"
+    - "199.36.153.9"
+    - "199.36.153.10"
+    - "199.36.153.11"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: full-rs-a-restricted-googleapis-com-2a0326f4
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "dns_record:A restricted.googleapis.com."
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  name: "restricted.googleapis.com."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: full-dns-googleapis-com-a5bc8c51
+  rrdatas:
+    - "199.36.153.4"
+    - "199.36.153.5"
+    - "199.36.153.6"
+    - "199.36.153.7"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: full-rs-cname-googleapis-com-185238f3
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "dns_record:CNAME *.googleapis.com."
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  name: "*.googleapis.com."
+  type: CNAME
+  ttl: 300
+  managedZoneRef:
+    name: full-dns-googleapis-com-a5bc8c51
+  rrdatas:
+    - "private.googleapis.com."
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: full-rs-a-pkg-dev-a7d8a3f1
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "dns_record:A pkg.dev."
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  name: "pkg.dev."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: full-dns-pkg-dev-f213584f
+  rrdatas:
+    - "199.36.153.8"
+    - "199.36.153.9"
+    - "199.36.153.10"
+    - "199.36.153.11"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: full-rs-cname-pkg-dev-2ffb525c
+  labels:
+    app.kubernetes.io/instance: "full"
+    app.kubernetes.io/name: gcp-network
+    env: "prd"
+    hfl.dev/team: "network"
+  annotations:
+    hfl.dev/id: "dns_record:CNAME *.pkg.dev."
+    cnrm.cloud.google.com/project-id: "my-project"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  name: "*.pkg.dev."
+  type: CNAME
+  ttl: 300
+  managedZoneRef:
+    name: full-dns-pkg-dev-f213584f
+  rrdatas:
+    - "pkg.dev."

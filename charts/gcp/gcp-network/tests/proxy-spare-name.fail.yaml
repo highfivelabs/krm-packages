@@ -1,0 +1,6 @@
+# expect: gcp-network: subnets_proxy_only prd-us1-1: us-central1 already has a subnet of that name
+project_id: my-project
+name: prd-us1
+regions: [{region: us-central1, region_number: 1, clusters: [1]}]
+subnets_proxy_only:
+  - {name: prd-us1-1, region: us-central1, ip_cidr_range: 172.24.22.0/24, active: false}

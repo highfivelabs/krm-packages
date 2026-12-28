@@ -1,0 +1,547 @@
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeAddress
+metadata:
+  name: services-psa-prd-us1-psa
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "psa_range:prd-us1-psa"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-psa
+  location: global
+  purpose: VPC_PEERING
+  addressType: INTERNAL
+  address: "172.16.0.0"
+  prefixLength: 16
+  networkRef:
+    name: services
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeFirewall
+metadata:
+  name: services-rule-prd-us1-health-checks
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "rule:prd-us1-health-checks"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: "prd-us1-health-checks"
+  networkRef:
+    name: services
+  description: "Google's health checks and load balancers."
+  direction: "INGRESS"
+  priority: 1000
+  disabled: false
+  sourceRanges: ["35.191.0.0/16","130.211.0.0/22","209.85.152.0/22","209.85.204.0/22"]
+  allow:
+    - protocol: "tcp"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeFirewall
+metadata:
+  name: services-rule-prd-us1-passthrough-health-checks
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "rule:prd-us1-passthrough-health-checks"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: "prd-us1-passthrough-health-checks"
+  networkRef:
+    name: services
+  description: "Health checks of global external passthrough load balancers."
+  direction: "INGRESS"
+  priority: 1000
+  disabled: false
+  sourceRanges: ["136.124.104.0/22","136.124.108.0/22"]
+  allow:
+    - protocol: "tcp"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeFirewall
+metadata:
+  name: services-rule-prd-us1-proxies
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "rule:prd-us1-proxies"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: "prd-us1-proxies"
+  networkRef:
+    name: services
+  description: "The network's own proxy-only subnets."
+  direction: "INGRESS"
+  priority: 1000
+  disabled: false
+  sourceRanges: ["172.24.48.0/26"]
+  allow:
+    - protocol: "tcp"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: services
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "network"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1
+  autoCreateSubnetworks: false
+  deleteDefaultRoutesOnCreate: false
+  routingMode: GLOBAL
+  networkFirewallPolicyEnforcementOrder: AFTER_CLASSIC_FIREWALL
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: services-route-directpath-googleapis
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "route:directpath-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-directpath-googleapis
+  networkRef:
+    name: services
+  destRange: "34.126.0.0/18"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: services-route-private-googleapis
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "route:private-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-private-googleapis
+  networkRef:
+    name: services
+  destRange: "199.36.153.8/30"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRoute
+metadata:
+  name: services-route-restricted-googleapis
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "route:restricted-googleapis"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-restricted-googleapis
+  networkRef:
+    name: services
+  destRange: "199.36.153.4/30"
+  description: "Terraform-managed."
+  priority: 1000
+  nextHopGateway: "default-internet-gateway"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRouter
+metadata:
+  name: services-router-us-central1
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "router:us-central1"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-nat
+  region: "us-central1"
+  networkRef:
+    name: services
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeRouterNAT
+metadata:
+  name: services-nat-us-central1
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "nat:us-central1"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1
+  region: "us-central1"
+  routerRef:
+    name: services-router-us-central1
+  type: PUBLIC
+  natIpAllocateOption: AUTO_ONLY
+  sourceSubnetworkIpRangesToNat: ALL_SUBNETWORKS_ALL_IP_RANGES
+  enableEndpointIndependentMapping: true
+  enableDynamicPortAllocation: false
+  logConfig:
+    enable: false
+    filter: ALL
+  maxPortsPerVm: 65536
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-prd-us1-nat-1
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/prd-us1-nat-1"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-nat-1
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.32.0/29"
+  description: "Terraform-managed subnet for Private Service Connect (PSC NAT)."
+  purpose: PRIVATE_SERVICE_CONNECT
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-europe-west1-prd-us1-proxy-regional
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "subnet:europe-west1/prd-us1-proxy-regional"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-proxy-regional
+  region: europe-west1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.48.0/26"
+  description: "Terraform-managed proxy-only subnet for Regional HTTPS, Internal HTTPS or Cross-Regional HTTPS Internal LB."
+  purpose: REGIONAL_MANAGED_PROXY
+  role: ACTIVE
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-us-central1-prd-us1-1
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-1"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-1
+  region: us-central1
+  networkRef:
+    name: services
+  ipCidrRange: "10.0.0.0/22"
+  privateIpGoogleAccess: true
+  secondaryIpRange:
+    - rangeName: pods-1
+      ipCidrRange: "100.64.0.0/17"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-us-central1-prd-us1-cloud-run
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-cloud-run"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-cloud-run
+  region: us-central1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.26.0/26"
+  description: "Terraform-managed."
+  privateIpGoogleAccess: true
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSubnetwork
+metadata:
+  name: services-subnet-us-central1-prd-us1-endpoints
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "subnet:us-central1/prd-us1-endpoints"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-endpoints
+  region: us-central1
+  networkRef:
+    name: services
+  ipCidrRange: "172.24.24.0/24"
+  description: "Terraform-managed."
+  privateIpGoogleAccess: true
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: services-dns-gcr-io-558298dd
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "dns_zone:gcr.io"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-gcr-io
+  dnsName: "gcr.io."
+  description: "Google APIs: gcr.io"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: services
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: services-dns-googleapis-com-de26a42a
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "dns_zone:googleapis.com"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-googleapis-com
+  dnsName: "googleapis.com."
+  description: "Google APIs: googleapis.com"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: services
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSManagedZone
+metadata:
+  name: services-dns-pkg-dev-693cbe76
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "dns_zone:pkg.dev"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  resourceID: prd-us1-pkg-dev
+  dnsName: "pkg.dev."
+  description: "Google APIs: pkg.dev"
+  visibility: private
+  privateVisibilityConfig:
+    networks:
+      - networkRef:
+          name: services
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: services-rs-a-gcr-io-f84284ba
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "dns_record:A gcr.io."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "gcr.io."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: services-dns-gcr-io-558298dd
+  rrdatas:
+    - "199.36.153.4"
+    - "199.36.153.5"
+    - "199.36.153.6"
+    - "199.36.153.7"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: services-rs-cname-gcr-io-77164ab9
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "dns_record:CNAME *.gcr.io."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "*.gcr.io."
+  type: CNAME
+  ttl: 300
+  managedZoneRef:
+    name: services-dns-gcr-io-558298dd
+  rrdatas:
+    - "gcr.io."
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: services-rs-a-private-googleapis-com-574b5dc6
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "dns_record:A private.googleapis.com."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "private.googleapis.com."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: services-dns-googleapis-com-de26a42a
+  rrdatas:
+    - "199.36.153.8"
+    - "199.36.153.9"
+    - "199.36.153.10"
+    - "199.36.153.11"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: services-rs-a-restricted-googleapis-com-be9e9bf9
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "dns_record:A restricted.googleapis.com."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "restricted.googleapis.com."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: services-dns-googleapis-com-de26a42a
+  rrdatas:
+    - "199.36.153.4"
+    - "199.36.153.5"
+    - "199.36.153.6"
+    - "199.36.153.7"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: services-rs-cname-googleapis-com-447db3d9
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "dns_record:CNAME *.googleapis.com."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "*.googleapis.com."
+  type: CNAME
+  ttl: 300
+  managedZoneRef:
+    name: services-dns-googleapis-com-de26a42a
+  rrdatas:
+    - "restricted.googleapis.com."
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: services-rs-a-pkg-dev-d110c187
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "dns_record:A pkg.dev."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "pkg.dev."
+  type: A
+  ttl: 300
+  managedZoneRef:
+    name: services-dns-pkg-dev-693cbe76
+  rrdatas:
+    - "199.36.153.4"
+    - "199.36.153.5"
+    - "199.36.153.6"
+    - "199.36.153.7"
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: dns.cnrm.cloud.google.com/v1beta1
+kind: DNSRecordSet
+metadata:
+  name: services-rs-cname-pkg-dev-f528cb8c
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "dns_record:CNAME *.pkg.dev."
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  name: "*.pkg.dev."
+  type: CNAME
+  ttl: 300
+  managedZoneRef:
+    name: services-dns-pkg-dev-693cbe76
+  rrdatas:
+    - "pkg.dev."
+---
+# Source: gcp-network/templates/network.yaml
+apiVersion: servicenetworking.cnrm.cloud.google.com/v1beta1
+kind: ServiceNetworkingConnection
+metadata:
+  name: services-psa-servicenetworking-googleapis-com-88f7de08
+  labels:
+    app.kubernetes.io/instance: "services"
+    app.kubernetes.io/name: gcp-network
+  annotations:
+    hfl.dev/id: "psa:servicenetworking.googleapis.com"
+    cnrm.cloud.google.com/project-id: "my-project"
+spec:
+  service: servicenetworking.googleapis.com
+  networkRef:
+    name: services
+  reservedPeeringRanges:
+    - name: services-psa-prd-us1-psa

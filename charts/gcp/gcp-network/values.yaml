@@ -30,6 +30,21 @@ region_blocks:
   pods: 100.64.0.0/10
   services: 172.24.0.0/13 # proxy-only subnets; a /19 for each region_number
   newbits: 3
+# Each region also has published_services (16), the Private Service Connect NAT
+# subnets <name>-nat-N, one for each service it publishes; nat_prefix_length
+# (24); and subnets: {endpoints: {}, service_connection: {}, cloud_run: {},
+# attachments: {}}, each made when named. All from the region's /19 of
+# region_blocks.services.
+
+# Private DNS zones for Google's APIs (googleapis.com, gcr.io, pkg.dev) and the
+# routes to their addresses: private, restricted or off.
+google_apis: private
+google_apis_domains: []
+google_apis_public_rep: false
+
+# A range for private services access, such as 172.16.0.0/16; null is off.
+private_services_range: null
+
 # More proxy-only subnets, to replace one the regions made (README,
 # "Replacing a proxy-only subnet"): {name, region, ip_cidr_range, active,
 # global}, as in the net-vpc chart.
