@@ -333,6 +333,13 @@ func (im *importer) rest(later []declaration) {
 	}
 	done := map[string]bool{} // by name and file, since two files may have one name
 	for {
+		// What one that is read gives is read before any other, and gives in its turn.
+		for _, d := range later {
+			if !done[d.id+" "+d.file] && !im.seen[d.id] && len(im.builders(d)) == 0 && slices.ContainsFunc(by[d.id], func(id string) bool { return im.seen[id] }) {
+				done[d.id+" "+d.file] = true
+				d.read()
+			}
+		}
 		unread := slices.DeleteFunc(slices.Clone(later), func(d declaration) bool {
 			return done[d.id+" "+d.file] || im.seen[d.id] || slices.ContainsFunc(by[d.id], func(id string) bool { return im.seen[id] })
 		})
@@ -436,7 +443,7 @@ func (im *importer) children(parent app, docs []doc, n notes, above []string) {
 		im.settings(a, &its)
 		parts, below, err := im.parts(a, &its)
 		switch {
-		case err == nil && len(below) > 0 && len(above) == deepest:
+		case err == nil && len(below) > 0 && apps(above) == deepest:
 			err = fmt.Errorf("more than %d apps of apps stand in one another", deepest)
 			fallthrough
 		case err != nil:
@@ -448,6 +455,16 @@ func (im *importer) children(parent app, docs []doc, n notes, above []string) {
 		}
 	}
 	im.place(s, said)
+}
+
+// apps is how many of the names are of Applications.
+func apps(names []string) (n int) {
+	for _, one := range names {
+		if strings.HasPrefix(one, "Application/") {
+			n++
+		}
+	}
+	return n
 }
 
 // set is an ApplicationSet: a StackTemplate, and a StackInstance for each

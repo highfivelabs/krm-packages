@@ -20,6 +20,13 @@ import (
 // whole of it is known to say something else. Values, objects, the texts in them
 // and what a message quotes are all judged by isCredential and inText.
 
+const (
+	// inCommand is the rest of one command, over lines that a backslash joins.
+	inCommand = `(?:\\\r?\n|[^\n|;&]|&[^\n&])*`
+	// noVariable is a password written out, and no variable or what a command prints.
+	noVariable = "[^\\s\"'$`-]\\S*"
+)
+
 var (
 	// credentialNames are what the name of a credential holds.
 	credentialNames = []string{
@@ -97,9 +104,9 @@ var (
 		`|authorization(?:["']?\s*[:=]\s*["']?|\s+["'])(?:basic|bearer|token)\s+[^\s"']+|^\s*(?:basic|bearer)\s+\S{6,}\s*$|"auth"\s*:\s*"[^"]+` +
 		`|(?m:^\s*(?:requirepass|masterauth)\s+\S+)|\blogin\s+\S+\s+password\s+\S+` +
 		// SQL and commands: PASSWORD 'x', curl -u me:x, mysql -px.
-		`|\b(?:password|identified\s+by)\s+(?:'[^'\n]+'|"[^"\n]+")|\s(?:-u|--user)[ =]["']?[a-z][^\s:"']*:[^\s"']+|\bcurl\s(?:[^\n|;]*\s)?-u["']?[a-z][^\s:"']*:[^\s"']+` +
-		`|\bmysql\w*\s(?:[^\n|;]*\s)?(?-i:-p)["']?[^\s"']\S*` +
-		`|\b(?:sshpass|(?:docker|podman|registry)\s+login)\s(?:[^\n|;]*\s)?(?-i:-p)[ =]?["']?[^\s"'-]\S*|\bredis-cli\s(?:[^\n|;]*\s)?-a[ =]["']?[^\s"'-]\S*`)
+		`|\b(?:password|identified\s+by)\s+(?:'[^'\n]+'|"[^"\n]+")|\s(?:-u|--user)[ =]["']?[a-z][^\s:"']*:[^\s"']+|\bcurl\s(?:` + inCommand + `\s)?-[a-z]{0,6}u ?["']?[a-z][^\s:"']*:[^\s"']+` +
+		`|\bmysql\w*\s(?:` + inCommand + `\s)?(?-i:-p)["']?[^\s"']\S*` +
+		`|\b(?:sshpass\s+(?:-[^\sp]\S*\s+)*|(?:docker|podman|nerdctl|registry|oc|az)\s+login\s(?:` + inCommand + `\s)?)(?-i:-p)[ =]?["']?` + noVariable + `|\bredis-cli\s(?:` + inCommand + `\s)?-a[ =]["']?` + noVariable)
 	// packed is the start of a PEM text or of a registry's logins in base64.
 	packed = regexp.MustCompile(`LS0tLS1CRUdJTi[A-Za-z0-9+/]+|eyJhdXRocyI6[A-Za-z0-9+/]+`)
 	// loginIn is a login before an address with no scheme, which has a port or a
@@ -312,10 +319,16 @@ func inDocuments(v string) (held, parsed bool) {
 		if parsed && err == nil {
 			parsed = yaml.UnmarshalStrict([]byte(one), new(any)) == nil
 		}
-		// A command with a colon in it reads as a map: curl -H "Authorization: x".
-		if m := asDoc(d); len(m) == 1 && !strings.Contains(strings.TrimSpace(one), "\n") && strings.ContainsAny(slices.Collect(maps.Keys(m))[0], `"'`) {
-			parsed = false
-			continue
+		// A command or a note with a colon in it reads as a map, and is judged as a
+		// text too: PGPASSWORD=x pg_dump && echo file: y. With a quote before the
+		// colon it is no map: curl -H "Authorization: x".
+		if m := asDoc(d); len(m) == 1 && !strings.Contains(strings.TrimSpace(one), "\n") {
+			if name := slices.Collect(maps.Keys(m))[0]; strings.ContainsAny(name, " =\"'") {
+				parsed = false
+				if strings.ContainsAny(name, "\"'") {
+					continue
+				}
+			}
 		}
 		switch d := d.(type) {
 		case map[string]any:
@@ -450,7 +463,7 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 			entry = ""
 		}
 		for _, k := range slices.Sorted(maps.Keys(v)) {
-			if marked := blank(k); known.MatchString(marked) || len(logins(marked)) > 0 || strings.Contains(k, ":") && len(settings(marked)) > 0 {
+			if marked := blank(k); known.MatchString(marked) || len(logins(marked)) > 0 || strings.ContainsAny(k, ":= ") && len(settings(marked)) > 0 {
 				return nil, fmt.Errorf("a name in its value %s holds a password: give it by a Secret", where)
 			}
 			here := k
@@ -463,6 +476,10 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 			// A key beside a name is that of a Secret, and one alone may be its value.
 			its := in
 			if k == "key" && in < ofMany && (v["name"] != nil || v["path"] != nil) {
+				its = outside
+			}
+			// Beside a path it is one that is mounted there.
+			if (k == "key" || k == "path") && in != inASecret && v["key"] != nil && v["path"] != nil {
 				its = outside
 			}
 			ofEntry := entry != "" && k == valued

@@ -477,8 +477,8 @@ func asAny(objects []doc) any {
 	return out
 }
 
-// stood has a stand-in at a place in the values, in each entry of a list. It is
-// long, since a chart may want a password to be.
+// stood has a stand-in at a place in the values, in each entry of a list. A chart
+// may want a password to have 12 characters or more, or no more than 16.
 func stood(v any, keys []any) any {
 	if list, isList := v.([]any); isList {
 		for i, x := range list {
@@ -487,7 +487,7 @@ func stood(v any, keys []any) any {
 		return list
 	}
 	if len(keys) == 0 {
-		return "Stand1n0forWhatIsLeftOut0here"
+		return "Stand1n0forAPass"
 	}
 	d, isMap := v.(map[string]any)
 	if !isMap {
@@ -508,10 +508,10 @@ func inShort(v any) *regexp.Regexp {
 	for _, x := range append(slices.Clone(asList(v)), v) {
 		if n, isNumber := x.(int64); isNumber {
 			short, power, _ := strings.Cut(strconv.FormatFloat(float64(n), 'e', -1, 64), "e+")
-			all = append(all, regexp.QuoteMeta(short)+`e(?:%2[Bb]|[\W_])?`+power)
+			all = append(all, regexp.QuoteMeta(short)+`[eE](?:%2[Bb]|[\W_])?`+power)
 		}
 	}
-	return regexp.MustCompile(`e\+\d\d|` + strings.Join(all, "|"))
+	return regexp.MustCompile(`[eE]\+\d\d|` + strings.Join(all, "|"))
 }
 
 // alike reports whether got is what one and other are, but for each text or number

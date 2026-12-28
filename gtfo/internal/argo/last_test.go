@@ -36,6 +36,24 @@ func TestAPasswordIsSeenInWhatLooksOrdinary(t *testing.T) {
 		{"kept", "run: 'sshpass -p $PW ssh h'"},
 		{"kept", "run: 'docker login -u a -p \"$PW\" h'"},
 		{"hidden", "run: 'redis-cli -h h -a hunter2 ping'"},
+		{"hidden", "run: 'PGPASSWORD=hunter2 pg_dump db > /b/app.sql && echo Written file: /b/app.sql'"},
+		{"refused", "args: ['./app --db-password=hunter2 --header X-Version: 2']"},
+		{"hidden", "note: 'user=admin, password=hunter2, url: https://h'"},
+		{"hidden", "run: 'REDIS_AUTH=hunter2 ./x; echo Done: x'"},
+		{"refused", "a: {'x password=hunter2 file': y}"},
+		{"kept", "run: 'pg_dump db > /b/app.sql && echo Written file: /b/app.sql'"},
+		{"kept", "run: 'docker login -u AWS -p $(aws ecr get-login-password --region us-east-1) h'"},
+		{"kept", "run: 'sshpass -p $SFTP_PASSWORD ssh -p 2222 me@h'"},
+		{"kept", "run: 'sshpass -e ssh -p 2222 h'"},
+		{"hidden", "run: 'sshpass -v -p hunter2 ssh h'"},
+		{"kept", "run: 'redis-cli -h redis -a $REDIS_AUTH ping'"},
+		{"kept", "run: 'redis-cli -h r ping && ls -a /data'"},
+		{"hidden", "run: \"docker login \\\\\\n  -u a \\\\\\n  -p hunter2\""},
+		{"hidden", "run: 'curl -sSu admin:hunter2 https://h'"},
+		{"hidden", "run: 'oc login -u a -p hunter2 h'"},
+		{"kept", "secrets: [{name: db, items: [{key: tls.crt, path: ca.crt}]}]"},
+		{"kept", "passwords: {items: [{key: db, path: db.txt}]}"},
+		{"hidden", "passwords: {items: [{key: db, path: db.txt, value: hunter2}]}"},
 	} {
 		if got := judge(t, c.text); got != c.want {
 			t.Errorf("%s: %s, want %s", c.text, got, c.want)
@@ -127,6 +145,8 @@ func TestALargeNumberBesideWhatAChartMakesUp(t *testing.T) {
 		"signed": {"", "  a: '{{ .Values.acct | toString | replace \"+\" \"_\" }}-{{ randAlphaNum 4 }}'\n"},
 		"listed": {"secrets: [{name: api, value: hunter2}]", "  a: '{{ range .Values.secrets }}{{ .name }}{{ end }}'\n"},
 		"long":   {"password: hunter2", "  a: '{{ if lt (len .Values.password) 12 }}{{ fail \"too short\" }}{{ end }}'\n"},
+		"short":  {"password: hunter2", "  a: '{{ if gt (len .Values.password) 16 }}{{ fail \"too long\" }}{{ end }}'\n"},
+		"upper":  {"", "  a: '{{ .Values.acct | toString | upper }}-{{ randAlphaNum 4 }}'\n"},
 		"timed":  {"", "  a: '{{ now | unixEpoch }}'\n"},
 		"random": {"", "  a: '{{ randAlphaNum 40 | b64enc }}'\nport: {{ randInt 1 60000 }}\n"},
 	} {
@@ -137,7 +157,7 @@ func TestALargeNumberBesideWhatAChartMakesUp(t *testing.T) {
 	}
 	files["apps/a.yaml"] = strings.Join(apps, "---\n")
 	r := importing(t, files, nil)
-	want := map[string]any{"packed": "123456789012", "signed": "123456789012", "listed": int64(123456789012), "long": int64(123456789012), "timed": int64(123456789012), "random": int64(123456789012)}
+	want := map[string]any{"packed": "123456789012", "signed": "123456789012", "listed": int64(123456789012), "long": int64(123456789012), "short": int64(123456789012), "upper": "123456789012", "timed": int64(123456789012), "random": int64(123456789012)}
 	if left := r.Left(); len(left) > 0 {
 		t.Fatalf("left out: %v", left)
 	}
@@ -161,5 +181,38 @@ func TestASecondOfOneNameIsNamed(t *testing.T) {
 	}, func(o *Options) { o.Path = "." })
 	if left := r.Left(); len(left) != 1 || left[0].Object != "Application/argocd/two" {
 		t.Errorf("left out: %v; %v", left, r.Ledger)
+	}
+}
+
+// What an app of apps gives with other settings than its file has is read as given,
+// and so is all that comes of it, before anything is read from a file.
+func TestAnAppOfAppsWithAnotherPathKeepsWhatTheOldOneGives(t *testing.T) {
+	r := importing(t, map[string]string{
+		"apps/root.yaml":                   application("root", "argocd", at("teams/overlay")),
+		"teams/base/kustomization.yaml":    "resources: [team.yaml]\n",
+		"teams/base/team.yaml":             application("team", "argocd", at("dev")),
+		"teams/overlay/kustomization.yaml": "resources: [../base]\npatches:\n- target: {kind: Application}\n  patch: |-\n    - op: replace\n      path: /spec/source/path\n      value: prod\n",
+		"dev/svc.yaml":                     application("svc-dev", "argocd", at("svc/dev")), "prod/svc.yaml": application("svc-prod", "argocd", at("m")),
+		"svc/base/kustomization.yaml": "resources: [web.yaml]\n", "svc/base/web.yaml": application("web", "web", at("m")),
+		"svc/dev/kustomization.yaml": "resources: [../base]\nnamePrefix: dev-\n", "m/a.yaml": configMap,
+	}, func(o *Options) { o.Path = "." })
+	if got := converted(r); slices.Contains(got, "web/web") || !slices.Contains(got, "svc-dev/dev-web") {
+		t.Errorf("converted: %v", got)
+	}
+}
+
+// An ApplicationSet is none of the apps of apps that may stand in one another.
+func TestAnApplicationSetIsNoAppOfApps(t *testing.T) {
+	files := map[string]string{
+		"apps/s.yaml": set + "  generators: [{list: {elements: [{app: a1}]}}]\n  template: {metadata: {name: '{{app}}'}, spec: {destination: {server: 'https://kubernetes.default.svc', namespace: argocd}, source: " + at("d1") + "}}\n",
+		"d5/web.yaml": application("web", "web", at("m")), "m/a.yaml": configMap,
+	}
+	for i := 1; i < deepest; i++ {
+		files[fmt.Sprintf("d%d/a.yaml", i)] = application(fmt.Sprintf("a%d", i+1), "argocd", at(fmt.Sprintf("d%d", i+1)))
+	}
+	r := importing(t, files, nil)
+	same(t, "the components", converted(r), []string{"a5/web"})
+	if left := r.Left(); len(left) > 0 {
+		t.Errorf("left out: %v", left)
 	}
 }
