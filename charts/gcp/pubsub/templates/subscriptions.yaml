@@ -29,7 +29,7 @@ metadata:
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "subscription" $key 255 "letter") | quote }}
   topicRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   {{- if not (kindIs "invalid" $s.ack_deadline_seconds) }}
   ackDeadlineSeconds: {{ $s.ack_deadline_seconds }}
   {{- end }}

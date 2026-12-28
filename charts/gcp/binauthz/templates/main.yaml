@@ -23,7 +23,7 @@ attestor without a note_reference.
 apiVersion: binaryauthorization.cnrm.cloud.google.com/v1beta1
 kind: BinaryAuthorizationPolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "policy" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "policy" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ printf "projects/%s" $v.project_id | quote }}
@@ -95,7 +95,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "attestor" $key "iam" $role)) "id" (printf "attestor-iam:%s/%s" $key $role) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "attestor" $key "iam" $role)) "id" (printf "attestor-iam:%s/%s" $key $role) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceRef:
     apiVersion: binaryauthorization.cnrm.cloud.google.com/v1beta1

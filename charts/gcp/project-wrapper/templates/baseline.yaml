@@ -10,6 +10,11 @@ project chart does: its own templates (project.id, project.ref,
 project.iamRef) run here on the project chart's values, so the two never
 disagree about the project ID.
 */ -}}
+{{- /* The project subchart cannot see a parent's alias, so two copies of this
+chart would make one set of objects. */}}
+{{- if ne .Chart.Name "project-wrapper" }}
+{{- fail (printf "project-wrapper: aliased as %q: its project subchart cannot see the alias, so two copies would overwrite each other; install each as its own release" .Chart.Name) }}
+{{- end }}
 {{- $v := .Values }}
 {{- $pv := $v.project | default dict }}
 {{- $p := dict "Values" $pv "Release" .Release "Chart" (dict "Name" .Chart.Name "Version" .Chart.Version) }}
@@ -54,7 +59,7 @@ the project chart's, so moving an API between the two lists renames nothing. */}
 apiVersion: serviceusage.cnrm.cloud.google.com/v1beta1
 kind: Service
 metadata:
-  {{- include "kcc.metadata" (dict "root" $p "name" (include "kcc.name" (list $.Release.Name "service" (trimSuffix ".googleapis.com" $s))) "id" (printf "service:%s" $s) "annotations" $annotations) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $p "name" (include "kcc.name" (list (include "kcc.release" $) "service" (trimSuffix ".googleapis.com" $s))) "id" (printf "service:%s" $s) "annotations" $annotations) | nindent 2 }}
 spec:
   resourceID: {{ $s }}
   projectRef:
@@ -65,7 +70,7 @@ spec:
 {{- /* The node service account and its project roles: GKE's documented
 minimum for a node account (logging, monitoring, resource metadata), each
 an additive IAMPolicyMember, so nothing else on the project changes. */}}
-{{- $saObject := include "kcc.name" (list .Release.Name "node-sa") }}
+{{- $saObject := include "kcc.name" (list (include "kcc.release" .) "node-sa") }}
 ---
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMServiceAccount
@@ -92,7 +97,7 @@ spec:
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMPolicyMember
 metadata:
-  {{- include "kcc.metadata" (dict "root" $p "name" (include "kcc.name" (list $.Release.Name "node-sa" (trimPrefix "roles/" $r))) "id" (printf "node_grant:%s" $r) "project" $projectId) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $p "name" (include "kcc.name" (list (include "kcc.release" $) "node-sa" (trimPrefix "roles/" $r))) "id" (printf "node_grant:%s" $r) "project" $projectId) | nindent 2 }}
 spec:
   resourceRef:
     {{- include "project.iamRef" $p | nindent 4 }}

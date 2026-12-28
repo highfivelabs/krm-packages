@@ -33,7 +33,7 @@ managed service, whose name the API is given only when it is created
 apiVersion: apigateway.cnrm.cloud.google.com/v1beta1
 kind: APIGatewayAPI
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "api" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "api" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}
@@ -44,7 +44,7 @@ spec:
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMServiceAccount
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "sa")) "id" "service_account" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "sa")) "id" "service_account" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "apigw.serviceAccount" . | quote }}
   displayName: {{ printf "Service account to create API configs for %s API" $api | quote }}
@@ -72,7 +72,7 @@ spec:
 apiVersion: apigateway.gcp.hfl.dev/v1beta1
 kind: APIGatewayGateway
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "gateway")) "id" "gateway" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "gateway")) "id" "gateway" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}
@@ -81,7 +81,7 @@ spec:
   displayName: {{ $gateway | quote }}
   apiConfig: {{ printf "%s/locations/global/apis/%s/configs/%s" $project $api $config | quote }}
 {{- range $role, $members := ($v.iam | default dict) }}
-{{- range $t := list (list "api" "apigateway.cnrm.cloud.google.com/v1beta1" "APIGatewayAPI" $.Release.Name) (list "api_config" "apigateway.gcp.hfl.dev/v1beta1" "APIGatewayAPIConfig" $configObject) (list "gateway" "apigateway.gcp.hfl.dev/v1beta1" "APIGatewayGateway" (include "kcc.name" (list $.Release.Name "gateway"))) }}
+{{- range $t := list (list "api" "apigateway.cnrm.cloud.google.com/v1beta1" "APIGatewayAPI" (include "kcc.release" $)) (list "api_config" "apigateway.gcp.hfl.dev/v1beta1" "APIGatewayAPIConfig" $configObject) (list "gateway" "apigateway.gcp.hfl.dev/v1beta1" "APIGatewayGateway" (include "kcc.name" (list (include "kcc.release" $) "gateway"))) }}
 ---
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding

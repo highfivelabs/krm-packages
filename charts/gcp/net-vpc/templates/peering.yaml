@@ -10,7 +10,7 @@ Copyright 2025 Google LLC, Apache-2.0: the local and remote peerings.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeNetworkPeering
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "peering")) "id" "peering_local" "project" $.Values.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "peering")) "id" "peering_local" "project" $.Values.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.fit" (list $ "network peering" (printf "%s-%s" (include "netvpc.networkName" $) $peer) 63) }}
   networkRef:
@@ -28,7 +28,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeNetworkPeering
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "peering-remote")) "id" "peering_remote" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "peering-remote")) "id" "peering_remote" "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.fit" (list $ "network peering" (printf "%s-%s" $peer (include "netvpc.networkName" $)) 63) }}
   networkRef:

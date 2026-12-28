@@ -34,7 +34,7 @@ and import true unless set, as fabric's defaults).
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeNetworkPeering
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name $side)) "id" (printf "%s_network_peering" $side) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) $side)) "id" (printf "%s_network_peering" $side) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $resourceName | quote }}
   networkRef:

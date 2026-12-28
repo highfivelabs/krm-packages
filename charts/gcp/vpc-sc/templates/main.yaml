@@ -22,7 +22,7 @@ Inventory search) are refused: Bundt's inputs give project numbers.
 apiVersion: accesscontextmanager.cnrm.cloud.google.com/v1beta1
 kind: AccessContextManagerAccessPolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" $.Release.Name "id" "policy" "abandon" $abandon "annotations" (dict "cnrm.cloud.google.com/organization-id" (trimPrefix "organizations/" .parent))) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" $) "id" "policy" "abandon" $abandon "annotations" (dict "cnrm.cloud.google.com/organization-id" (trimPrefix "organizations/" .parent))) | nindent 2 }}
 spec:
   title: {{ include "kcc.resourceName" (list $ "policy" "access policy" .title 255) | quote }}
 {{- end }}

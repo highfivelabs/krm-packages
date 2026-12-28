@@ -19,7 +19,7 @@ username and password in the manifest. IAM is in iam.yaml.
 apiVersion: bigqueryconnection.cnrm.cloud.google.com/v1beta1
 kind: BigQueryConnectionConnection
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "connection" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "connection" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}

@@ -14,7 +14,7 @@ google_dataplex_datascan_iam_member.bindings: one IAMMember
 per entry of iam_bindings_additive.
 */ -}}
 {{- $v := .Values }}
-{{- $ref := dict "apiVersion" "dataplex.gcp.hfl.dev/v1beta1" "kind" "DataplexDataScan" "name" .Release.Name }}
+{{- $ref := dict "apiVersion" "dataplex.gcp.hfl.dev/v1beta1" "kind" "DataplexDataScan" "name" (include "kcc.release" .) }}
 {{- $roles := dict }}
 {{- range $role, $members := ($v.iam | default dict) }}
 {{- $_ := set $roles $role (concat (get $roles $role | default list) $members) }}
@@ -29,7 +29,7 @@ per entry of iam_bindings_additive.
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iam" $role)) "id" (printf "iam:%s" $role) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iam" $role)) "id" (printf "iam:%s" $role) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}
@@ -44,7 +44,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iam-binding" $key)) "id" (printf "iam-binding:%s" $key) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iam-binding" $key)) "id" (printf "iam-binding:%s" $key) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}
@@ -63,7 +63,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMMember
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iam-member" $key)) "id" (printf "iam-member:%s" $key) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iam-member" $key)) "id" (printf "iam-member:%s" $key) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}

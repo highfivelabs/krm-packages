@@ -15,7 +15,7 @@ Copyright 2025 Google LLC, Apache-2.0.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeNetwork
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "network" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "network" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
 spec:
   resourceID: {{ include "netvpc.networkName" . }}
   {{- with $v.description }}

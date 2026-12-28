@@ -55,7 +55,7 @@ fw.rule: one google_compute_firewall as a ComputeFirewall.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeFirewall
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name $r.name)) "id" .id "project" $.Values.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) $r.name)) "id" .id "project" $.Values.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "firewall rule" $r.name 63 "letter") }}
   networkRef:

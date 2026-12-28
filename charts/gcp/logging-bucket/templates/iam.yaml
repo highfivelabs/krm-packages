@@ -31,7 +31,7 @@ only from external (projects/<p>/locations/<l>/buckets/<b>/views/<v>). */}}
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "view" $vk "iam" $role)) "id" (printf "view:%s:iam:%s" $vk $role) "project" $project) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "view" $vk "iam" $role)) "id" (printf "view:%s:iam:%s" $vk $role) "project" $project) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}
@@ -46,7 +46,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "view" $vk "iam-binding" $key)) "id" (printf "view:%s:iam-binding:%s" $vk $key) "project" $project) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "view" $vk "iam-binding" $key)) "id" (printf "view:%s:iam-binding:%s" $vk $key) "project" $project) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}
@@ -65,7 +65,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMMember
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "view" $vk "iam-member" $key)) "id" (printf "view:%s:iam-member:%s" $vk $key) "project" $project) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "view" $vk "iam-member" $key)) "id" (printf "view:%s:iam-member:%s" $vk $key) "project" $project) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}

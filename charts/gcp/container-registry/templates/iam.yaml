@@ -14,7 +14,7 @@ with a note; any other Cloud Storage role is refused
 {{- /* The notes go into the IAMPartialPolicy's own document, as comments
 after its "---", so no comment-only document is rendered. */ -}}
 {{- $r := include "containerRegistry.iam" . | fromJson }}
-{{- $out := include "kcc.iam" (dict "root" $ "base" .Release.Name "idPrefix" "" "resourceRef" (dict "apiVersion" "artifactregistry.cnrm.cloud.google.com/v1beta1" "kind" "ArtifactRegistryRepository" "name" .Release.Name) "v" (dict "iam" $r.iam)) }}
+{{- $out := include "kcc.iam" (dict "root" $ "base" (include "kcc.release" .) "idPrefix" "" "resourceRef" (dict "apiVersion" "artifactregistry.cnrm.cloud.google.com/v1beta1" "kind" "ArtifactRegistryRepository" "name" (include "kcc.release" .)) "v" (dict "iam" $r.iam)) }}
 {{- $notes := "" }}
 {{- range $n := $r.notes }}{{ $notes = printf "%s# NOTE %s\n" $notes $n }}{{ end }}
 {{- regexReplaceAll "^\\s*---\\n" $out (printf "\n---\n%s" $notes) }}

@@ -30,7 +30,7 @@ fake-cloud run). The table's project is its project-id annotation. */}}
 apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
 kind: BigQueryTable
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "table" $k)) "id" (printf "table:%s" $k) "project" $project "abandon" $abandon "labels" ($t.labels | default dict)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "table" $k)) "id" (printf "table:%s" $k) "project" $project "abandon" $abandon "labels" ($t.labels | default dict)) | nindent 2 }}
 spec:
   datasetRef:
     external: {{ $datasetRef | quote }}
@@ -168,7 +168,7 @@ spec:
 apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
 kind: BigQueryTable
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "view" $k)) "id" (printf "view:%s" $k) "project" $project "abandon" $abandon "labels" ($t.labels | default dict)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "view" $k)) "id" (printf "view:%s" $k) "project" $project "abandon" $abandon "labels" ($t.labels | default dict)) | nindent 2 }}
 spec:
   datasetRef:
     external: {{ $datasetRef | quote }}
@@ -195,7 +195,7 @@ spec:
 apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
 kind: BigQueryTable
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "mview" $k)) "id" (printf "materialized-view:%s" $k) "project" $project "abandon" $abandon "labels" ($t.labels | default dict)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "mview" $k)) "id" (printf "materialized-view:%s" $k) "project" $project "abandon" $abandon "labels" ($t.labels | default dict)) | nindent 2 }}
 spec:
   datasetRef:
     external: {{ $datasetRef | quote }}

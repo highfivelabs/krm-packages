@@ -23,7 +23,7 @@ googleAPIsBundle).
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: ComputeNetworkAttachment
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "attachment" $key)) "id" (printf "network_attachment:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "attachment" $key)) "id" (printf "network_attachment:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "network attachment" $key 63 "letter") | quote }}
   projectRef:
@@ -57,7 +57,7 @@ spec:
 {{- fail "net-address: Do not provide network and subnet_self_link at the same time" }}
 {{- end }}
 {{- $global := kindIs "invalid" $a.region }}
-{{- $addr := include "kcc.name" (list $.Release.Name "psc" $key) }}
+{{- $addr := include "kcc.name" (list (include "kcc.release" $) "psc" $key) }}
 {{- $name := include "kcc.cloudName" (list $ "PSC address" ($a.name | default $key) 63 "letter") }}
 ---
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
@@ -93,7 +93,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeForwardingRule
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "psc-consumer" $key)) "id" (printf "psc_consumer:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "psc-consumer" $key)) "id" (printf "psc_consumer:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $name | quote }}
   location: {{ ternary "global" $a.region $global | quote }}

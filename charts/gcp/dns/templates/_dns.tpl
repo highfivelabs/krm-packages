@@ -14,7 +14,7 @@ the same way. */}}
 DNSManagedZone, or the existing one by its name. */}}
 {{- define "dns.zoneRef" -}}
 {{- if .Values.zone_config -}}
-name: {{ .Release.Name }}
+name: {{ include "kcc.release" . }}
 {{- else -}}
 external: {{ include "dns.zoneName" . | quote }}
 {{- end -}}

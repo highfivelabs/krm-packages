@@ -25,7 +25,7 @@ base64url-encoded without padding.
 apiVersion: datacatalog.gcp.hfl.dev/v1beta1
 kind: DataCatalogTag
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name $key)) "id" (printf "tag:%s" $key) "project" $t.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) $key)) "id" (printf "tag:%s" $key) "project" $t.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   entryRef:
     external: {{ printf "projects/%s/locations/%s/entryGroups/@bigquery/entries/%s" $t.project_id $t.location $entry | quote }}

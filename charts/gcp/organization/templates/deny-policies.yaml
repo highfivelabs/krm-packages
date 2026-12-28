@@ -27,7 +27,7 @@ Config Connector's v1alpha1 IAMDenyPolicy behind allow_alpha.
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMDenyPolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "deny" $key)) "id" (printf "deny-policy:%s" $key) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "deny" $key)) "id" (printf "deny-policy:%s" $key) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "IAM deny policy" $key 63) | quote }}
   organizationRef:

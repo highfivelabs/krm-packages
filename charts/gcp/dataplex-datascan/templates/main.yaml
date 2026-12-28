@@ -51,7 +51,7 @@ iam.yaml.
 apiVersion: dataplex.gcp.hfl.dev/v1beta1
 kind: DataplexDataScan
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "datascan" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "datascan" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}

@@ -54,7 +54,7 @@ authz.tf (iap_config, model_armor_config) is templates/authz.yaml, iam.tf
 apiVersion: networkservices.gcp.hfl.dev/v1alpha1
 kind: NetworkServicesAgentGateway
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "gateway" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "gateway" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}

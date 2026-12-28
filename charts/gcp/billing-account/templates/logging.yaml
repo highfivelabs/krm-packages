@@ -41,7 +41,7 @@ run). */}}
 apiVersion: logging.gcp.hfl.dev/v1alpha1
 kind: LoggingBillingAccountSink
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "sink" $k)) "id" (printf "sink:%s" $k) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "sink" $k)) "id" (printf "sink:%s" $k) "abandon" $abandon) | nindent 2 }}
 spec:
   billingAccountRef:
     external: {{ $v.id | quote }}

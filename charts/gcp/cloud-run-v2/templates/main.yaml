@@ -33,7 +33,7 @@ objects are gone.
 apiVersion: run.cnrm.cloud.google.com/v1beta1
 kind: RunService
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "resource" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "resource" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -118,7 +118,7 @@ spec:
 apiVersion: run.cnrm.cloud.google.com/v1beta1
 kind: RunJob
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "resource" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "resource" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -172,7 +172,7 @@ spec:
 apiVersion: run.cnrm.cloud.google.com/v1alpha1
 kind: RunWorkerPool
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "resource" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "resource" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -234,7 +234,7 @@ spec:
 apiVersion: tags.cnrm.cloud.google.com/v1beta1
 kind: TagsLocationTagBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "tag" $tk)) "id" (printf "tag:%s" $tk) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "tag" $tk)) "id" (printf "tag:%s" $tk) "project" $v.project_id) | nindent 2 }}
 spec:
   parentRef:
     external: {{ printf "//run.googleapis.com/%s" (include "cloudRunV2.id" $) | quote }}

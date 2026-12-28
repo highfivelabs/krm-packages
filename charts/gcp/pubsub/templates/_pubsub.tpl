@@ -11,7 +11,7 @@ starting with a letter). */}}
 
 {{/* pubsub.subObject: a subscription's Kubernetes name. (list $ <key>) */}}
 {{- define "pubsub.subObject" -}}
-{{- include "kcc.name" (list (index . 0).Release.Name "sub" (index . 1)) -}}
+{{- include "kcc.name" (list (include "kcc.release" (index . 0)) "sub" (index . 1)) -}}
 {{- end -}}
 
 {{/* pubsub.table: a BigQuery table as Config Connector's external

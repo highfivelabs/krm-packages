@@ -34,7 +34,7 @@ kinds read a resource's labels only from there, not from metadata.labels.
 apiVersion: dataplex.gcp.hfl.dev/v1beta1
 kind: DataplexLake
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "lake" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "lake" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}
@@ -51,12 +51,12 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iam" $role)) "id" (printf "iam:%s" $role) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iam" $role)) "id" (printf "iam:%s" $role) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceRef:
     apiVersion: dataplex.gcp.hfl.dev/v1beta1
     kind: DataplexLake
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   role: {{ $role | quote }}
   members:
   {{- range $m := ($members | uniq | sortAlpha) }}
@@ -64,7 +64,7 @@ spec:
   {{- end }}
 {{- end }}
 {{- range $zone, $z := $v.zones }}
-{{- $zoneObject := include "kcc.name" (list $.Release.Name "zone" $zone) }}
+{{- $zoneObject := include "kcc.name" (list (include "kcc.release" $) "zone" $zone) }}
 ---
 apiVersion: dataplex.gcp.hfl.dev/v1beta1
 kind: DataplexZone
@@ -111,7 +111,7 @@ spec:
 apiVersion: dataplex.gcp.hfl.dev/v1beta1
 kind: DataplexAsset
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "asset" $zone $asset)) "id" (printf "asset:%s-%s" $zone $asset) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "asset" $zone $asset)) "id" (printf "asset:%s-%s" $zone $asset) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}

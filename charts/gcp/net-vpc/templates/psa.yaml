@@ -34,7 +34,7 @@ Copyright 2025 Google LLC, Apache-2.0: Private Service Access.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeAddress
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "psa" $addr)) "id" (printf "psa_range:%s" $addr) "project" $.Values.project_id "labels" $c.labels "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "psa" $addr)) "id" (printf "psa_range:%s" $addr) "project" $.Values.project_id "labels" $c.labels "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $addr }}
   location: global
@@ -49,14 +49,14 @@ spec:
 apiVersion: servicenetworking.cnrm.cloud.google.com/v1beta1
 kind: ServiceNetworkingConnection
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "psa" $producer)) "id" (printf "psa:%s" $producer) "project" $.Values.project_id "abandon" (or $abandon (eq ($c.deletion_policy | default "") "ABANDON"))) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "psa" $producer)) "id" (printf "psa:%s" $producer) "project" $.Values.project_id "abandon" (or $abandon (eq ($c.deletion_policy | default "") "ABANDON"))) | nindent 2 }}
 spec:
   service: {{ $producer }}
   networkRef:
     {{- include "netvpc.networkRef" $ | nindent 4 }}
   reservedPeeringRanges:
     {{- range $addr := $ranges }}
-    - name: {{ include "kcc.name" (list $.Release.Name "psa" $addr) }}
+    - name: {{ include "kcc.name" (list (include "kcc.release" $) "psa" $addr) }}
     {{- end }}
 {{- /* Alpha: the peering's route exchange (ComputeNetworkPeeringRoutesConfig). */}}
 {{- if or $c.export_routes $c.import_routes }}
@@ -67,7 +67,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1alpha1
 kind: ComputeNetworkPeeringRoutesConfig
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "psa-routes" $producer)) "id" (printf "psa_routes:%s" $producer) "project" $.Values.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "psa-routes" $producer)) "id" (printf "psa_routes:%s" $producer) "project" $.Values.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ replace "." "-" $producer }}
   projectRef:
@@ -83,7 +83,7 @@ spec:
 apiVersion: servicenetworking.cnrm.cloud.google.com/v1alpha1
 kind: ServiceNetworkingPeeredDNSDomain
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "psa-domain" $producer $d)) "id" (printf "psa_domain:%s:%s" $producer $d) "project" $.Values.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "psa-domain" $producer $d)) "id" (printf "psa_domain:%s:%s" $producer $d) "project" $.Values.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "peered DNS domain" (printf "%s%s" $prefix (trimSuffix "-" (replace "." "-" $d))) 63 "letter") }}
   dnsSuffix: {{ $d | quote }}

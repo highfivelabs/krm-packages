@@ -31,7 +31,7 @@ changes to a field.
 apiVersion: accesscontextmanager.cnrm.cloud.google.com/v1beta1
 kind: AccessContextManagerServicePerimeter
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "perimeter" $key)) "id" (printf "perimeter:%s" $key) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "perimeter" $key)) "id" (printf "perimeter:%s" $key) "abandon" $abandon) | nindent 2 }}
 spec:
   accessPolicyRef:
     {{- include "vpcsc.policyRef" $ | nindent 4 }}

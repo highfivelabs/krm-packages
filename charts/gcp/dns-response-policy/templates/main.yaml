@@ -20,7 +20,7 @@ factory's, in the policy the chart makes or the existing one named name.
 apiVersion: dns.gcp.hfl.dev/v1beta1
 kind: DNSResponsePolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "policy")) "id" "policy" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "policy")) "id" "policy" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -48,7 +48,7 @@ spec:
 apiVersion: dns.gcp.hfl.dev/v1beta1
 kind: DNSResponsePolicyRule
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "rule" $key)) "id" (printf "rule:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "rule" $key)) "id" (printf "rule:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}

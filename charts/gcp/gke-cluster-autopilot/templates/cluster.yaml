@@ -77,7 +77,7 @@ Identity, which an Autopilot cluster always has. */}}
 apiVersion: container.cnrm.cloud.google.com/v1beta1
 kind: ContainerCluster
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "cluster" "project" $v.project_id "annotations" $annotations "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "cluster" "project" $v.project_id "annotations" $annotations "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $name | quote }}
   location: {{ $v.location | quote }}
@@ -298,7 +298,7 @@ spec:
         {{- with $un.topic_id }}
         external: {{ . | quote }}
         {{- else }}
-        name: {{ include "kcc.name" (list $.Release.Name "notifications") }}
+        name: {{ include "kcc.name" (list (include "kcc.release" $) "notifications") }}
         {{- end }}
   {{- end }}
   {{- if $ac.private_nodes }}
@@ -357,10 +357,10 @@ spec:
 apiVersion: container.gcp.hfl.dev/v1beta1
 kind: ContainerClusterFields
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "fields")) "id" "cluster-fields" "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "fields")) "id" "cluster-fields" "abandon" $abandon) | nindent 2 }}
 spec:
   resourceRef:
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   {{- toYaml . | nindent 2 }}
 {{- end }}
 {{- if and $un (not $un.topic_id) }}
@@ -368,7 +368,7 @@ spec:
 apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
 kind: PubSubTopic
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "notifications")) "id" "notifications" "project" $v.project_id "labels" (dict "content" "gke-notifications") "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "notifications")) "id" "notifications" "project" $v.project_id "labels" (dict "content" "gke-notifications") "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ "topic" "topic" "gke-pubsub-notifications" 255 "letter") | quote }}
   {{- with $un.kms_key_name }}

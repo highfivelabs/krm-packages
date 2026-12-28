@@ -19,7 +19,7 @@ google_compute_firewall.default (firewall_create): the ComputeFirewall
 apiVersion: datafusion.cnrm.cloud.google.com/v1beta1
 kind: DataFusionInstance
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "instance" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "instance" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $name }}
   location: {{ $v.region | quote }}
@@ -43,7 +43,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeFirewall
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "allow-ssh")) "id" "firewall" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "allow-ssh")) "id" "firewall" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $fw }}
   networkRef:

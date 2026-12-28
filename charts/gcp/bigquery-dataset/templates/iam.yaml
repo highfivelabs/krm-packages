@@ -41,7 +41,7 @@ object is gone. */}}
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iam" $role)) "id" (printf "iam:%s" $role) "project" $project) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iam" $role)) "id" (printf "iam:%s" $role) "project" $project) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}
@@ -56,7 +56,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iam-binding" $key)) "id" (printf "iam-binding:%s" $key) "project" $project) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iam-binding" $key)) "id" (printf "iam-binding:%s" $key) "project" $project) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}
@@ -76,7 +76,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMMember
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iam-member" $key)) "id" (printf "iam-member:%s" $key) "project" $project) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iam-member" $key)) "id" (printf "iam-member:%s" $key) "project" $project) | nindent 2 }}
 spec:
   resourceRef:
     {{- toYaml $ref | nindent 4 }}

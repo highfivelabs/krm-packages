@@ -24,7 +24,7 @@ updated or deleted (found in the fake cloud). A nested path is a field gap. */}}
 apiVersion: storage.cnrm.cloud.google.com/v1alpha1
 kind: StorageManagedFolder
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "folder" $path)) "id" (printf "managed_folder:%s" $path) "project" $.Values.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "folder" $path)) "id" (printf "managed_folder:%s" $path) "project" $.Values.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   resourceID: {{ $name }}
   {{- /* The kind has no project annotation fallback: its identity code

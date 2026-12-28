@@ -83,10 +83,10 @@ render can see the cluster (helm install or upgrade against it), stop here
 with what to do instead; an offline render sees nothing, and Bundt's live
 check reports Config Connector's refusal at plan time (README.md, "Mode").
 */}}
-{{- $live := lookup "container.cnrm.cloud.google.com/v1beta1" "ContainerCluster" .Release.Namespace .Release.Name }}
+{{- $live := lookup "container.cnrm.cloud.google.com/v1beta1" "ContainerCluster" .Release.Namespace (include "kcc.release" .) }}
 {{- if $live }}
 {{- $was := ternary "autopilot" "standard" (eq (toString (dig "spec" "enableAutopilot" false $live)) "true") }}
 {{- if ne $was $v.mode }}
-{{- fail (printf "gke-cluster: mode is %s but cluster %s is %s: GKE cannot change a cluster's mode, so this would replace the cluster and everything running on it. Delete this component first and create it again with the new mode, or make a new component beside it (README.md, \"Mode\")" $v.mode .Release.Name $was) }}
+{{- fail (printf "gke-cluster: mode is %s but cluster %s is %s: GKE cannot change a cluster's mode, so this would replace the cluster and everything running on it. Delete this component first and create it again with the new mode, or make a new component beside it (README.md, \"Mode\")" $v.mode (include "kcc.release" .) $was) }}
 {{- end }}
 {{- end }}

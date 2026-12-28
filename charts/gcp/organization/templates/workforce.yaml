@@ -29,7 +29,7 @@ and path names a file on the caller's machine).
 {{- $p := index $pools $pk | default dict }}
 {{- $w := printf "workforce_identity_pools.%s" $pk }}
 {{- include "kcc.unsupported" (list $ (printf "%s.access_restrictions" $w) $p.access_restrictions "IAMWorkforcePool has no accessRestrictions") }}
-{{- $poolName := include "kcc.name" (list $.Release.Name "workforce-pool" $pk) }}
+{{- $poolName := include "kcc.name" (list (include "kcc.release" $) "workforce-pool" $pk) }}
 ---
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMWorkforcePool
@@ -90,7 +90,7 @@ spec:
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMWorkforcePoolProvider
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "workforce-provider" $pk $prk)) "id" (printf "workforce-provider:%s/%s" $pk $prk) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "workforce-provider" $pk $prk)) "id" (printf "workforce-provider:%s/%s" $pk $prk) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $prk | quote }}
   workforcePoolRef:

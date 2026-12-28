@@ -22,7 +22,7 @@ ComputeInstanceGroupManager, whose location is the zone or the region.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeInstanceGroupManager
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name)) "id" "group_manager" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .))) "id" "group_manager" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $name | quote }}
   projectRef:
@@ -61,7 +61,7 @@ spec:
         external: {{ .health_check | quote }}
       {{- else if not (kindIs "invalid" $v.health_check_config) }}
       healthCheckRef:
-        name: {{ include "kcc.name" (list $.Release.Name) }}
+        name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
       {{- end }}
   {{- end }}
   {{- with $v.named_ports }}

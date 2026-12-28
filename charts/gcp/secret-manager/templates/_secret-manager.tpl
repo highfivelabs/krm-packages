@@ -12,5 +12,5 @@ namePrefix in front (at most 255 characters). (list $ <key>) */}}
 
 {{/* secretManager.object: a secret's Kubernetes name. (list $ <key>) */}}
 {{- define "secretManager.object" -}}
-{{- include "kcc.name" (list (index . 0).Release.Name (index . 1)) -}}
+{{- include "kcc.name" (list (include "kcc.release" (index . 0)) (index . 1)) -}}
 {{- end -}}

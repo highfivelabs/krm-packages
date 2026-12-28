@@ -30,7 +30,7 @@ ComputeRegionNetworkEndpointGroup per psc entry.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeForwardingRule
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "fr" $k)) "id" (printf "forwarding_rule:%s" $k) "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "fr" $k)) "id" (printf "forwarding_rule:%s" $k) "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "forwarding rule" (printf "%s-%s" $v.name $k) 63 "letter") | quote }}
   location: global
@@ -55,13 +55,13 @@ spec:
     external: {{ include "netlbpxr.link" (index $v.vpc_config.subnetworks $k) | quote }}
   target:
     targetTCPProxyRef:
-      name: {{ include "kcc.name" (list $.Release.Name) }}
+      name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
 {{- end }}
 ---
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeTargetTCPProxy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name)) "id" "target_proxy" "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $))) "id" "target_proxy" "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ "targetProxy" "target proxy" ($tp.name | default $v.name) 63 "letter") | quote }}
   location: global
@@ -70,7 +70,7 @@ spec:
   proxyHeader: {{ . | quote }}
   {{- end }}
   backendServiceRef:
-    name: {{ include "kcc.name" (list $.Release.Name) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
 {{- range $k := keys ($v.neg_configs | default dict) | sortAlpha }}
 {{- $n := index $v.neg_configs $k }}
 {{- $types := list }}
@@ -79,7 +79,7 @@ spec:
 {{- fail "net-lb-proxy-int-cross-region: Only one type of neg can be configured at a time." }}
 {{- end }}
 {{- $negProject := include "netlbpxr.project" (list $ $n) }}
-{{- $negObject := include "kcc.name" (list $.Release.Name "neg" $k) }}
+{{- $negObject := include "kcc.name" (list (include "kcc.release" $) "neg" $k) }}
 {{- if or $n.gce $n.hybrid }}
 {{- $z := $n.gce | default $n.hybrid }}
 ---
@@ -105,7 +105,7 @@ spec:
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: ComputeNetworkEndpoint
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "ep" $k $ek)) "id" (printf "endpoint:%s-%s" $k $ek) "project" $negProject "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "ep" $k $ek)) "id" (printf "endpoint:%s-%s" $k $ek) "project" $negProject "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $negProject | quote }}

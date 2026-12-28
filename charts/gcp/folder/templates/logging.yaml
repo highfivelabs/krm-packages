@@ -41,7 +41,7 @@ refused.
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMAuditConfig
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "audit" $service)) "id" (printf "data-access:%s" $service)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "audit" $service)) "id" (printf "data-access:%s" $service)) | nindent 2 }}
 spec:
   resourceRef:
     {{- include "folder.iamRef" $ | nindent 4 }}
@@ -63,7 +63,7 @@ spec:
 apiVersion: logging.cnrm.cloud.google.com/v1beta1
 kind: LoggingLogExclusion
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "exclusion" $name)) "id" (printf "logging-exclusion:%s" $name) "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "exclusion" $name)) "id" (printf "logging-exclusion:%s" $name) "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "logging exclusion" $name 100) | quote }}
   folderRef:
@@ -89,7 +89,7 @@ spec:
 {{- $iam := ternary true $s.iam (kindIs "invalid" $s.iam) }}
 {{- $dest := toString $s.destination }}
 {{- if eq $s.type "project" }}{{ $dest = trimPrefix "projects/" $dest }}{{ end }}
-{{- $kname := include "kcc.name" (list $.Release.Name "sink" $name) }}
+{{- $kname := include "kcc.name" (list (include "kcc.release" $) "sink" $name) }}
 ---
 apiVersion: logging.gcp.hfl.dev/v1beta1
 kind: LoggingLogSink
@@ -136,7 +136,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMMember
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "sink-writer" $name)) "id" (printf "logging-sink-writer:%s" $name)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "sink-writer" $name)) "id" (printf "logging-sink-writer:%s" $name)) | nindent 2 }}
 spec:
   memberFrom:
     logSinkRef:
@@ -188,7 +188,7 @@ spec:
 apiVersion: logging.gcp.hfl.dev/v1beta1
 kind: LoggingSettings
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "logging-settings")) "id" "logging-settings" "keep" "true") | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "logging-settings")) "id" "logging-settings" "keep" "true") | nindent 2 }}
 spec:
   folderRef:
     {{- include "folder.ref" $ | nindent 4 }}

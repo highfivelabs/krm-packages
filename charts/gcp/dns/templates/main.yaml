@@ -27,7 +27,7 @@ it (or on the existing zone).
 apiVersion: dns.cnrm.cloud.google.com/v1beta1
 kind: DNSManagedZone
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "zone" "project" $v.project_id "annotations" $annotations "abandon" (include "kcc.abandon" .)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "zone" "project" $v.project_id "annotations" $annotations "abandon" (include "kcc.abandon" .)) | nindent 2 }}
 spec:
   resourceID: {{ include "dns.zoneName" . | quote }}
   dnsName: {{ $z.domain | quote }}
@@ -90,6 +90,6 @@ spec:
 {{- end }}
 {{- with $v.iam }}
 {{- $ref := dict "apiVersion" "dns.cnrm.cloud.google.com/v1beta1" "kind" "DNSManagedZone" }}
-{{- if $z }}{{ $_ := set $ref "name" $.Release.Name }}{{ else }}{{ $_ := set $ref "external" (printf "projects/%s/managedZones/%s" $v.project_id (include "dns.zoneName" $)) }}{{ end }}
-{{- include "kcc.iam" (dict "root" $ "base" $.Release.Name "idPrefix" "" "resourceRef" $ref "v" (dict "iam" .)) }}
+{{- if $z }}{{ $_ := set $ref "name" (include "kcc.release" $) }}{{ else }}{{ $_ := set $ref "external" (printf "projects/%s/managedZones/%s" $v.project_id (include "dns.zoneName" $)) }}{{ end }}
+{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.release" $) "idPrefix" "" "resourceRef" $ref "v" (dict "iam" .)) }}
 {{- end }}

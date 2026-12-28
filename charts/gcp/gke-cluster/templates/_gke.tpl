@@ -99,7 +99,7 @@ even if an account is also created.
 gke.saObject: the Kubernetes name of the IAMServiceAccount the chart makes.
 */}}
 {{- define "gke.saObject" -}}
-{{- include "kcc.name" (list .Release.Name "nodes") -}}
+{{- include "kcc.name" (list (include "kcc.release" .) "nodes") -}}
 {{- end -}}
 
 {{/*

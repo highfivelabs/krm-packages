@@ -23,7 +23,7 @@ is null; a chart cannot, so tag_bindings needs project_number.
 apiVersion: tags.cnrm.cloud.google.com/v1beta1
 kind: TagsLocationTagBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name (printf "%stag" (index $side 0)) $key)) "id" (printf "%stag-%s" (index $side 0) $key)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) (printf "%stag" (index $side 0)) $key)) "id" (printf "%stag-%s" (index $side 0) $key)) | nindent 2 }}
 spec:
   location: {{ index $side 1 | quote }}
   parentRef:

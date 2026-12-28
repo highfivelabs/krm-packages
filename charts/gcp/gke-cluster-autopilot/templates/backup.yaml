@@ -27,7 +27,7 @@ keeps that resource; PREVENT has no Config Connector equivalent.
 apiVersion: gkebackup.gcp.hfl.dev/v1beta1
 kind: {{ ternary "GKEBackupBackupChannel" "GKEBackupRestoreChannel" (eq $kind "backup") }}
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name (printf "%s-channel" $kind) $key)) "id" (printf "%s_channel:%s" $kind $key) "project" $v.project_id "abandon" (or $abandonAll (eq (toString $c.deletion_policy) "ABANDON"))) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) (printf "%s-channel" $kind) $key)) "id" (printf "%s_channel:%s" $kind $key) "project" $v.project_id "abandon" (or $abandonAll (eq (toString $c.deletion_policy) "ABANDON"))) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ (printf "%s channel" $kind) $key 63 "letter") | quote }}
   projectRef:
@@ -48,7 +48,7 @@ spec:
 apiVersion: gkebackup.gcp.hfl.dev/v1beta1
 kind: GKEBackupBackupPlan
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "backup-plan" $key)) "id" (printf "backup_plan:%s" $key) "project" $v.project_id "abandon" (or $abandonAll (eq (toString $p.deletion_policy) "ABANDON"))) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "backup-plan" $key)) "id" (printf "backup_plan:%s" $key) "project" $v.project_id "abandon" (or $abandonAll (eq (toString $p.deletion_policy) "ABANDON"))) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "backup plan" $key 63 "letter") | quote }}
   projectRef:
@@ -116,7 +116,7 @@ spec:
 apiVersion: gkebackup.gcp.hfl.dev/v1beta1
 kind: GKEBackupRestorePlan
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "restore-plan" $key)) "id" (printf "restore_plan:%s" $key) "project" $v.project_id "abandon" (or $abandonAll (eq (toString $p.deletion_policy) "ABANDON"))) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "restore-plan" $key)) "id" (printf "restore_plan:%s" $key) "project" $v.project_id "abandon" (or $abandonAll (eq (toString $p.deletion_policy) "ABANDON"))) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "restore plan" $key 63 "letter") | quote }}
   projectRef:

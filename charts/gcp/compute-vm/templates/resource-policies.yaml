@@ -26,7 +26,7 @@ fabric's try().
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeResourcePolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "schedule")) "id" "instance_schedule" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "schedule")) "id" "instance_schedule" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "computeVm.sameName" (list $ "instanceSchedule") | quote }}
   region: {{ $region | quote }}
@@ -55,7 +55,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeResourcePolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "snapshot" $k)) "id" (printf "snapshot_schedule:%s" $k) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "snapshot" $k)) "id" (printf "snapshot_schedule:%s" $k) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "computeVm.policyName" (list $ $k) | quote }}
   region: {{ $region | quote }}
@@ -107,7 +107,7 @@ spec:
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: ComputeDiskResourcePolicyAttachment
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "boot-snapshot" $sched)) "id" (printf "boot_snapshot:%s" $sched) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "boot-snapshot" $sched)) "id" (printf "boot_snapshot:%s" $sched) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceID: {{ get $policy $sched | default $sched | quote }}
   projectRef:
@@ -115,7 +115,7 @@ spec:
   zone: {{ $v.zone | quote }}
   diskRef:
     {{- if kindIs "map" $boot.use_independent_disk }}
-    name: {{ include "kcc.name" (list $.Release.Name "boot") }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $) "boot") }}
     {{- else }}
     {{- /* The boot disk Compute Engine makes with the instance has the
     instance's name, as fabric's disk = var.name. */}}
@@ -131,7 +131,7 @@ spec:
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: {{ ternary "ComputeRegionDiskResourcePolicyAttachment" "ComputeDiskResourcePolicyAttachment" $regional }}
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "disk" $k "snapshot" $sched)) "id" (printf "disk_snapshot:%s-%s" $k $sched) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "disk" $k "snapshot" $sched)) "id" (printf "disk_snapshot:%s-%s" $k $sched) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceID: {{ get $policy $sched | default $sched | quote }}
   projectRef:
@@ -145,7 +145,7 @@ spec:
     {{- if $src.attach }}
     external: {{ $src.attach | quote }}
     {{- else }}
-    name: {{ include "kcc.name" (list $.Release.Name "disk" $k) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $) "disk" $k) }}
     {{- end }}
 {{- end }}
 {{- end }}

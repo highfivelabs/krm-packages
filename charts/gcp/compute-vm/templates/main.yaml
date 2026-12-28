@@ -73,7 +73,7 @@ cannot carry (README.md, "Refused").
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMServiceAccount
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "sa")) "id" "service_account" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "sa")) "id" "service_account" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "computeVm.saId" . | quote }}
   displayName: {{ printf "Terraform VM %s." $v.name | quote }}
@@ -83,7 +83,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeInstanceGroup
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "group")) "id" "group" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "group")) "id" "group" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "computeVm.sameName" (list $ "group") | quote }}
   zone: {{ $v.zone | quote }}
@@ -95,7 +95,7 @@ spec:
     external: {{ (first .).network | quote }}
   {{- end }}
   instances:
-    - name: {{ include "kcc.name" (list .Release.Name) }}
+    - name: {{ include "kcc.name" (list (include "kcc.release" .)) }}
   {{- with $v.group.named_ports }}
   namedPort:
     {{- range $n := keys . | sortAlpha }}
@@ -105,5 +105,5 @@ spec:
   {{- end }}
 {{- end }}
 {{- if not $tpl }}
-{{- include "kcc.iam" (dict "root" $ "base" .Release.Name "idPrefix" "" "resourceRef" (dict "apiVersion" "compute.cnrm.cloud.google.com/v1beta1" "kind" "ComputeInstance" "name" (include "kcc.name" (list .Release.Name))) "v" (dict "iam" $v.iam)) }}
+{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.release" .) "idPrefix" "" "resourceRef" (dict "apiVersion" "compute.cnrm.cloud.google.com/v1beta1" "kind" "ComputeInstance" "name" (include "kcc.name" (list (include "kcc.release" .)))) "v" (dict "iam" $v.iam)) }}
 {{- end }}

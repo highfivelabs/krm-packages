@@ -51,7 +51,7 @@ takes text content, not an archive. */}}
 apiVersion: cloudfunctions2.gcp.hfl.dev/v1beta1
 kind: CloudFunctions2Function
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "function" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "function" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -219,12 +219,12 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iam" $role)) "id" (printf "iam:%s" $role)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iam" $role)) "id" (printf "iam:%s" $role)) | nindent 2 }}
 spec:
   resourceRef:
     apiVersion: cloudfunctions2.gcp.hfl.dev/v1beta1
     kind: CloudFunctions2Function
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   role: {{ $role | quote }}
   members:
     {{- range $m := (index $iam $role | uniq | sortAlpha) }}
@@ -239,7 +239,7 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "invoker")) "id" "invoker") | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "invoker")) "id" "invoker") | nindent 2 }}
 spec:
   resourceRef:
     kind: RunService
@@ -254,14 +254,14 @@ spec:
   {{- if $triggerCreate }}
   membersFrom:
     - serviceAccountRef:
-        name: {{ include "kcc.name" (list .Release.Name "trigger") }}
+        name: {{ include "kcc.name" (list (include "kcc.release" .) "trigger") }}
   {{- end }}
 {{- else if $triggerCreate }}
 ---
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMPolicyMember
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "invoker")) "id" "invoker") | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "invoker")) "id" "invoker") | nindent 2 }}
 spec:
   resourceRef:
     apiVersion: run.cnrm.cloud.google.com/v1beta1
@@ -270,14 +270,14 @@ spec:
   role: roles/run.invoker
   memberFrom:
     serviceAccountRef:
-      name: {{ include "kcc.name" (list .Release.Name "trigger") }}
+      name: {{ include "kcc.name" (list (include "kcc.release" .) "trigger") }}
 {{- end }}
 {{- if $triggerCreate }}
 ---
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMServiceAccount
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "trigger")) "id" "trigger_service_account" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "trigger")) "id" "trigger_service_account" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "cloudFunctionV2.triggerServiceAccount" . | quote }}
   displayName: {{ printf "Terraform trigger for Cloud Function %s." $v.name | quote }}

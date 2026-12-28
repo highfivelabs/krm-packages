@@ -10,7 +10,7 @@ Copyright 2025 Google LLC, Apache-2.0.
 {{- if not (kindIs "invalid" .Values.vpc_reuse) -}}
 external: {{ include "netvpc.networkId" . }}
 {{- else -}}
-name: {{ .Release.Name }}
+name: {{ include "kcc.release" . }}
 {{- end -}}
 {{- end -}}
 

@@ -17,7 +17,7 @@ scaling_mode is a variable its resource does not read.
 {{- $res := $v.bigquery_reservations | default dict }}
 {{- range $name := keys $res | sortAlpha }}
 {{- $r := index $res $name }}
-{{- $resName := include "kcc.name" (list $.Release.Name "bq-reservation" $name) }}
+{{- $resName := include "kcc.name" (list (include "kcc.release" $) "bq-reservation" $name) }}
 ---
 apiVersion: bigqueryreservation.cnrm.cloud.google.com/v1beta1
 kind: BigQueryReservationReservation
@@ -53,7 +53,7 @@ spec:
 apiVersion: bigqueryreservation.cnrm.cloud.google.com/v1beta1
 kind: BigQueryReservationAssignment
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "bq-assignment" $key)) "id" (printf "bigquery-reservation-assignment:%s" $key) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "bq-assignment" $key)) "id" (printf "bigquery-reservation-assignment:%s" $key) "abandon" $abandon) | nindent 2 }}
 spec:
   jobType: {{ $jt | quote }}
   reservationRef:

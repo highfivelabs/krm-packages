@@ -18,7 +18,7 @@ binding, its parent the secret as fabric writes it
 apiVersion: tags.cnrm.cloud.google.com/v1beta1
 kind: TagsTagBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name $key "tag" $tk)) "id" (printf "secret:%s:tag-%s" $key $tk)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) $key "tag" $tk)) "id" (printf "secret:%s:tag-%s" $key $tk)) | nindent 2 }}
 spec:
   parentRef:
     external: {{ printf "//secretmanager.googleapis.com/projects/%s/secrets/%s" (toString $project) (include "secretManager.id" (list $ $key)) | quote }}

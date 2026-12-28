@@ -33,7 +33,7 @@ fabric keys it, on the repository's events. IAM is in iam.yaml.
 apiVersion: cloudbuild.gcp.hfl.dev/v1beta1
 kind: CloudBuildConnection
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" $.Release.Name "id" "connection" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" $) "id" "connection" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -117,7 +117,7 @@ spec:
 apiVersion: cloudbuild.gcp.hfl.dev/v1alpha1
 kind: CloudBuildRepository
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "repo" $rk)) "id" (printf "repository:%s" $rk) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "repo" $rk)) "id" (printf "repository:%s" $rk) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -141,7 +141,7 @@ spec:
 apiVersion: cloudbuild.cnrm.cloud.google.com/v1beta1
 kind: CloudBuildTrigger
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "trigger" $key)) "id" (printf "trigger:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "trigger" $key)) "id" (printf "trigger:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   location: {{ $v.location | quote }}
   {{- with $t.description }}

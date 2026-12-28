@@ -26,7 +26,7 @@ tags. disabled, or an empty list, turns one off.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeFirewall
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "default" (index $d 1))) "id" (printf "default:%s" (index $d 1)) "project" $v.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "default" (index $d 1))) "id" (printf "default:%s" (index $d 1)) "project" $v.project_id "abandon" (include "kcc.abandon" $)) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ $key (printf "%s rule" $key) (printf "%s-%s" $netName (index $d 2)) 63 "letter") | quote }}
   networkRef:

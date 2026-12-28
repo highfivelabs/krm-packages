@@ -21,7 +21,7 @@ multi-target or a Cloud Run location.
 apiVersion: clouddeploy.gcp.hfl.dev/v1beta1
 kind: CloudDeployTarget
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "target" $t.name)) "id" (printf "target:%s" $t.name) "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "target" $t.name)) "id" (printf "target:%s" $t.name) "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}

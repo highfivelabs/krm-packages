@@ -27,4 +27,4 @@ with every principal that has the role under that condition. */}}
 {{- $_ := set $bindings $key $b }}
 {{- end }}
 {{- end }}
-{{- include "kcc.iam" (dict "root" $ "base" .Release.Name "idPrefix" "" "resourceRef" (include "organization.iamRef" . | fromYaml) "v" (merge (dict "iam_bindings" $bindings) (omit $v "iam_bindings"))) }}
+{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.release" .) "idPrefix" "" "resourceRef" (include "organization.iamRef" . | fromYaml) "v" (merge (dict "iam_bindings" $bindings) (omit $v "iam_bindings"))) }}

@@ -25,7 +25,7 @@ service account, needs the project number.
 apiVersion: clouddeploy.gcp.hfl.dev/v1beta1
 kind: CloudDeployAutomation
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "automation" $key)) "id" (printf "automation:%s" $key) "project" $project "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "automation" $key)) "id" (printf "automation:%s" $key) "project" $project "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $project | quote }}

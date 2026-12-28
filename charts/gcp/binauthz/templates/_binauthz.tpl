@@ -9,14 +9,14 @@ binauthz.attestor: the Kubernetes name of the attestor with key KEY.
   {{ include "binauthz.attestor" (list $ $key) }}
 */}}
 {{- define "binauthz.attestor" -}}
-{{- include "kcc.name" (list (index . 0).Release.Name "attestor" (index . 1)) -}}
+{{- include "kcc.name" (list (include "kcc.release" (index . 0)) "attestor" (index . 1)) -}}
 {{- end -}}
 
 {{/*
 binauthz.note: the Kubernetes name of the note made for the attestor KEY.
 */}}
 {{- define "binauthz.note" -}}
-{{- include "kcc.name" (list (index . 0).Release.Name "note" (index . 1)) -}}
+{{- include "kcc.name" (list (include "kcc.release" (index . 0)) "note" (index . 1)) -}}
 {{- end -}}
 
 {{/*

@@ -17,8 +17,8 @@ iam_bindings are bindings of the IAMPartialPolicy).
 {{- $iam := dict }}
 {{- range $role, $m := ($v.iam | default dict) }}{{ $_ := set $iam $role (concat (get $iam $role | default list) $m) }}{{ end }}
 {{- range $role, $m := ($f.iam | default dict) }}{{ $_ := set $iam $role (concat (get $iam $role | default list) $m) }}{{ end }}
-{{- include "kcc.iam" (dict "root" $ "base" .Release.Name "idPrefix" "" "resourceRef" (dict "apiVersion" "datacatalog.cnrm.cloud.google.com/v1beta1" "kind" "DataCatalogTaxonomy" "name" .Release.Name) "v" (dict "iam" $iam "iam_by_principals" $v.iam_by_principals "iam_bindings" (merge (dict) ($v.iam_bindings | default dict) ($f.iam_bindings | default dict)) "iam_bindings_additive" (merge (dict) ($v.iam_bindings_additive | default dict) ($f.iam_bindings_additive | default dict)))) }}
+{{- include "kcc.iam" (dict "root" $ "base" (include "kcc.release" .) "idPrefix" "" "resourceRef" (dict "apiVersion" "datacatalog.cnrm.cloud.google.com/v1beta1" "kind" "DataCatalogTaxonomy" "name" (include "kcc.release" .)) "v" (dict "iam" $iam "iam_by_principals" $v.iam_by_principals "iam_bindings" (merge (dict) ($v.iam_bindings | default dict) ($f.iam_bindings | default dict)) "iam_bindings_additive" (merge (dict) ($v.iam_bindings_additive | default dict) ($f.iam_bindings_additive | default dict)))) }}
 {{- range $k, $t := (include "dataCatalogPolicyTag.tags" . | fromJson) }}
-{{- $name := include "kcc.name" (list $.Release.Name "tag" $k) }}
+{{- $name := include "kcc.name" (list (include "kcc.release" $) "tag" $k) }}
 {{- include "kcc.iam" (dict "root" $ "base" $name "idPrefix" (printf "tag:%s/" $k) "resourceRef" (dict "apiVersion" "datacatalog.cnrm.cloud.google.com/v1beta1" "kind" "DataCatalogPolicyTag" "name" $name) "v" (dict "iam" $t.iam "iam_bindings" $t.iam_bindings "iam_bindings_additive" $t.iam_bindings_additive)) }}
 {{- end }}

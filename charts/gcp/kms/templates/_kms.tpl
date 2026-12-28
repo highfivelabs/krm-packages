@@ -19,7 +19,7 @@ keyring the same way. */}}
 rendered KMSKeyRing, or the existing one by its id. */}}
 {{- define "kms.keyringRef" -}}
 {{- if .Values.keyring_create -}}
-name: {{ .Release.Name }}
+name: {{ include "kcc.release" . }}
 {{- else -}}
 external: {{ include "kms.keyringId" . | quote }}
 {{- end -}}
@@ -27,5 +27,5 @@ external: {{ include "kms.keyringId" . | quote }}
 
 {{/* kms.keyObject: a key's Kubernetes name. (list $ <key>) */}}
 {{- define "kms.keyObject" -}}
-{{- include "kcc.name" (list (index . 0).Release.Name "key" (index . 1)) -}}
+{{- include "kcc.name" (list (include "kcc.release" (index . 0)) "key" (index . 1)) -}}
 {{- end -}}

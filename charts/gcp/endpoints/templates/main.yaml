@@ -42,7 +42,7 @@ is a DNS name given in full. */}}
 apiVersion: servicemanagement.gcp.hfl.dev/v1alpha1
 kind: EndpointsService
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" .Release.Name "id" "service" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.release" .) "id" "service" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ printf "projects/%s" $v.project_id | quote }}
@@ -58,12 +58,12 @@ spec:
 apiVersion: iam.gcp.hfl.dev/v1beta1
 kind: IAMBinding
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "iam" $role)) "id" (printf "iam:%s" $role) "project" $v.project_id) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "iam" $role)) "id" (printf "iam:%s" $role) "project" $v.project_id) | nindent 2 }}
 spec:
   resourceRef:
     apiVersion: servicemanagement.gcp.hfl.dev/v1alpha1
     kind: EndpointsService
-    name: {{ $.Release.Name }}
+    name: {{ include "kcc.release" $ }}
   role: {{ $role | quote }}
   members:
   {{- range $m := ($members | uniq | sortAlpha) }}

@@ -195,6 +195,7 @@ folder, `docs/design.md`, "The test provisioner").
 
 ## Changes
 
+- **0.6.2** (2026-12-27): two aliases of this chart in one release no longer overwrite each other's objects; names are unchanged without an alias (HFL-1922).
 - **0.6.0** (2026-12-06): accepts `deletionPolicies` (`abandon` or `delete` by resource, keyed by its `hfl.dev/id`, overriding `deletion_policy` for that resource) and Bundt's overlay (`global.bundt.deletionPolicy: abandon`), which `lib/hfl-common` reads (BND-52). No object changes.
 - **0.5.0** (2026-11-16): `logging_settings` renders config-connector-
   extensions' `LoggingSettings` (`logging.gcp.hfl.dev/v1beta1`, at the

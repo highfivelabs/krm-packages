@@ -20,7 +20,7 @@ fabric names them.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeAddress
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "global" $key)) "id" (printf "global:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "global" $key)) "id" (printf "global:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "global address" ($a.name | default $key) 63 "letter") | quote }}
   location: global
@@ -32,7 +32,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeAddress
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "external" $key)) "id" (printf "external:%s" $key) "project" $v.project_id "labels" $a.labels "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "external" $key)) "id" (printf "external:%s" $key) "project" $v.project_id "labels" $a.labels "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "external address" ($a.name | default $key) 63 "letter") | quote }}
   location: {{ $a.region | quote }}
@@ -55,7 +55,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeAddress
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "internal" $key)) "id" (printf "internal:%s" $key) "project" $v.project_id "labels" $a.labels "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "internal" $key)) "id" (printf "internal:%s" $key) "project" $v.project_id "labels" $a.labels "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "internal address" ($a.name | default $key) 63 "letter") | quote }}
   location: {{ $a.region | quote }}
@@ -76,7 +76,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeAddress
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "psa" $key)) "id" (printf "psa:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "psa" $key)) "id" (printf "psa:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "PSA address" ($a.name | default $key) 63 "letter") | quote }}
   location: global
@@ -93,7 +93,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeAddress
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "ipsec" $key)) "id" (printf "ipsec_interconnect:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "ipsec" $key)) "id" (printf "ipsec_interconnect:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "IPsec interconnect address" ($a.name | default $key) 63 "letter") | quote }}
   location: {{ $a.region | quote }}

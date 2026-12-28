@@ -39,7 +39,7 @@ google_chronicle_rule_deployment.default: a ChronicleRuleDeployment
 apiVersion: chronicle.gcp.hfl.dev/v1beta1
 kind: ChronicleReferenceList
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "list" $key)) "id" (printf "reference_list:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "list" $key)) "id" (printf "reference_list:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $key | quote }}
   projectRef:
@@ -63,7 +63,7 @@ spec:
 {{- if not $text }}
 {{- fail (printf "secops-rules: factories_data.rules.%s is needed: the content of %s/%s.yaral, which a chart cannot read" $key ($fc.rules_defs | default "data/rules") $key) }}
 {{- end }}
-{{- $rule := include "kcc.name" (list $.Release.Name "rule" $key) }}
+{{- $rule := include "kcc.name" (list (include "kcc.release" $) "rule" $key) }}
 ---
 apiVersion: chronicle.gcp.hfl.dev/v1beta1
 kind: ChronicleRule
@@ -80,7 +80,7 @@ spec:
 apiVersion: chronicle.gcp.hfl.dev/v1alpha1
 kind: ChronicleRuleDeployment
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "rule-deployment" $key)) "id" (printf "rule_deployment:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "rule-deployment" $key)) "id" (printf "rule_deployment:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   ruleRef:
     name: {{ $rule }}

@@ -19,7 +19,7 @@ stateful_config entry, its instance named after the key.
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: {{ ternary "ComputeRegionPerInstanceConfig" "ComputePerInstanceConfig" (eq $regional "true") }}
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "instance" $k)) "id" (printf "stateful_config:%s" $k) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "instance" $k)) "id" (printf "stateful_config:%s" $k) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}
@@ -27,11 +27,11 @@ spec:
   {{- if $regional }}
   region: {{ $v.location | quote }}
   regionInstanceGroupManagerRef:
-    name: {{ include "kcc.name" (list $.Release.Name) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
   {{- else }}
   zone: {{ $v.location | quote }}
   instanceGroupManagerRef:
-    name: {{ include "kcc.name" (list $.Release.Name) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
   {{- end }}
   {{- with $c.minimal_action }}
   minimalAction: {{ . | quote }}

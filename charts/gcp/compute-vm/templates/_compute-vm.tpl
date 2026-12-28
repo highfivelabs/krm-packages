@@ -251,6 +251,6 @@ instance schedule policy by name (fabric's concat). */ -}}
 - external: {{ . | quote }}
 {{- end }}
 {{- if kindIs "map" .Values.instance_schedule }}
-- name: {{ include "kcc.name" (list .Release.Name "schedule") }}
+- name: {{ include "kcc.name" (list (include "kcc.release" .) "schedule") }}
 {{- end }}
 {{- end -}}

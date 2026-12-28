@@ -10,7 +10,7 @@ description: >-
   private-cluster and beta-public-cluster variants, and of its Autopilot
   twins through mode: autopilot.
 type: application
-version: 0.4.0
+version: 0.4.1
 # The module release this chart was ported from (UPSTREAM.md).
 appVersion: "kubernetes-engine-v47.0.0"
 kubeVersion: ">=1.27.0-0"
@@ -24,6 +24,7 @@ dependencies:
     version: 0.2.0
     repository: oci://cr.highfivelabs.dev/charts
 annotations:
+  hfl.dev/chart: gke-cluster
   hfl.dev/source: terraform-google-kubernetes-engine/modules/beta-private-cluster
   hfl.dev/source-version: v47.0.0
   hfl.dev/source-commit: a19597ac18ad833d224448e2954df93095b8ce9d

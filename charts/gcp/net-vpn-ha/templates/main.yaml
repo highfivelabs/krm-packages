@@ -35,7 +35,7 @@ ComputeRouterPeer per tunnel (router.tunnelBgp).
 {{- $network := trimPrefix "https://www.googleapis.com/compute/beta/" (trimPrefix "https://www.googleapis.com/compute/v1/" $v.network) }}
 {{- $rc := $v.router_config }}
 {{- $create := ne (toString $rc.create) "false" }}
-{{- $routerObject := include "kcc.name" (list .Release.Name) }}
+{{- $routerObject := include "kcc.name" (list (include "kcc.release" .)) }}
 {{- $router := dict }}
 {{- if $create }}
 {{- if kindIs "invalid" $rc.asn }}
@@ -54,7 +54,7 @@ ComputeRouterPeer per tunnel (router.tunnelBgp).
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeVPNGateway
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name)) "id" "gateway" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $))) "id" "gateway" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ "gateway" "VPN gateway" $v.name 63 "letter") | quote }}
   description: {{ ternary "Terraform managed external VPN gateway" $gw.description (kindIs "invalid" $gw.description) | quote }}
@@ -69,7 +69,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeExternalVPNGateway
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "peer" $key)) "id" (printf "external_gateway:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "peer" $key)) "id" (printf "external_gateway:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "external VPN gateway" (.name | default (printf "%s-%s" $v.name $key)) 63 "letter") | quote }}
   description: {{ ternary "Terraform managed external VPN gateway" .description (kindIs "invalid" .description) | quote }}
@@ -100,7 +100,7 @@ spec:
 {{- include "router.policies" (dict "root" $ "policies" ($rc.route_policies | default dict) "router" $router "abandon" $abandon) }}
 {{- range $key := keys ($v.tunnels | default dict) | sortAlpha }}
 {{- $t := index $v.tunnels $key }}
-{{- $tunnel := include "kcc.name" (list $.Release.Name "tunnel" $key) }}
+{{- $tunnel := include "kcc.name" (list (include "kcc.release" $) "tunnel" $key) }}
 ---
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeVPNTunnel
@@ -111,7 +111,7 @@ spec:
   region: {{ $v.region | quote }}
   {{- if not (kindIs "invalid" $v.vpn_gateway_create) }}
   vpnGatewayRef:
-    name: {{ include "kcc.name" (list $.Release.Name) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $)) }}
   {{- else }}
   vpnGatewayRef:
     external: {{ trimPrefix "https://www.googleapis.com/compute/beta/" (trimPrefix "https://www.googleapis.com/compute/v1/" (required "net-vpn-ha: vpn_gateway is required when vpn_gateway_create is null" $v.vpn_gateway)) | quote }}
@@ -121,7 +121,7 @@ spec:
   {{- $pg := index ($v.peer_gateways | default dict) $pgKey | default dict }}
   {{- if $pg.external }}
   peerExternalGatewayRef:
-    name: {{ include "kcc.name" (list $.Release.Name "peer" $pgKey) }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $) "peer" $pgKey) }}
   {{- if not (kindIs "invalid" $t.peer_external_gateway_interface) }}
   peerExternalGatewayInterface: {{ int64 $t.peer_external_gateway_interface }}
   {{- end }}

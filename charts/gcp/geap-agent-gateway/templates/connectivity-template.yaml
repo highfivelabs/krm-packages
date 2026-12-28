@@ -18,7 +18,7 @@ networking_config.psc_i_network_attachment_id is set. data.google_project
 apiVersion: networkservices.gcp.hfl.dev/v1alpha1
 kind: NetworkServicesAgentConnectivityTemplate
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list .Release.Name "template")) "id" "connectivity_template" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" .) "template")) "id" "connectivity_template" "project" $v.project_id "abandon" (include "kcc.abandon" .)) | nindent 2 }}
 spec:
   projectRef:
     external: {{ $v.project_id | quote }}

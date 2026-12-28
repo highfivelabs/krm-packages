@@ -95,7 +95,7 @@ external. The vpc-sc chart's vpcsc.levelRef. */}}
 {{- if not (hasKey ($root.Values.access_levels | default dict) $k) -}}
 {{- fail (printf "organization: %s: access level %q is not defined in access_levels" $where $k) -}}
 {{- end -}}
-name: {{ include "kcc.name" (list $root.Release.Name "level" $k) }}
+name: {{ include "kcc.name" (list (include "kcc.release" $root) "level" $k) }}
 {{- else -}}
 {{- include "organization.context" (list $root $where $ref) -}}
 external: {{ $ref | quote }}

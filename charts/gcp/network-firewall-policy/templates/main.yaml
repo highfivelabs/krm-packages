@@ -47,7 +47,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeNetworkFirewallPolicyAssociation
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "association" $key)) "id" (printf "association:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "association" $key)) "id" (printf "association:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.fit" (list $ "firewall policy association" (printf "%s-%s" $policy (splitList "/" $vpc | last)) 63) }}
   projectRef:
@@ -74,7 +74,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1alpha1
 kind: ComputeNetworkFirewallPolicyRule
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "rule" $p)) "id" (printf "rule:%s" $p) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "rule" $p)) "id" (printf "rule:%s" $p) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $p | quote }}
   projectRef:

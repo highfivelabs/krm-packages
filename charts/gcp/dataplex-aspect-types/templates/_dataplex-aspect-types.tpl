@@ -19,5 +19,5 @@ variable's entry of the same key, whole). */}}
 {{/* dataplexAspectTypes.object: the Kubernetes name of one aspect type's
 object. */}}
 {{- define "dataplexAspectTypes.object" -}}
-{{- include "kcc.name" (list (index . 0).Release.Name (index . 1)) -}}
+{{- include "kcc.name" (list (include "kcc.release" (index . 0)) (index . 1)) -}}
 {{- end -}}

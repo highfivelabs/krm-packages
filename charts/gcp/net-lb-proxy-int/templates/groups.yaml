@@ -16,7 +16,7 @@ entry's project or the chart's.
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeInstanceGroup
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "group" $k)) "id" (printf "group:%s" $k) "project" (include "netlbpi.project" (list $ $g)) "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "group" $k)) "id" (printf "group:%s" $k) "project" (include "netlbpi.project" (list $ $g)) "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "instance group" ($g.name | default (printf "%s-%s" $v.name $k)) 63 "letter") | quote }}
   zone: {{ $g.zone | quote }}

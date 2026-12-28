@@ -8,7 +8,7 @@ description: >-
   module) plus the APIs a cluster needs and a dedicated node service account
   named for its job, with only the roles nodes need. Not a module port.
 type: application
-version: 0.2.1
+version: 0.2.2
 kubeVersion: ">=1.27.0-0"
 keywords: [gcp, config-connector, project, gke, wrapper]
 home: https://github.com/highfivelabs/catalog
@@ -17,9 +17,10 @@ dependencies:
     version: 0.2.0
     repository: oci://cr.highfivelabs.dev/charts
   - name: project
-    version: 0.12.1
+    version: 0.12.2
     repository: file://../project
 annotations:
+  hfl.dev/chart: project-wrapper
   # Not a port of one module: upstream checks skip a chart marked as a
   # wrapper (it has no upstream.yaml); its dependencies carry the pins.
   hfl.dev/kind: wrapper

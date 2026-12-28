@@ -40,15 +40,15 @@ ComputeRouterRoutePolicy of config-connector-extensions per policy
 {{- end }}
 {{- $spoke := include "kcc.resourceName" (list $ "spoke" "spoke" $v.name 63 "letter") }}
 {{- $router := include "kcc.resourceName" (list $ "router" "router" (printf "%s-cr" $v.name) 63 "letter") }}
-{{- $routerObject := include "kcc.name" (list .Release.Name "router") }}
-{{- $intf := list (include "kcc.name" (list .Release.Name "intf0")) (include "kcc.name" (list .Release.Name "intf1")) }}
+{{- $routerObject := include "kcc.name" (list (include "kcc.release" .) "router") }}
+{{- $intf := list (include "kcc.name" (list (include "kcc.release" .) "intf0")) (include "kcc.name" (list (include "kcc.release" .) "intf1")) }}
 {{- $network := ternary (trimPrefix $api $v.vpc_config.network_name) (printf "projects/%s/global/networks/%s" $v.project_id $v.vpc_config.network_name) (contains "/" $v.vpc_config.network_name) }}
 {{- if $hub.create }}
 ---
 apiVersion: networkconnectivity.cnrm.cloud.google.com/v1beta1
 kind: NetworkConnectivityHub
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "hub")) "id" "hub" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "hub")) "id" "hub" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.resourceName" (list $ "hub" "hub" $hub.name 63 "letter") | quote }}
   projectRef:
@@ -61,7 +61,7 @@ spec:
 apiVersion: networkconnectivity.cnrm.cloud.google.com/v1beta1
 kind: NetworkConnectivitySpoke
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "spoke")) "id" "spoke_ra" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "spoke")) "id" "spoke_ra" "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ $spoke | quote }}
   projectRef:
@@ -69,7 +69,7 @@ spec:
   location: {{ $v.region | quote }}
   hubRef:
     {{- if $hub.create }}
-    name: {{ include "kcc.name" (list $.Release.Name "hub") }}
+    name: {{ include "kcc.name" (list (include "kcc.release" $) "hub") }}
     {{- else }}
     external: {{ $hub.id | quote }}
     {{- end }}
@@ -136,7 +136,7 @@ spec:
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeRouterPeer
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "peer" (toString $i) (toString $idx))) "id" (printf "peer_%d:%d" $i $idx) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "peer" (toString $i) (toString $idx))) "id" (printf "peer_%d:%d" $i $idx) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.fit" (list $ "router peer" (printf "%s-%s-peer%d" $router $vm (add1 $i)) 63) | quote }}
   region: {{ $v.region | quote }}
@@ -156,7 +156,7 @@ spec:
 apiVersion: compute.gcp.hfl.dev/v1beta1
 kind: ComputeRouterRoutePolicy
 metadata:
-  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list $.Release.Name "route-policy" $key)) "id" (printf "route_policy:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
+  {{- include "kcc.metadata" (dict "root" $ "name" (include "kcc.name" (list (include "kcc.release" $) "route-policy" $key)) "id" (printf "route_policy:%s" $key) "project" $v.project_id "abandon" $abandon) | nindent 2 }}
 spec:
   resourceID: {{ include "kcc.cloudName" (list $ "route policy" $key 63 "letter") | quote }}
   projectRef:
