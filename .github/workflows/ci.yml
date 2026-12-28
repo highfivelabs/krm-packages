@@ -30,8 +30,9 @@ env:
   HELM_VERSION: v3.12.2
   KUBECONFORM_VERSION: v0.8.0
   ACTIONLINT_VERSION: v1.7.12
-  # The runner image has kubectl; hack/ci/renovate-check.sh installs this one.
+  # The runner image has kubectl and jq; hack/ci/renovate-check.sh installs these.
   KUBECTL_VERSION: v1.38.0
+  JQ_VERSION: 1.8.2
 
 jobs:
   check:

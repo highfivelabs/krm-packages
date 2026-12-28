@@ -186,7 +186,7 @@ tasks:
       - hack/ci/gate.sh {{.SHA | default "HEAD"}}
 
   "ci:tools":
-    desc: 'Install the tools ci.yml pins (task, helm, kubeconform, actionlint, kubectl) at its versions into ~/.local/hfl-tools (HFL_TOOLS); put that first on PATH. task ci:tools -- helm for one.'
+    desc: 'Install the tools ci.yml pins (task, helm, kubeconform, actionlint, kubectl, jq) at its versions into ~/.local/hfl-tools (HFL_TOOLS); put that first on PATH. task ci:tools -- helm for one.'
     cmds:
       - hack/ci/tools.sh {{.CLI_ARGS}}
 
