@@ -8,7 +8,7 @@ require (
 	github.com/Masterminds/sprig/v3 v3.3.0
 	github.com/gobwas/glob v1.1.0
 	github.com/google/cel-go v0.30.0
-	github.com/hashicorp/hcl/v2 v2.25.0
+	github.com/hashicorp/hcl/v2 v2.26.0
 	github.com/highfivelabs/catalog/tools v0.0.0
 	github.com/highfivelabs/krm-packages/contracts v0.0.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
