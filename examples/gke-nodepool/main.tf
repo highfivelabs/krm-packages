@@ -7,7 +7,7 @@ variable "project_id" {
 }
 
 module "cluster-1-nodepool-1" {
-  source       = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gke-nodepool?ref=v60.0.0"
+  source       = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gke-nodepool?ref=v61.0.0"
   project_id   = var.project_id
   cluster_name = "cluster-1"
   location     = "europe-west1-b"

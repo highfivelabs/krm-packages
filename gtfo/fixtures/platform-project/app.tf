@@ -13,7 +13,7 @@ locals {
 }
 
 module "checkout" {
-  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/iam-service-account?ref=v60.0.0"
+  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/iam-service-account?ref=v61.0.0"
 
   project_id   = module.project.project_id
   name         = "checkout-runtime"
@@ -35,7 +35,7 @@ module "checkout" {
 }
 
 module "checkout_assets" {
-  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gcs?ref=v60.0.0"
+  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gcs?ref=v61.0.0"
 
   project_id               = module.project.project_id
   name                     = local.checkout_bucket
@@ -50,7 +50,7 @@ module "checkout_assets" {
 # The catalog's secret-manager chart ports fabric's secret-manager (global
 # secrets, no versions): the call graduates to an Instance of it.
 module "checkout_secrets" {
-  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/secret-manager?ref=v60.0.0"
+  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/secret-manager?ref=v61.0.0"
 
   project_id = module.project.project_id
   secrets = {

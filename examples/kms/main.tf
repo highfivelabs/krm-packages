@@ -11,7 +11,7 @@ variable "app_sa" {
 }
 
 module "kms" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/kms?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/kms?ref=v61.0.0"
   project_id = var.project_id
   keyring = {
     location = "europe-west1"

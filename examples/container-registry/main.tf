@@ -6,7 +6,7 @@
 # (charts/gcp/container-registry/README.md).
 
 module "container_registry" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/container-registry?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/container-registry?ref=v61.0.0"
   project_id = "my-project"
   location   = "EU"
   iam = {

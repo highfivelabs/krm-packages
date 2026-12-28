@@ -5,7 +5,7 @@
 # network_peering when true (charts/gcp/datafusion/README.md).
 
 module "datafusion" {
-  source               = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/datafusion?ref=v60.0.0"
+  source               = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/datafusion?ref=v61.0.0"
   name                 = "my-datafusion"
   region               = "europe-west1"
   project_id           = "my-project"

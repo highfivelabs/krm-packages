@@ -3,7 +3,7 @@
 # Copyright Google LLC), pinned the way a team pins it.
 
 module "alloydb" {
-  source         = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/alloydb?ref=v60.0.0"
+  source         = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/alloydb?ref=v61.0.0"
   project_id     = var.project_id
   project_number = var.project_number
   cluster_name   = "db"

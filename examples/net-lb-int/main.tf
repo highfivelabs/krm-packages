@@ -7,7 +7,7 @@ variable "project_id" {
 }
 
 module "ilb" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-lb-int?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-lb-int?ref=v61.0.0"
   project_id = var.project_id
   region     = "europe-west1"
   name       = "ilb-test"

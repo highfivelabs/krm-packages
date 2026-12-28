@@ -12,7 +12,7 @@ variable "app_sa" {
 }
 
 module "secret-manager" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/secret-manager?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/secret-manager?ref=v61.0.0"
   project_id = var.project_id
   secrets = {
     test-auto = {

@@ -7,7 +7,7 @@ variable "project_id" {
 }
 
 module "cmn-dc" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/data-catalog-policy-tag?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/data-catalog-policy-tag?ref=v61.0.0"
   name       = "my-datacatalog-policy-tags"
   project_id = var.project_id
   location   = "eu"

@@ -51,7 +51,7 @@ locals {
 }
 
 module "project" {
-  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/project?ref=v60.0.0"
+  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/project?ref=v61.0.0"
 
   name            = local.project_id
   parent          = var.folder_id
@@ -79,7 +79,7 @@ module "project" {
 }
 
 module "platform_deployer" {
-  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/iam-service-account?ref=v60.0.0"
+  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/iam-service-account?ref=v61.0.0"
 
   project_id   = module.project.project_id
   name         = "platform-deployer"
@@ -95,7 +95,7 @@ module "platform_deployer" {
 }
 
 module "platform_ci" {
-  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/iam-service-account?ref=v60.0.0"
+  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/iam-service-account?ref=v61.0.0"
 
   project_id   = module.project.project_id
   name         = "platform-ci"

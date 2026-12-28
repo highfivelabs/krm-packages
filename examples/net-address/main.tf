@@ -3,7 +3,7 @@
 # Copyright Google LLC), pinned the way a team pins it.
 
 module "addresses" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-address?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-address?ref=v61.0.0"
   project_id = var.project_id
   external_addresses = {
     one = { region = "europe-west1" }

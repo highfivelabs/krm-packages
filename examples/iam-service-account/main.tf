@@ -11,7 +11,7 @@ variable "group_email" {
 }
 
 module "vm-default" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/iam-service-account?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/iam-service-account?ref=v61.0.0"
   project_id = var.project_id
   name       = "vm-default"
   # authoritative roles granted *on* the service account to other identities

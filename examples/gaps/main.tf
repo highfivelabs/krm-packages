@@ -37,7 +37,7 @@ module "archive" {
 }
 
 module "scratch" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gcs?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gcs?ref=v61.0.0"
   count      = 3
   project_id = var.project_id
   name       = "scratch-${count.index}"
@@ -45,7 +45,7 @@ module "scratch" {
 }
 
 module "workflow" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/workflows?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/workflows?ref=v61.0.0"
   project_id = var.project_id
   region     = "europe-west1"
   name       = "nightly"

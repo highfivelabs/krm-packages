@@ -3,7 +3,7 @@
 # Fabric (Apache-2.0, Copyright Google LLC), pinned the way a team pins it.
 
 module "firewall-policy" {
-  source      = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-firewall-policy?ref=v60.0.0"
+  source      = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-firewall-policy?ref=v61.0.0"
   name        = "test-1"
   parent_id   = var.project_id
   region      = "global"

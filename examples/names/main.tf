@@ -15,7 +15,7 @@ variable "prefix" {
 }
 
 module "vpc" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-vpc?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-vpc?ref=v61.0.0"
   project_id = var.project_id
   name       = "app-network"
   subnets = [
@@ -28,13 +28,13 @@ module "vpc" {
 }
 
 module "reader" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/iam-service-account?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/iam-service-account?ref=v61.0.0"
   project_id = var.project_id
   name       = "reader"
 }
 
 module "bucket" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gcs?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gcs?ref=v61.0.0"
   project_id = var.project_id
   prefix     = var.prefix
   name       = "data"

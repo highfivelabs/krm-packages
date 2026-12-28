@@ -3,7 +3,7 @@
 # Copyright Google LLC), pinned the way a team pins it.
 
 module "vpc-sc" {
-  source        = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/vpc-sc?ref=v60.0.0"
+  source        = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/vpc-sc?ref=v61.0.0"
   access_policy = var.access_policy
   access_levels = {
     a1 = {

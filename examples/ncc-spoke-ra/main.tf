@@ -3,7 +3,7 @@
 # Copyright Google LLC), pinned the way a team pins it.
 
 module "spoke-ra" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/ncc-spoke-ra?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/ncc-spoke-ra?ref=v61.0.0"
   hub        = { create = true, name = "ncc-hub" }
   name       = "spoke-ra"
   project_id = var.project_id

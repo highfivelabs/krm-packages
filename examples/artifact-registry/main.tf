@@ -11,7 +11,7 @@ variable "ci_sa" {
 }
 
 module "docker-artifact-registry" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/artifact-registry?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/artifact-registry?ref=v61.0.0"
   project_id = var.project_id
   location   = "europe-west1"
   name       = "docker-registry"

@@ -7,7 +7,7 @@ variable "project_id" {
 }
 
 module "processing-dp-cluster" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/dataproc?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/dataproc?ref=v61.0.0"
   project_id = var.project_id
   name       = "my-cluster"
   region     = "europe-west8"

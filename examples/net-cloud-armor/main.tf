@@ -3,7 +3,7 @@
 # (Apache-2.0, Copyright Google LLC), pinned the way a team pins it.
 
 module "policy" {
-  source    = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-cloud-armor?ref=v60.0.0"
+  source    = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-cloud-armor?ref=v61.0.0"
   name      = "test-premium"
   parent_id = { project_id = "project-1" }
   rules = {

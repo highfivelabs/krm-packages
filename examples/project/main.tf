@@ -19,7 +19,7 @@ variable "devs_group" {
 }
 
 module "project" {
-  source          = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/project?ref=v60.0.0"
+  source          = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/project?ref=v61.0.0"
   billing_account = var.billing_account_id
   name            = "project"
   parent          = var.folder_id

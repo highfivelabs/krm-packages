@@ -7,7 +7,7 @@ variable "project_id" {
 }
 
 module "binauthz" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/binauthz?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/binauthz?ref=v61.0.0"
   project_id = var.project_id
   default_admission_rule = {
     evaluation_mode  = "ALWAYS_DENY"

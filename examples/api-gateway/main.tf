@@ -8,7 +8,7 @@ variable "project_id" {
 }
 
 module "gateway" {
-  source                 = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/api-gateway?ref=v60.0.0"
+  source                 = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/api-gateway?ref=v61.0.0"
   project_id             = var.project_id
   api_id                 = "orders"
   region                 = "europe-west1"

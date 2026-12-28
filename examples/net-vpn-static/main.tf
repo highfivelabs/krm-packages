@@ -9,7 +9,7 @@ variable "project_id" {
 }
 
 module "vpn" {
-  source        = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-vpn-static?ref=v60.0.0"
+  source        = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-vpn-static?ref=v61.0.0"
   project_id    = var.project_id
   region        = "europe-west1"
   network       = "projects/my-project/global/networks/my-network"

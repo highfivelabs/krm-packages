@@ -3,7 +3,7 @@
 # (Apache-2.0, Copyright Google LLC), pinned the way a team pins it.
 
 module "repo" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/source-repository?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/source-repository?ref=v61.0.0"
   project_id = "my-project"
   name       = "my-repo"
   iam = {

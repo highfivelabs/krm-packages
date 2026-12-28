@@ -11,7 +11,7 @@ variable "network" {
 }
 
 module "private-dns" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/dns?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/dns?ref=v61.0.0"
   project_id = var.project_id
   name       = "test-example"
   zone_config = {

@@ -7,7 +7,7 @@ variable "project_id" {
 }
 
 module "secure-web-proxy" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-swp?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-swp?ref=v61.0.0"
   project_id = var.project_id
   region     = "europe-west4"
   name       = "secure-web-proxy"

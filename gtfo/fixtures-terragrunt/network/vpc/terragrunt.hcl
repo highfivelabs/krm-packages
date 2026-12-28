@@ -12,7 +12,7 @@ include "root" {
 }
 
 terraform {
-  source = "git::https://github.com/GoogleCloudPlatform/cloud-foundation-fabric.git//modules/net-vpc?ref=v60.0.0"
+  source = "git::https://github.com/GoogleCloudPlatform/cloud-foundation-fabric.git//modules/net-vpc?ref=v61.0.0"
 }
 
 locals {

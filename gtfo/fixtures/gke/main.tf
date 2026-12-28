@@ -52,7 +52,7 @@ locals {
 }
 
 module "network" {
-  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-vpc?ref=v60.0.0"
+  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-vpc?ref=v61.0.0"
 
   project_id   = var.project_id
   name         = "${var.prefix}-gke"

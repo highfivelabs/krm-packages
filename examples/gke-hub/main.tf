@@ -3,7 +3,7 @@
 # Copyright Google LLC), pinned the way a team pins it.
 
 module "hub" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gke-hub?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gke-hub?ref=v61.0.0"
   project_id = "my-project"
   location   = "europe-west1"
   clusters = {

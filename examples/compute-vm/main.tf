@@ -7,7 +7,7 @@ variable "project_id" {
 }
 
 module "web-vm" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/compute-vm?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/compute-vm?ref=v61.0.0"
   project_id = var.project_id
   zone       = "europe-west1-b"
   name       = "web-0"

@@ -3,7 +3,7 @@
 # (Apache-2.0, Copyright Google LLC), pinned the way a team pins it.
 
 module "peering" {
-  source        = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-vpc-peering?ref=v60.0.0"
+  source        = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-vpc-peering?ref=v61.0.0"
   prefix        = "name-prefix"
   local_network = "projects/project-1/global/networks/vpc-1"
   peer_network  = "projects/project-1/global/networks/vpc-2"

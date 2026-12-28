@@ -3,7 +3,7 @@
 # Fabric (Apache-2.0, Copyright Google LLC), pinned the way a team pins it.
 
 module "cluster-1" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gke-cluster-standard?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gke-cluster-standard?ref=v61.0.0"
   project_id = var.project_id
   name       = "cluster-1"
   location   = "europe-west1-b"

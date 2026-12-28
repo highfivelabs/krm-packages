@@ -7,7 +7,7 @@ variable "project_id" {
 }
 
 module "dataplex" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/dataplex?ref=v60.0.0"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/dataplex?ref=v61.0.0"
   name       = "terraform-lake"
   prefix     = "test"
   project_id = var.project_id
