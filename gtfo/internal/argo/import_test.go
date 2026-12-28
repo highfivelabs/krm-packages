@@ -134,6 +134,7 @@ func TestAnAppOfAppsIsOneStackTemplate(t *testing.T) {
 		t.Error("the password is in the import")
 	}
 	same(t, "namespaces", dig(the(t, r.Prereqs, "Environment", "in-cluster"), "clusters", "in-cluster", "namespaces"), []any{"shop"})
+	same(t, "Cluster", the(t, r.Prereqs, "Cluster", "in-cluster"), doc{"clusterWideOwner": "shop"})
 	same(t, "from", entry(t, r, "Application/argocd/orders").From, "Application/argocd/shop")
 }
 

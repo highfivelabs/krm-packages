@@ -4,7 +4,6 @@
 package argo
 
 import (
-	"cmp"
 	"fmt"
 	"maps"
 	"regexp"
@@ -287,13 +286,12 @@ func (im *importer) prereqs() error {
 		return nil
 	}
 	im.out.Prereqs = []doc{{"apiVersion": bundtAPI, "kind": "Team", "metadata": doc{"name": im.opt.Team, "displayName": im.opt.Team}, "spec": doc{}}}
-	home := map[string]string{}
-	for _, k := range slices.Sorted(maps.Keys(im.used)) {
-		env, cluster, _ := strings.Cut(k, "@")
-		home[cluster] = cmp.Or(home[cluster], im.opt.Team+"/"+env)
+	clusters := map[string]bool{}
+	for _, cluster := range at {
+		clusters[cluster] = true
 	}
-	for _, cluster := range slices.Sorted(maps.Keys(home)) {
-		im.out.Prereqs = append(im.out.Prereqs, doc{"apiVersion": bundtAPI, "kind": "Cluster", "metadata": doc{"name": cluster}, "spec": doc{"homeEnvironment": home[cluster]}})
+	for _, cluster := range slices.Sorted(maps.Keys(clusters)) {
+		im.out.Prereqs = append(im.out.Prereqs, doc{"apiVersion": bundtAPI, "kind": "Cluster", "metadata": doc{"name": cluster}, "spec": doc{"clusterWideOwner": im.opt.Team}})
 	}
 	for _, k := range slices.Sorted(maps.Keys(im.used)) {
 		env, cluster, _ := strings.Cut(k, "@")

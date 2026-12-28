@@ -28,7 +28,7 @@ func TestTheImportSendsItsFiles(t *testing.T) {
 	res, b := shopBundle(BundtOptions{})
 	jsonEq(t, "source", dig(b.Catalog[0], "spec", "source"), `{"stored": true}`)
 	jsonEq(t, "providers", dig(b.Catalog[0], "spec", "providers"), `["google.kcc"]`)
-	jsonEq(t, "pins", dig(b.Prereqs[2], "spec", "providers"), `{"google.kcc": "1.160.0"}`)
+	jsonEq(t, "pins", dig(b.Prereqs[1], "spec", "providers"), `{"google.kcc": "1.160.0"}`)
 	dir := filepath.Join(t.TempDir(), "it's here")
 	if err := Write(dir, res, b, ""); err != nil {
 		t.Fatal(err)

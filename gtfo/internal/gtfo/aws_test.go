@@ -153,14 +153,20 @@ func TestProvidersFollowTheObjects(t *testing.T) {
 	res := ConvertState(st, &KCC{}, Options{})
 	b := Group(res.Objects, BundtOptions{Name: "org", Team: "platform", Env: "global", Target: "t", Version: "0.1.0", Namespace: "n",
 		KCCVersion: "1.160.0", Providers: map[string]string{"aws.ack-organizations": "1.7.0"}})
-	var env map[string]any
+	var env, cluster map[string]any
 	for _, d := range append(append([]map[string]any{}, b.Prereqs...), b.Record...) {
 		if d["kind"] == "Environment" {
 			env = d
 		}
+		if d["kind"] == "Cluster" {
+			cluster = d
+		}
 	}
-	if got, want := dig(env, "spec", "providers"), map[string]any{"aws.ack-organizations": "1.7.0"}; !reflect.DeepEqual(got, want) {
+	if got, want := dig(cluster, "spec", "providers"), map[string]any{"aws.ack-organizations": "1.7.0"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("providers %v, want %v", got, want)
+	}
+	if got := dig(env, "spec", "providers"); got != nil {
+		t.Errorf("the Environment gives provider versions too, which Bundt refuses: %v", got)
 	}
 	found := false
 	for _, n := range b.Notes {
