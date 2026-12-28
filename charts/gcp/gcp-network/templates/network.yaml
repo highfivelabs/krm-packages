@@ -46,12 +46,18 @@ its length is read. */}}
 {{- end }}
 {{- $_ := set $numbers $n $r.region }}
 {{- $proxy := $r.proxy_only | default dict }}
+{{- $published := $r.published_services }}
+{{- if kindIs "invalid" $published }}{{ $published = 16 }}{{ end }}
+{{- $asked := false }}
+{{- range $kind, $subnet := $r.subnets }}
+{{- if kindIs "map" $subnet }}{{ $asked = true }}{{ end }}
+{{- end }}
 {{- $spare := false }}
 {{- range $s := $v.subnets_proxy_only }}
 {{- if eq $s.region $r.region }}{{ $spare = true }}{{ end }}
 {{- end }}
-{{- if not (or $r.clusters $spare (kindIs "map" $proxy.regional) (kindIs "map" $proxy.global)) }}
-{{- fail (printf "gcp-network: region %s has no clusters and asks for no proxy-only subnet, so it makes nothing" $r.region) }}
+{{- if not (or $r.clusters $spare $asked (gt (int $published) 0) (kindIs "map" $proxy.regional) (kindIs "map" $proxy.global)) }}
+{{- fail (printf "gcp-network: region %s has no clusters, no published_services and no subnet asked for, so it makes nothing" $r.region) }}
 {{- end }}
 {{- if $r.clusters }}
 {{- $natRegions = append $natRegions $r.region }}
@@ -65,14 +71,20 @@ its length is read. */}}
 {{- $subnets = append $subnets (dict "name" (printf "%s-%s" $v.name (toJson $c)) "region" $r.region "description" "" "ip_cidr_range" (include "cidrsubnet" (list $nodes $lengths.nodes (sub $c 1))) "secondary_ip_ranges" (dict (printf "pods-%s" (toJson $c)) $range)) }}
 {{- end }}
 {{- end }}
-{{- with $r.proxy_only }}
-{{- $services = append $services (dict "region" $r.region "region_number" $r.region_number "published_services" 0 "proxy_only" .) }}
+{{- if or $asked (gt (int $published) 0) (kindIs "map" $proxy.regional) (kindIs "map" $proxy.global) }}
+{{- $services = append $services (dict "region" $r.region "region_number" $r.region_number "published_services" $published "nat_prefix_length" $r.nat_prefix_length "proxy_only" $r.proxy_only "subnets" $r.subnets) }}
 {{- end }}
 {{- end }}
 
 {{- /* A listed proxy-only subnet is in one of the regions, and /26 at least:
 https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets */}}
+{{- $named := dict }}
+{{- range $s := $subnets }}{{ $_ := set $named (printf "%s/%s" $s.region $s.name) true }}{{ end }}
 {{- range $s := $v.subnets_proxy_only }}
+{{- if hasKey $named (printf "%s/%s" $s.region $s.name) }}
+{{- fail (printf "gcp-network: subnets_proxy_only %s: %s already has a subnet of that name" $s.name $s.region) }}
+{{- end }}
+{{- $_ := set $named (printf "%s/%s" $s.region $s.name) true }}
 {{- if not (hasKey $seen $s.region) }}
 {{- fail (printf "gcp-network: subnets_proxy_only %s is in %s, which regions doesn't list" $s.name $s.region) }}
 {{- end }}
@@ -84,6 +96,20 @@ https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets */}}
 
 {{- /* What every library's values share. */}}
 {{- $shared := dict "project_id" $v.project_id "names" (dict) "namePrefix" $v.namePrefix "labels" $v.labels "tags" $v.tags "deletion_policy" $v.deletion_policy "deletionPolicies" $v.deletionPolicies "global" $v.global }}
+{{- $googleApis := $v.google_apis }}
+{{- if eq (toString $googleApis) "off" "false" }}{{ $googleApis = "" }}{{ end }}
+{{- if and (not $googleApis) (or $v.google_apis_domains $v.google_apis_public_rep) }}
+{{- fail "gcp-network: google_apis_domains and google_apis_public_rep need google_apis: private or restricted" }}
+{{- end }}
+{{- with $v.private_services_range }}
+{{- $start := include "cidrsubnet" (list . 0 0) }}
+{{- if ne $start . }}
+{{- fail (printf "gcp-network: private_services_range %s isn't where its range starts: write %s" . $start) }}
+{{- end }}
+{{- end }}
+{{- /* The routes to Google's API addresses go with their zones. */}}
+{{- $googleRoutes := dict }}
+{{- if $googleApis }}{{ $googleRoutes = dict "directpath" true "private" true "restricted" true }}{{ end }}
 {{- $vpc := merge (dict
   "name" $v.name
   "description" ""
@@ -94,12 +120,23 @@ https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets */}}
   "region_blocks" $rb
   "subnets" $subnets
   "subnets_proxy_only" $v.subnets_proxy_only
-  "service_regions" $services) (deepCopy $shared) }}
-{{- $vpcCtx := dict "Values" $vpc "Release" .Release "Chart" .Chart }}
+  "service_regions" $services
+  "google_apis" (ternary $googleApis nil (ne (toString $googleApis) ""))
+  "google_apis_domains" $v.google_apis_domains
+  "google_apis_public_rep" $v.google_apis_public_rep
+  "create_googleapis_routes" $googleRoutes
+  "routes" (dict)
+  "private_services_range" $v.private_services_range
+  "psa_configs" (list)
+  "allow_alpha" false) (deepCopy $shared) }}
+{{- $vpcCtx := dict "Values" $vpc "Release" .Release "Chart" .Chart "rangePrefix" $v.name }}
 {{- $network := include "netvpc.networkName" $vpcCtx }}
 {{- /* Each library's documents start with their own "---". */}}
 {{- include "netvpc.network" $vpcCtx }}
 {{- include "netvpc.subnetObjects" $vpcCtx }}
+{{- include "netvpc.routeObjects" $vpcCtx }}
+{{- include "netvpc.privateServiceAccess" $vpcCtx }}
+{{- include "netvpc.googleApiZones" $vpcCtx }}
 {{- /* The routers and rules name the network's object, so Config Connector
 waits for it. */}}
 {{- $networkObject := include "kcc.release" $vpcCtx }}

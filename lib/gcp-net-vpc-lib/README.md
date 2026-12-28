@@ -2,7 +2,9 @@
 
 The rendering of the [`net-vpc`](../../charts/gcp/net-vpc/README.md) chart, as a
 Helm library chart, so that `gcp-network` renders the same objects from one
-place: netvpc.network and netvpc.subnetObjects: the network and its subnets.
+place: netvpc.network, subnetObjects, routeObjects, privateServiceAccess and
+googleApiZones: the network, its subnets, routes, private services access and
+the private DNS zones for Google's APIs.
 
 A caller passes a context whose `Values` has the chart's own values, with its
 `Release` and `Chart`. A library has no `values.yaml`, so the caller gives

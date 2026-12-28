@@ -1,4 +1,4 @@
-# expect: gcp-network: region us-central1 has no clusters and asks for no proxy-only subnet
+# expect: gcp-network: region us-central1 has no clusters, no published_services and no subnet asked for, so it makes nothing
 project_id: my-project
 name: prd-us1
-regions: [{region: us-central1, region_number: 1}]
+regions: [{region: us-central1, region_number: 1, published_services: 0}]

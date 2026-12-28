@@ -2,7 +2,8 @@
 
 One Google Cloud network as one package, as Config Connector objects: the
 VPC, a subnet for each cluster with its node and pod ranges, Cloud NAT in
-each region with clusters, proxy-only subnets where asked, and ingress rules for Google's
+each region with clusters, private DNS and routes for Google's APIs, each
+region's subnets for published services, proxy-only subnets where asked, and ingress rules for Google's
 health checks and the network's own proxies. Bundt Package `gcp-network`
 (`package.yaml`). Checked against Config Connector v1.160.0.
 
@@ -25,6 +26,9 @@ renders:
 | Network | `prd-us1` | |
 | Subnet `us-central1/prd-us1-1` | `prd-us1-1` | nodes `10.0.0.0/22`, `pods-1` `100.64.0.0/17` |
 | Router and NAT in `us-central1` | `prd-us1-nat`, `prd-us1` | |
+| Subnets in `us-central1` | `prd-us1-nat-1` to `prd-us1-nat-16` | `172.24.0.0/24` to `172.24.15.0/24` |
+| Routes | `prd-us1-private-googleapis`, `-restricted-`, `-directpath-` | Google's API addresses |
+| DNS zones | `prd-us1-googleapis-com`, `-gcr-io`, `-pkg-dev` | 7 records |
 | Firewall rule | `prd-us1-health-checks` | from Google's health check ranges |
 | Firewall rule | `prd-us1-passthrough-health-checks` | from `136.124.104.0/22`, `136.124.108.0/22` |
 
@@ -104,11 +108,43 @@ address, and so are empty `iap_ssh.ports`, which would be every port.
 Everything else coming in stays blocked by Google's own rule. GKE makes the
 rules its clusters need.
 
-## Not here yet
+## A region's services block
 
-Routes, private services access, private DNS for Google's APIs, and the rest
-of a region's services block (published services and endpoints).
-[`net-vpc`](../net-vpc/README.md) has them today.
+Each region gets the Private Service Connect NAT subnets `<name>-nat-1` to
+`<name>-nat-16`, one for each service it can publish, from its `/19` of
+`region_blocks.services`. `published_services` sets how many, `0` for none,
+and `nat_prefix_length` their size. `subnets` adds any of `endpoints`,
+`service_connection`, `cloud_run` and `attachments`. The ranges and each
+subnet's smallest size are as in
+[`net-vpc`](../net-vpc/README.md#services-blocks).
+
+`nat_prefix_length` and a subnet's `prefix_length` are fixed once applied,
+as a range can't change. Lowering `published_services` deletes the highest
+numbered NAT subnets, so publish services from the lowest.
+
+A region with no clusters is where a service or a load balancer is offered:
+
+```yaml
+  - {region: europe-west1, region_number: 2, proxy_only: {regional: {}}, published_services: 1}
+```
+
+## Google's APIs
+
+`google_apis: private` (the default) makes private DNS zones that send
+`googleapis.com`, `gcr.io` and `pkg.dev` to
+[Google's private addresses](https://docs.cloud.google.com/vpc/docs/configure-private-google-access),
+and routes to them. `restricted` uses the addresses VPC Service Controls
+protects, and `off` turns both off. `google_apis_domains` and
+`google_apis_public_rep` are
+[`net-vpc`'s](../net-vpc/README.md#google-api-addresses). The project needs
+the Cloud DNS API.
+
+## Private services access
+
+Off by default. `private_services_range: 172.16.0.0/16` reserves the range and
+connects `servicenetworking.googleapis.com`, as `<name>-psa`. A range that
+overlaps another of the network's, or `172.17.0.0/16`, is refused. The project needs the Service
+Networking API.
 
 ## How it is built
 

@@ -6,6 +6,6 @@
 # (spec.resourceID), except the kinds listed here, each with the reason it
 # cannot collide with another Instance's. A kind added to the chart and not
 # listed fails `task test` until it is prefixed or listed.
-#
-# None.
-exempt: {}
+exempt:
+  ServiceNetworkingConnection: "keyed by the service producer, per network"
+  DNSRecordSet: "its name is a DNS name inside a private zone; the zone's name carries the prefix"
