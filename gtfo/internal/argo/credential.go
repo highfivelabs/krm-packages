@@ -111,10 +111,16 @@ var (
 		`|\b(?:password|identified\s+by)\s+(?:'[^'\n]+'|"[^"\n]+")|\s(?:-u|--user)[ =]["']?[a-z][^\s:"']*:[^\s"']+|\bcurl\s(?:` + inCommand + `\s)?-[a-z]{0,6}u ?["']?[a-z][^\s:"']*:[^\s"']+` +
 		`|\b(?:mysql\w*|mariadb(?:-\w+)?)\s(?:` + inCommand + `\s)?(?-i:-p)["']?[^\s"']\S*` +
 		`|\b(?:sshpass\s+(?:-[^\sp]\S*\s+)*|(?:docker|podman|nerdctl|registry|oc|az)\s+login\s(?:` + inCommand + `\s)?)(?-i:-p)[ =]?["']?` + noVariable + `|\b(?:redis|valkey)-cli\s(?:` + inCommand + `\s)?-a[ =]["']?` + noVariable)
-	inQuotes    = regexp.MustCompile(`'[^'\n]*'|"[^"\n]*"`)
-	inAWord     = regexp.MustCompile("[\\s;|&'\"\\\\]")
-	afterDollar = regexp.MustCompile(`\$\w+`)
-	aName       = regexp.MustCompile(`^\$[A-Z_][A-Z0-9_]*$`)
+	inQuotes = regexp.MustCompile(`'[^'\n]*'|"[^"\n]*"`)
+	inAWord  = regexp.MustCompile("[\\s;|&'\"\\\\]")
+	goesOn   = regexp.MustCompile(`[ \t]*\\\r?\n[ \t]*`)
+	// takesNext is an option whose password is the next word, which may begin with
+	// a dash as an option does.
+	takesNext    = regexp.MustCompile(`^-[ap]$`)
+	afterFlag    = regexp.MustCompile(`^-`)
+	dashInQuotes = regexp.MustCompile(`(\s["']?-[ap]["']?[ =]["'])-`)
+	afterDollar  = regexp.MustCompile(`\$\w+`)
+	aName        = regexp.MustCompile(`^\$[A-Z_][A-Z0-9_]*$`)
 	// packed is the start of a PEM text or of a registry's logins in base64.
 	packed = regexp.MustCompile(`LS0tLS1CRUdJTi[A-Za-z0-9+/]+|eyJhdXRocyI6[A-Za-z0-9+/]+`)
 	// loginIn is a login before an address with no scheme, which has a port or a
@@ -571,13 +577,17 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 func inWords(list []any) bool {
 	options := false
 	var asIs, quoted, words []string
-	for _, x := range list {
+	for i, x := range list {
 		if !isPlain(x) {
 			return false
 		}
 		word := blank(fmt.Sprint(x))
 		options = options || strings.HasPrefix(word, "-")
-		words = append(words, oneWord(word, true))
+		one := oneWord(word, true)
+		if i > 0 && takesNext.MatchString(fmt.Sprint(list[i-1])) {
+			one = afterFlag.ReplaceAllString(one, ",")
+		}
+		words = append(words, one)
 		word = strings.ReplaceAll(word, blanked, "")
 		asIs = append(asIs, word)
 		if strings.ContainsAny(word, " ;|&\n") && !strings.Contains(word, "'") {
@@ -613,9 +623,11 @@ func inItsForm(marked string) bool {
 	return known.MatchString(strings.ReplaceAll(marked, blanked, "")) || known.MatchString(unquoted(marked))
 }
 
-// unquoted is a text with each part in quotes as one word without them, so that
-// mysql '-pa b' reads as mysql -pa,b does.
+// unquoted is a command as the shell reads it: a line that goes on is one, and
+// each part in quotes is one word without them, so that mysql '-pa b' reads as
+// mysql -pa,b does.
 func unquoted(text string) string {
+	text = dashInQuotes.ReplaceAllString(goesOn.ReplaceAllString(text, " "), "$1,")
 	return strings.ReplaceAll(inQuotes.ReplaceAllStringFunc(text, func(m string) string { return oneWord(m[1:len(m)-1], m[0] == '\'') }), blanked, "")
 }
 
