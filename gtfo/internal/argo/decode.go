@@ -235,6 +235,10 @@ func scrubbed(s string) string {
 		}
 		return ""
 	})
+	// Beside quotes a pattern may end within the password, so none of it stays.
+	if plain := unquoted(s); plain != s && known.MatchString(plain) {
+		return "(left out)"
+	}
 	s = strings.ReplaceAll(known.ReplaceAllString(s, "(left out)"), "\x02", "@")
 	found := settings(s)
 	slices.SortFunc(found, func(a, b [2]int) int { return cmp.Compare(a[0], b[0]) })

@@ -35,6 +35,8 @@ var (
 		"password", "passwd", "passphrase", "passcode", "secret", "token", "credential", "privatekey", "apikey", "accesskey", "accountkey", "signingkey", "encryptionkey",
 		"licensekey", "masterkey", "sessionkey", "sharedkey", "authkey", "jwtkey", "hmackey", "sshkey", "deploykey", "storagekey", "servicekey", "connectionstring", "sharedaccesssignature", "instrumentationkey", "dockerconfigjson",
 	}
+	// credentialEnds are those only at the end of a name: appKeyspace is none.
+	credentialEnds = []string{"fernetkey", "appkey", "aeskey", "erlangcookie", "pass", "pwd"}
 	// credentialWords are those only as a word of their own, or at the end.
 	credentialWords = []string{"pass", "pwd", "pw"}
 	noPassword      = regexp.MustCompile(`(?:by|com|tres|under|over|sur)pass$`)
@@ -107,8 +109,18 @@ var (
 		`|(?m:^\s*(?:requirepass|masterauth)\s+\S+)|\blogin\s+\S+\s+password\s+\S+` +
 		// SQL and commands: PASSWORD 'x', curl -u me:x, mysql -px.
 		`|\b(?:password|identified\s+by)\s+(?:'[^'\n]+'|"[^"\n]+")|\s(?:-u|--user)[ =]["']?[a-z][^\s:"']*:[^\s"']+|\bcurl\s(?:` + inCommand + `\s)?-[a-z]{0,6}u ?["']?[a-z][^\s:"']*:[^\s"']+` +
-		`|\bmysql\w*\s(?:` + inCommand + `\s)?(?-i:-p)["']?[^\s"']\S*` +
-		`|\b(?:sshpass\s+(?:-[^\sp]\S*\s+)*|(?:docker|podman|nerdctl|registry|oc|az)\s+login\s(?:` + inCommand + `\s)?)(?-i:-p)[ =]?["']?` + noVariable + `|\bredis-cli\s(?:` + inCommand + `\s)?-a[ =]["']?` + noVariable)
+		`|\b(?:mysql\w*|mariadb(?:-\w+)?)\s(?:` + inCommand + `\s)?(?-i:-p)["']?[^\s"']\S*` +
+		`|\b(?:sshpass\s+(?:-[^\sp]\S*\s+)*|(?:docker|podman|nerdctl|registry|oc|az)\s+login\s(?:` + inCommand + `\s)?)(?-i:-p)[ =]?["']?` + noVariable + `|\b(?:redis|valkey)-cli\s(?:` + inCommand + `\s)?-a[ =]["']?` + noVariable)
+	inQuotes = regexp.MustCompile(`'[^'\n]*'|"[^"\n]*"`)
+	inAWord  = regexp.MustCompile("[\\s;|&'\"\\\\]")
+	goesOn   = regexp.MustCompile(`[ \t]*\\\r?\n[ \t]*`)
+	// takesNext is an option whose password is the next word, which may begin with
+	// a dash as an option does.
+	takesNext    = regexp.MustCompile(`^-[ap]$`)
+	afterFlag    = regexp.MustCompile(`^-`)
+	dashInQuotes = regexp.MustCompile(`(\s["']?-[ap]["']?[ =]["'])-`)
+	afterDollar  = regexp.MustCompile(`\$\w+`)
+	aName        = regexp.MustCompile(`^\$[A-Z_][A-Z0-9_]*$`)
 	// packed is the start of a PEM text or of a registry's logins in base64.
 	packed = regexp.MustCompile(`LS0tLS1CRUdJTi[A-Za-z0-9+/]+|eyJhdXRocyI6[A-Za-z0-9+/]+`)
 	// loginIn is a login before an address with no scheme, which has a port or a
@@ -166,7 +178,7 @@ func readsLikeCredential(name string) bool {
 		return false
 	}
 	return slices.ContainsFunc(credentialNames, func(w string) bool { return strings.Contains(flat, w) }) ||
-		endsWith(digits.ReplaceAllString(flat, ""), []string{"pass", "pwd"}) && !noPassword.MatchString(digits.ReplaceAllString(flat, "")) ||
+		endsWith(digits.ReplaceAllString(flat, ""), credentialEnds) && !noPassword.MatchString(digits.ReplaceAllString(flat, "")) ||
 		slices.ContainsFunc(word.FindAllString(name, -1), func(w string) bool {
 			return slices.Contains(credentialWords, digits.ReplaceAllString(strings.ToLower(w), ""))
 		})
@@ -285,7 +297,7 @@ func isSetTo(name, v string, in depth) bool {
 // inText reports whether a text holds a credential.
 func inText(v string) bool {
 	marked := blank(v)
-	if known.MatchString(strings.ReplaceAll(marked, blanked, "")) || len(logins(marked)) > 0 {
+	if inItsForm(marked) || len(logins(marked)) > 0 {
 		return true
 	}
 	for _, one := range packed.FindAllString(v, -1) {
@@ -455,6 +467,9 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 	switch v := v.(type) {
 	case map[string]any:
 		entry, valued := inEnv(v)
+		if command, args := asList(v["command"]), asList(v["args"]); command != nil && args != nil && inWords(slices.Concat(command, args)) {
+			return nil, fmt.Errorf("the command and args of its value %s hold a password, and an item of a list can't be left out: give it by a Secret", where)
+		}
 		held := fmt.Errorf("the entry %s of its value %s holds a password, and an item of a list can't be left out: give it by a Secret", scrubbed(entry), where)
 		if isPlain(v[valued]) {
 			if isSetTo(entry, fmt.Sprint(v[valued]), outside) {
@@ -465,7 +480,7 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 			entry = ""
 		}
 		for _, k := range slices.Sorted(maps.Keys(v)) {
-			if marked := blank(k); known.MatchString(marked) || len(logins(marked)) > 0 || strings.ContainsAny(k, ":= ") && len(settings(marked)) > 0 {
+			if marked := blank(k); inItsForm(marked) || len(logins(marked)) > 0 || strings.ContainsAny(k, ":= ") && len(settings(marked)) > 0 {
 				return nil, fmt.Errorf("a name in its value %s holds a password: give it by a Secret", where)
 			}
 			here := k
@@ -524,6 +539,9 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 			hidden = append(hidden, here)
 		}
 	case []any:
+		if inWords(v) {
+			return nil, fmt.Errorf("its value %s has the words of a command with a password in it, and an item of a list can't be left out: give it by a Secret", where)
+		}
 		// A text in a list of these is the name of a Secret.
 		names := slices.ContainsFunc(secretsByName, func(n string) bool {
 			steps := strings.Split(at, ".")
@@ -552,6 +570,66 @@ func hideIn(v any, at string, in depth) (hidden []string, err error) {
 	}
 	slices.Sort(hidden)
 	return slices.Compact(hidden), nil
+}
+
+// inWords reports whether a list that has the options of a command among its
+// words, such as [mysql, -px], holds a password when it is read as one line.
+func inWords(list []any) bool {
+	options := false
+	var asIs, quoted, words []string
+	for i, x := range list {
+		if !isPlain(x) {
+			return false
+		}
+		word := blank(fmt.Sprint(x))
+		options = options || strings.HasPrefix(word, "-")
+		one := oneWord(word, true)
+		if i > 0 && takesNext.MatchString(fmt.Sprint(list[i-1])) {
+			one = afterFlag.ReplaceAllString(one, ",")
+		}
+		words = append(words, one)
+		word = strings.ReplaceAll(word, blanked, "")
+		asIs = append(asIs, word)
+		if strings.ContainsAny(word, " ;|&\n") && !strings.Contains(word, "'") {
+			word = "'" + word + "'"
+		}
+		quoted = append(quoted, word)
+	}
+	// A word may be the start of a command, hold a whole one that gives its options
+	// on (mysql "$@"), or be a password with anything in it.
+	return options && slices.ContainsFunc([][]string{asIs, quoted, words}, func(line []string) bool { return known.MatchString(strings.Join(line, " ")) })
+}
+
+// oneWord is a word of a command with a comma for whatever would end it where the
+// command is read as a line: a space, a quote or what ends the command. Where it is
+// literal, the shell puts nothing in it, and only $NAME or ${name} is read as a
+// variable: $ecret1 is a password.
+func oneWord(word string, literal bool) string {
+	word = strings.ReplaceAll(word, blanked, "")
+	if literal {
+		word = afterDollar.ReplaceAllStringFunc(word, func(m string) string {
+			if aName.MatchString(m) {
+				return m
+			}
+			return "," + m[1:]
+		})
+		word = strings.ReplaceAll(word, "`", ",")
+	}
+	return inAWord.ReplaceAllString(word, ",")
+}
+
+// inItsForm reports whether a text, blanked, holds what known finds, as it is or
+// where quotes stand around an option or a word.
+func inItsForm(marked string) bool {
+	return known.MatchString(strings.ReplaceAll(marked, blanked, "")) || known.MatchString(unquoted(marked))
+}
+
+// unquoted is a command as the shell reads it: a line that goes on is one, and
+// each part in quotes is one word without them, so that mysql '-pa b' reads as
+// mysql -pa,b does.
+func unquoted(text string) string {
+	text = dashInQuotes.ReplaceAllString(goesOn.ReplaceAllString(text, " "), "$1,")
+	return strings.ReplaceAll(inQuotes.ReplaceAllStringFunc(text, func(m string) string { return oneWord(m[1:len(m)-1], m[0] == '\'') }), blanked, "")
 }
 
 // copied is a value that shares nothing with another.
@@ -654,7 +732,7 @@ func described(v any, name string) string {
 			}
 		}
 	case string:
-		if v = blank(v); known.MatchString(v) || len(logins(v)) > 0 {
+		if v = blank(v); inItsForm(v) || len(logins(v)) > 0 {
 			return "the description of " + name
 		}
 	}

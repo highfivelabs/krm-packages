@@ -35,8 +35,11 @@ func isSecret(o doc) bool { return str(o["apiVersion"]) == "v1" && str(o["kind"]
 
 // changes reports whether the objects can't go to Bundt as they are: one is a
 // hook of Argo CD, holds a value that may be a password, or a text that Bundt
-// would evaluate.
+// would evaluate, or needs an id.
 func changes(objects []doc) bool {
+	if ids, err := nameless(objects); err != nil || len(ids) > 0 {
+		return true
+	}
 	return slices.ContainsFunc(objects, func(o doc) bool {
 		return hookOf(o) != "" || dig(o, "metadata", "annotations", lastApplied) != nil || isSecret(o) && len(asDoc(o["data"]))+len(asDoc(o["stringData"])) > 0 || len(connections(o)) > 0 || evaluated(o)
 	})
@@ -79,7 +82,15 @@ func connections(o doc) []string {
 func (im *importer) kept(p *part, objects []doc, n *notes) error {
 	p.pkg.engine, p.pkg.source, p.pkg.files = "manifests", doc{"stored": true}, map[string]string{}
 	p.pkg.objects = nil
-	for _, o := range objects {
+	ids, err := nameless(objects)
+	if err != nil {
+		return err
+	}
+	n.warn("Bundt keeps its objects as files. Read them for a password before you plan them")
+	if len(ids) > 0 {
+		n.warn("some of its objects of one kind have no %s: each of those gets one in the files", idAnnotation)
+	}
+	for i, o := range objects {
 		called := str(o["kind"]) + "/" + nameOf(o)
 		if hookOf(o) == skipped {
 			n.warn("%s is left out: Argo CD never applies it (its hook is Skip)", called)
@@ -92,6 +103,14 @@ func (im *importer) kept(p *part, objects []doc, n *notes) error {
 		o = copied(o).(doc)
 		if annotations := asDoc(dig(o, "metadata", "annotations")); annotations != nil {
 			delete(annotations, lastApplied)
+		}
+		if id := ids[i]; id != "" {
+			meta := asDoc(o["metadata"])
+			annotations := asDoc(meta["annotations"])
+			if annotations == nil {
+				annotations = doc{}
+			}
+			annotations[idAnnotation], meta["annotations"] = id, annotations
 		}
 		if isSecret(o) && len(asDoc(o["data"]))+len(asDoc(o["stringData"])) > 0 {
 			delete(o, "data")
@@ -119,7 +138,11 @@ func (im *importer) kept(p *part, objects []doc, n *notes) error {
 			n.warn("%s holds a password in %s, which is left out: the Cluster keeps its own", called, strings.Join(keys, ", "))
 		}
 		if where := written(o); where != "" {
-			return fmt.Errorf("%s may have a password written out, which would be in the files Bundt keeps: move it to a Secret (%s)", called, where)
+			why := fmt.Errorf("%s may have a password written out, which would be in the files Bundt keeps: move it to a Secret (%s)", called, where)
+			if len(ids) > 0 {
+				why = fmt.Errorf("%w. Bundt keeps the files since some objects of one kind have no %s: once each has one in the repository, it may be able to read them there", why, idAnnotation)
+			}
+			return why
 		}
 		text, err := gtfo.MarshalDocs([]map[string]any{gtfo.Literal(o)})
 		if err != nil {
