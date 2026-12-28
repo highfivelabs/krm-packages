@@ -400,13 +400,18 @@ func (b *Bundle) build(opt BundtOptions) {
 	for _, n := range sortedKeys(pins) {
 		if pins[n] == nil {
 			delete(pins, n)
-			b.Notes = append(b.Notes, fmt.Sprintf("the objects need the provider %s, which no --provider pins: add it to the Environment's providers (environments.md R3 R15) before the plan", n))
+			b.Notes = append(b.Notes, fmt.Sprintf("the objects need the provider %s, which no --provider pins: add it to the Cluster's providers before the plan", n))
 		}
 	}
 	env := map[string]any{
 		// spec.clusters is the only form (environments.md R27).
-		"clusters":  map[string]any{opt.Target: map[string]any{"namespaces": []any{opt.Namespace}}},
-		"providers": pins,
+		"clusters": map[string]any{opt.Target: map[string]any{"namespaces": []any{opt.Namespace}}},
+	}
+	// The Team approves what is for the whole Cluster, and the Cluster gives
+	// its providers' versions (clusters.md R39 R64).
+	cluster := map[string]any{"clusterWideOwner": opt.Team}
+	if len(pins) > 0 {
+		cluster["providers"] = pins
 	}
 	if project != "" {
 		env["cloud"] = map[string]any{"gcp": map[string]any{"project": project}}
@@ -441,8 +446,7 @@ func (b *Bundle) build(opt BundtOptions) {
 	}
 	b.Prereqs = []map[string]any{
 		{"apiVersion": bundtAPI, "kind": "Team", "metadata": map[string]any{"name": opt.Team, "displayName": opt.Team}, "spec": map[string]any{}},
-		// Only a Cluster's home Environment may set its providers' versions.
-		{"apiVersion": bundtAPI, "kind": "Cluster", "metadata": map[string]any{"name": opt.Target}, "spec": map[string]any{"homeEnvironment": opt.Team + "/" + opt.Env}},
+		{"apiVersion": bundtAPI, "kind": "Cluster", "metadata": map[string]any{"name": opt.Target}, "spec": cluster},
 		{"apiVersion": bundtAPI, "kind": "Environment", "metadata": map[string]any{"name": opt.Env, "scope": opt.Team}, "spec": env},
 	}
 }
