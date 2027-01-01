@@ -35,12 +35,18 @@ type heldKind struct {
 	// access says why an object of the kind lets a person or an identity in, or
 	// gives a credential; empty for a kind that does neither.
 	access string
+	// accessField is the first field of spec, in name order, that says who may
+	// use the object or sets its password.
+	accessField string
 }
 
-// The draft, from what a script can read. A kind is judged by the first of:
+// The draft, from what a script can read. Whether a kind holds data is judged by
+// the first of:
 // providers/holding/overrides.txt; a name that says it only configures or links;
 // a field or a name that says it holds data; a name that says it only
 // configures. A kind that none of them judges holds data: in doubt, it does.
+// A kind gives access if an override says so or, with no override, if its name,
+// its API group or a field of its spec says so.
 var (
 	// linkName ends the name of a kind that only ties things together or says how
 	// something behaves, whatever its fields: a BackupPolicy has a retention and
@@ -64,7 +70,7 @@ var (
 		`Alert|Notification|Role|Tag|Tags|Mapping|Filter|Schedule|Trigger|Rollout|Target|TargetGroup|Record|RecordSet|` +
 		`Address|Network|Interface|Router|Firewall|LoadBalancer|Proxy|Template|Profile|Option|Limit|Quota)$`)
 
-	// accessName is in the name of a kind that lets a person or an identity in,
+	// accessName ends the name of a kind that lets a person or an identity in,
 	// or gives a credential.
 	accessName = regexp.MustCompile(`(RoleAssignment|RoleBinding|Role|RolePolicy|PolicyAttachment|PolicyAssignment|IAMMember|` +
 		`IAMBinding|IAMPolicy|Permission|Permissions|Grant|Member|Membership|Collaborator|AccessKey|APIKey|ApiKey|Token|` +
@@ -85,6 +91,33 @@ var (
 		`IntakeMapping|RoleMapping|WorkspaceMapping|AuthnMapping|ScimIntegration|OauthIntegration|ScimConfig|ScimSettings|` +
 		`OrganisationScimSettings|LdapConfiguration|PipelineTrigger|UserProfile|InstanceProfile|` +
 		`SingleSignOnConfiguration)s?$`)
+	// trustName ends the name of a kind that makes a credential, keeps one, or
+	// says whom to trust or how somebody signs in.
+	trustName = regexp.MustCompile(`(ServiceAccountKey|APIKeysKey|SshPublicKey|SSHPublicKey|Sshkey|GpgKey|Gpgkey|SshSigningKey|` +
+		`PublicKey|PublicKeySet|KeyGroup|Keyset|KeySet|SignedURLKey|CDNKey|SharedKey|SecurityKey|StreamKey|HookKey|SamlKey|` +
+		`JsonWebKey|ByokKey|ExternalKey|ResourceServerKey|ClientKey|Certificate|CertificateAuthority|` +
+		`CertificateAuthorityActivation|CertificatePool|CertificateOrder|CertificateAssociation|Cert|TrustAnchor|TrustStore|` +
+		`TrustStoreRevocation|TrustConfig|TrustProvider|TrustedOrigin|TrustedServer|OpenIDConnectProvider|` +
+		`OpenIdConnectProvider|OidcProvider|SAMLProvider|AuthorizationServer|AuthorizationProvider|PermissionSet|` +
+		`Authorizer|Authorization|Authentication|Authenticator|AuthorizationPolicy|AuthzPolicy|AuthenticationPolicy|` +
+		`AuthConfig|AuthSettings|AuthSettingsV2|BasicAuth|Factor|Entitlement|EntitlementBundle|Secret|SecretVersion|` +
+		`SecretSync|CredentialSet|CredentialProvider|CertificateProvider|Access|^Team|^UserGroup|^IamGroup)s?$`)
+	// trustPrefix is in the name of a family of kinds that are all about who
+	// gets in: Cloudflare Access, and the secret engines and sign-in of Vault.
+	trustPrefix = regexp.MustCompile(`^(ZeroTrustAccess|VerifiedAccess|IdentityMfa|Mfa|Kmip|PkiSecretBackend|PkiExternalCa|` +
+		`SecretsSync)|SecretBackend|AuthBackend`)
+	// accessGroup starts an API group of an identity service: every kind in one
+	// gives access unless an override says that it does not.
+	accessGroup = regexp.MustCompile(`^(apikeys|auth|authenticator|cognito[a-z]*|factor|federation|iam|identity|` +
+		`identityplatform|identitystore|idp|mfa|oidc|pki|rbac|rolesanywhere|scim|sso|verifiedpermissions)\.`)
+	// accessField are fields at the top of a spec that say who may use the
+	// object, or set the password that lets somebody in.
+	accessField = regexp.MustCompile(`^(policy|resourcePolicy|keyPolicy|policyDocument|accessPolicy|accessPolicies|` +
+		`accessControl|acl|allowedPrincipals|principal|principals|permissions|masterUserPassword|` +
+		`administratorLoginPassword|adminPassword)$`)
+	// twinPart is what tells apart the names of two kinds that are the same
+	// thing: where it lives, or which version of it it is.
+	twinPart = regexp.MustCompile(`(?:Regional|Region|Global|Zonal)([A-Z]|$)|V[0-9]+$`)
 )
 
 func holdingCmd(args []string) error {
@@ -112,12 +145,15 @@ func holdingCmd(args []string) error {
 
 // override is a hand judgment: what is said of a kind of a provider.
 type override struct {
-	provider, kind, says, why string
-	used                      bool
+	// group is a pattern for the API group, as path.Match reads it; empty when
+	// the line names none.
+	provider, group, kind, says, why string
+	used                             bool
 }
 
 // readOverrides reads lines of `provider kind holds|none|access|noaccess why`.
-// The provider may be a pattern, as path.Match reads it.
+// A kind is written `Kind` or `group/Kind`; the provider and the group may be
+// patterns, as path.Match reads them.
 func readOverrides(file string) ([]*override, error) {
 	f, err := os.Open(file)
 	if err != nil {
@@ -135,7 +171,11 @@ func readOverrides(file string) ([]*override, error) {
 			return nil, fmt.Errorf("%s:%d: want `provider kind holds|none|access|noaccess why`", file, n)
 		}
 		for _, kind := range strings.Split(p[1], ",") {
-			out = append(out, &override{provider: p[0], kind: kind, says: p[2], why: p[3]})
+			o := &override{provider: p[0], kind: kind, says: p[2], why: p[3]}
+			if group, name, ok := strings.Cut(kind, "/"); ok {
+				o.group, o.kind = group, name
+			}
+			out = append(out, o)
 		}
 	}
 	return out, nil
@@ -275,6 +315,13 @@ func readKinds(file, provider string, seen map[string]*heldKind) error {
 		}
 		for _, v := range c.Spec.Versions {
 			top := v.Schema.OpenAPIV3Schema.Properties
+			if spec := top["spec"]; spec != nil {
+				for _, name := range slices.Sorted(maps.Keys(spec.Properties)) {
+					if accessField.MatchString(name) && k.accessField == "" {
+						k.accessField = "spec." + name
+					}
+				}
+			}
 			for _, part := range []string{"spec", "status"} {
 				if f := heldField(top[part], part); f != "" && k.why == "" {
 					k.why = f
@@ -287,9 +334,21 @@ func readKinds(file, provider string, seen map[string]*heldKind) error {
 
 // judge says of each kind whether it holds data and whether it gives access.
 func judge(kinds []*heldKind, overrides []*override, kcc map[string]bool) error {
+	// wide are the groups that a line naming no group was applied to.
+	wide := map[*override]map[string][]string{}
 	said := func(k *heldKind, values ...string) *override {
 		for _, o := range overrides {
 			if ok, _ := path.Match(o.provider, k.provider); ok && o.kind == k.kind && slices.Contains(values, o.says) {
+				if o.group == "" {
+					if wide[o] == nil {
+						wide[o] = map[string][]string{}
+					}
+					if !slices.Contains(wide[o][k.provider], k.group) {
+						wide[o][k.provider] = append(wide[o][k.provider], k.group)
+					}
+				} else if ok, _ := path.Match(o.group, k.group); !ok {
+					continue
+				}
 				o.used = true
 				return o
 			}
@@ -323,20 +382,81 @@ func judge(kinds []*heldKind, overrides []*override, kcc map[string]bool) error 
 		switch o := said(k, "access", "noaccess"); {
 		case o == nil && strings.HasPrefix(k.why, "judged: access:"):
 			k.access = strings.TrimPrefix(k.why, "judged: access: ")
-		case o == nil && accessName.MatchString(k.kind):
+		case o == nil && (accessName.MatchString(k.kind) || trustName.MatchString(k.kind) || trustPrefix.MatchString(k.kind)):
 			k.access = "its name"
+		case o == nil && accessGroup.MatchString(k.group):
+			k.access = "its API group: an identity service"
+		case o == nil && k.accessField != "":
+			k.access = "field " + k.accessField
 		case o != nil && o.says == "access":
 			k.access = o.why
 		}
 	}
 	for _, o := range overrides {
 		if !o.used {
-			return fmt.Errorf("overrides.txt: no release has %s %s (%s)", o.provider, o.kind, o.says)
+			return fmt.Errorf("overrides.txt: no release has %s %s (%s)", o.provider, o.name(), o.says)
 		}
+		for _, provider := range slices.Sorted(maps.Keys(wide[o])) {
+			if groups := wide[o][provider]; len(groups) > 1 {
+				return fmt.Errorf("overrides.txt: %s %s (%s) names a kind of several groups (%s): "+
+					"write group/Kind, or */Kind if it is meant for all", o.provider, o.kind, o.says, strings.Join(groups, ", "))
+			}
+		}
+	}
+	if err := twinsAgree(kinds); err != nil {
+		return err
 	}
 	if unsaid != nil {
 		return fmt.Errorf("say whether these Config Connector kinds hold data, in providers/google.kcc/facts.yaml "+
 			"(stateful) or providers/holding/overrides.txt (none):\n  %s", strings.Join(unsaid, "\n  "))
+	}
+	return nil
+}
+
+// name is the kind as its line writes it.
+func (o *override) name() string {
+	if o.group == "" {
+		return o.kind
+	}
+	return o.group + "/" + o.kind
+}
+
+// families are the providers that make the same cloud's things.
+var families = map[string]string{
+	kccName: "google", "hfl.config-connector-extensions": "google",
+	"aws.ack": "aws", "hfl.ack-extensions": "aws",
+	"azure.aso": "azure", "hfl.aso-extensions": "azure",
+}
+
+// twinsAgree fails when a kind is judged to hold nothing and its twin to hold
+// data: the same name in the same service of one cloud, zonal, regional or
+// global, of one version or another. A line in overrides.txt that says why it
+// holds nothing lets them differ.
+func twinsAgree(kinds []*heldKind) error {
+	twin := func(k *heldKind) string {
+		family := families[k.provider]
+		if family == "" {
+			family = k.provider
+		}
+		service, _, _ := strings.Cut(k.group, ".")
+		return family + " " + service + " " + twinPart.ReplaceAllString(k.kind, "$1")
+	}
+	holding := map[string]*heldKind{}
+	for _, k := range kinds {
+		if key := twin(k); k.holds == holdsData && holding[key] == nil {
+			holding[key] = k
+		}
+	}
+	var differ []string
+	for _, k := range kinds {
+		if h := holding[twin(k)]; h != nil && k.holds == holdsNone && !strings.HasPrefix(k.why, "judged: ") {
+			differ = append(differ, fmt.Sprintf("%s %s/%s holds nothing (%s), %s %s/%s holds data (%s)",
+				k.provider, k.group, k.kind, k.why, h.provider, h.group, h.kind, h.why))
+		}
+	}
+	if differ != nil {
+		return fmt.Errorf("these twins disagree; judge them alike, or say in providers/holding/overrides.txt "+
+			"why one holds nothing:\n  %s", strings.Join(differ, "\n  "))
 	}
 	return nil
 }

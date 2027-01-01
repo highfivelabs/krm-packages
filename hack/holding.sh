@@ -22,9 +22,13 @@ fetch() { # fetch <provider> <repo> <ref> <commit>
   local provider=$1 repo=$2 ref=$3 commit=$4 path out
   out="${CACHE}/crds/${provider}/${repo##*/}@${commit#-}${ref}"
   [[ -f "${out}/.done" ]] && return 0
-  mkdir -p "${out}"
+  mkdir -p "${CACHE}/crds/${provider}" "${CACHE}/tmp"
+  # Fetched aside and moved into place when complete, so that an interrupted
+  # fetch leaves nothing that a later run reads.
+  tmp="$(mktemp -d "${CACHE}/tmp/fetch.XXXXXX")"
+  trap 'rm -rf "${tmp}"' EXIT
   if [[ "${provider}" == azure.aso ]]; then
-    curl -fsSL -o "${out}/crds.yaml" \
+    curl -fsSL -o "${tmp}/crds.yaml" \
       "https://github.com/${repo}/releases/download/${ref}/azureserviceoperator_customresourcedefinitions_${ref}.yaml"
   else
     case "${repo##*/}" in
@@ -33,16 +37,20 @@ fetch() { # fetch <provider> <repo> <ref> <commit>
       ack-extensions) path="config/crds/bases cloudcontrol/config/crds" ;;
       *) path="config/crds" ;;
     esac
-    git init -q "${out}/.git-src"
-    git -C "${out}/.git-src" remote add origin "https://github.com/${repo}.git"
+    git init -q "${tmp}/.git-src"
+    git -C "${tmp}/.git-src" remote add origin "https://github.com/${repo}.git"
     # shellcheck disable=SC2086 # one word per directory
-    git -C "${out}/.git-src" sparse-checkout set ${path}
-    git -C "${out}/.git-src" fetch -q --depth 1 --filter=blob:none origin "${commit}"
-    git -C "${out}/.git-src" checkout -q FETCH_HEAD
+    git -C "${tmp}/.git-src" sparse-checkout set ${path}
+    git -C "${tmp}/.git-src" fetch -q --depth 1 --filter=blob:none origin "${commit}"
+    git -C "${tmp}/.git-src" checkout -q FETCH_HEAD
     local p
-    for p in ${path}; do cp "${out}/.git-src/${p}"/*.yaml "${out}/"; done
+    for p in ${path}; do cp "${tmp}/.git-src/${p}"/*.yaml "${tmp}/"; done
   fi
-  touch "${out}/.done"
+  touch "${tmp}/.done"
+  # What an earlier run left half done is set aside, not removed.
+  if [[ -d "${out}" && ! -f "${out}/.done" ]]; then mv "${out}" "${tmp}.partial"; fi
+  # Another run may have put it there meanwhile.
+  [[ -d "${out}" ]] || mv "${tmp}" "${out}"
 }
 export -f fetch
 export CACHE

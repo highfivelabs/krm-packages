@@ -1,6 +1,8 @@
 # Hand judgments over the draft that `task holding` makes of the CRDs: `provider
-# kind[,kind] holds|none|access|noaccess why`. The provider may be a pattern.
-# In doubt a kind holds data.
+# kind[,kind] holds|none|access|noaccess why`. A kind is `Kind` or `group/Kind`,
+# and the provider and the group may be patterns. A line whose kind is in several
+# groups of a provider names the group, or `*/Kind` for all of them.
+# In doubt a kind holds data, and gives access.
 
 # Config Connector. Everything its CRDs leave open and this does not clear is
 # named stateful in providers/google.kcc/facts.yaml.
@@ -30,20 +32,172 @@ aws.ack IAMRoleSelector access it picks the IAM role a namespace's objects are m
 google.kcc ComputeProjectMetadata access project metadata can carry SSH keys
 google.kcc PrivilegedAccessManagerEntitlement access it lets people take roles for a while
 google.kcc AccessContextManagerAccessLevel,AccessContextManagerAccessLevelCondition,AccessContextManagerServicePerimeter,AccessContextManagerServicePerimeterResource access it says who may reach the services behind it
-hfl.ack-extensions Profile access a profile that gives a workload a role
+hfl.ack-extensions rolesanywhere.*/Profile access a profile that gives a workload a role
 google.kcc ComputePerInstanceConfig holds it can carry a stateful instance's preserved disks and state
 google.kcc DataLineageProcess holds deleting it deletes its runs and lineage events
 google.kcc StorageInsightsDatasetConfig holds it owns a linked dataset of collected metadata history
 hfl.config-connector-extensions ComputePerInstanceConfig holds it can carry a stateful instance's preserved disks and state
 hfl.snowflake-krm-extensions Stage holds an internal stage keeps files
-hfl.ack-extensions Network holds a Wickr network keeps its users and messaging state
+hfl.ack-extensions wickr.*/Network holds a Wickr network keeps its users and messaging state
 hfl.ack-extensions AppMonitor holds it keeps collected telemetry
-hfl.aso-extensions Monitor holds it can own a deployment or partner organization that keeps monitoring data
-hfl.aso-extensions AiGateway holds a gateway can keep its request logs
+hfl.aso-extensions */Monitor holds it can own a deployment or partner organization that keeps monitoring data
+hfl.aso-extensions */AiGateway holds a gateway can keep its request logs
 hfl.cloudflare-krm-extensions AiGateway holds it keeps request logs
 hfl.sentry-krm-extensions CronMonitor holds it keeps its check-in history
 hfl.vault-krm-extensions GenericEndpoint holds it writes and deletes any Vault path, secrets included
 hfl.vault-krm-extensions GenericEndpoint access it writes any Vault path, policies and logins included
 google.kcc ComputeResourcePolicy noaccess it schedules snapshots and placement, and names nobody
-hfl.ack-extensions SecurityProfile access a Connect security profile is a set of permissions
+hfl.ack-extensions connect.*/SecurityProfile access a Connect security profile is a set of permissions
 hfl.config-connector-extensions SQLUser noaccess Bundt reads it by name (BND-1171)
+
+# Twins and rows that a name alone called configuration.
+google.kcc ComputeRegionPerInstanceConfig holds it can carry a stateful instance's preserved disks and state
+hfl.config-connector-extensions ComputeRegionPerInstanceConfig holds it can carry a stateful instance's preserved disks and state
+hfl.ack-extensions DataTableRecord holds it is a row of a data table
+hfl.ack-extensions RegistryRecord holds it is an entry of a registry, with what was published in it
+hfl.config-connector-extensions HealthcareUserDataMapping holds it is a consent store's record of a person's data
+hfl.aso-extensions EmailServicesDomainsSuppressionListsAddress holds it is an entry of a suppression list
+
+# Kinds that let somebody in or hand out a credential, which no rule reads so.
+google.kcc AccessContextManagerGCPUserAccessBinding access it says what a group's members need to get in
+hfl.config-connector-extensions AccessContextManagerGCPUserAccessBinding access it says what a group's members need to get in
+google.kcc NetworkSecurityBackendAuthenticationConfig,NetworkSecurityClientTLSPolicy,NetworkSecurityServerTLSPolicy access it says which certificates are trusted
+google.kcc BinaryAuthorizationAttestor,BinaryAuthorizationPlatformPolicy access it says whose signature lets an image run
+hfl.config-connector-extensions BinaryAuthorizationPlatformPolicy access it says whose signature lets an image run
+google.kcc NetworkServicesAuthzExtension access it decides who may call a service
+hfl.config-connector-extensions NetworkServicesAuthzExtension access it decides who may call a service
+google.kcc BigQueryDataPolicy,BigQueryDataPolicyDataPolicy,DataCatalogPolicyTag access it says who may read a column
+google.kcc ChronicleDataAccessLabel,ChronicleDataAccessScope access it says which data a person may read
+google.kcc IAPSettings access it sets how somebody signs in to a protected app
+google.kcc OrgPolicyPolicy,ResourceManagerPolicy access an organization policy can lift a limit on who may be let in
+hfl.config-connector-extensions BeyondCorpSecurityGateway,BeyondCorpSecurityGatewayApplication access it is the door people reach an app through
+
+azure.aso ApiPolicy,ProductPolicy,PolicyFragment access it says what a caller of an API must present
+hfl.aso-extensions ApiOperationPolicy,ApiResolverPolicy,PolicyRestriction,WorkspaceApiOperationPolicy,WorkspaceApiPolicy,apimanagement.azure.hfl.dev/WorkspacePolicy,WorkspacePolicyFragment,WorkspaceProductPolicy access it says what a caller of an API must present
+hfl.aso-extensions ServicePortalsettingsDelegation,ServicePortalsettingsSignin,ServicePortalsettingsSignup access it sets who may sign in or up to the developer portal
+azure.aso entra.azure.com/Application access an app registration signs in and holds credentials
+azure.aso IdentityBinding access it lets a cluster's workloads use a managed identity
+azure.aso redhatopenshift.azure.com/HcpOpenShiftClustersExternalAuth access it lets an outside issuer sign in to a cluster
+azure.aso SenderUsername noaccess it is the name mail is sent from, and signs nobody in
+hfl.aso-extensions AccessBridge,AccessConnector access it gives a way in or an identity to use
+hfl.aso-extensions CommunicationServicesSmtpUsername access it is a login for sending mail
+hfl.aso-extensions AccountsShareSubscription,AccountsSharesDataSet access it shares data with another party
+hfl.aso-extensions ManagementGroupsSubscription access a subscription takes the role assignments of its management group
+hfl.aso-extensions TrafficManagerUserMetricsKey access it is a key that is handed out
+hfl.aso-extensions ProviderRegistrationsAuthorizedApplication access it lets an application act for a resource provider
+hfl.aso-extensions AzureKeyVaultSecretProviderClass access it brings a vault's secrets into a cluster
+hfl.aso-extensions AttestationProvider,Authority access it says what is trusted, or issues credentials
+hfl.aso-extensions CodeSigningAccount,CodeSigningAccountsCertificateProfile access it signs code that is then trusted
+hfl.aso-extensions SitesBasicPublishingCredentialsPolicyFtp,SitesBasicPublishingCredentialsPolicyScm,SitesSlotsBasicPublishingCredentialsPolicyFtp,SitesSlotsBasicPublishingCredentialsPolicyScm access it turns password publishing on or off
+hfl.aso-extensions RoleEligibilityScheduleRequest,RoleAssignmentScheduleRequest access it gives a role
+hfl.aso-extensions NamespacesClient,NamespacesClientGroup,NamespacesPermissionBinding access it says which clients may connect and what they may do
+hfl.aso-extensions servicelinker.azure.hfl.dev/Connector access it gives an app the keys or roles to reach a service
+azure.aso Linker access it gives an app the keys or roles to reach a service
+
+aws.ack organizations.services.k8s.aws/Account access a new account comes with a role that lets its parent in
+hfl.ack-extensions quicksight.*/Group access its members get what is assigned to it
+hfl.ack-extensions accountaccess.*/Application access it lets an identity center's people into an account
+hfl.ack-extensions Accessor access it is a token that reaches a blockchain node
+hfl.ack-extensions SupportPermit access it lets support act on resources
+hfl.ack-extensions PublicAccessBlock,SnapshotBlockPublicAccess access lifting it lets data be shared with everybody
+hfl.ack-extensions UsagePlanKey access it lets an API key use a plan
+hfl.ack-extensions ApprovalTeam access it says who may approve
+hfl.ack-extensions OrganizationAdmin,DelegatedAdmin access it makes another account an administrator
+hfl.ack-extensions ApprovedOrigin access it trusts a website to embed the contact center
+hfl.ack-extensions RoleAlias access it lets a device assume a role
+aws.ack CodeSigningConfig access it says whose code may run
+hfl.ack-extensions SigningProfile access it signs code that is then trusted
+hfl.ack-extensions DataLakeSettings access it names the administrators of a data lake
+hfl.ack-extensions Collaboration access it names the accounts that may work with the data
+hfl.ack-extensions ram.*/SourceAssociation access it limits who a resource share is for
+hfl.ack-extensions codeconnections.*/Connection,codestarconnections.*/Connection access it sets up trust with an outside code host
+hfl.ack-extensions ManagedLoginBranding,Terms,UserPoolUICustomizationAttachment,LogDeliveryConfiguration noaccess it changes how sign-in looks or what is logged
+
+hfl.anthropic-krm-extensions ClaudeCodeRbacGroupSettings access it sets what a group may do
+hfl.anthropic-krm-extensions Vault access it holds the credentials an agent signs in with
+hfl.openai-krm-extensions vault.*/Vault access it holds credentials that are handed to tools
+hfl.openai-krm-extensions group.openai.hfl.dev/Group,ProjectGroup access its members get what is assigned to it
+hfl.okta-krm-extensions group.okta.hfl.dev/Group,PushGroup access its members get what is assigned to it
+hfl.okta-krm-extensions AppConnection,AppFederatedClaim,AppOauthApiScope,AppOauthRedirectUri,AppOauthPostLogoutRedirectUri,AppSamlAppSettings,application.okta.hfl.dev/Application,ApiServiceIntegration access it sets up an app that signs people in or acts for them
+hfl.okta-krm-extensions PolicyMapping,PolicyMfaDefault,PolicyPasswordDefault,PolicyDeviceAssurance,NetworkZone,Realm,AttackProtectionAuthenticatorSettings access it changes what sign-in requires, or of whom
+hfl.okta-krm-extensions ResourceSet,ResourceSetResource,ResourceOwner,GovernanceBundle,RequestType,RequestSequence,RequestCondition,RequestV2,RequestSettingResource,RequestSettingOrganization,Campaign,Review access it says who may get, approve or keep access
+hfl.okta-krm-extensions SecurityEventsProvider,InlineHook access it trusts an outside system with sign-in
+hfl.cloudflare-krm-extensions ZeroTrustAccessTag,ZeroTrustAccessCustomPage noaccess it labels or styles Access and lets nobody in
+hfl.cloudflare-krm-extensions ZeroTrustOrganization access it sets how people sign in to Access
+hfl.cloudflare-krm-extensions ZeroTrustTunnelCloudflared,ZeroTrustTunnelWarpConnector access it makes a tunnel's token
+hfl.cloudflare-krm-extensions AuthenticatedOriginPulls,AuthenticatedOriginPullsSettings access it says which client the origin trusts
+hfl.cloudflare-krm-extensions CertificatePack access it has certificates issued
+hfl.cloudflare-krm-extensions CallsSfuApp,CallsTurnApp access it makes a secret for the calls API
+hfl.cloudflare-krm-extensions ShareResource,ShareExcludedRecipient access it changes what is shared with whom
+hfl.cloudflare-krm-extensions SecurityTxt noaccess it publishes a security contact
+hfl.confluent-krm-extensions ProviderIntegration,ProviderIntegrationV2 access it sets up trust with a cloud account
+hfl.confluent-krm-extensions StreamShareOptIn,StreamSharedResource,PrivateLinkAccess access it lets another organization or account in
+hfl.confluent-krm-extensions KafkaClientQuota noaccess it limits throughput and lets nobody in
+hfl.datadog-krm-extensions OrgConnection,ChildOrganization,OauthClientScopesRestriction,TeamSync,TeamHierarchyLinks access it changes who reaches the organization and with what
+hfl.gitlab-krm-extensions group.gitlab.hfl.dev/Group access its members get what is in it
+hfl.gitlab-krm-extensions application.gitlab.hfl.dev/Application,GroupApplication access an OAuth application has a secret
+hfl.gitlab-krm-extensions DeployKeyEnable,UserRunner access it lets a key or a runner into projects
+hfl.gitlab-krm-extensions ProjectJobTokenScope,ProjectJobTokenGroupPolicies,ProjectJobTokenProjectPolicies access it lets another project's job token in
+hfl.gitlab-krm-extensions ApplicationSettings access it says who may sign up and sign in
+hfl.github-krm-extensions AppInstallationRepository,AppInstallationRepositorySet access it lets an app into repositories
+hfl.github-krm-extensions ActionsRepositoryAccessLevel access it says which repositories may use a repository's actions
+hfl.github-krm-extensions ActionsOrganizationOidcSubjectClaimCustomizationTemplate,ActionsRepositoryOidcSubjectClaimCustomizationTemplate access it changes the claims that a cloud trusts
+hfl.github-krm-extensions OrganizationSettings access it sets what every member may do
+hfl.grafana-krm-extensions OncallTeamAccessManagement access it says which teams get in
+hfl.mongodbatlas-krm-extensions OrgDelegationSettings access it delegates to another party
+hfl.portkey-krm-extensions SecretReference access it brings in a secret
+hfl.sentry-krm-extensions key.sentry.hfl.dev/Key access it is a client key that is handed out
+hfl.snowflake-krm-extensions ApiAuthenticationIntegration,ApiIntegrationExternalMcpDynamicClient,ApiIntegrationExternalMcpOauth2,ApiIntegrationGitRepositoryGithubApp,ApiIntegrationGitRepositoryOauth2,OauthIntegrationForCustomClients,OauthIntegrationForPartnerApplications access it holds or hands out an OAuth credential
+hfl.snowflake-krm-extensions Account,ManagedAccount access a new account comes with an administrator's login
+hfl.snowflake-krm-extensions MaskingPolicy,ProjectionPolicy,AggregationPolicy,PrivacyPolicy,JoinPolicy,TableColumnMaskingPolicyApplication access it says what a role may read
+hfl.vault-krm-extensions Mount access it mounts an engine that may hand out credentials
+hfl.vault-krm-extensions AgentRegistration,OauthResourceServerConfigProfile,ConfigControlGroup,ConfigGroupPolicyApplication,GithubTeam access it says who may sign in and what they may do
+
+# A field that reads as who may use the object, and is not.
+azure.aso StorageAccountsManagementPolicy noaccess its policy moves and expires blobs
+hfl.aso-extensions StorageAccountsInventoryPolicy,FactoriesAdfcdc,FactoriesPipeline noaccess its policy says how it runs
+google.kcc VMMigrationMigratingVM noaccess its policy schedules replication
+hfl.ack-extensions ResiliencyPolicy noaccess its policy sets recovery targets
+aws.ack LifecyclePolicy noaccess its policy expires indexes
+hfl.vault-krm-extensions PasswordPolicy noaccess its policy says how passwords are made
+google.kcc IAMAuditConfig noaccess it sets what is logged
+
+# A later version of a kind that only configures, which its name does not show.
+hfl.ack-extensions BasePathMappingV2 none it maps a path to an API, as BasePathMapping does
+hfl.ack-extensions AutomationRuleV2 none it is a rule, as AutomationRule is
+hfl.config-connector-extensions ApigeeSecurityProfileV2 none it is a scoring profile, as ApigeeSecurityProfile is
+hfl.confluent-krm-extensions ProviderIntegrationV2 none it is a setting for reaching a cloud account, as ProviderIntegration is
+
+# Found by a second pass over the identity, sharing and policy names.
+hfl.ack-extensions transfer.*/Profile access it names the certificates an AS2 partner is trusted by
+aws.ack AcmeExternalAccountBinding access it is a credential for asking for certificates
+aws.ack PolicyEngine access it decides what an agent may do
+hfl.ack-extensions quicksight.*/OAuthClientApplication,QEV2IdcApplication,RedshiftIdcApplication,IdentityCenterConfiguration access it sets up how people sign in
+hfl.ack-extensions TemplateGroupAccessControlEntry,ServicePrincipalName access it says which directory identity may enroll for certificates
+hfl.ack-extensions HostKey access it is the key a server proves itself with
+hfl.ack-extensions AccessGrantsInstance,AccessGrantsLocation access access grants let people at data
+hfl.ack-extensions cloudwatch.*/AccessProfile access its name says it is a profile of access
+hfl.ack-extensions EnvironmentAccountConnection access it lets another account deploy with a role
+azure.aso apimanagement.azure.com/Group,ProductGroup access its members get what is published to the group
+hfl.aso-extensions ProductGroupLink,WorkspaceGroup,WorkspaceProductGroupLink access its members get what is published to the group
+hfl.aso-extensions ServiceClientApplication,ServiceClientApplicationsProductLink access it is a client application that calls the API
+hfl.aso-extensions ServerTrustGroup access it sets up trust between servers
+hfl.aso-extensions ServersDatabasesDataMaskingPolicy,ServersDatabasesDataMaskingPolicyRule,WorkspacesSqlPoolsDataMaskingPolicy,WorkspacesSqlPoolsDataMaskingPolicyRule access it says who sees data unmasked
+hfl.aso-extensions SitesConfigConnectionStrings access it hands an app the logins in its connection strings
+hfl.aso-extensions GalleriesInVMAccessControlProfile,GalleriesInVMAccessControlProfilesVersion access it says which processes may use a machine's identity
+hfl.config-connector-extensions ApigeeEnvKeystore,ApigeeAppGroup access it keeps keys, or groups the apps that are given them
+google.kcc CertificateManagerCertificateIssuanceConfig access it says how certificates are issued
+hfl.config-connector-extensions CertificateManagerCertificateIssuanceConfig access it says how certificates are issued
+google.kcc PrivateCACertificateTemplate access it says what certificates may be issued
+hfl.config-connector-extensions PrivateCACertificateTemplateFields access it says what certificates may be issued
+hfl.config-connector-extensions CCInsightsAuthorizedView,CCInsightsAuthorizedViewSet,FirebaseAppDistributionGroup access it says who may see what is in it
+hfl.cloudflare-krm-extensions ZeroTrustList,TokenValidationConfig,TokenValidationRules access Access and API rules let people in by it
+hfl.github-krm-extensions ActionsRunnerGroup,ActionsRunnerGroupRepositories,EnterpriseActionsRunnerGroup,EnterpriseActionsRunnerGroupOrganizations access it says which repositories may run on its runners
+hfl.github-krm-extensions ActionsOrganizationForkPullRequestApproval,ActionsRepositoryForkPullRequestApproval,EnterpriseActionsForkPullRequestApproval access it says whose pull requests run without approval
+hfl.gitlab-krm-extensions GroupBranchProtection,GroupProtectedEnvironment,GroupLevelMrApprovals,ProjectLevelMrApprovals,ProjectApprovalRule,ProjectMergeRequestApprovalRule access it says who may push, deploy or approve
+hfl.gitlab-krm-extensions GroupVariable access it hands pipelines a value that may be a secret
+hfl.grafana-krm-extensions AppsSecretSecurevalueV1beta1,AppsSecretKeeperV1beta1,AppsSecretKeeperActivationV1beta1 access it keeps secrets
+hfl.grafana-krm-extensions RoleAssignmentItem access it gives a role
+hfl.openai-krm-extensions OrganizationApiKeySettings access it says who may make API keys
+hfl.snowflake-krm-extensions password.snowflake.hfl.dev/PasswordPolicy,SessionPolicy access it says what sign-in requires
+hfl.vault-krm-extensions GcpSecretImpersonatedAccount,GcpSecretRoleset,GcpSecretStaticAccount,DatabaseSecretsMount access it hands out credentials
