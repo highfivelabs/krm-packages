@@ -185,6 +185,7 @@ aws.ack sqs.services.k8s.aws Queue spec.policy
 azure.aso apimanagement.azure.com Backend spec.proxy.password
 azure.aso apimanagement.azure.com Certificate spec.data
 azure.aso apimanagement.azure.com Certificate spec.password
+azure.aso apimanagement.azure.com Policy spec.value
 azure.aso apimanagement.azure.com Service spec.certificates.certificatePassword
 azure.aso apimanagement.azure.com Service spec.hostnameConfigurations.certificatePassword
 azure.aso app.azure.com ContainerApp spec.configuration.registries.passwordSecretRef
@@ -313,6 +314,7 @@ hfl.ack-extensions codebuild.cloudcontrol.aws.hfl.dev Fleet spec.fleetServiceRol
 hfl.ack-extensions codebuild.cloudcontrol.aws.hfl.dev Project spec.resourceAccessRole
 hfl.ack-extensions codebuild.cloudcontrol.aws.hfl.dev Project spec.serviceRole
 hfl.ack-extensions codebuild.cloudcontrol.aws.hfl.dev Project spec.serviceRoleRef
+hfl.ack-extensions codebuild.cloudcontrol.aws.hfl.dev SourceCredential spec.token
 hfl.ack-extensions codedeploy.cloudcontrol.aws.hfl.dev DeploymentGroup spec.serviceRoleArn
 hfl.ack-extensions codedeploy.cloudcontrol.aws.hfl.dev DeploymentGroup spec.serviceRoleRef
 hfl.ack-extensions codepipeline.cloudcontrol.aws.hfl.dev Pipeline spec.roleArn
@@ -378,6 +380,7 @@ hfl.ack-extensions eventbridge.aws.hfl.dev Connection spec.authParameters.basicA
 hfl.ack-extensions fis.cloudcontrol.aws.hfl.dev ExperimentTemplate spec.roleArn
 hfl.ack-extensions fis.cloudcontrol.aws.hfl.dev ExperimentTemplate spec.roleRef
 hfl.ack-extensions fis.cloudcontrol.aws.hfl.dev TargetAccountConfiguration spec.roleArn
+hfl.ack-extensions fsx.cloudcontrol.aws.hfl.dev S3AccessPointAttachment spec.s3AccessPoint.policy
 hfl.ack-extensions fsx.cloudcontrol.aws.hfl.dev StorageVirtualMachine spec.activeDirectoryConfiguration.selfManagedActiveDirectoryConfiguration.password
 hfl.ack-extensions fsx.cloudcontrol.aws.hfl.dev StorageVirtualMachine spec.svmAdminPassword
 hfl.ack-extensions gamelift.cloudcontrol.aws.hfl.dev ContainerFleet spec.fleetRoleArn
@@ -552,6 +555,7 @@ hfl.ack-extensions transfer.cloudcontrol.aws.hfl.dev Server spec.loggingRole
 hfl.ack-extensions transfer.cloudcontrol.aws.hfl.dev Server spec.loggingRoleRef
 hfl.ack-extensions wellarchitected.cloudcontrol.aws.hfl.dev AgentProfile spec.executionRoleArn
 hfl.ack-extensions wellarchitected.cloudcontrol.aws.hfl.dev AgentProfilePolicy spec.policy
+hfl.anthropic-krm-extensions vault.anthropic.hfl.dev VaultCredential spec.auth
 hfl.aso-extensions aad.azure.hfl.dev DomainService spec.ldapsSettings.pfxCertificatePassword
 hfl.aso-extensions aad.azure.hfl.dev DomainService spec.resourceForestSettings.settings.trustPassword
 hfl.aso-extensions aad.azure.hfl.dev DomainServicesOuContainer spec.password
@@ -570,6 +574,7 @@ hfl.aso-extensions app.azure.hfl.dev ManagedEnvironmentsManagedCertificate spec
 hfl.aso-extensions app.azure.hfl.dev SessionPool spec.customContainerTemplate.registryCredentials.passwordSecretRef
 hfl.aso-extensions appplatform.azure.hfl.dev SpringCertificate spec
 hfl.aso-extensions automation.azure.hfl.dev AutomationAccountsCertificate spec
+hfl.aso-extensions automation.azure.hfl.dev AutomationAccountsCredential spec.password
 hfl.aso-extensions avs.azure.hfl.dev PrivateCloud spec.identitySources.password
 hfl.aso-extensions avs.azure.hfl.dev PrivateCloud spec.nsxtPassword
 hfl.aso-extensions avs.azure.hfl.dev PrivateCloud spec.vcenterPassword
@@ -601,6 +606,8 @@ hfl.aso-extensions connectedvmwarevsphere.azure.hfl.dev VirtualMachineInstancesG
 hfl.aso-extensions containerinstance.azure.hfl.dev ContainerGroupProfile spec.imageRegistryCredentials.password
 hfl.aso-extensions databox.azure.hfl.dev Job spec.details.dataBox.devicePassword
 hfl.aso-extensions databox.azure.hfl.dev Job spec.details.dataBoxHeavy.devicePassword
+hfl.aso-extensions databoxedge.azure.hfl.dev DataBoxEdgeDevicesStorageAccountCredential spec.accountKey
+hfl.aso-extensions databoxedge.azure.hfl.dev DataBoxEdgeDevicesStorageAccountCredential spec.connectionString
 hfl.aso-extensions datafactory.azure.hfl.dev FactoriesAdfcdc spec.policy
 hfl.aso-extensions datafactory.azure.hfl.dev FactoriesLinkedServiceAzureFileStorage spec.properties.password
 hfl.aso-extensions datafactory.azure.hfl.dev FactoriesLinkedServiceAzureMySql spec.properties.password
@@ -682,6 +689,7 @@ hfl.aso-extensions splitio.azure.hfl.dev ExperimentationWorkspace spec.accessPol
 hfl.aso-extensions sql.azure.hfl.dev ManagedInstancesDistributedAvailabilityGroup spec.instanceLinkRole
 hfl.aso-extensions sql.azure.hfl.dev ServersDatabasesSyncGroup spec.hubDatabasePassword
 hfl.aso-extensions sql.azure.hfl.dev ServersDatabasesSyncGroupsSyncMember spec.password
+hfl.aso-extensions sql.azure.hfl.dev ServersJobAgentsCredential spec.password
 hfl.aso-extensions sqlvirtualmachine.azure.hfl.dev SqlVirtualMachine spec.autoBackupSettings.password
 hfl.aso-extensions sqlvirtualmachine.azure.hfl.dev SqlVirtualMachine spec.serverConfigurationsManagementSettings.sqlConnectivityUpdateSettings.sqlAuthUpdatePassword
 hfl.aso-extensions sqlvirtualmachine.azure.hfl.dev SqlVirtualMachine spec.wsfcDomainCredentials.clusterBootstrapAccountPassword
@@ -705,9 +713,11 @@ hfl.aso-extensions workloads.azure.hfl.dev MonitorsProviderInstance spec.provide
 hfl.aso-extensions workloads.azure.hfl.dev MonitorsProviderInstance spec.providerSettings.sapNetWeaver.sapPassword
 hfl.baseten-krm-extensions secret.baseten.hfl.dev Secret spec.value
 hfl.baseten-krm-extensions team.baseten.hfl.dev TeamSecret spec.value
+hfl.cloudflare-krm-extensions ai.cloudflare.hfl.dev AiSearchToken spec.cf_api_key
 hfl.cloudflare-krm-extensions authenticated.cloudflare.hfl.dev AuthenticatedOriginPullsCertificate spec.certificate
 hfl.cloudflare-krm-extensions authenticated.cloudflare.hfl.dev AuthenticatedOriginPullsHostnameCertificate spec.certificate
 hfl.cloudflare-krm-extensions custom.cloudflare.hfl.dev CustomSsl spec.policy
+hfl.cloudflare-krm-extensions dns.cloudflare.hfl.dev DnsZoneTransfersTsig spec.secret
 hfl.cloudflare-krm-extensions hyperdrive.cloudflare.hfl.dev HyperdriveConfig spec.origin.password
 hfl.cloudflare-krm-extensions keyless.cloudflare.hfl.dev KeylessCertificate spec.certificate
 hfl.cloudflare-krm-extensions leaked.cloudflare.hfl.dev LeakedCredentialCheckRule spec.password
@@ -715,6 +725,7 @@ hfl.cloudflare-krm-extensions mtls.cloudflare.hfl.dev MtlsCertificate spec
 hfl.cloudflare-krm-extensions realtime.cloudflare.hfl.dev RealtimeKitPreset spec.permissions
 hfl.cloudflare-krm-extensions secrets.cloudflare.hfl.dev SecretsStoreSecret spec.value
 hfl.cloudflare-krm-extensions security.cloudflare.hfl.dev SecurityTxt spec.policy
+hfl.cloudflare-krm-extensions vulnerability.cloudflare.hfl.dev VulnerabilityScannerCredential spec.value
 hfl.cloudflare-krm-extensions workers.cloudflare.hfl.dev WorkersForPlatformsScriptSecret spec
 hfl.cloudflare-krm-extensions workers.cloudflare.hfl.dev WorkersScriptSecret spec
 hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev ZeroTrustCasbIntegration spec.permissions
@@ -764,8 +775,13 @@ hfl.config-connector-extensions sql.gcp.hfl.dev SQLUser spec.password
 hfl.confluent-krm-extensions kafka.confluent.hfl.dev KafkaClientQuota spec.principals
 hfl.datadog-krm-extensions integration.datadog.hfl.dev IntegrationElasticCloudAccount spec.attributes.authentication.password
 hfl.datadog-krm-extensions integration.datadog.hfl.dev IntegrationTwilioAccount spec.attributes.authentication.password
+hfl.datadog-krm-extensions webhook.datadog.hfl.dev WebhookOauth2ClientCredentials spec.attributes.client_secret
+hfl.digitalocean-krm-extensions action.digitalocean.hfl.dev ActionGatewayProviderCredential spec.api_key
+hfl.digitalocean-krm-extensions action.digitalocean.hfl.dev ActionGatewayProviderCredential spec.client_secret
+hfl.digitalocean-krm-extensions agent.digitalocean.hfl.dev AgentAnthropicApiKey spec.secretRefs
 hfl.digitalocean-krm-extensions certificate.digitalocean.hfl.dev Certificate spec
 hfl.digitalocean-krm-extensions database.digitalocean.hfl.dev DatabaseOnlineMigration spec.source.password
+hfl.digitalocean-krm-extensions open.digitalocean.hfl.dev OpenAIAPIKey spec.api_key
 hfl.digitalocean-krm-extensions security.digitalocean.hfl.dev SecuritySecret spec
 hfl.github-krm-extensions actions.github.hfl.dev ActionsEnvironmentSecret spec
 hfl.github-krm-extensions actions.github.hfl.dev ActionsOrganizationSecret spec
@@ -786,6 +802,7 @@ hfl.gitlab-krm-extensions project.gitlab.hfl.dev ProjectIntegrationJenkins spec.
 hfl.gitlab-krm-extensions project.gitlab.hfl.dev ProjectIntegrationJira spec.password
 hfl.gitlab-krm-extensions project.gitlab.hfl.dev ProjectPackageDependencyProxy spec.mavenExternalRegistryPassword
 hfl.gitlab-krm-extensions project.gitlab.hfl.dev ProjectPullMirror spec.auth_password
+hfl.grafana-krm-extensions cloud.grafana.hfl.dev CloudProviderAzureCredential spec.client_secret
 hfl.grafana-krm-extensions connections.grafana.hfl.dev ConnectionsMetricsEndpointScrapeJob spec.basic_password
 hfl.grafana-krm-extensions oncall.grafana.hfl.dev OncallOutgoingWebhook spec.password
 hfl.hetzner-krm-extensions certificate.hetzner.hfl.dev Certificate spec.certificate
@@ -805,7 +822,10 @@ hfl.okta-krm-extensions domain.okta.hfl.dev DomainCertificate spec.certificateCh
 hfl.okta-krm-extensions domain.okta.hfl.dev DomainCertificate spec.privateKey
 hfl.okta-krm-extensions email.okta.hfl.dev EmailSmtpServer spec.password
 hfl.okta-krm-extensions role.okta.hfl.dev RoleSubscription spec.roleref
+hfl.openai-krm-extensions vault.openai.hfl.dev VaultCredential spec.auth
+hfl.pagerduty-krm-extensions event.pagerduty.hfl.dev EventEnrichmentServicenowCredential spec.password
 hfl.pagerduty-krm-extensions incident.pagerduty.hfl.dev IncidentWorkflowTrigger spec.permissions
+hfl.pagerduty-krm-extensions webhook.pagerduty.hfl.dev WebhookOauthClient spec.client_secret
 hfl.scaleway-krm-extensions baremetal.scaleway.hfl.dev BaremetalServer spec.install.password
 hfl.scaleway-krm-extensions baremetal.scaleway.hfl.dev BaremetalServer spec.install.service_password
 hfl.scaleway-krm-extensions domain.scaleway.hfl.dev DomainSslCertificate spec

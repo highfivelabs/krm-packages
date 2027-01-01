@@ -85,7 +85,8 @@ func TestOverrideGroups(t *testing.T) {
 var (
 	accessWord = regexp.MustCompile(`(?i:access|grant|permission|role|user|acl|login|credential|principal|policybinding|member|` +
 		`trust|auth|token|key|secret|share|federat|sso|saml|oidc|privilege|admin|identity|client|certificate|group|` +
-		`issuer|invitation|delegat|owner|assign|binding)|(?:Ca|CA)(?:s?$|[A-Z0-9])`)
+		`issuer|invitation|delegat|owner|assign|binding|protection|scope|crl|mfa|support|ruleset|sign.?in|sign.?up|signing|` +
+		`entitlement|approv|posture|gpg|restriction|lbac|public$|factors?$|(?-i:Factor[A-Z]))|(?:Ca|CA)(?:s?$|[A-Z0-9])`)
 	policyWord      = regexp.MustCompile(`Polic(y|ies)`)
 	policyProviders = regexp.MustCompile(`^hfl\.(okta|vault|cloudflare)-`)
 )
