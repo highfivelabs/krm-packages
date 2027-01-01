@@ -218,6 +218,32 @@ hfl.vault-krm-extensions IdentityEntityAssignment,IdentityGroupAssignment,Identi
 hfl.vault-krm-extensions AwsAuthBackendClient,AwsAuthBackendRoletagBlacklist,CertAuthBackendCrl,KmipSecretCaGenerated,KmipSecretCaImported access they set up or revoke what is trusted
 hfl.vault-krm-extensions AlicloudSecretBackend,PkiSecretBackendConfigAcme,PkiSecretBackendConfigCmpv2,PkiSecretBackendConfigEst,PkiSecretBackendConfigScep,SshSecretBackendZeroAddressConfig access they say who is issued credentials
 
+# Found by more words: privilege, admin, identity, client, group, ca, issuer,
+# delegat, owner and binding, and policy for Okta, Vault and Cloudflare.
+google.kcc PrivateCACAPool,PrivateCACertificateTemplate,NetworkSecurityServerTLSPolicy,NetworkSecurityClientTLSPolicy,AgentRegistryBinding access they say who or what is trusted, and what is issued to whom
+hfl.config-connector-extensions PrivateCACAPoolFields,PrivateCACertificateTemplateFields,IAMWorkloadIdentityPoolNamespace access they set up an authority or whom to trust
+hfl.ack-extensions glue.*/IdentityCenterConfiguration,mpa.*/IdentitySource,datazone.*/Owner access they set up a trusted identity source, or make somebody an owner
+hfl.aso-extensions CodeSigningAccountsCertificateProfile access it says what signing certificates are issued
+hfl.aso-extensions NamespacesClient,NamespacesClientGroup access they are client identities, what they sign in with, and who is in a group that is granted permissions
+hfl.aso-extensions ServiceClientApplicationsProductLink,ServicePortalsettingsDelegation,WorkspacesManagedIdentitySqlControlSetting access they let an application or identity in, or say where sign-in is done
+hfl.cloudflare-krm-extensions IamResourceGroup access it says what a permission policy reaches
+hfl.github-krm-extensions ActionsRunnerGroup,ActionsRunnerGroupRepositories,EnterpriseActionsRunnerGroup,EnterpriseActionsRunnerGroupOrganizations,*/BranchProtection,*/BranchProtectionV3 access they say who may use runners, or push to a branch
+hfl.gitlab-krm-extensions */BranchProtection,GroupBranchProtection,GroupProtectedEnvironment,ProjectProtectedEnvironment access they say who may push, merge or deploy
+hfl.mongodbatlas-krm-extensions OrgDelegationSettings access it says whether delegated access is let in
+hfl.okta-krm-extensions OrgClientPrivilegesSetting access it gives new client apps the Super Admin role
+hfl.okta-krm-extensions AppFederatedClaim,AuthServerClaim,AuthServerClaimDefault,AuthServerScope access they say what an issued token carries
+hfl.okta-krm-extensions PolicyDeviceAssurance,PolicyMapping,PolicyMfaDefault,PolicyPasswordDefault,SessionViolationPolicyRule,ResourceOwner access they say who may sign in and how, or who owns a resource
+hfl.scaleway-krm-extensions RdbPrivilege access it grants a database user a permission
+hfl.vault-krm-extensions IdentityTpm,IdentityTpmGroup,IdentityMfaDuo,IdentityMfaOkta,IdentityMfaPingid,IdentityMfaTotp access they say which machines and people may log in, and how
+hfl.vault-krm-extensions PkiSecretBackendConfigCa,PkiSecretBackendConfigIssuers,SpiffeSecretBackendConfig access they set up the authority that certificates are trusted from
+hfl.vault-krm-extensions ConfigControlGroup,ConfigGroupPolicyApplication access they say who must approve, and how group policies apply
+
+# A name that reads like access, on a kind that lets nobody in.
+hfl.config-connector-extensions ComputeDiskResourcePolicyAttachment,ComputeRegionDiskResourcePolicyAttachment noaccess it puts a snapshot schedule on a disk
+hfl.ack-extensions resiliencehubv2.*/Policy noaccess it sets recovery targets
+hfl.ack-extensions route53profiles.*/ProfileResourceAssociation noaccess it links a DNS resource to a profile
+hfl.snowflake-krm-extensions TableStorageLifecyclePolicyAttachment noaccess it puts a storage lifecycle on a table
+
 # Read and left off, though another line once put their name on the list: a
 # business partner's address, a DNS profile, detection thresholds and a
 # questionnaire let nobody in. (b2bi, route53profiles, iot SecurityProfile and

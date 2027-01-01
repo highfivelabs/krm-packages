@@ -44,6 +44,18 @@ func TestTwinsAgree(t *testing.T) {
 	}
 }
 
+func TestTwinsAgreeOnAccess(t *testing.T) {
+	kinds := []*heldKind{
+		{provider: kccName, group: "compute.cnrm.cloud.google.com", kind: "ComputeDiskResourcePolicyAttachment"},
+		{provider: "hfl.config-connector-extensions", group: "compute.gcp.hfl.dev", kind: "ComputeDiskResourcePolicyAttachment"},
+	}
+	lines := "google.kcc ComputeDiskResourcePolicyAttachment noaccess a schedule\n"
+	err := judge(kinds, overridesOf(t, lines), map[string]bool{})
+	if err == nil || !strings.Contains(err.Error(), "is not on the access list") {
+		t.Fatalf("want a failure for twins of which one is on the access list, got %v", err)
+	}
+}
+
 func TestOverrideGroups(t *testing.T) {
 	kinds := func() []*heldKind {
 		return []*heldKind{
@@ -67,8 +79,16 @@ func TestOverrideGroups(t *testing.T) {
 }
 
 // accessWord is a word that often names a kind that lets somebody in, wherever
-// it sits in the name.
-var accessWord = regexp.MustCompile(`(?i)access|grant|permission|role|user|acl|login|credential|principal|policybinding|member|trust|auth|token|key|secret|share|federat|sso|saml|oidc|assignment`)
+// it sits in the name. A CA is a word of its own: `Ca` or `CA`, not the start
+// of Cache. policyWord counts only for the providers whose policies say who may
+// do what.
+var (
+	accessWord = regexp.MustCompile(`(?i:access|grant|permission|role|user|acl|login|credential|principal|policybinding|member|` +
+		`trust|auth|token|key|secret|share|federat|sso|saml|oidc|privilege|admin|identity|client|certificate|group|` +
+		`issuer|invitation|delegat|owner|assign|binding)|(?:Ca|CA)(?:s?$|[A-Z0-9])`)
+	policyWord      = regexp.MustCompile(`Polic(y|ies)`)
+	policyProviders = regexp.MustCompile(`^hfl\.(okta|vault|cloudflare)-`)
+)
 
 // accessName matches how a name ends, so a kind of a new release can let
 // somebody in without matching it. Each such worded kind is judged by a person:
@@ -96,9 +116,10 @@ func TestWordedKindsAreJudged(t *testing.T) {
 	}
 	used := map[string]bool{}
 	for _, line := range lines("kinds.txt") {
-		gk := strings.TrimSuffix(strings.Fields(line)[1], ":")
+		provider, gk := strings.Fields(line)[0], strings.TrimSuffix(strings.Fields(line)[1], ":")
 		_, kind, _ := strings.Cut(gk, "/")
-		if strings.Contains(line, "; access: ") || !accessWord.MatchString(kind) {
+		worded := accessWord.MatchString(kind) || policyProviders.MatchString(provider) && policyWord.MatchString(kind)
+		if strings.Contains(line, "; access: ") || !worded {
 			continue
 		}
 		used[gk] = true

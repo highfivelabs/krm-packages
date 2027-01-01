@@ -399,7 +399,8 @@ var families = map[string]string{
 // twinsAgree fails when a kind is judged to hold nothing and its twin to hold
 // data: the same name in the same service of one cloud, zonal, regional or
 // global, of one version or another. A line in overrides.txt that says why it
-// holds nothing lets them differ.
+// holds nothing lets them differ. It fails, too, when one is on the access
+// list and its twin is not, which nothing lets differ.
 func twinsAgree(kinds []*heldKind) error {
 	twin := func(k *heldKind) string {
 		family := families[k.provider]
@@ -409,10 +410,14 @@ func twinsAgree(kinds []*heldKind) error {
 		service, _, _ := strings.Cut(k.group, ".")
 		return family + " " + service + " " + twinPart.ReplaceAllString(k.kind, "$1")
 	}
-	holding := map[string]*heldKind{}
+	holding, listed := map[string]*heldKind{}, map[string]*heldKind{}
 	for _, k := range kinds {
-		if key := twin(k); k.holds == holdsData && holding[key] == nil {
+		key := twin(k)
+		if k.holds == holdsData && holding[key] == nil {
 			holding[key] = k
+		}
+		if k.access != "" && listed[key] == nil {
+			listed[key] = k
 		}
 	}
 	var differ []string
@@ -420,6 +425,12 @@ func twinsAgree(kinds []*heldKind) error {
 		if h := holding[twin(k)]; h != nil && k.holds == holdsNone && !strings.HasPrefix(k.why, "judged: ") {
 			differ = append(differ, fmt.Sprintf("%s %s/%s holds nothing (%s), %s %s/%s holds data (%s)",
 				k.provider, k.group, k.kind, k.why, h.provider, h.group, h.kind, h.why))
+		}
+	}
+	for _, k := range kinds {
+		if l := listed[twin(k)]; l != nil && k.access == "" {
+			differ = append(differ, fmt.Sprintf("%s %s/%s is not on the access list, %s %s/%s is (%s)",
+				k.provider, k.group, k.kind, l.provider, l.group, l.kind, l.access))
 		}
 	}
 	if differ != nil {
