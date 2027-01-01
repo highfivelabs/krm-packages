@@ -73,7 +73,18 @@ var (
 		`AuthorizationRule|PrincipalAssignment|RoleDefinition|KeyPair|UserPoolClient|HMACKey|HmacKey|LoginProfile|SSLCert|` +
 		`ServiceToken|ServicePrincipal|IdentityProviderConfig|TeamRepository|Assignment|Assignments|ShareGroup|GroupMapping|LdapLink|SamlLink|` +
 		`RoleTeam|ItemTeam|AuthBackend|SecretId|ApplicationKey|AppKeyRegistration|ServiceAccountSecret|SecretRepository|SecretRepositories|OauthClient|AccessListEntry|SsoSettings|` +
-		`SamlConfiguration|GrantOwnership|GrantPrivilegesToShare|RoleGroupTarget|TeamExternalGroup|GroupOwner|SpacesKey|VirtualKey|Share|ShareRecipient|Saml2Integration|SsoConnector)s?$`)
+		`SamlConfiguration|GrantOwnership|GrantPrivilegesToShare|RoleGroupTarget|TeamExternalGroup|GroupOwner|SpacesKey|VirtualKey|Share|ShareRecipient|Saml2Integration|SsoConnector|` +
+		// A policy that a resource carries, and other ways of letting somebody in.
+		`ResourcePolicy|BucketPolicy|TablePolicy|FileSystemPolicy|RegistryPolicy|ClusterPolicy|ChannelPolicy|OriginEndpointPolicy|` +
+		`AccessPointPolicy|AuthPolicy|KnowledgeBasePolicy|PartialPolicy|DenyPolicy|AccessBoundaryPolicy|DestinationPolicy|` +
+		`RgpPolicy|EgpPolicy|IamPolicy|RestrictionPolicy|AuthServerPolicy|PolicyRule|^Policy|PodIdentityAssociation|` +
+		`RoleAssociation|PrincipalAssociation|ResourceAssociation|PermissionAssociation|UserAssociation|EntitlementAssociation|` +
+		`PolicyBinding|RoleAttachment|UserToGroupAttachment|PrincipalAttachment|PrincipalPropertyAttachment|AccessPointAttachment|` +
+		`CrossAccountAttachment|Subscriber|EntityAlias|GroupAlias|GroupRule|FederationRule|TrustRule|IDPConfig|SAMLConfig|` +
+		`IdentityPlatformConfig|IdentityPlatformProjectDefaultConfig|AuthBackendConfig|AuthBackendLdapConfig|IdentityMapping|` +
+		`IntakeMapping|RoleMapping|WorkspaceMapping|AuthnMapping|ScimIntegration|OauthIntegration|ScimConfig|ScimSettings|` +
+		`OrganisationScimSettings|LdapConfiguration|PipelineTrigger|SecurityProfile|UserProfile|InstanceProfile|` +
+		`SingleSignOnConfiguration)s?$`)
 )
 
 func holdingCmd(args []string) error {
@@ -310,6 +321,8 @@ func judge(kinds []*heldKind, overrides []*override, kcc map[string]bool) error 
 			unsaid = append(unsaid, fmt.Sprintf("%s (%s)", k.kind, k.why))
 		}
 		switch o := said(k, "access", "noaccess"); {
+		case o == nil && strings.HasPrefix(k.why, "judged: access:"):
+			k.access = strings.TrimPrefix(k.why, "judged: access: ")
 		case o == nil && accessName.MatchString(k.kind):
 			k.access = "its name"
 		case o != nil && o.says == "access":
