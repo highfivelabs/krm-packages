@@ -5956,8 +5956,8 @@ hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationEnabledRepos
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationForkPullRequestApproval holds: open: nothing says that it holds none; access: it says whose pull requests run workflows without approval
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationOidcSubjectClaimCustomizationTemplate none: its name: configuration; access: they say who is in a team, or what a cloud trusts
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationPermissions none: its name: it only links or configures; access: its name
-hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationPolicy none: its name: it only links or configures
-hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationPrivateForkWorkflows holds: open: nothing says that it holds none
+hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationPolicy none: its name: it only links or configures; access: it says who may trigger workflows
+hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationPrivateForkWorkflows holds: open: nothing says that it holds none; access: it says whose pull requests run workflows without approval
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationSecret holds: its name: it keeps what is put in it
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationSecretRepository holds: its name: it keeps what is put in it; access: its name
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationSelfHostedRunnerRepositories holds: open: nothing says that it holds none; access: it says who may run workflows and on which runners
@@ -5973,8 +5973,8 @@ hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryCacheStorage h
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryForkPullRequestApproval holds: open: nothing says that it holds none; access: it says whose pull requests run workflows without approval
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryOidcSubjectClaimCustomizationTemplate none: its name: configuration; access: they say who is in a team, or what a cloud trusts
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryPermissions none: its name: it only links or configures; access: its name
-hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryPolicy none: its name: it only links or configures
-hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryPrivateForkWorkflows holds: open: nothing says that it holds none
+hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryPolicy none: its name: it only links or configures; access: it says who may trigger workflows
+hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryPrivateForkWorkflows holds: open: nothing says that it holds none; access: it says whose pull requests run workflows without approval
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsRunnerGroup holds: open: nothing says that it holds none; access: they say who may use runners, or push to a branch
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsRunnerGroupRepositories holds: open: nothing says that it holds none; access: they say who may use runners, or push to a branch
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsRunnerGroupRunners holds: open: nothing says that it holds none
@@ -6012,7 +6012,7 @@ hfl.github-krm-extensions enterprise.github.hfl.dev/EnterpriseActionsCacheStorag
 hfl.github-krm-extensions enterprise.github.hfl.dev/EnterpriseActionsEnabledOrganizations holds: open: nothing says that it holds none; access: it says who may run workflows and on which runners
 hfl.github-krm-extensions enterprise.github.hfl.dev/EnterpriseActionsForkPullRequestApproval holds: open: nothing says that it holds none; access: it says whose pull requests run workflows without approval
 hfl.github-krm-extensions enterprise.github.hfl.dev/EnterpriseActionsPermissions none: its name: it only links or configures; access: its name
-hfl.github-krm-extensions enterprise.github.hfl.dev/EnterpriseActionsPrivateForkWorkflows holds: open: nothing says that it holds none
+hfl.github-krm-extensions enterprise.github.hfl.dev/EnterpriseActionsPrivateForkWorkflows holds: open: nothing says that it holds none; access: it says whose pull requests run workflows without approval
 hfl.github-krm-extensions enterprise.github.hfl.dev/EnterpriseActionsRunnerGroup holds: open: nothing says that it holds none; access: they say who may use runners, or push to a branch
 hfl.github-krm-extensions enterprise.github.hfl.dev/EnterpriseActionsRunnerGroupOrganizations holds: open: nothing says that it holds none; access: they say who may use runners, or push to a branch
 hfl.github-krm-extensions enterprise.github.hfl.dev/EnterpriseActionsSelfHostedRunners holds: open: nothing says that it holds none
@@ -6074,7 +6074,7 @@ hfl.github-krm-extensions repository.github.hfl.dev/RepositoryDependabotSecurity
 hfl.github-krm-extensions repository.github.hfl.dev/RepositoryDeployKey holds: open: nothing says that it holds none; access: its name
 hfl.github-krm-extensions repository.github.hfl.dev/RepositoryDeploymentBranchPolicy none: its name: it only links or configures; access: it says who may push, merge or deploy
 hfl.github-krm-extensions repository.github.hfl.dev/RepositoryDiscussionSetting none: its name: it only links or configures
-hfl.github-krm-extensions repository.github.hfl.dev/RepositoryEnvironment holds: open: nothing says that it holds none
+hfl.github-krm-extensions repository.github.hfl.dev/RepositoryEnvironment holds: open: nothing says that it holds none; access: it says who may push, merge or deploy
 hfl.github-krm-extensions repository.github.hfl.dev/RepositoryEnvironmentProtectionRule none: its name: it only links or configures; access: it says who may push, merge or deploy
 hfl.github-krm-extensions repository.github.hfl.dev/RepositoryFile holds: open: nothing says that it holds none
 hfl.github-krm-extensions repository.github.hfl.dev/RepositoryImmutableReleases holds: open: nothing says that it holds none
@@ -6151,7 +6151,7 @@ hfl.gitlab-krm-extensions group.gitlab.hfl.dev/GroupIssueBoard holds: open: noth
 hfl.gitlab-krm-extensions group.gitlab.hfl.dev/GroupIssueBoardList holds: open: nothing says that it holds none
 hfl.gitlab-krm-extensions group.gitlab.hfl.dev/GroupLabel holds: open: nothing says that it holds none
 hfl.gitlab-krm-extensions group.gitlab.hfl.dev/GroupLdapLink holds: open: nothing says that it holds none; access: its name
-hfl.gitlab-krm-extensions group.gitlab.hfl.dev/GroupLevelMrApprovals holds: open: nothing says that it holds none
+hfl.gitlab-krm-extensions group.gitlab.hfl.dev/GroupLevelMrApprovals holds: open: nothing says that it holds none; access: it says who must approve a merge
 hfl.gitlab-krm-extensions group.gitlab.hfl.dev/GroupMembership none: its name: it only links or configures; access: its name
 hfl.gitlab-krm-extensions group.gitlab.hfl.dev/GroupMilestone holds: open: nothing says that it holds none
 hfl.gitlab-krm-extensions group.gitlab.hfl.dev/GroupNotificationSettings none: its name: it only links or configures
@@ -6975,10 +6975,10 @@ hfl.sentry-krm-extensions team.sentry.hfl.dev/TeamMember none: its name: it only
 hfl.snowflake-krm-extensions account.snowflake.hfl.dev/Account holds: open: nothing says that it holds none
 hfl.snowflake-krm-extensions account.snowflake.hfl.dev/AccountAuthenticationPolicyAttachment none: its name: it only links or configures; access: its name
 hfl.snowflake-krm-extensions account.snowflake.hfl.dev/AccountParameter holds: open: nothing says that it holds none
-hfl.snowflake-krm-extensions account.snowflake.hfl.dev/AccountPasswordPolicyAttachment none: its name: it only links or configures; access: its name
+hfl.snowflake-krm-extensions account.snowflake.hfl.dev/AccountPasswordPolicyAttachment none: its name: it only links or configures
 hfl.snowflake-krm-extensions account.snowflake.hfl.dev/AccountRole none: its name: configuration; access: its name
 hfl.snowflake-krm-extensions account.snowflake.hfl.dev/AccountRoleGrant none: its name: it only links or configures; access: its name
-hfl.snowflake-krm-extensions account.snowflake.hfl.dev/AccountSessionPolicyAttachment none: its name: it only links or configures; access: its name
+hfl.snowflake-krm-extensions account.snowflake.hfl.dev/AccountSessionPolicyAttachment none: its name: it only links or configures
 hfl.snowflake-krm-extensions aggregation.snowflake.hfl.dev/AggregationPolicy none: its name: it only links or configures
 hfl.snowflake-krm-extensions alert.snowflake.hfl.dev/Alert none: its name: configuration
 hfl.snowflake-krm-extensions api.snowflake.hfl.dev/ApiAuthenticationIntegration none: its name: configuration
@@ -7090,11 +7090,11 @@ hfl.snowflake-krm-extensions tag.snowflake.hfl.dev/TagAssociation none: its name
 hfl.snowflake-krm-extensions task.snowflake.hfl.dev/Task holds: open: nothing says that it holds none
 hfl.snowflake-krm-extensions user.snowflake.hfl.dev/User holds: open: nothing says that it holds none; access: its name
 hfl.snowflake-krm-extensions user.snowflake.hfl.dev/UserAuthenticationPolicyAttachment none: its name: it only links or configures; access: its name
-hfl.snowflake-krm-extensions user.snowflake.hfl.dev/UserPasswordPolicyAttachment none: its name: it only links or configures; access: its name
+hfl.snowflake-krm-extensions user.snowflake.hfl.dev/UserPasswordPolicyAttachment none: its name: it only links or configures
 hfl.snowflake-krm-extensions user.snowflake.hfl.dev/UserProgrammaticAccessToken holds: open: nothing says that it holds none; access: its name
 hfl.snowflake-krm-extensions user.snowflake.hfl.dev/UserPublicKeySet holds: open: nothing says that it holds none; access: it lets the holders of its keys sign in
 hfl.snowflake-krm-extensions user.snowflake.hfl.dev/UserRoleGrant none: its name: it only links or configures; access: its name
-hfl.snowflake-krm-extensions user.snowflake.hfl.dev/UserSessionPolicyAttachment none: its name: it only links or configures; access: its name
+hfl.snowflake-krm-extensions user.snowflake.hfl.dev/UserSessionPolicyAttachment none: its name: it only links or configures
 hfl.snowflake-krm-extensions view.snowflake.hfl.dev/View holds: open: nothing says that it holds none
 hfl.snowflake-krm-extensions warehouse.snowflake.hfl.dev/Warehouse holds: its name: it keeps what is put in it
 hfl.snowflake-krm-extensions warehouse.snowflake.hfl.dev/WarehouseAdaptive holds: open: nothing says that it holds none
