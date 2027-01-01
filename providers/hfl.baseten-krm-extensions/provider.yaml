@@ -1,0 +1,37 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.baseten-krm-extensions
+  displayName: baseten-krm-extensions
+  description: The kinds of baseten-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.baseten.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - AccessIdentityProvider
+      - Connection
+      - Drive
+      - EnvironmentGroup
+      - GridConnection
+      - GridMachineUser
+      - LibraryListing
+      - LibraryListingVersion
+      - Model
+      - ModelDeployment
+      - ModelEnvironment
+      - Sandbox
+      - SandboxImage
+      - SandboxPreview
+      - SandboxVolume
+      - Secret
+      - ServiceAccount
+      - Team
+      - TeamEnvironmentGroup
+      - TeamSecret
+      - TeamTrainingCapacity
+      - TeamUser
+      - TrainingJob
+      - TrainingProject

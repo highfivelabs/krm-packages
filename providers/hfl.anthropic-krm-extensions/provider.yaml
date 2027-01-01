@@ -1,0 +1,46 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.anthropic-krm-extensions
+  displayName: anthropic-krm-extensions
+  description: The kinds of anthropic-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.anthropic.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - Agent
+      - ApiKey
+      - BetaSkill
+      - ClaudeTagBundle
+      - ClaudeTagSlackChannel
+      - ClaudeTagSlackWorkspace
+      - Connection
+      - Deployment
+      - Environment
+      - ExternalKey
+      - ExternalStorage
+      - FederationIssuer
+      - FederationRuleWorkspace
+      - File
+      - GoogleProjectDataControls
+      - Memory
+      - MemoryStore
+      - OrganizationInvite
+      - OrganizationUser
+      - Plugin
+      - PluginMarketplace
+      - RbacGroup
+      - ServiceAccount
+      - Skill
+      - TelemetryDestination
+      - TelemetryDestinationWorkspace
+      - Tunnel
+      - TunnelCertificate
+      - UserProfileGoogleDataControls
+      - Vault
+      - VaultCredential
+      - Workspace
+      - WorkspaceServiceAccount

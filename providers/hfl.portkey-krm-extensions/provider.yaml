@@ -1,0 +1,45 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.portkey-krm-extensions
+  displayName: portkey-krm-extensions
+  description: The kinds of portkey-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.portkey.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - ApiKey
+      - Connection
+      - EgressAllowlistEntry
+      - GatewayDeployment
+      - Guardrail
+      - GuardrailMcpServers
+      - IntegrationModelAccess
+      - IntegrationWorkspaceAccess
+      - Label
+      - McpIntegrationCapabilities
+      - McpIntegrationWorkspaceAccess
+      - McpServer
+      - McpServerCapabilities
+      - McpServerUserAccess
+      - OrganisationDefaults
+      - OrganisationEncryption
+      - OrganisationGatewayEnforcement
+      - OrganisationGatewaySecurity
+      - OrganisationLogExportEnforcement
+      - OrganisationMetadataEnforcement
+      - OrganisationUserApiKeyEnforcement
+      - Prompt
+      - PromptCollection
+      - PromptPartial
+      - PromptVersionLabel
+      - Provider
+      - SecretReference
+      - User
+      - UserInvite
+      - VirtualKey
+      - Workspace
+      - WorkspaceDefaults

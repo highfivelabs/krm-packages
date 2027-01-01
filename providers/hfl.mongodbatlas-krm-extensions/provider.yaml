@@ -1,0 +1,53 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.mongodbatlas-krm-extensions
+  displayName: mongodbatlas-krm-extensions
+  description: The kinds of mongodbatlas-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.mongodbatlas.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - AccessListApiKey
+      - AiModelApiKey
+      - ApiKey
+      - CloudBackupCollectionRestoreJob
+      - CloudBackupSnapshot
+      - CloudBackupSnapshotExportBucket
+      - CloudBackupSnapshotExportJob
+      - CloudBackupSnapshotRestoreJob
+      - ClusterAutoEmbeddingInference
+      - ClusterCollStatPinnedNamespaces
+      - ClusterMongosTopology
+      - ClusterOutageSimulation
+      - ClusterOverloadSimulation
+      - ClusterPrivateEndpointConnectionString
+      - ClusterQuerySampling
+      - Connection
+      - CustomDnsConfigurationClusterAws
+      - FederatedSettingsIdentityProvider
+      - LdapVerify
+      - McpConfigSecret
+      - OnlineArchive
+      - OrgInvitation
+      - Organization
+      - PrivateEndpointRegionalMode
+      - PrivatelinkEndpointServiceDataFederationOnlineArchive
+      - ProjectApiKey
+      - ProjectInvitation
+      - ProjectMcpConfigSecret
+      - ProjectServiceAccount
+      - ProjectServiceAccountAccessListEntry
+      - ProjectServiceAccountSecret
+      - PushBasedLogExport
+      - SearchDeployment
+      - ServiceAccount
+      - ServiceAccountAccessListEntry
+      - ServiceAccountSecret
+      - StandbyLink
+      - StreamConnectionFailover
+      - StreamProcessor
+      - StreamWorkspace

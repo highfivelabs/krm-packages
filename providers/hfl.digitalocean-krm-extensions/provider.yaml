@@ -1,0 +1,94 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.digitalocean-krm-extensions
+  displayName: digitalocean-krm-extensions
+  description: The kinds of digitalocean-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.digitalocean.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - ActionGatewayConnection
+      - ActionGatewayMcpServer
+      - ActionGatewayOutputView
+      - ActionGatewayProviderCredential
+      - ActionGatewayToolbelt
+      - AddonSaasResource
+      - Agent
+      - AgentAnthropicApiKey
+      - AgentApiKey
+      - AgentEvaluationMetric
+      - AgentEvaluationTestCase
+      - AgentFunction
+      - AgentModelEvaluationRun
+      - AgentScenarioSet
+      - AgentSimulationRun
+      - AgentWorkspace
+      - App
+      - ByoipPrefix
+      - Cdn
+      - Certificate
+      - Connection
+      - ContainerRegistry
+      - ContainerRegistrySubscription
+      - CustomImage
+      - CustomModel
+      - DatabaseCluster
+      - DatabaseConnectionPool
+      - DatabaseDb
+      - DatabaseKafkaSchemaRegistry
+      - DatabaseKafkaTopic
+      - DatabaseLogsinkOpensearch
+      - DatabaseLogsinkRsyslog
+      - DatabaseMetricsCredentials
+      - DatabaseOnlineMigration
+      - DatabaseReplica
+      - DatabaseSqlMode
+      - DatabaseStorageAutoscale
+      - DatabaseUser
+      - DedicatedInference
+      - DedicatedInferenceToken
+      - Domain
+      - Droplet
+      - DropletAutoscale
+      - DropletSnapshot
+      - FloatingIp
+      - FunctionNamespace
+      - FunctionNamespaceAccessKey
+      - HarnessCheckpoint
+      - HarnessWorkspace
+      - InsightsDashboard
+      - InsightsLogExportDestination
+      - InsightsNotificationChannel
+      - InsightsResourceSignals
+      - KnowledgeBase
+      - KnowledgeBaseDataSource
+      - KubernetesCluster
+      - KubernetesNodePool
+      - Loadbalancer
+      - Microvm
+      - MicrovmCheckpoint
+      - MicrovmIngress
+      - MonitoringSinkDestination
+      - Nfs
+      - NfsAccessPoint
+      - NfsSnapshot
+      - OpenAIAPIKey
+      - Project
+      - ProjectDefault
+      - ProjectResource
+      - ReservedIp
+      - ReservedIpv6
+      - Sandbox
+      - SandboxSnapshot
+      - SecuritySecret
+      - SpacesKey
+      - SshKey
+      - UptimeCheck
+      - VectorDatabase
+      - Volume
+      - VolumeSnapshot
+      - Vpc

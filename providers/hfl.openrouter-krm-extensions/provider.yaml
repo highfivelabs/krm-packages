@@ -1,0 +1,31 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.openrouter-krm-extensions
+  displayName: openrouter-krm-extensions
+  description: The kinds of openrouter-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.openrouter.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - ApiKey
+      - ByokKey
+      - Connection
+      - ExternalUser
+      - File
+      - Guardrail
+      - GuardrailPolicyAccountBudget
+      - GuardrailPolicyAccountModelAvailability
+      - GuardrailPolicyAccountModeration
+      - GuardrailPolicyBudget
+      - GuardrailPolicyCapacity
+      - GuardrailPolicyModelAvailability
+      - GuardrailPolicyModeration
+      - ObservabilityDestination
+      - PrivateProvider
+      - Workspace
+      - WorkspaceBudget
+      - WorkspaceDefaultGuardrail

@@ -19,50 +19,234 @@ provider:
         field: spec.resourceID
       # Deleting one of these loses what a person or an app put in it.
       stateful:
+        - AIPlatformModel
+        - AIPlatformReasoningEngine
         - AlloyDBBackup
         - AlloyDBCluster
+        - AnalyticsAccount
+        - ApigeeEnvironment
+        - ApigeeInstance
+        - ApigeeOrganization
+        - ApigeeRegistryAPI
+        - ApigeeregistryAPIDeployment
+        - ApigeeregistryAPISpec
+        - ApigeeRegistryArtifact
+        - ApigeeRegistryInstance
+        - APIHubAPI
+        - APIHubInstance
+        - ApihubSpec
+        - APIKeysKey
         - ArtifactRegistryRepository
+        - AutoMLDataset
         - BackupDRBackupVault
+        - BackupDRManagementServer
+        - BigLakeCatalog
+        - BigLakeDatabase
+        - BigLakeTable
         - BigQueryDataset
         - BigQueryTable
         - BigtableBackup
+        - BigtableCluster
         - BigtableInstance
         - BigtableTable
+        - BlockchainNodeEngineBlockchainNode
+        - CCInsightsConversation
+        - CCInsightsIssueModel
+        - CesAgent
+        - CESApp
+        - ChronicleDataTable
+        - ChronicleNativeDashboard
+        - ChronicleReferenceList
+        - ChronicleWatchlist
+        - CloudchannelCustomer
+        - CloudDeployDeliveryPipeline
+        - CloudDMSConversionWorkspace
+        - CloudNumberRegistryIpamAdminScope
+        - CloudNumberRegistryRegistryBook
+        - CloudTalentSolutionCompany
+        - CloudTalentSolutionTenant
+        - ColabRuntime
+        - ComposerEnvironment
+        - ComposerUserWorkloadsSecret
         - ComputeDisk
         - ComputeImage
         - ComputeInstance
+        - ComputeInstanceGroupManager
         - ComputeMachineImage
         - ComputeSnapshot
+        - ConfigControllerInstance
+        - ConfigDeploymentGroup
+        - ContainerAnalysisNote
+        - ContainerAnalysisOccurrence
+        - ContainerAttachedCluster
+        - ContainerCluster
+        - ContainerNodePool
+        - ContentWarehouseDocument
+        - DatabaseMigrationConversionWorkspace
+        - DataCatalogEntry
+        - DataCatalogEntryGroup
+        - DataCatalogTaxonomy
+        - DataflowFlexTemplateJob
+        - DataflowJob
+        - DataformFolder
         - DataformRepository
+        - DataformTeamFolder
+        - DataformWorkspace
+        - DataFusionInstance
+        - DataplexContent
+        - DataplexEntry
+        - DataplexEntryGroup
+        - DataplexGlossary
+        - DataplexGlossaryCategory
+        - DataplexGlossaryTerm
+        - DataprocCluster
+        - DataprocNodeGroup
+        - DeploymentManagerDeployment
+        - DialogflowAgent
+        - DialogflowConversationDataset
+        - DialogflowConversationModel
+        - DialogflowCXAgent
+        - DialogflowKnowledgeBase
+        - DiscoveryEngineConversation
+        - DiscoveryEngineDataStore
+        - DiscoveryEngineIdentityMappingStore
+        - DiscoveryEngineSampleQuerySet
+        - DiscoveryEngineSession
+        - DiscoveryEngineUserStore
+        - DNSManagedZone
+        - DocumentAIProcessor
+        - DocumentAIProcessorDefaultVersion
+        - DocumentAIProcessorVersion
+        - EdgeContainerCluster
+        - EdgeContainerMachine
+        - EdgeContainerNodePool
         - FilestoreBackup
         - FilestoreInstance
         - FilestoreSnapshot
+        - FinancialServicesBacktestResult
+        - FinancialServicesDataset
+        - FinancialServicesInstance
+        - FinancialServicesModel
+        - FinancialServicesPredictionResult
+        - FirebaseDatabaseInstance
+        - FirebaseHostingSite
+        - FirebaseProject
         - FirestoreDatabase
+        - FirestoreDocument
+        - Folder
+        - GeminiDataAnalyticsConversation
+        - GKEBackupBackup
+        - GKEMulticloudAttachedCluster
+        - GKEMultiCloudAWSNodePool
+        - GKEMultiCloudAzureNodePool
+        - GrafeasNote
         - HealthcareConsentStore
         - HealthcareDataset
         - HealthcareDICOMStore
         - HealthcareFHIRStore
         - HealthcareHL7V2Store
+        - HypercomputeClusterCluster
+        - IAMServiceAccountKey
+        - IdentityPlatformTenant
         - KMSCryptoKey
+        - KMSCryptoKeyVersion
+        - KMSKeyRing
+        - LiveStreamAsset
+        - LiveStreamDVRSession
         - LoggingLogBucket
         - ManagedKafkaCluster
+        - ManagedKafkaConnectCluster
+        - ManagedKafkaConnector
+        - ManagedKafkaConsumerGroup
+        - ManagedKafkaSchemaRegistry
         - ManagedKafkaTopic
+        - MemcacheInstance
         - MemorystoreInstance
+        - MetastoreBackup
+        - MetastoreService
+        - MigrationCenterImportJob
+        - MigrationCenterSource
+        - MLEngineModel
+        - MonitoringMetricDescriptor
         - NetAppBackupVault
+        - NotebookInstance
+        - NotebookInstanceV2
+        - NotebooksRuntime
+        - OracleDatabaseAutonomousDatabase
+        - OracleDatabaseCloudExadataInfrastructure
+        - OracleDatabaseCloudVMCluster
+        - OracleDatabaseExadbVMCluster
+        - ParallelstoreInstance
+        - ParameterManagerParameter
+        - ParameterManagerParameterVersion
+        - PrivateCACAPool
+        - PrivateCACertificateAuthority
+        - Project
+        - PubSubLiteSubscription
+        - PubSubLiteTopic
+        - PubSubSnapshot
         - PubSubSubscription
+        - PubSubTopic
+        - RecaptchaEnterpriseKey
         - RedisCluster
         - RedisInstance
+        - RetailModel
         - SecretManagerSecret
         - SecretManagerSecretVersion
+        - SecureSourceManagerInstance
         - SecureSourceManagerRepository
+        - Service
         - SourceRepoRepository
         - SpannerDatabase
         - SpannerInstance
         - SQLAdminBackup
         - SQLDatabase
         - SQLInstance
+        - SQLSSLCert
         - StorageBucket
+        - StorageFolder
+        - StorageHMACKey
+        - StorageManagedFolder
+        - TasksQueue
+        - TelcoAutomationBlueprint
+        - TelcoAutomationDeployment
+        - TelcoAutomationOrchestrationCluster
+        - TPUNode
+        - TPUQueuedResource
+        - TPUVirtualMachine
+        - TranslateAdaptiveMtDataset
+        - TranslateDataset
+        - TranslateGlossary
+        - TranslateGlossaryEntry
+        - TranslateModel
+        - VectorSearchCollection
+        - VectorsearchIndex
         - VertexAIDataset
+        - VertexAIExampleStore
+        - VertexAIFeatureOnlineStore
+        - VertexAIFeaturestore
+        - VertexAIFeaturestoreEntityType
+        - VertexAIFeaturestoreEntityTypeFeature
+        - VertexAIIndex
+        - VertexAIMetadataStore
+        - VertexAIStudy
+        - VertexAITensorboard
+        - VertexAITensorboardExperiment
+        - VisionAIAnnotation
+        - VisionAIAsset
+        - VisionAICluster
+        - VisionAICollection
+        - VisionAICorpus
+        - VisionAIIndex
+        - VisionAIStream
+        - VisionProduct
+        - VisionProductSet
+        - VisionReferenceImage
+        - VMMigrationMigratingVM
+        - VMwareEngineCluster
+        - VMwareEnginePrivateCloud
+        - Workstation
+        - WorkstationCluster
 # Fields that can't change though their CRD doesn't say so. Read each in Config
 # Connector's source, and say what a change does.
 immutable:
