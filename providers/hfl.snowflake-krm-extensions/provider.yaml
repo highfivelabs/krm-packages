@@ -1,0 +1,95 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.snowflake-krm-extensions
+  displayName: snowflake-krm-extensions
+  description: The kinds of snowflake-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.snowflake.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - Account
+      - AccountParameter
+      - ApiIntegrationExternalMcpDynamicClient
+      - ApiIntegrationExternalMcpOauth2
+      - ApiIntegrationGitRepositoryGithubApp
+      - ApiIntegrationGitRepositoryOauth2
+      - ApiIntegrationGitRepositoryPrivateLink
+      - ArtifactRepository
+      - BackupSet
+      - CodeBundle
+      - ComputePool
+      - Connection
+      - CortexAgent
+      - CortexSearchService
+      - CurrentAccount
+      - CurrentOrganizationAccount
+      - Database
+      - DbtProject
+      - DcmProject
+      - DynamicTable
+      - EventTable
+      - ExternalFunction
+      - ExternalTable
+      - ExternalVolume
+      - FailoverGroup
+      - FileFormat
+      - Function
+      - GitRepository
+      - GrantOwnership
+      - GrantPrivilegesToShare
+      - HybridTable
+      - IcebergTable
+      - IcebergTableFromAwsGlue
+      - IcebergTableFromDeltaFiles
+      - IcebergTableFromFiles
+      - IcebergTableFromRest
+      - ImageRepository
+      - JobService
+      - Listing
+      - ManagedAccount
+      - MaterializedView
+      - McpServer
+      - Notebook
+      - NotificationIntegrationInboundMultiQueue
+      - OauthIntegrationForCustomClients
+      - OauthIntegrationForPartnerApplications
+      - ObjectParameter
+      - OpenflowConnector
+      - OpenflowDeploymentByoc
+      - OpenflowDeploymentSnowflakeManaged
+      - OpenflowRuntime
+      - Pipe
+      - PostgresInstance
+      - PostgresMirror
+      - PrimaryConnection
+      - Procedure
+      - ReplicationGroup
+      - ReplicationGroupSecondary
+      - Schema
+      - SecondaryConnection
+      - SecondaryDatabase
+      - Secret
+      - SemanticView
+      - Sequence
+      - Service
+      - ServiceFunction
+      - Share
+      - SharedDatabase
+      - Stage
+      - Stream
+      - Streamlit
+      - Table
+      - TableColumnMaskingPolicyApplication
+      - TableConstraint
+      - Task
+      - User
+      - UserProgrammaticAccessToken
+      - UserPublicKeySet
+      - View
+      - Warehouse
+      - WarehouseAdaptive
+      - WarehouseInteractive

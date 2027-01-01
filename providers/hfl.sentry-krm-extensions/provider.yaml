@@ -1,0 +1,37 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.sentry-krm-extensions
+  displayName: sentry-krm-extensions
+  description: The kinds of sentry-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.sentry.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - Connection
+      - CronMonitor
+      - Dashboard
+      - Detector
+      - DiscoverSavedQuery
+      - ExternalTeam
+      - IntegrationOpsgenie
+      - IntegrationPagerduty
+      - IntegrationSentryApp
+      - Key
+      - NotificationAction
+      - Organization
+      - OrganizationAuthToken
+      - OrganizationRelease
+      - OrganizationRepository
+      - Plugin
+      - Project
+      - ProjectCodeownersFile
+      - ProjectEnvironment
+      - ProjectOwnership
+      - ProjectServiceHook
+      - ProjectSpikeProtection
+      - ProjectSymbolSource
+      - Team

@@ -90,6 +90,16 @@ tasks:
     cmds:
       - hack/provider.sh check
 
+  holding:
+    desc: Write which cloud kinds hold data or give access (providers/holding/) and the Provider descriptors from the CRDs of the releases in providers/holding/releases.txt
+    cmds:
+      - hack/holding.sh
+
+  holding-check:
+    desc: Every kind of the pinned releases is judged, and the judgements and descriptors are what `task holding` writes
+    cmds:
+      - hack/holding.sh check
+
   sync-lib:
     desc: Copy lib/_kcc.tpl (Config Connector charts), lib/_ack.tpl (charts/aws), lib/_aso.tpl (charts/azure) and lib/hfl-common's _hfl-common.tpl (every chart, and gtfo) into place
     cmds:
@@ -210,6 +220,7 @@ tasks:
       - task: examples-test
       - task: coverage-check
       - task: provider-check
+      - task: holding-check
       - |
         if command -v shellcheck >/dev/null; then shellcheck -x -S warning hack/*.sh hack/*/*.sh gtfo/hack/*.sh; else echo "shellcheck not installed: scripts not linted"; fi
       - |

@@ -1,0 +1,41 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.openai-krm-extensions
+  displayName: openai-krm-extensions
+  description: The kinds of openai-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.openai.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - AdminApiKey
+      - Agent
+      - AgentAutomation
+      - Certificate
+      - Connection
+      - ExternalKey
+      - ExternalStorage
+      - File
+      - Group
+      - GroupUser
+      - Invite
+      - McpTunnel
+      - Organization
+      - OrganizationDataRetention
+      - OrganizationUser
+      - Project
+      - ProjectApiKey
+      - ProjectDataRetention
+      - ProjectGroup
+      - ProjectServiceAccount
+      - ProjectUser
+      - Skill
+      - SkillVersion
+      - Vault
+      - VaultCredential
+      - VectorStore
+      - VectorStoreFile
+      - WorkloadIdentityProvider

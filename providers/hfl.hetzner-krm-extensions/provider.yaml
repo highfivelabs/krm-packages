@@ -1,0 +1,27 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.hetzner-krm-extensions
+  displayName: hetzner-krm-extensions
+  description: The kinds of hetzner-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.hetzner.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - Certificate
+      - Connection
+      - FloatingIp
+      - FloatingIpRdns
+      - LoadBalancerService
+      - PlacementGroup
+      - PrimaryIp
+      - PrimaryIpRdns
+      - Server
+      - Snapshot
+      - SshKey
+      - Volume
+      - Zone
+      - ZoneRrset

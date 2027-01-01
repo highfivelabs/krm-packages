@@ -1,0 +1,67 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.confluent-krm-extensions
+  displayName: confluent-krm-extensions
+  description: The kinds of confluent-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.confluent.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - AccessPoint
+      - ApiKey
+      - BusinessMetadata
+      - ByokKey
+      - CatalogEntityAttributes
+      - CertificateAuthority
+      - CertificatePool
+      - ConnectArtifact
+      - Connection
+      - Connector
+      - CustomCodeLogging
+      - CustomConnectorPlugin
+      - CustomConnectorPluginVersion
+      - DnsForwarder
+      - Environment
+      - FlinkAgent
+      - FlinkAgentTool
+      - FlinkArtifact
+      - FlinkComputePool
+      - FlinkConnection
+      - FlinkMaterializedTable
+      - FlinkStatement
+      - IdentityPool
+      - IdentityProvider
+      - Invitation
+      - IpGroup
+      - KafkaAcl
+      - KafkaCluster
+      - KafkaClusterLink
+      - KafkaMirrorTopic
+      - KsqlCluster
+      - NetworkLinkService
+      - NotificationsResourcePreference
+      - NotificationsResourceSubscription
+      - NotificationsSubscription
+      - Plugin
+      - PrivateLinkAccess
+      - PrivateLinkAttachmentConnection
+      - RtceTopic
+      - SchemaRegistryClusterMode
+      - SchemaRegistryDek
+      - SchemaRegistryKek
+      - ScimUser
+      - ServiceAccount
+      - StreamShare
+      - StreamShareOptIn
+      - StreamSharedResource
+      - SubjectMode
+      - SwitchoverPair
+      - TableflowTopic
+      - UsmConnectCluster
+      - UsmConnectClusterManagementMode
+      - UsmConnector
+      - UsmKafkaCluster

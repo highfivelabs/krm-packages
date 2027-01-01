@@ -1,0 +1,104 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.grafana-krm-extensions
+  displayName: grafana-krm-extensions
+  description: The kinds of grafana-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.grafana.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - Agento11yCollection
+      - Agento11yEvaluator
+      - Agento11yRuleAction
+      - Annotation
+      - AppsAlertenrichmentAlertenrichmentV1beta1
+      - AppsDashboardDashboardV1beta1
+      - AppsDashboardDashboardV2
+      - AppsDashboardDashboardV2beta1
+      - AppsGenericResource
+      - AppsNotificationsInhibitionruleV1beta1
+      - AppsNotificationsRoutingtreeV1beta1
+      - AppsNotificationsTimeintervalV1beta1
+      - AppsPlaylistPlaylistV0alpha1
+      - AppsPlaylistPlaylistV1
+      - AppsProductactivationAppo11yconfigV1alpha1
+      - AppsProductactivationDbo11yconfigV1alpha1
+      - AppsProductactivationK8so11yconfigV1alpha1
+      - AppsProvisioningConnectionV0alpha1
+      - AppsProvisioningRepositoryV0alpha1
+      - AppsQueriesQueryV1
+      - AppsRulesAlertruleV0alpha1
+      - AppsRulesAlertruleV1beta1
+      - AppsRulesRecordingruleV0alpha1
+      - AppsRulesRecordingruleV1beta1
+      - AppsRulesRulesequenceV0alpha1
+      - AppsRulesRulesequenceV1beta1
+      - AppsSecretKeeperActivationV1beta1
+      - AppsSecretKeeperV1beta1
+      - AppsSecretSecurevalueV1beta1
+      - AppsServicemodelComponentV1alpha1
+      - AssertsPromRuleFile
+      - AssertsRelabelRulesEpilogue
+      - AssertsRelabelRulesPrologue
+      - AssertsSearchDefinition
+      - AssertsSlo
+      - AssertsStack
+      - AssistantAutomation
+      - AssistantMcpServer
+      - AssistantQuickstart
+      - AssistantSkill
+      - AssistantTermsAcceptance
+      - CloudAccessPolicyRotatingToken
+      - CloudAccessPolicyToken
+      - CloudPluginInstallation
+      - CloudProviderAwsAccount
+      - CloudProviderAwsCloudwatchScrapeJob
+      - CloudProviderAwsResourceMetadataScrapeJob
+      - CloudProviderAzureCredential
+      - CloudStack
+      - CloudStackServiceAccount
+      - CloudStackServiceAccountRotatingToken
+      - CloudStackServiceAccountToken
+      - Connection
+      - ConnectionsMetricsEndpointScrapeJob
+      - DashboardPublic
+      - FleetManagementCollector
+      - FleetManagementPipeline
+      - FrontendO11yApp
+      - IncidentCustomField
+      - IncidentSeverity
+      - K6LoadTest
+      - K6LoadZoneAllowedProjects
+      - K6Project
+      - K6ProjectAllowedLoadZones
+      - K6ProjectLabels
+      - K6ProjectLimits
+      - MachineLearningHoliday
+      - MachineLearningJob
+      - MachineLearningOutlierDetector
+      - OncallEscalation
+      - OncallEscalationChain
+      - OncallOnCallShift
+      - OncallTeamAccessManagement
+      - Organization
+      - OrganizationCurrent
+      - OrganizationPreferences
+      - PermissionItemTeam
+      - PermissionItemUser
+      - Playlist
+      - Report
+      - RoleAssignmentItem
+      - ServiceAccountRotatingToken
+      - Slo
+      - SloReport
+      - SyntheticMonitoringCheck
+      - SyntheticMonitoringCheckAlerts
+      - SyntheticMonitoringProbe
+      - Team
+      - TeamExternalGroup
+      - TeamPreferences
+      - User

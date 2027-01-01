@@ -1,0 +1,70 @@
+# Written by `task holding` from providers/holding; don't edit.
+apiVersion: bundt.hfl.dev/v1beta1
+kind: Provider
+metadata:
+  name: hfl.scaleway-krm-extensions
+  displayName: scaleway-krm-extensions
+  description: The kinds of scaleway-krm-extensions.
+spec:
+  version: "0.1.0"
+  cloud:
+    groups: ["*.scaleway.hfl.dev"]
+    # Deleting one of these loses what a person or an app put in it, or may.
+    stateful:
+      - AppleSiliconRunner
+      - AppleSiliconServer
+      - BaremetalServer
+      - BlockSnapshot
+      - BlockVolume
+      - Connection
+      - Container
+      - ContainerCron
+      - ContainerDomain
+      - ContainerNamespace
+      - ContainerToken
+      - DomainSslCertificate
+      - DomainZone
+      - EdgeServicesPipeline
+      - FileFilesystem
+      - FileSnapshot
+      - Function
+      - FunctionCron
+      - FunctionDomain
+      - FunctionNamespace
+      - FunctionToken
+      - IamApiKey
+      - IamApplication
+      - IamGroup
+      - IamSshKey
+      - IamUser
+      - InferenceDeployment
+      - InferenceModel
+      - InstanceImage
+      - InstanceIp
+      - InstancePlacementGroup
+      - InstancePrivateNic
+      - InstanceServer
+      - InstanceSnapshot
+      - InstanceVolume
+      - InterlinkLink
+      - IpamIp
+      - JobDefinition
+      - JobSecret
+      - K8sCluster
+      - KeyManagerKey
+      - Mailbox
+      - MailboxDomain
+      - MailboxForwarding
+      - RdbDatabaseBackup
+      - RdbInstance
+      - RdbPrivilege
+      - RdbReadReplica
+      - RedisCluster
+      - RegistryNamespace
+      - Secret
+      - SecretVersion
+      - TemOfferSubscription
+      - Vpc
+      - VpcAcl
+      - VpcConnector
+      - VpcPublicGatewayIp
