@@ -35,9 +35,6 @@ type heldKind struct {
 	// access says why an object of the kind lets a person or an identity in, or
 	// gives a credential; empty for a kind that does neither.
 	access string
-	// accessField is the first field of spec, in name order, that says who may
-	// use the object or sets its password.
-	accessField string
 }
 
 // The draft, from what a script can read. Whether a kind holds data is judged by
@@ -45,8 +42,11 @@ type heldKind struct {
 // providers/holding/overrides.txt; a name that says it only configures or links;
 // a field or a name that says it holds data; a name that says it only
 // configures. A kind that none of them judges holds data: in doubt, it does.
-// A kind gives access if an override says so or, with no override, if its name,
-// its API group or a field of its spec says so.
+// A kind is on the access list when the whole purpose of its object is to let
+// somebody in, to set up whom to trust or to mint a credential: an override says
+// so or, with no override, its name. One that only carries a policy, a password
+// or a role, or stores a secret or a certificate, is not: access-fields.txt
+// names those.
 var (
 	// linkName ends the name of a kind that only ties things together or says how
 	// something behaves, whatever its fields: a BackupPolicy has a retention and
@@ -90,31 +90,10 @@ var (
 		`IdentityPlatformConfig|IdentityPlatformProjectDefaultConfig|AuthBackendConfig|AuthBackendLdapConfig|IdentityMapping|` +
 		`IntakeMapping|RoleMapping|WorkspaceMapping|AuthnMapping|ScimIntegration|OauthIntegration|ScimConfig|ScimSettings|` +
 		`OrganisationScimSettings|LdapConfiguration|PipelineTrigger|UserProfile|InstanceProfile|` +
-		`SingleSignOnConfiguration)s?$`)
-	// trustName ends the name of a kind that makes a credential, keeps one, or
-	// says whom to trust or how somebody signs in.
-	trustName = regexp.MustCompile(`(ServiceAccountKey|APIKeysKey|SshPublicKey|SSHPublicKey|Sshkey|GpgKey|Gpgkey|SshSigningKey|` +
-		`PublicKey|PublicKeySet|KeyGroup|Keyset|KeySet|SignedURLKey|CDNKey|SharedKey|SecurityKey|StreamKey|HookKey|SamlKey|` +
-		`JsonWebKey|ByokKey|ExternalKey|ResourceServerKey|ClientKey|Certificate|CertificateAuthority|` +
-		`CertificateAuthorityActivation|CertificatePool|CertificateOrder|CertificateAssociation|Cert|TrustAnchor|TrustStore|` +
-		`TrustStoreRevocation|TrustConfig|TrustProvider|TrustedOrigin|TrustedServer|OpenIDConnectProvider|` +
-		`OpenIdConnectProvider|OidcProvider|SAMLProvider|AuthorizationServer|AuthorizationProvider|PermissionSet|` +
-		`Authorizer|Authorization|Authentication|Authenticator|AuthorizationPolicy|AuthzPolicy|AuthenticationPolicy|` +
-		`AuthConfig|AuthSettings|AuthSettingsV2|BasicAuth|Factor|Entitlement|EntitlementBundle|Secret|SecretVersion|` +
-		`SecretSync|CredentialSet|CredentialProvider|CertificateProvider|Access|^Team|^UserGroup|^IamGroup)s?$`)
-	// trustPrefix is in the name of a family of kinds that are all about who
-	// gets in: Cloudflare Access, and the secret engines and sign-in of Vault.
-	trustPrefix = regexp.MustCompile(`^(ZeroTrustAccess|VerifiedAccess|IdentityMfa|Mfa|Kmip|PkiSecretBackend|PkiExternalCa|` +
-		`SecretsSync)|SecretBackend|AuthBackend`)
-	// accessGroup starts an API group of an identity service: every kind in one
-	// gives access unless an override says that it does not.
-	accessGroup = regexp.MustCompile(`^(apikeys|auth|authenticator|cognito[a-z]*|factor|federation|iam|identity|` +
-		`identityplatform|identitystore|idp|mfa|oidc|pki|rbac|rolesanywhere|scim|sso|verifiedpermissions)\.`)
-	// accessField are fields at the top of a spec that say who may use the
-	// object, or set the password that lets somebody in.
-	accessField = regexp.MustCompile(`^(policy|resourcePolicy|keyPolicy|policyDocument|accessPolicy|accessPolicies|` +
-		`accessControl|acl|allowedPrincipals|principal|principals|permissions|masterUserPassword|` +
-		`administratorLoginPassword|adminPassword)$`)
+		`SingleSignOnConfiguration|` +
+		`ServiceAccountKey|APIKeysKey|SshPublicKey|SSHPublicKey|Sshkey|SignedURLKey|OpenIDConnectProvider|` +
+		`OpenIdConnectProvider|OidcProvider|SAMLProvider|PermissionSet|TrustAnchor|TrustStore|TrustConfig|` +
+		`AccessApplicationPolicy|AccessZoneApplicationPolicy|Authorizer|AuthorizationPolicy|AuthzPolicy)s?$`)
 	// twinPart is what tells apart the names of two kinds that are the same
 	// thing: where it lives, or which version of it it is.
 	twinPart = regexp.MustCompile(`(?:Regional|Region|Global|Zonal)([A-Z]|$)|V[0-9]+$`)
@@ -315,13 +294,6 @@ func readKinds(file, provider string, seen map[string]*heldKind) error {
 		}
 		for _, v := range c.Spec.Versions {
 			top := v.Schema.OpenAPIV3Schema.Properties
-			if spec := top["spec"]; spec != nil {
-				for _, name := range slices.Sorted(maps.Keys(spec.Properties)) {
-					if accessField.MatchString(name) && k.accessField == "" {
-						k.accessField = "spec." + name
-					}
-				}
-			}
 			for _, part := range []string{"spec", "status"} {
 				if f := heldField(top[part], part); f != "" && k.why == "" {
 					k.why = f
@@ -382,12 +354,8 @@ func judge(kinds []*heldKind, overrides []*override, kcc map[string]bool) error 
 		switch o := said(k, "access", "noaccess"); {
 		case o == nil && strings.HasPrefix(k.why, "judged: access:"):
 			k.access = strings.TrimPrefix(k.why, "judged: access: ")
-		case o == nil && (accessName.MatchString(k.kind) || trustName.MatchString(k.kind) || trustPrefix.MatchString(k.kind)):
+		case o == nil && accessName.MatchString(k.kind):
 			k.access = "its name"
-		case o == nil && accessGroup.MatchString(k.group):
-			k.access = "its API group: an identity service"
-		case o == nil && k.accessField != "":
-			k.access = "field " + k.accessField
 		case o != nil && o.says == "access":
 			k.access = o.why
 		}
@@ -532,7 +500,8 @@ func writeHolding(root string, kinds []*heldKind, check bool) error {
 	files["providers/holding/kinds.txt"] = ledger.Bytes()
 	files["providers/holding/bundt/holding.txt"] = data.Bytes()
 	files["providers/holding/bundt/access.txt"] = append([]byte("# Written by `task holding` in highfivelabs/krm-packages; don't edit.\n"+
-		"# The kinds whose objects let a person or an identity in, or give a credential.\n"), access.Bytes()...)
+		"# The kinds whose whole purpose is to let somebody in, to set up whom to trust\n"+
+		"# or to mint a credential: a change to any field of one counts as doing so.\n"), access.Bytes()...)
 	for _, p := range writtenProviders(slices.Sorted(maps.Keys(stateful))) {
 		var b bytes.Buffer
 		fmt.Fprintf(&b, "# Written by `task holding` from providers/holding; don't edit.\n"+
