@@ -77,13 +77,13 @@ var (
 		// A policy that a resource carries, and other ways of letting somebody in.
 		`ResourcePolicy|BucketPolicy|TablePolicy|FileSystemPolicy|RegistryPolicy|ClusterPolicy|ChannelPolicy|OriginEndpointPolicy|` +
 		`AccessPointPolicy|AuthPolicy|KnowledgeBasePolicy|PartialPolicy|DenyPolicy|AccessBoundaryPolicy|DestinationPolicy|` +
-		`RgpPolicy|EgpPolicy|IamPolicy|RestrictionPolicy|AuthServerPolicy|PolicyRule|^Policy|PodIdentityAssociation|` +
+		`RgpPolicy|EgpPolicy|IamPolicy|^RestrictionPolicy|AuthServerPolicy|^PolicyRule|AuthServerPolicyRule|SessionPolicyRule|^Policy|PodIdentityAssociation|` +
 		`RoleAssociation|PrincipalAssociation|ResourceAssociation|PermissionAssociation|UserAssociation|EntitlementAssociation|` +
 		`PolicyBinding|RoleAttachment|UserToGroupAttachment|PrincipalAttachment|PrincipalPropertyAttachment|AccessPointAttachment|` +
-		`CrossAccountAttachment|Subscriber|EntityAlias|GroupAlias|GroupRule|FederationRule|TrustRule|IDPConfig|SAMLConfig|` +
+		`CrossAccountAttachment|^Subscriber|EntityAlias|GroupAlias|^GroupRule|FederationRule|TrustRule|IDPConfig|SAMLConfig|` +
 		`IdentityPlatformConfig|IdentityPlatformProjectDefaultConfig|AuthBackendConfig|AuthBackendLdapConfig|IdentityMapping|` +
 		`IntakeMapping|RoleMapping|WorkspaceMapping|AuthnMapping|ScimIntegration|OauthIntegration|ScimConfig|ScimSettings|` +
-		`OrganisationScimSettings|LdapConfiguration|PipelineTrigger|SecurityProfile|UserProfile|InstanceProfile|` +
+		`OrganisationScimSettings|LdapConfiguration|PipelineTrigger|UserProfile|InstanceProfile|` +
 		`SingleSignOnConfiguration)s?$`)
 )
 
