@@ -36,7 +36,7 @@ aws.ack IAMRoleSelector access it picks the IAM role a namespace's objects are m
 google.kcc ComputeProjectMetadata access project metadata can carry SSH keys
 google.kcc PrivilegedAccessManagerEntitlement access it lets people take roles for a while
 google.kcc AccessContextManagerAccessLevel,AccessContextManagerAccessLevelCondition,AccessContextManagerServicePerimeter,AccessContextManagerServicePerimeterResource access it says who may reach the services behind it
-hfl.ack-extensions rolesanywhere.*/Profile,transfer.*/Profile access a profile that gives a workload a role
+hfl.ack-extensions rolesanywhere.*/Profile access a profile that gives a workload a role
 google.kcc ComputePerInstanceConfig holds it can carry a stateful instance's preserved disks and state
 google.kcc DataLineageProcess holds deleting it deletes its runs and lineage events
 google.kcc StorageInsightsDatasetConfig holds it owns a linked dataset of collected metadata history
@@ -177,7 +177,48 @@ hfl.vault-krm-extensions SshSecretBackendCa,PkiSecretBackendRootCert,PkiSecretBa
 hfl.vault-krm-extensions ApproleAuthBackendRoleId,AwsAuthBackendCert,KerberosAuthBackendGroup,LdapAuthBackendGroup,OktaAuthBackendGroup,GithubTeam access it says who may sign in and with which policies
 hfl.vault-krm-extensions IdentityEntity,IdentityGroup,IdentityOidcClient,IdentityOidcProvider,IdentityOidcKey,IdentityOidcKeyAllowedClientId,ScimClient,AgentRegistration,OauthResourceServerConfigProfile access it is an identity, a client or an issuer that is trusted
 
+# Kinds with a word like access, role, member, share or token in their name
+# whose whole purpose is access, and that accessName does not match.
+google.kcc IAMPolicyMember access it grants a member a role
+google.kcc ChronicleDataAccessLabel,ChronicleDataAccessScope access they say which data a role may read
+hfl.config-connector-extensions AccessContextManagerServicePerimeter,AccessContextManagerAuthorizedOrgsDesc access they say who may reach services, or which organizations are trusted
+aws.ack VPCEndpointAccess access it authorizes another account to reach a domain
+aws.ack memorydb.*/ACL access it is the list of users let into a cluster
+aws.ack ram.*/ResourceShare access it shares resources with other principals
+hfl.ack-extensions DomainAccessGrantForOrganization,DataAccessor,DomainNameAccessAssociation,PortfolioShare,LaunchRoleConstraint access they let a principal, account or endpoint in, or say which role is used
+hfl.ack-extensions entityresolution.*/PolicyStatement,ram.*/SourceAssociation access they say which principals or sources are let in
+hfl.ack-extensions sso.*/Assignment,ApplicationAssignment,quicksight.*/Assignment access they assign access to users and groups
+hfl.ack-extensions IdentityPoolPrincipalTag,InstanceAccessControlAttributeConfiguration access they set the attributes that access is decided by
+hfl.ack-extensions BatchScramSecret,TrustStoreRevocation access they say whose credentials are accepted
+hfl.ack-extensions PublicAccessBlock,SnapshotBlockPublicAccess access they say whether the public is let in to data
+hfl.anthropic-krm-extensions RbacGroupMember,WorkspaceMember access they let a user in
+hfl.aso-extensions RegistrationAssignment,NamespacesPermissionBinding,StorageAccountsDataShare access they give principals rights
+hfl.aso-extensions GalleriesInVMAccessControlProfile,GalleriesInVMAccessControlProfilesVersion access they say which processes in a machine may use its identity
+hfl.aso-extensions network.*/AuthenticationPolicy access it says which identity provider is trusted
+hfl.aso-extensions ClustersMicrosoftEntraAuthentication,ClustersPasswordAuthentication,ManagedInstancesAzureADOnlyAuthentication,WorkspacesAzureADOnlyAuthentication access they say which ways of signing in are accepted
+hfl.aso-extensions SitesBasicPublishingCredentialsPolicyFtp,SitesBasicPublishingCredentialsPolicyScm,SitesSlotsBasicPublishingCredentialsPolicyFtp,SitesSlotsBasicPublishingCredentialsPolicyScm access they say whether a password may publish
+azure.aso ServersAzureADOnlyAuthentication access it says which ways of signing in are accepted
+azure.aso MongodbUserDefinition access it is a database login
+azure.aso ServiceGatewayCertificateAuthority access it says which authority a gateway trusts
+hfl.baseten-krm-extensions AccessAssignment access it gives a user access
+hfl.cloudflare-krm-extensions AccountMember,OrganizationMember,UserGroupMembers,Share,ShareExcludedRecipient access they say who is let in
+hfl.cloudflare-krm-extensions CertificateAuthoritiesHostnameAssociations,ZeroTrustOrganization,ZeroTrustOrganizationTrustSettings,ZeroTrustOrganizationDohConfiguration access they say who signs in and which accounts and certificates are trusted
+hfl.confluent-krm-extensions PrivateLinkAccess,StreamShare access they let another account in
+hfl.datadog-krm-extensions OauthClientScopesRestriction,TeamPermissionSetting access they say what a client or a team member may do
+hfl.github-krm-extensions TeamMembers,ActionsOrganizationOidcSubjectClaimCustomizationTemplate,ActionsRepositoryOidcSubjectClaimCustomizationTemplate access they say who is in a team, or what a cloud trusts
+hfl.grafana-krm-extensions CloudOrgMember access it lets a user in
+hfl.mongodbatlas-krm-extensions ApiKeyProjectAssignment,CloudUserOrgAssignment,CloudUserProjectAssignment,CloudUserTeamAssignment,ServiceAccountProjectAssignment access they give a user or key access
+hfl.okta-krm-extensions AdminRoleCustom,AdminRoleCustomAssignments,AppGroupAssignment,AppSamlAppSettings access they give people rights or sign them in
+hfl.okta-krm-extensions Authenticator,AuthenticatorMethodWebauthn,AuthenticatorWebauthnCustomAaguid access they say what may be used to sign in
+hfl.openrouter-krm-extensions WorkspaceMember access it lets a user in
+hfl.portkey-krm-extensions WorkspaceMember,OrganisationAuthSettings,OrganisationJwtSettings,IntegrationModelAccess access they say who is let in, who is trusted and what may be used
+hfl.sentry-krm-extensions OrganizationMember,TeamMember access they let a user in
+hfl.snowflake-krm-extensions Share,AuthenticationPolicy access they say who is let in and how
+hfl.vault-krm-extensions IdentityEntityAssignment,IdentityGroupAssignment,IdentityOidcAssignment,IdentityMfaLoginEnforcement access they say what an identity may do and how it signs in
+hfl.vault-krm-extensions AwsAuthBackendClient,AwsAuthBackendRoletagBlacklist,CertAuthBackendCrl,KmipSecretCaGenerated,KmipSecretCaImported access they set up or revoke what is trusted
+hfl.vault-krm-extensions AlicloudSecretBackend,PkiSecretBackendConfigAcme,PkiSecretBackendConfigCmpv2,PkiSecretBackendConfigEst,PkiSecretBackendConfigScep,SshSecretBackendZeroAddressConfig access they say who is issued credentials
+
 # Read and left off, though another line once put their name on the list: a
 # business partner's address, a DNS profile, detection thresholds and a
 # questionnaire let nobody in. (b2bi, route53profiles, iot SecurityProfile and
-# wellarchitected have no line here.)
+# wellarchitected have no line here, nor has transfer Profile.)

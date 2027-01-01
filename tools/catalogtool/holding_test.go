@@ -6,6 +6,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -61,6 +62,53 @@ func TestOverrideGroups(t *testing.T) {
 		}
 		if got := [2]bool{k[0].access != "", k[1].access != ""}; got != want {
 			t.Errorf("%q: access %v, want %v", line, got, want)
+		}
+	}
+}
+
+// accessWord is a word that often names a kind that lets somebody in, wherever
+// it sits in the name.
+var accessWord = regexp.MustCompile(`(?i)access|grant|permission|role|user|acl|login|credential|principal|policybinding|member|trust|auth|token|key|secret|share|federat|sso|saml|oidc|assignment`)
+
+// accessName matches how a name ends, so a kind of a new release can let
+// somebody in without matching it. Each such worded kind is judged by a person:
+// an access override, or a line of not-access.txt.
+func TestWordedKindsAreJudged(t *testing.T) {
+	lines := func(name string) []string {
+		data, err := os.ReadFile(filepath.Join("..", "..", "providers", "holding", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out []string
+		for _, line := range strings.Split(string(data), "\n") {
+			if line != "" && !strings.HasPrefix(line, "#") {
+				out = append(out, line)
+			}
+		}
+		return out
+	}
+	plain := map[string]bool{}
+	for _, line := range lines("not-access.txt") {
+		fields := strings.Fields(line)
+		for _, kind := range fields[1:] {
+			plain[fields[0]+"/"+kind] = true
+		}
+	}
+	used := map[string]bool{}
+	for _, line := range lines("kinds.txt") {
+		gk := strings.TrimSuffix(strings.Fields(line)[1], ":")
+		_, kind, _ := strings.Cut(gk, "/")
+		if strings.Contains(line, "; access: ") || !accessWord.MatchString(kind) {
+			continue
+		}
+		used[gk] = true
+		if !plain[gk] {
+			t.Errorf("%s: does it let somebody in? Say `access` in overrides.txt, or list it in not-access.txt", gk)
+		}
+	}
+	for gk := range plain {
+		if !used[gk] {
+			t.Errorf("%s: not-access.txt lists it, but no release has it off the access list", gk)
 		}
 	}
 }

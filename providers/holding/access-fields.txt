@@ -113,7 +113,6 @@ aws.ack opensearchserverless.services.k8s.aws LifecyclePolicy spec.policy
 aws.ack opensearchserverless.services.k8s.aws SecurityPolicy spec.policy
 aws.ack opensearchservice.services.k8s.aws Domain spec.accessPolicies
 aws.ack opensearchservice.services.k8s.aws Domain spec.advancedSecurityOptions.masterUserOptions.masterUserPassword
-aws.ack opensearchservice.services.k8s.aws VPCEndpointAccess spec.principal
 aws.ack pipes.services.k8s.aws Pipe spec.roleARN
 aws.ack pipes.services.k8s.aws Pipe spec.roleRef
 aws.ack quicksight.services.k8s.aws Analysis spec.permissions
@@ -204,7 +203,6 @@ azure.aso dbforpostgresql.azure.com FlexibleServer spec.replicationRole
 azure.aso documentdb.azure.com CassandraCluster spec.properties.initialCassandraAdminPassword
 azure.aso documentdb.azure.com CassandraDataCenter spec.properties.authenticationMethodLdapProperties.serviceUserPassword
 azure.aso documentdb.azure.com MongoCluster spec.properties.administrator.password
-azure.aso documentdb.azure.com MongodbUserDefinition spec.password
 azure.aso kubernetesconfiguration.azure.com FluxConfiguration spec.azureBlob.servicePrincipal.clientCertificatePassword
 azure.aso machinelearningservices.azure.com Workspace spec.operatorSpec.secrets.containerRegistryPassword
 azure.aso machinelearningservices.azure.com WorkspacesConnection spec.properties.usernamePassword
@@ -306,7 +304,6 @@ hfl.ack-extensions cloudformation.cloudcontrol.aws.hfl.dev ResourceVersion spec.
 hfl.ack-extensions cloudformation.cloudcontrol.aws.hfl.dev StackSet spec.administrationRoleARN
 hfl.ack-extensions cloudformation.cloudcontrol.aws.hfl.dev StackSet spec.administrationRoleRef
 hfl.ack-extensions cloudformation.cloudcontrol.aws.hfl.dev TypeActivation spec.executionRoleArn
-hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev DomainAccessGrantForOrganization spec.principal
 hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev DomainForOrganization spec.domainAccessRoleArn
 hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev Integration spec.roleArn
 hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev LogAlarm spec.actionLogLineRoleArn
@@ -377,7 +374,6 @@ hfl.ack-extensions emrcontainers.cloudcontrol.aws.hfl.dev Endpoint spec.executio
 hfl.ack-extensions entityresolution.cloudcontrol.aws.hfl.dev IdMappingWorkflow spec.roleArn
 hfl.ack-extensions entityresolution.cloudcontrol.aws.hfl.dev IdNamespace spec.roleArn
 hfl.ack-extensions entityresolution.cloudcontrol.aws.hfl.dev MatchingWorkflow spec.roleArn
-hfl.ack-extensions entityresolution.cloudcontrol.aws.hfl.dev PolicyStatement spec.principal
 hfl.ack-extensions eventbridge.aws.hfl.dev Connection spec.authParameters.basicAuthParameters.password
 hfl.ack-extensions fis.cloudcontrol.aws.hfl.dev ExperimentTemplate spec.roleArn
 hfl.ack-extensions fis.cloudcontrol.aws.hfl.dev ExperimentTemplate spec.roleRef
@@ -461,7 +457,6 @@ hfl.ack-extensions medialive.cloudcontrol.aws.hfl.dev Input spec.roleArn
 hfl.ack-extensions medialive.cloudcontrol.aws.hfl.dev Input spec.roleRef
 hfl.ack-extensions medialive.cloudcontrol.aws.hfl.dev Node spec.role
 hfl.ack-extensions mediapackage.cloudcontrol.aws.hfl.dev Asset spec.sourceRoleArn
-hfl.ack-extensions msk.cloudcontrol.aws.hfl.dev BatchScramSecret spec
 hfl.ack-extensions msk.cloudcontrol.aws.hfl.dev Replicator spec.serviceExecutionRoleArn
 hfl.ack-extensions msk.cloudcontrol.aws.hfl.dev Replicator spec.serviceExecutionRoleRef
 hfl.ack-extensions networkmanager.cloudcontrol.aws.hfl.dev CoreNetwork spec.policyDocument
@@ -481,7 +476,6 @@ hfl.ack-extensions pinpoint.aws.hfl.dev EmailChannel spec.roleRef
 hfl.ack-extensions pinpoint.aws.hfl.dev EventStream spec.roleARN
 hfl.ack-extensions pinpoint.aws.hfl.dev EventStream spec.roleRef
 hfl.ack-extensions qbusiness.cloudcontrol.aws.hfl.dev Application spec.roleArn
-hfl.ack-extensions qbusiness.cloudcontrol.aws.hfl.dev DataAccessor spec.principal
 hfl.ack-extensions qbusiness.cloudcontrol.aws.hfl.dev DataSource spec.roleArn
 hfl.ack-extensions qbusiness.cloudcontrol.aws.hfl.dev Retriever spec.roleArn
 hfl.ack-extensions qbusiness.cloudcontrol.aws.hfl.dev WebExperience spec.roleArn
@@ -527,7 +521,6 @@ hfl.ack-extensions secretsmanager.cloudcontrol.aws.hfl.dev RotationSchedule spec
 hfl.ack-extensions securityagent.cloudcontrol.aws.hfl.dev Application spec.roleArn
 hfl.ack-extensions securityagent.cloudcontrol.aws.hfl.dev Pentest spec.serviceRole
 hfl.ack-extensions securitylake.cloudcontrol.aws.hfl.dev DataLake spec.metaStoreManagerRoleArn
-hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev LaunchRoleConstraint spec.roleArn
 hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev StackSetConstraint spec.adminRole
 hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev StackSetConstraint spec.executionRole
 hfl.ack-extensions ses.cloudcontrol.aws.hfl.dev EmailIdentityCertificate spec
@@ -539,6 +532,8 @@ hfl.ack-extensions ssm.cloudcontrol.aws.hfl.dev Association spec.associationDisp
 hfl.ack-extensions ssm.cloudcontrol.aws.hfl.dev CloudConnector spec.roleArn
 hfl.ack-extensions ssm.cloudcontrol.aws.hfl.dev MaintenanceWindowTask spec.serviceRoleArn
 hfl.ack-extensions ssm.cloudcontrol.aws.hfl.dev MaintenanceWindowTask spec.serviceRoleRef
+hfl.ack-extensions storagegateway.cloudcontrol.aws.hfl.dev NFSFileShare spec.role
+hfl.ack-extensions storagegateway.cloudcontrol.aws.hfl.dev SMBFileShare spec.role
 hfl.ack-extensions supportapp.cloudcontrol.aws.hfl.dev SlackChannelConfiguration spec.channelRoleArn
 hfl.ack-extensions synthetics.cloudcontrol.aws.hfl.dev Canary spec.executionRoleArn
 hfl.ack-extensions timestream.cloudcontrol.aws.hfl.dev InfluxDBCluster spec.password
@@ -651,7 +646,6 @@ hfl.aso-extensions devtestlab.azure.hfl.dev LabsUsersSecret spec.value
 hfl.aso-extensions devtestlab.azure.hfl.dev LabsVirtualMachine spec.password
 hfl.aso-extensions education.azure.hfl.dev LabsStudent spec.role
 hfl.aso-extensions hdinsight.azure.hfl.dev Cluster spec.properties.securityProfile.domainUserPassword
-hfl.aso-extensions horizondb.azure.hfl.dev ClustersPasswordAuthentication spec.properties.administratorLoginPassword
 hfl.aso-extensions hybridcompute.azure.hfl.dev MachinesRunCommand spec.runAsPassword
 hfl.aso-extensions keyvault.azure.hfl.dev VaultCertificate spec.certificate
 hfl.aso-extensions keyvault.azure.hfl.dev VaultCertificate spec.privateKey
@@ -687,6 +681,7 @@ hfl.aso-extensions signalrservice.azure.hfl.dev WebPubSubCustomCertificate spec
 hfl.aso-extensions splitio.azure.hfl.dev ExperimentationWorkspace spec.accessPolicy
 hfl.aso-extensions sql.azure.hfl.dev ManagedInstancesDistributedAvailabilityGroup spec.instanceLinkRole
 hfl.aso-extensions sql.azure.hfl.dev ServersDatabasesSyncGroup spec.hubDatabasePassword
+hfl.aso-extensions sql.azure.hfl.dev ServersDatabasesSyncGroupsSyncMember spec.password
 hfl.aso-extensions sqlvirtualmachine.azure.hfl.dev SqlVirtualMachine spec.autoBackupSettings.password
 hfl.aso-extensions sqlvirtualmachine.azure.hfl.dev SqlVirtualMachine spec.serverConfigurationsManagementSettings.sqlConnectivityUpdateSettings.sqlAuthUpdatePassword
 hfl.aso-extensions sqlvirtualmachine.azure.hfl.dev SqlVirtualMachine spec.wsfcDomainCredentials.clusterBootstrapAccountPassword
@@ -726,8 +721,6 @@ hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev ZeroTrustCasbIntegrat
 hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev ZeroTrustCwsBasicAuthSecret spec
 hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev ZeroTrustCwsBasicAuthSecret spec.password
 hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev ZeroTrustGatewayCertificate spec
-hfl.config-connector-extensions accesscontextmanager.gcp.hfl.dev AccessContextManagerAuthorizedOrgsDesc spec.accessPolicy
-hfl.config-connector-extensions accesscontextmanager.gcp.hfl.dev AccessContextManagerServicePerimeter spec.accessPolicy
 hfl.config-connector-extensions compute.gcp.hfl.dev ComputeSubnetwork spec.role
 hfl.config-connector-extensions connectors.gcp.hfl.dev ConnectorsEndUserAuthentication spec.endUserAuthenticationConfig.userPassword
 hfl.config-connector-extensions connectors.gcp.hfl.dev ConnectorsEndUserAuthentication spec.endUserAuthenticationConfig.userPassword.password
@@ -805,7 +798,6 @@ hfl.mongodbatlas-krm-extensions project.mongodbatlas.hfl.dev ProjectMcpConfigSec
 hfl.mongodbatlas-krm-extensions push.mongodbatlas.hfl.dev PushBasedLogExport spec.iamRoleId
 hfl.mongodbatlas-krm-extensions stream.mongodbatlas.hfl.dev StreamConnectionFailover spec.authentication.password
 hfl.mongodbatlas-krm-extensions stream.mongodbatlas.hfl.dev StreamConnectionFailover spec.authentication.sslKeyPassword
-hfl.okta-krm-extensions admin.okta.hfl.dev AdminRoleCustom spec.permissions
 hfl.okta-krm-extensions app.okta.hfl.dev AppConnection spec.profile.settings.adminPassword
 hfl.okta-krm-extensions app.okta.hfl.dev AppFeatures spec.update.password
 hfl.okta-krm-extensions domain.okta.hfl.dev DomainCertificate spec.certificate

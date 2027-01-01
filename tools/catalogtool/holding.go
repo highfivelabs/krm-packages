@@ -73,13 +73,13 @@ var (
 	// accessName ends the name of a kind that lets a person or an identity in,
 	// or gives a credential.
 	accessName = regexp.MustCompile(`(RoleAssignment|RoleBinding|Role|RolePolicy|PolicyAttachment|PolicyAssignment|IAMMember|` +
-		`IAMBinding|IAMPolicy|Permission|Permissions|Grant|Member|Membership|Collaborator|AccessKey|APIKey|ApiKey|Token|` +
+		`IAMBinding|IAMPolicy|Permission|Permissions|Grant|Membership|Collaborator|AccessKey|APIKey|ApiKey|Token|` +
 		`Credential|Credentials|ServiceAccount|User|Invite|Invitation|AccessControl|AccessEntry|AccessPolicy|Identity|` +
 		`Password|SSHKey|SshKey|DeployKey|OAuthClient|OAuthApp|IdentityProvider|FederatedIdentityCredential|Administrator|` +
 		`AuthorizationRule|PrincipalAssignment|RoleDefinition|KeyPair|UserPoolClient|HMACKey|HmacKey|LoginProfile|SSLCert|` +
-		`ServiceToken|ServicePrincipal|IdentityProviderConfig|TeamRepository|Assignment|Assignments|ShareGroup|GroupMapping|LdapLink|SamlLink|` +
+		`ServiceToken|ServicePrincipal|IdentityProviderConfig|TeamRepository|ShareGroup|GroupMapping|LdapLink|SamlLink|` +
 		`RoleTeam|ItemTeam|AuthBackend|SecretId|ApplicationKey|AppKeyRegistration|ServiceAccountSecret|SecretRepository|SecretRepositories|OauthClient|AccessListEntry|SsoSettings|` +
-		`SamlConfiguration|GrantOwnership|GrantPrivilegesToShare|RoleGroupTarget|TeamExternalGroup|GroupOwner|SpacesKey|VirtualKey|Share|ShareRecipient|Saml2Integration|SsoConnector|` +
+		`SamlConfiguration|GrantOwnership|GrantPrivilegesToShare|RoleGroupTarget|TeamExternalGroup|GroupOwner|SpacesKey|VirtualKey|ShareRecipient|Saml2Integration|SsoConnector|` +
 		// A policy that a resource carries, and other ways of letting somebody in.
 		`ResourcePolicy|BucketPolicy|TablePolicy|FileSystemPolicy|RegistryPolicy|ClusterPolicy|ChannelPolicy|OriginEndpointPolicy|` +
 		`AccessPointPolicy|AuthPolicy|KnowledgeBasePolicy|PartialPolicy|DenyPolicy|AccessBoundaryPolicy|DestinationPolicy|` +

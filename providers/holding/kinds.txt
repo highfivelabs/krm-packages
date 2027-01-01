@@ -183,7 +183,7 @@ aws.ack lambda.services.k8s.aws/LayerVersion holds: open: nothing says that it h
 aws.ack lambda.services.k8s.aws/Version holds: open: nothing says that it holds none
 aws.ack lambdamicrovms.services.k8s.aws/Microvm holds: open: nothing says that it holds none
 aws.ack lambdamicrovms.services.k8s.aws/MicrovmImage holds: open: nothing says that it holds none
-aws.ack memorydb.services.k8s.aws/ACL holds: open: nothing says that it holds none
+aws.ack memorydb.services.k8s.aws/ACL holds: open: nothing says that it holds none; access: it is the list of users let into a cluster
 aws.ack memorydb.services.k8s.aws/Cluster holds: field spec.snapshotRetentionLimit
 aws.ack memorydb.services.k8s.aws/MultiRegionCluster holds: open: nothing says that it holds none
 aws.ack memorydb.services.k8s.aws/ParameterGroup none: its name: it only links or configures
@@ -203,7 +203,7 @@ aws.ack opensearchserverless.services.k8s.aws/LifecyclePolicy none: its name: it
 aws.ack opensearchserverless.services.k8s.aws/SecurityPolicy none: its name: it only links or configures
 aws.ack opensearchservice.services.k8s.aws/Domain holds: open: nothing says that it holds none
 aws.ack opensearchservice.services.k8s.aws/VPCEndpoint none: its name: configuration
-aws.ack opensearchservice.services.k8s.aws/VPCEndpointAccess holds: open: nothing says that it holds none
+aws.ack opensearchservice.services.k8s.aws/VPCEndpointAccess holds: open: nothing says that it holds none; access: it authorizes another account to reach a domain
 aws.ack organizations.services.k8s.aws/Account holds: open: nothing says that it holds none
 aws.ack organizations.services.k8s.aws/OrganizationalUnit holds: open: nothing says that it holds none
 aws.ack pipes.services.k8s.aws/Pipe holds: open: nothing says that it holds none
@@ -216,7 +216,7 @@ aws.ack quicksight.services.k8s.aws/Dashboard holds: open: nothing says that it 
 aws.ack quicksight.services.k8s.aws/DataSet holds: open: nothing says that it holds none
 aws.ack quicksight.services.k8s.aws/DataSource holds: field spec.credentials.keyPairCredentials.privateKey
 aws.ack ram.services.k8s.aws/Permission none: its name: it only links or configures; access: its name
-aws.ack ram.services.k8s.aws/ResourceShare holds: open: nothing says that it holds none; access: its name
+aws.ack ram.services.k8s.aws/ResourceShare holds: open: nothing says that it holds none; access: it shares resources with other principals
 aws.ack rds.services.k8s.aws/DBCluster holds: field spec.allocatedStorage
 aws.ack rds.services.k8s.aws/DBClusterEndpoint none: its name: configuration
 aws.ack rds.services.k8s.aws/DBClusterParameterGroup none: its name: it only links or configures
@@ -316,7 +316,7 @@ azure.aso apimanagement.azure.com/ProductPolicy none: its name: it only links or
 azure.aso apimanagement.azure.com/Service holds: open: nothing says that it holds none
 azure.aso apimanagement.azure.com/ServiceGateway none: its name: configuration
 azure.aso apimanagement.azure.com/ServiceGatewayApi holds: open: nothing says that it holds none
-azure.aso apimanagement.azure.com/ServiceGatewayCertificateAuthority holds: open: nothing says that it holds none
+azure.aso apimanagement.azure.com/ServiceGatewayCertificateAuthority holds: open: nothing says that it holds none; access: it says which authority a gateway trusts
 azure.aso apimanagement.azure.com/ServiceGatewayHostnameConfiguration none: its name: configuration
 azure.aso apimanagement.azure.com/Subscription holds: open: nothing says that it holds none
 azure.aso apimanagement.azure.com/User holds: open: nothing says that it holds none; access: its name
@@ -376,7 +376,7 @@ azure.aso containerregistry.azure.com/RegistryCacheRule none: its name: it only 
 azure.aso containerregistry.azure.com/RegistryReplication holds: open: nothing says that it holds none
 azure.aso containerservice.azure.com/Fleet holds: open: nothing says that it holds none
 azure.aso containerservice.azure.com/FleetsAutoUpgradeProfile none: its name: configuration
-azure.aso containerservice.azure.com/FleetsMember none: its name: it only links or configures; access: its name
+azure.aso containerservice.azure.com/FleetsMember none: its name: it only links or configures
 azure.aso containerservice.azure.com/FleetsUpdateRun holds: open: nothing says that it holds none
 azure.aso containerservice.azure.com/FleetsUpdateStrategy holds: open: nothing says that it holds none
 azure.aso containerservice.azure.com/IdentityBinding none: its name: it only links or configures; access: it lets the workloads of a cluster use a managed identity
@@ -417,7 +417,7 @@ azure.aso documentdb.azure.com/MongodbDatabaseCollection holds: open: nothing sa
 azure.aso documentdb.azure.com/MongodbDatabaseCollectionThroughputSetting none: its name: it only links or configures
 azure.aso documentdb.azure.com/MongodbDatabaseThroughputSetting none: its name: it only links or configures
 azure.aso documentdb.azure.com/MongodbRoleDefinition holds: open: nothing says that it holds none; access: its name
-azure.aso documentdb.azure.com/MongodbUserDefinition holds: open: nothing says that it holds none
+azure.aso documentdb.azure.com/MongodbUserDefinition holds: open: nothing says that it holds none; access: it is a database login
 azure.aso documentdb.azure.com/SqlDatabase holds: its name: it keeps what is put in it
 azure.aso documentdb.azure.com/SqlDatabaseContainer holds: open: nothing says that it holds none
 azure.aso documentdb.azure.com/SqlDatabaseContainerStoredProcedure holds: open: nothing says that it holds none
@@ -560,7 +560,7 @@ azure.aso sql.azure.com/Server holds: open: nothing says that it holds none
 azure.aso sql.azure.com/ServersAdministrator holds: open: nothing says that it holds none; access: its name
 azure.aso sql.azure.com/ServersAdvancedThreatProtectionSetting none: its name: it only links or configures
 azure.aso sql.azure.com/ServersAuditingSetting none: its name: it only links or configures
-azure.aso sql.azure.com/ServersAzureADOnlyAuthentication holds: open: nothing says that it holds none
+azure.aso sql.azure.com/ServersAzureADOnlyAuthentication holds: open: nothing says that it holds none; access: it says which ways of signing in are accepted
 azure.aso sql.azure.com/ServersConnectionPolicy none: its name: it only links or configures
 azure.aso sql.azure.com/ServersDatabase holds: its name: it keeps what is put in it
 azure.aso sql.azure.com/ServersDatabasesAdvancedThreatProtectionSetting none: its name: it only links or configures
@@ -585,7 +585,7 @@ azure.aso storage.azure.com/StorageAccount holds: open: nothing says that it hol
 azure.aso storage.azure.com/StorageAccountsBlobService holds: open: nothing says that it holds none
 azure.aso storage.azure.com/StorageAccountsBlobServicesContainer holds: open: nothing says that it holds none
 azure.aso storage.azure.com/StorageAccountsFileService holds: open: nothing says that it holds none
-azure.aso storage.azure.com/StorageAccountsFileServicesShare holds: open: nothing says that it holds none; access: its name
+azure.aso storage.azure.com/StorageAccountsFileServicesShare holds: open: nothing says that it holds none
 azure.aso storage.azure.com/StorageAccountsManagementPolicy none: its name: it only links or configures
 azure.aso storage.azure.com/StorageAccountsQueueService holds: open: nothing says that it holds none
 azure.aso storage.azure.com/StorageAccountsQueueServicesQueue holds: its name: it keeps what is put in it
@@ -696,7 +696,7 @@ google.kcc bigquerydatapolicy.cnrm.cloud.google.com/BigQueryDataPolicy none: its
 google.kcc bigquerydatapolicy.cnrm.cloud.google.com/BigQueryDataPolicyDataPolicy none: its name: it only links or configures
 google.kcc bigquerydatatransfer.cnrm.cloud.google.com/BigQueryDataTransferConfig none: its name: configuration
 google.kcc bigquerymigration.cnrm.cloud.google.com/BigQueryMigrationMigrationWorkflow none: judged: a run: what it wrote is in another store
-google.kcc bigqueryreservation.cnrm.cloud.google.com/BigQueryReservationAssignment none: its name: it only links or configures; access: its name
+google.kcc bigqueryreservation.cnrm.cloud.google.com/BigQueryReservationAssignment none: its name: it only links or configures
 google.kcc bigqueryreservation.cnrm.cloud.google.com/BigQueryReservationCapacityCommitment none: judged: a template or a reservation: the disk sizes in it are for things not yet made
 google.kcc bigqueryreservation.cnrm.cloud.google.com/BigQueryReservationReservation none: judged: a template or a reservation: the disk sizes in it are for things not yet made
 google.kcc bigqueryreservation.cnrm.cloud.google.com/BigQueryReservationReservationGroup none: judged: a template or a reservation: the disk sizes in it are for things not yet made
@@ -724,8 +724,8 @@ google.kcc certificatemanager.cnrm.cloud.google.com/CertificateManagerDNSAuthori
 google.kcc certificatemanager.cnrm.cloud.google.com/CertificateManagerTrustConfig none: its name: configuration; access: its name
 google.kcc ces.cnrm.cloud.google.com/CESApp holds: providers/google.kcc/facts.yaml
 google.kcc ces.cnrm.cloud.google.com/CesAgent holds: providers/google.kcc/facts.yaml
-google.kcc chronicle.cnrm.cloud.google.com/ChronicleDataAccessLabel none: judged: a setting or an access rule, declared in full by its spec
-google.kcc chronicle.cnrm.cloud.google.com/ChronicleDataAccessScope none: judged: a setting or an access rule, declared in full by its spec
+google.kcc chronicle.cnrm.cloud.google.com/ChronicleDataAccessLabel none: judged: a setting or an access rule, declared in full by its spec; access: they say which data a role may read
+google.kcc chronicle.cnrm.cloud.google.com/ChronicleDataAccessScope none: judged: a setting or an access rule, declared in full by its spec; access: they say which data a role may read
 google.kcc chronicle.cnrm.cloud.google.com/ChronicleDataTable holds: providers/google.kcc/facts.yaml
 google.kcc chronicle.cnrm.cloud.google.com/ChronicleFindingsRefinement none: judged: a setting or an access rule, declared in full by its spec
 google.kcc chronicle.cnrm.cloud.google.com/ChronicleNativeDashboard holds: providers/google.kcc/facts.yaml
@@ -1065,7 +1065,7 @@ google.kcc iam.cnrm.cloud.google.com/IAMCustomRole none: its name: configuration
 google.kcc iam.cnrm.cloud.google.com/IAMDenyPolicy none: its name: it only links or configures; access: its name
 google.kcc iam.cnrm.cloud.google.com/IAMPartialPolicy none: its name: it only links or configures; access: its name
 google.kcc iam.cnrm.cloud.google.com/IAMPolicy none: its name: it only links or configures; access: its name
-google.kcc iam.cnrm.cloud.google.com/IAMPolicyMember none: its name: it only links or configures; access: its name
+google.kcc iam.cnrm.cloud.google.com/IAMPolicyMember none: its name: it only links or configures; access: it grants a member a role
 google.kcc iam.cnrm.cloud.google.com/IAMPrincipalAccessBoundaryPolicy none: its name: it only links or configures; access: its name
 google.kcc iam.cnrm.cloud.google.com/IAMServiceAccount none: judged: access: what is lost is who may do what, not data; access: what is lost is who may do what, not data
 google.kcc iam.cnrm.cloud.google.com/IAMServiceAccountKey holds: providers/google.kcc/facts.yaml; access: its name
@@ -1404,7 +1404,7 @@ hfl.ack-extensions apigateway.cloudcontrol.aws.hfl.dev/ClientCertificate holds: 
 hfl.ack-extensions apigateway.cloudcontrol.aws.hfl.dev/DocumentationPart holds: open: nothing says that it holds none
 hfl.ack-extensions apigateway.cloudcontrol.aws.hfl.dev/DocumentationVersion holds: open: nothing says that it holds none
 hfl.ack-extensions apigateway.cloudcontrol.aws.hfl.dev/DomainName holds: open: nothing says that it holds none
-hfl.ack-extensions apigateway.cloudcontrol.aws.hfl.dev/DomainNameAccessAssociation none: its name: it only links or configures
+hfl.ack-extensions apigateway.cloudcontrol.aws.hfl.dev/DomainNameAccessAssociation none: its name: it only links or configures; access: they let a principal, account or endpoint in, or say which role is used
 hfl.ack-extensions apigateway.cloudcontrol.aws.hfl.dev/DomainNameV2 holds: open: nothing says that it holds none
 hfl.ack-extensions apigateway.cloudcontrol.aws.hfl.dev/GatewayResponse holds: open: nothing says that it holds none
 hfl.ack-extensions apigateway.cloudcontrol.aws.hfl.dev/Model holds: open: nothing says that it holds none
@@ -1509,7 +1509,7 @@ hfl.ack-extensions batch.cloudcontrol.aws.hfl.dev/ComputeEnvironment holds: fiel
 hfl.ack-extensions batch.cloudcontrol.aws.hfl.dev/ConsumableResource holds: open: nothing says that it holds none
 hfl.ack-extensions batch.cloudcontrol.aws.hfl.dev/JobDefinition holds: open: nothing says that it holds none
 hfl.ack-extensions batch.cloudcontrol.aws.hfl.dev/JobQueue holds: its name: it keeps what is put in it
-hfl.ack-extensions batch.cloudcontrol.aws.hfl.dev/QuotaShare holds: open: nothing says that it holds none; access: its name
+hfl.ack-extensions batch.cloudcontrol.aws.hfl.dev/QuotaShare holds: open: nothing says that it holds none
 hfl.ack-extensions batch.cloudcontrol.aws.hfl.dev/SchedulingPolicy none: its name: it only links or configures
 hfl.ack-extensions batch.cloudcontrol.aws.hfl.dev/ServiceEnvironment holds: open: nothing says that it holds none
 hfl.ack-extensions bcm.cloudcontrol.aws.hfl.dev/Dashboard holds: open: nothing says that it holds none
@@ -1635,7 +1635,7 @@ hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev/AlarmMuteRule none: its n
 hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev/Alert none: its name: configuration
 hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev/CompositeAlarm none: its name: configuration
 hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev/Domain holds: open: nothing says that it holds none
-hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev/DomainAccessGrantForOrganization holds: open: nothing says that it holds none
+hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev/DomainAccessGrantForOrganization holds: open: nothing says that it holds none; access: they let a principal, account or endpoint in, or say which role is used
 hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev/DomainForOrganization holds: open: nothing says that it holds none
 hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev/InsightRule none: its name: it only links or configures
 hfl.ack-extensions cloudwatch.cloudcontrol.aws.hfl.dev/Integration none: its name: configuration
@@ -1667,7 +1667,7 @@ hfl.ack-extensions codestarconnections.cloudcontrol.aws.hfl.dev/RepositoryLink h
 hfl.ack-extensions codestarconnections.cloudcontrol.aws.hfl.dev/SyncConfiguration none: its name: configuration
 hfl.ack-extensions codestarnotifications.cloudcontrol.aws.hfl.dev/NotificationRule none: its name: it only links or configures
 hfl.ack-extensions cognito.cloudcontrol.aws.hfl.dev/IdentityPool holds: open: nothing says that it holds none; access: it hands out cloud credentials to those it trusts
-hfl.ack-extensions cognito.cloudcontrol.aws.hfl.dev/IdentityPoolPrincipalTag none: its name: configuration
+hfl.ack-extensions cognito.cloudcontrol.aws.hfl.dev/IdentityPoolPrincipalTag none: its name: configuration; access: they set the attributes that access is decided by
 hfl.ack-extensions cognito.cloudcontrol.aws.hfl.dev/IdentityPoolRoleAttachment none: its name: it only links or configures; access: its name
 hfl.ack-extensions cognito.cloudcontrol.aws.hfl.dev/LogDeliveryConfiguration none: its name: configuration
 hfl.ack-extensions cognito.cloudcontrol.aws.hfl.dev/ManagedLoginBranding holds: open: nothing says that it holds none
@@ -1895,7 +1895,7 @@ hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/SecurityGroupEgress holds: open:
 hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/SecurityGroupIngress holds: open: nothing says that it holds none
 hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/SecurityGroupVpcAssociation none: its name: it only links or configures
 hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/Snapshot holds: its name: it keeps what is put in it
-hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/SnapshotBlockPublicAccess holds: open: nothing says that it holds none
+hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/SnapshotBlockPublicAccess holds: open: nothing says that it holds none; access: they say whether the public is let in to data
 hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/SubnetCidrReservation holds: open: nothing says that it holds none
 hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/TrafficMirrorFilter none: its name: configuration
 hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/TrafficMirrorFilterRule none: its name: it only links or configures
@@ -1908,7 +1908,7 @@ hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/TransitGatewayMeteringPolicy non
 hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/TransitGatewayMeteringPolicyEntry holds: open: nothing says that it holds none
 hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/TransitGatewayMulticastDomain holds: open: nothing says that it holds none
 hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/TransitGatewayMulticastDomainAssociation none: its name: it only links or configures
-hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/TransitGatewayMulticastGroupMember none: its name: it only links or configures; access: its name
+hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/TransitGatewayMulticastGroupMember none: its name: it only links or configures
 hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/TransitGatewayMulticastGroupSource holds: open: nothing says that it holds none
 hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/TransitGatewayPeeringAttachment none: its name: it only links or configures
 hfl.ack-extensions ec2.cloudcontrol.aws.hfl.dev/TransitGatewayPolicyTable holds: its name: it keeps what is put in it
@@ -1952,7 +1952,7 @@ hfl.ack-extensions elasticbeanstalk.cloudcontrol.aws.hfl.dev/ConfigurationTempla
 hfl.ack-extensions elasticbeanstalk.cloudcontrol.aws.hfl.dev/Environment holds: open: nothing says that it holds none
 hfl.ack-extensions elasticloadbalancing.cloudcontrol.aws.hfl.dev/LoadBalancer none: its name: configuration
 hfl.ack-extensions elasticloadbalancingv2.cloudcontrol.aws.hfl.dev/TrustStore holds: its name: it keeps what is put in it; access: it says which certificate authorities are trusted
-hfl.ack-extensions elasticloadbalancingv2.cloudcontrol.aws.hfl.dev/TrustStoreRevocation holds: open: nothing says that it holds none
+hfl.ack-extensions elasticloadbalancingv2.cloudcontrol.aws.hfl.dev/TrustStoreRevocation holds: open: nothing says that it holds none; access: they say whose credentials are accepted
 hfl.ack-extensions elbv2.aws.hfl.dev/ListenerCertificate holds: open: nothing says that it holds none
 hfl.ack-extensions elementalinference.cloudcontrol.aws.hfl.dev/Dictionary holds: open: nothing says that it holds none
 hfl.ack-extensions elementalinference.cloudcontrol.aws.hfl.dev/Feed holds: open: nothing says that it holds none
@@ -1969,7 +1969,7 @@ hfl.ack-extensions emrcontainers.cloudcontrol.aws.hfl.dev/SecurityConfiguration 
 hfl.ack-extensions entityresolution.cloudcontrol.aws.hfl.dev/IdMappingWorkflow holds: open: nothing says that it holds none
 hfl.ack-extensions entityresolution.cloudcontrol.aws.hfl.dev/IdNamespace holds: open: nothing says that it holds none
 hfl.ack-extensions entityresolution.cloudcontrol.aws.hfl.dev/MatchingWorkflow holds: open: nothing says that it holds none
-hfl.ack-extensions entityresolution.cloudcontrol.aws.hfl.dev/PolicyStatement none: its name: it only links or configures
+hfl.ack-extensions entityresolution.cloudcontrol.aws.hfl.dev/PolicyStatement none: its name: it only links or configures; access: they say which principals or sources are let in
 hfl.ack-extensions entityresolution.cloudcontrol.aws.hfl.dev/SchemaMapping none: its name: configuration
 hfl.ack-extensions eventbridge.aws.hfl.dev/APIDestination holds: open: nothing says that it holds none
 hfl.ack-extensions eventbridge.aws.hfl.dev/Connection holds: open: nothing says that it holds none
@@ -2063,7 +2063,7 @@ hfl.ack-extensions guardduty.cloudcontrol.aws.hfl.dev/Filter none: its name: con
 hfl.ack-extensions guardduty.cloudcontrol.aws.hfl.dev/IPSet holds: open: nothing says that it holds none
 hfl.ack-extensions guardduty.cloudcontrol.aws.hfl.dev/MalwareProtectionPlan holds: open: nothing says that it holds none
 hfl.ack-extensions guardduty.cloudcontrol.aws.hfl.dev/Master holds: open: nothing says that it holds none
-hfl.ack-extensions guardduty.cloudcontrol.aws.hfl.dev/Member none: its name: it only links or configures; access: its name
+hfl.ack-extensions guardduty.cloudcontrol.aws.hfl.dev/Member none: its name: it only links or configures
 hfl.ack-extensions guardduty.cloudcontrol.aws.hfl.dev/PublishingDestination holds: open: nothing says that it holds none
 hfl.ack-extensions guardduty.cloudcontrol.aws.hfl.dev/ThreatEntitySet holds: open: nothing says that it holds none
 hfl.ack-extensions guardduty.cloudcontrol.aws.hfl.dev/ThreatIntelSet holds: open: nothing says that it holds none
@@ -2276,7 +2276,7 @@ hfl.ack-extensions m2.cloudcontrol.aws.hfl.dev/Environment holds: open: nothing 
 hfl.ack-extensions macie.cloudcontrol.aws.hfl.dev/AllowList holds: open: nothing says that it holds none
 hfl.ack-extensions macie.cloudcontrol.aws.hfl.dev/CustomDataIdentifier holds: open: nothing says that it holds none
 hfl.ack-extensions macie.cloudcontrol.aws.hfl.dev/FindingsFilter none: its name: configuration
-hfl.ack-extensions macie.cloudcontrol.aws.hfl.dev/Member none: its name: it only links or configures; access: its name
+hfl.ack-extensions macie.cloudcontrol.aws.hfl.dev/Member none: its name: it only links or configures
 hfl.ack-extensions macie.cloudcontrol.aws.hfl.dev/Session holds: open: nothing says that it holds none
 hfl.ack-extensions managedblockchain.cloudcontrol.aws.hfl.dev/Accessor holds: open: nothing says that it holds none; access: it mints a token
 hfl.ack-extensions mediaconnect.cloudcontrol.aws.hfl.dev/Bridge holds: open: nothing says that it holds none
@@ -2339,7 +2339,7 @@ hfl.ack-extensions mgn.cloudcontrol.aws.hfl.dev/ReplicationConfigurationTemplate
 hfl.ack-extensions mgn.cloudcontrol.aws.hfl.dev/Wave holds: open: nothing says that it holds none
 hfl.ack-extensions mpa.cloudcontrol.aws.hfl.dev/ApprovalTeam holds: open: nothing says that it holds none
 hfl.ack-extensions mpa.cloudcontrol.aws.hfl.dev/IdentitySource holds: open: nothing says that it holds none
-hfl.ack-extensions msk.cloudcontrol.aws.hfl.dev/BatchScramSecret holds: its name: it keeps what is put in it
+hfl.ack-extensions msk.cloudcontrol.aws.hfl.dev/BatchScramSecret holds: its name: it keeps what is put in it; access: they say whose credentials are accepted
 hfl.ack-extensions msk.cloudcontrol.aws.hfl.dev/Channel holds: open: nothing says that it holds none
 hfl.ack-extensions msk.cloudcontrol.aws.hfl.dev/ClusterPolicy none: its name: it only links or configures; access: its name
 hfl.ack-extensions msk.cloudcontrol.aws.hfl.dev/Replicator holds: open: nothing says that it holds none
@@ -2478,7 +2478,7 @@ hfl.ack-extensions proton.cloudcontrol.aws.hfl.dev/EnvironmentAccountConnection 
 hfl.ack-extensions proton.cloudcontrol.aws.hfl.dev/EnvironmentTemplate none: its name: configuration
 hfl.ack-extensions proton.cloudcontrol.aws.hfl.dev/ServiceTemplate none: its name: configuration
 hfl.ack-extensions qbusiness.cloudcontrol.aws.hfl.dev/Application holds: open: nothing says that it holds none
-hfl.ack-extensions qbusiness.cloudcontrol.aws.hfl.dev/DataAccessor holds: open: nothing says that it holds none
+hfl.ack-extensions qbusiness.cloudcontrol.aws.hfl.dev/DataAccessor holds: open: nothing says that it holds none; access: they let a principal, account or endpoint in, or say which role is used
 hfl.ack-extensions qbusiness.cloudcontrol.aws.hfl.dev/DataSource holds: open: nothing says that it holds none
 hfl.ack-extensions qbusiness.cloudcontrol.aws.hfl.dev/Index holds: its name: it keeps what is put in it
 hfl.ack-extensions qbusiness.cloudcontrol.aws.hfl.dev/Permission none: its name: it only links or configures; access: its name
@@ -2489,7 +2489,7 @@ hfl.ack-extensions qldb.cloudcontrol.aws.hfl.dev/Stream holds: its name: it keep
 hfl.ack-extensions quicksight.cloudcontrol.aws.hfl.dev/ActionConnector holds: open: nothing says that it holds none
 hfl.ack-extensions quicksight.cloudcontrol.aws.hfl.dev/Agent holds: open: nothing says that it holds none
 hfl.ack-extensions quicksight.cloudcontrol.aws.hfl.dev/ApprovalPolicy none: its name: it only links or configures
-hfl.ack-extensions quicksight.cloudcontrol.aws.hfl.dev/Assignment none: its name: it only links or configures; access: its name
+hfl.ack-extensions quicksight.cloudcontrol.aws.hfl.dev/Assignment none: its name: it only links or configures; access: they assign access to users and groups
 hfl.ack-extensions quicksight.cloudcontrol.aws.hfl.dev/Brand holds: open: nothing says that it holds none
 hfl.ack-extensions quicksight.cloudcontrol.aws.hfl.dev/CustomPermissions none: its name: it only links or configures; access: its name
 hfl.ack-extensions quicksight.cloudcontrol.aws.hfl.dev/Customization holds: open: nothing says that it holds none
@@ -2509,7 +2509,7 @@ hfl.ack-extensions quicksight.cloudcontrol.aws.hfl.dev/VPCConnection holds: open
 hfl.ack-extensions ram.cloudcontrol.aws.hfl.dev/PermissionAssociation none: its name: it only links or configures; access: its name
 hfl.ack-extensions ram.cloudcontrol.aws.hfl.dev/PrincipalAssociation none: its name: it only links or configures; access: its name
 hfl.ack-extensions ram.cloudcontrol.aws.hfl.dev/ResourceAssociation none: its name: it only links or configures; access: its name
-hfl.ack-extensions ram.cloudcontrol.aws.hfl.dev/SourceAssociation none: its name: it only links or configures
+hfl.ack-extensions ram.cloudcontrol.aws.hfl.dev/SourceAssociation none: its name: it only links or configures; access: they say which principals or sources are let in
 hfl.ack-extensions rds.aws.hfl.dev/DBProxyTarget none: its name: configuration
 hfl.ack-extensions rds.aws.hfl.dev/DBRoleAssociation none: its name: it only links or configures; access: its name
 hfl.ack-extensions rds.aws.hfl.dev/OptionGroup none: its name: it only links or configures
@@ -2613,7 +2613,7 @@ hfl.ack-extensions s3.cloudcontrol.aws.hfl.dev/MultiRegionAccessPoint holds: ope
 hfl.ack-extensions s3.cloudcontrol.aws.hfl.dev/MultiRegionAccessPointPolicy none: its name: it only links or configures; access: its name
 hfl.ack-extensions s3.cloudcontrol.aws.hfl.dev/StorageLens holds: open: nothing says that it holds none
 hfl.ack-extensions s3.cloudcontrol.aws.hfl.dev/StorageLensGroup holds: open: nothing says that it holds none
-hfl.ack-extensions s3control.aws.hfl.dev/PublicAccessBlock holds: open: nothing says that it holds none
+hfl.ack-extensions s3control.aws.hfl.dev/PublicAccessBlock holds: open: nothing says that it holds none; access: they say whether the public is let in to data
 hfl.ack-extensions s3express.cloudcontrol.aws.hfl.dev/AccessPoint holds: open: nothing says that it holds none
 hfl.ack-extensions s3express.cloudcontrol.aws.hfl.dev/BucketPolicy none: its name: it only links or configures; access: its name
 hfl.ack-extensions s3express.cloudcontrol.aws.hfl.dev/DirectoryBucket holds: its name: it keeps what is put in it
@@ -2691,16 +2691,16 @@ hfl.ack-extensions securitylake.cloudcontrol.aws.hfl.dev/DataLake holds: its nam
 hfl.ack-extensions securitylake.cloudcontrol.aws.hfl.dev/Subscriber none: its name: it only links or configures; access: its name
 hfl.ack-extensions securitylake.cloudcontrol.aws.hfl.dev/SubscriberNotification none: its name: configuration
 hfl.ack-extensions serverlessrepo.cloudcontrol.aws.hfl.dev/Application holds: open: nothing says that it holds none
-hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/AcceptedPortfolioShare holds: open: nothing says that it holds none; access: its name
+hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/AcceptedPortfolioShare holds: open: nothing says that it holds none
 hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/CloudFormationProduct holds: open: nothing says that it holds none
 hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/CloudFormationProvisionedProduct holds: open: nothing says that it holds none
 hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/LaunchNotificationConstraint holds: open: nothing says that it holds none
-hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/LaunchRoleConstraint holds: open: nothing says that it holds none
+hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/LaunchRoleConstraint holds: open: nothing says that it holds none; access: they let a principal, account or endpoint in, or say which role is used
 hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/LaunchTemplateConstraint holds: open: nothing says that it holds none
 hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/Portfolio holds: open: nothing says that it holds none
 hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/PortfolioPrincipalAssociation none: its name: it only links or configures; access: its name
 hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/PortfolioProductAssociation none: its name: it only links or configures
-hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/PortfolioShare holds: open: nothing says that it holds none; access: its name
+hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/PortfolioShare holds: open: nothing says that it holds none; access: they let a principal, account or endpoint in, or say which role is used
 hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/ResourceUpdateConstraint holds: open: nothing says that it holds none
 hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/ServiceAction holds: open: nothing says that it holds none
 hfl.ack-extensions servicecatalog.cloudcontrol.aws.hfl.dev/ServiceActionAssociation none: its name: it only links or configures
@@ -2774,13 +2774,13 @@ hfl.ack-extensions ssmincidents.cloudcontrol.aws.hfl.dev/ResponsePlan holds: ope
 hfl.ack-extensions ssmquicksetup.cloudcontrol.aws.hfl.dev/ConfigurationManager holds: open: nothing says that it holds none
 hfl.ack-extensions ssmquicksetup.cloudcontrol.aws.hfl.dev/LifecycleAutomation holds: open: nothing says that it holds none
 hfl.ack-extensions sso.cloudcontrol.aws.hfl.dev/Application holds: open: nothing says that it holds none; access: it lets the people of an identity center sign in
-hfl.ack-extensions sso.cloudcontrol.aws.hfl.dev/ApplicationAssignment none: its name: it only links or configures; access: its name
-hfl.ack-extensions sso.cloudcontrol.aws.hfl.dev/Assignment none: its name: it only links or configures; access: its name
-hfl.ack-extensions sso.cloudcontrol.aws.hfl.dev/InstanceAccessControlAttributeConfiguration none: its name: configuration
+hfl.ack-extensions sso.cloudcontrol.aws.hfl.dev/ApplicationAssignment none: its name: it only links or configures; access: they assign access to users and groups
+hfl.ack-extensions sso.cloudcontrol.aws.hfl.dev/Assignment none: its name: it only links or configures; access: they assign access to users and groups
+hfl.ack-extensions sso.cloudcontrol.aws.hfl.dev/InstanceAccessControlAttributeConfiguration none: its name: configuration; access: they set the attributes that access is decided by
 hfl.ack-extensions sso.cloudcontrol.aws.hfl.dev/PermissionSet holds: open: nothing says that it holds none; access: its name
 hfl.ack-extensions stepfunctions.cloudcontrol.aws.hfl.dev/StateMachineVersion holds: open: nothing says that it holds none
-hfl.ack-extensions storagegateway.cloudcontrol.aws.hfl.dev/NFSFileShare holds: open: nothing says that it holds none; access: its name
-hfl.ack-extensions storagegateway.cloudcontrol.aws.hfl.dev/SMBFileShare holds: open: nothing says that it holds none; access: its name
+hfl.ack-extensions storagegateway.cloudcontrol.aws.hfl.dev/NFSFileShare holds: open: nothing says that it holds none
+hfl.ack-extensions storagegateway.cloudcontrol.aws.hfl.dev/SMBFileShare holds: open: nothing says that it holds none
 hfl.ack-extensions storagegateway.cloudcontrol.aws.hfl.dev/Tape holds: open: nothing says that it holds none
 hfl.ack-extensions storagegateway.cloudcontrol.aws.hfl.dev/TapePool holds: open: nothing says that it holds none
 hfl.ack-extensions storagegateway.cloudcontrol.aws.hfl.dev/Volume holds: its name: it keeps what is put in it
@@ -2806,7 +2806,7 @@ hfl.ack-extensions transfer.cloudcontrol.aws.hfl.dev/Agreement holds: open: noth
 hfl.ack-extensions transfer.cloudcontrol.aws.hfl.dev/Certificate holds: field spec.privateKey
 hfl.ack-extensions transfer.cloudcontrol.aws.hfl.dev/Connector holds: open: nothing says that it holds none
 hfl.ack-extensions transfer.cloudcontrol.aws.hfl.dev/HostKey holds: open: nothing says that it holds none
-hfl.ack-extensions transfer.cloudcontrol.aws.hfl.dev/Profile none: its name: configuration; access: a profile that gives a workload a role
+hfl.ack-extensions transfer.cloudcontrol.aws.hfl.dev/Profile none: its name: configuration
 hfl.ack-extensions transfer.cloudcontrol.aws.hfl.dev/Server holds: open: nothing says that it holds none
 hfl.ack-extensions transfer.cloudcontrol.aws.hfl.dev/User holds: open: nothing says that it holds none; access: its name
 hfl.ack-extensions transfer.cloudcontrol.aws.hfl.dev/WebApp holds: open: nothing says that it holds none
@@ -2913,7 +2913,7 @@ hfl.anthropic-krm-extensions plugin.anthropic.hfl.dev/Plugin holds: open: nothin
 hfl.anthropic-krm-extensions plugin.anthropic.hfl.dev/PluginInstallationSetting none: its name: it only links or configures
 hfl.anthropic-krm-extensions plugin.anthropic.hfl.dev/PluginMarketplace holds: open: nothing says that it holds none
 hfl.anthropic-krm-extensions rbac.anthropic.hfl.dev/RbacGroup holds: open: nothing says that it holds none; access: it says who is let into the organization and as what
-hfl.anthropic-krm-extensions rbac.anthropic.hfl.dev/RbacGroupMember none: its name: it only links or configures; access: its name
+hfl.anthropic-krm-extensions rbac.anthropic.hfl.dev/RbacGroupMember none: its name: it only links or configures; access: they let a user in
 hfl.anthropic-krm-extensions service.anthropic.hfl.dev/ServiceAccount holds: open: nothing says that it holds none; access: its name
 hfl.anthropic-krm-extensions skill.anthropic.hfl.dev/BetaSkill holds: open: nothing says that it holds none
 hfl.anthropic-krm-extensions skill.anthropic.hfl.dev/Skill holds: open: nothing says that it holds none
@@ -2927,7 +2927,7 @@ hfl.anthropic-krm-extensions user.anthropic.hfl.dev/UserProfileGoogleDataControl
 hfl.anthropic-krm-extensions vault.anthropic.hfl.dev/Vault holds: its name: it keeps what is put in it
 hfl.anthropic-krm-extensions vault.anthropic.hfl.dev/VaultCredential holds: open: nothing says that it holds none; access: its name
 hfl.anthropic-krm-extensions workspace.anthropic.hfl.dev/Workspace holds: open: nothing says that it holds none
-hfl.anthropic-krm-extensions workspace.anthropic.hfl.dev/WorkspaceMember none: its name: it only links or configures; access: its name
+hfl.anthropic-krm-extensions workspace.anthropic.hfl.dev/WorkspaceMember none: its name: it only links or configures; access: they let a user in
 hfl.anthropic-krm-extensions workspace.anthropic.hfl.dev/WorkspaceRateLimit none: its name: configuration
 hfl.anthropic-krm-extensions workspace.anthropic.hfl.dev/WorkspaceServiceAccount holds: open: nothing says that it holds none; access: its name
 hfl.aso-extensions aad.azure.hfl.dev/DomainService holds: open: nothing says that it holds none
@@ -3078,7 +3078,7 @@ hfl.aso-extensions appcomplianceautomation.azure.hfl.dev/ReportsScopingConfigura
 hfl.aso-extensions appcomplianceautomation.azure.hfl.dev/ReportsWebhook none: its name: configuration
 hfl.aso-extensions appconfiguration.azure.hfl.dev/ConfigurationStoresPrivateEndpointConnection holds: open: nothing says that it holds none
 hfl.aso-extensions applink.azure.hfl.dev/AppLink holds: open: nothing says that it holds none
-hfl.aso-extensions applink.azure.hfl.dev/AppLinksMember none: its name: it only links or configures; access: its name
+hfl.aso-extensions applink.azure.hfl.dev/AppLinksMember none: its name: it only links or configures
 hfl.aso-extensions appplatform.azure.hfl.dev/Spring holds: open: nothing says that it holds none
 hfl.aso-extensions appplatform.azure.hfl.dev/SpringApiPortal holds: open: nothing says that it holds none
 hfl.aso-extensions appplatform.azure.hfl.dev/SpringApiPortalsDomain holds: open: nothing says that it holds none
@@ -3127,7 +3127,7 @@ hfl.aso-extensions authorization.azure.hfl.dev/RoleAssignmentScheduleRequest hol
 hfl.aso-extensions authorization.azure.hfl.dev/RoleEligibilityScheduleRequest holds: open: nothing says that it holds none; access: it gives a role
 hfl.aso-extensions authorization.azure.hfl.dev/RoleManagementPolicyAssignment none: its name: it only links or configures; access: its name
 hfl.aso-extensions automanage.azure.hfl.dev/ConfigurationProfile none: its name: configuration
-hfl.aso-extensions automanage.azure.hfl.dev/ConfigurationProfileAssignment none: its name: it only links or configures; access: its name
+hfl.aso-extensions automanage.azure.hfl.dev/ConfigurationProfileAssignment none: its name: it only links or configures
 hfl.aso-extensions automanage.azure.hfl.dev/ConfigurationProfilesVersion holds: open: nothing says that it holds none
 hfl.aso-extensions automation.azure.hfl.dev/AutomationAccount holds: open: nothing says that it holds none
 hfl.aso-extensions automation.azure.hfl.dev/AutomationAccountsCertificate holds: open: nothing says that it holds none
@@ -3191,7 +3191,7 @@ hfl.aso-extensions azuredatatransfer.azure.hfl.dev/ConnectionsFlow holds: open: 
 hfl.aso-extensions azuredatatransfer.azure.hfl.dev/Pipeline holds: open: nothing says that it holds none
 hfl.aso-extensions azurefleet.azure.hfl.dev/Fleet holds: field spec.additionalLocationsProfile.locationProfiles[].virtualMachineProfileOverride.storageProfile.dataDisks[].diskSizeGB
 hfl.aso-extensions azureresiliencemanagement.azure.hfl.dev/Drill holds: open: nothing says that it holds none
-hfl.aso-extensions azureresiliencemanagement.azure.hfl.dev/GoalAssignment none: its name: it only links or configures; access: its name
+hfl.aso-extensions azureresiliencemanagement.azure.hfl.dev/GoalAssignment none: its name: it only links or configures
 hfl.aso-extensions azureresiliencemanagement.azure.hfl.dev/RecoveryPlan holds: open: nothing says that it holds none
 hfl.aso-extensions azureresiliencemanagement.azure.hfl.dev/UsagePlan holds: open: nothing says that it holds none
 hfl.aso-extensions azureresiliencemanagement.azure.hfl.dev/UsagePlansEnrollment holds: open: nothing says that it holds none
@@ -3329,8 +3329,8 @@ hfl.aso-extensions compute.azure.hfl.dev/GalleriesApplication holds: open: nothi
 hfl.aso-extensions compute.azure.hfl.dev/GalleriesApplicationsVersion holds: open: nothing says that it holds none
 hfl.aso-extensions compute.azure.hfl.dev/GalleriesImage holds: open: nothing says that it holds none
 hfl.aso-extensions compute.azure.hfl.dev/GalleriesImagesVersion holds: open: nothing says that it holds none
-hfl.aso-extensions compute.azure.hfl.dev/GalleriesInVMAccessControlProfile none: its name: configuration
-hfl.aso-extensions compute.azure.hfl.dev/GalleriesInVMAccessControlProfilesVersion holds: open: nothing says that it holds none
+hfl.aso-extensions compute.azure.hfl.dev/GalleriesInVMAccessControlProfile none: its name: configuration; access: they say which processes in a machine may use its identity
+hfl.aso-extensions compute.azure.hfl.dev/GalleriesInVMAccessControlProfilesVersion holds: open: nothing says that it holds none; access: they say which processes in a machine may use its identity
 hfl.aso-extensions compute.azure.hfl.dev/GalleriesScript holds: open: nothing says that it holds none
 hfl.aso-extensions compute.azure.hfl.dev/GalleriesScriptsVersion holds: open: nothing says that it holds none
 hfl.aso-extensions compute.azure.hfl.dev/Gallery holds: open: nothing says that it holds none
@@ -3444,7 +3444,7 @@ hfl.aso-extensions databoxedge.azure.hfl.dev/DataBoxEdgeDevicesOrder holds: open
 hfl.aso-extensions databoxedge.azure.hfl.dev/DataBoxEdgeDevicesRole none: its name: configuration; access: its name
 hfl.aso-extensions databoxedge.azure.hfl.dev/DataBoxEdgeDevicesRolesAddon holds: open: nothing says that it holds none
 hfl.aso-extensions databoxedge.azure.hfl.dev/DataBoxEdgeDevicesRolesMonitoringConfig none: its name: configuration
-hfl.aso-extensions databoxedge.azure.hfl.dev/DataBoxEdgeDevicesShare holds: open: nothing says that it holds none; access: its name
+hfl.aso-extensions databoxedge.azure.hfl.dev/DataBoxEdgeDevicesShare holds: open: nothing says that it holds none
 hfl.aso-extensions databoxedge.azure.hfl.dev/DataBoxEdgeDevicesStorageAccount holds: open: nothing says that it holds none
 hfl.aso-extensions databoxedge.azure.hfl.dev/DataBoxEdgeDevicesStorageAccountCredential holds: open: nothing says that it holds none; access: its name
 hfl.aso-extensions databoxedge.azure.hfl.dev/DataBoxEdgeDevicesStorageAccountsContainer holds: open: nothing says that it holds none
@@ -3545,7 +3545,7 @@ hfl.aso-extensions datareplication.azure.hfl.dev/ReplicationVaultsProtectedItem 
 hfl.aso-extensions datareplication.azure.hfl.dev/ReplicationVaultsReplicationExtension holds: open: nothing says that it holds none
 hfl.aso-extensions datareplication.azure.hfl.dev/ReplicationVaultsReplicationPolicy none: its name: it only links or configures
 hfl.aso-extensions datashare.azure.hfl.dev/Account holds: open: nothing says that it holds none
-hfl.aso-extensions datashare.azure.hfl.dev/AccountsShare holds: open: nothing says that it holds none; access: its name
+hfl.aso-extensions datashare.azure.hfl.dev/AccountsShare holds: open: nothing says that it holds none
 hfl.aso-extensions datashare.azure.hfl.dev/AccountsShareSubscription holds: open: nothing says that it holds none
 hfl.aso-extensions datashare.azure.hfl.dev/AccountsShareSubscriptionsDataSetMapping none: its name: configuration
 hfl.aso-extensions datashare.azure.hfl.dev/AccountsShareSubscriptionsTrigger none: its name: configuration
@@ -3748,7 +3748,7 @@ hfl.aso-extensions eventgrid.azure.hfl.dev/DomainsPrivateEndpointConnection hold
 hfl.aso-extensions eventgrid.azure.hfl.dev/NamespacesCaCertificate holds: open: nothing says that it holds none; access: it says which clients or servers are trusted
 hfl.aso-extensions eventgrid.azure.hfl.dev/NamespacesClient holds: open: nothing says that it holds none
 hfl.aso-extensions eventgrid.azure.hfl.dev/NamespacesClientGroup holds: open: nothing says that it holds none
-hfl.aso-extensions eventgrid.azure.hfl.dev/NamespacesPermissionBinding none: its name: it only links or configures
+hfl.aso-extensions eventgrid.azure.hfl.dev/NamespacesPermissionBinding none: its name: it only links or configures; access: they give principals rights
 hfl.aso-extensions eventgrid.azure.hfl.dev/NamespacesPrivateEndpointConnection holds: open: nothing says that it holds none
 hfl.aso-extensions eventgrid.azure.hfl.dev/NamespacesTopicSpace holds: open: nothing says that it holds none
 hfl.aso-extensions eventgrid.azure.hfl.dev/NamespacesTopicsEventSubscription holds: open: nothing says that it holds none
@@ -3771,7 +3771,7 @@ hfl.aso-extensions eventhub.azure.hfl.dev/NamespacesSchemaGroup holds: open: not
 hfl.aso-extensions extendedlocation.azure.hfl.dev/CustomLocation holds: open: nothing says that it holds none
 hfl.aso-extensions fabric.azure.hfl.dev/Capacity holds: open: nothing says that it holds none
 hfl.aso-extensions features.azure.hfl.dev/SubscriptionFeatureRegistration holds: open: nothing says that it holds none
-hfl.aso-extensions fileshares.azure.hfl.dev/FileShare holds: open: nothing says that it holds none; access: its name
+hfl.aso-extensions fileshares.azure.hfl.dev/FileShare holds: open: nothing says that it holds none
 hfl.aso-extensions fileshares.azure.hfl.dev/FileSharesFileShareSnapshot holds: its name: it keeps what is put in it
 hfl.aso-extensions fileshares.azure.hfl.dev/FileSharesPrivateEndpointConnection holds: open: nothing says that it holds none
 hfl.aso-extensions fluidrelay.azure.hfl.dev/FluidRelayServer holds: open: nothing says that it holds none
@@ -3781,7 +3781,7 @@ hfl.aso-extensions frontdoor.azure.hfl.dev/NetworkExperimentProfile none: its na
 hfl.aso-extensions frontdoor.azure.hfl.dev/NetworkExperimentProfilesExperiment holds: open: nothing says that it holds none
 hfl.aso-extensions github.azure.hfl.dev/NetworkSetting none: its name: it only links or configures
 hfl.aso-extensions graphservices.azure.hfl.dev/Account holds: open: nothing says that it holds none
-hfl.aso-extensions guestconfiguration.azure.hfl.dev/GuestConfigurationAssignment none: its name: it only links or configures; access: its name
+hfl.aso-extensions guestconfiguration.azure.hfl.dev/GuestConfigurationAssignment none: its name: it only links or configures
 hfl.aso-extensions hardwaresecuritymodules.azure.hfl.dev/CloudHsmCluster holds: open: nothing says that it holds none
 hfl.aso-extensions hardwaresecuritymodules.azure.hfl.dev/CloudHsmClustersPrivateEndpointConnection holds: open: nothing says that it holds none
 hfl.aso-extensions hardwaresecuritymodules.azure.hfl.dev/DedicatedHsm holds: open: nothing says that it holds none
@@ -3802,10 +3802,10 @@ hfl.aso-extensions horizondb.azure.hfl.dev/Cluster holds: open: nothing says tha
 hfl.aso-extensions horizondb.azure.hfl.dev/ClustersChangeDataCapture holds: open: nothing says that it holds none
 hfl.aso-extensions horizondb.azure.hfl.dev/ClustersChangeDataCaptureConfiguration none: its name: configuration
 hfl.aso-extensions horizondb.azure.hfl.dev/ClustersChangeDataCaptureDestination holds: open: nothing says that it holds none
-hfl.aso-extensions horizondb.azure.hfl.dev/ClustersChangeDataCaptureDestinationsIdentityAssignment none: its name: it only links or configures; access: its name
+hfl.aso-extensions horizondb.azure.hfl.dev/ClustersChangeDataCaptureDestinationsIdentityAssignment none: its name: it only links or configures
 hfl.aso-extensions horizondb.azure.hfl.dev/ClustersMicrosoftEntraAdministrator holds: open: nothing says that it holds none; access: its name
-hfl.aso-extensions horizondb.azure.hfl.dev/ClustersMicrosoftEntraAuthentication holds: open: nothing says that it holds none
-hfl.aso-extensions horizondb.azure.hfl.dev/ClustersPasswordAuthentication holds: open: nothing says that it holds none
+hfl.aso-extensions horizondb.azure.hfl.dev/ClustersMicrosoftEntraAuthentication holds: open: nothing says that it holds none; access: they say which ways of signing in are accepted
+hfl.aso-extensions horizondb.azure.hfl.dev/ClustersPasswordAuthentication holds: open: nothing says that it holds none; access: they say which ways of signing in are accepted
 hfl.aso-extensions horizondb.azure.hfl.dev/ClustersPool holds: open: nothing says that it holds none
 hfl.aso-extensions horizondb.azure.hfl.dev/ClustersPoolsFirewallRule none: its name: it only links or configures
 hfl.aso-extensions horizondb.azure.hfl.dev/ClustersPrivateEndpointConnection holds: open: nothing says that it holds none
@@ -3978,13 +3978,13 @@ hfl.aso-extensions machinelearningservices.azure.hfl.dev/WorkspacesOutboundRule 
 hfl.aso-extensions machinelearningservices.azure.hfl.dev/WorkspacesPrivateEndpointConnection holds: open: nothing says that it holds none
 hfl.aso-extensions machinelearningservices.azure.hfl.dev/WorkspacesSchedule none: its name: configuration
 hfl.aso-extensions machinelearningservices.azure.hfl.dev/WorkspacesServerlessEndpoint none: its name: configuration
-hfl.aso-extensions maintenance.azure.hfl.dev/ConfigurationAssignment none: its name: it only links or configures; access: its name
+hfl.aso-extensions maintenance.azure.hfl.dev/ConfigurationAssignment none: its name: it only links or configures
 hfl.aso-extensions maintenance.azure.hfl.dev/MaintenanceConfiguration none: its name: configuration
 hfl.aso-extensions managedidentity.azure.hfl.dev/UserAssignedIdentity holds: open: nothing says that it holds none; access: its name
 hfl.aso-extensions managednetwork.azure.hfl.dev/ManagedNetwork none: its name: configuration
 hfl.aso-extensions managednetwork.azure.hfl.dev/ManagedNetworksManagedNetworkGroup holds: open: nothing says that it holds none
 hfl.aso-extensions managednetwork.azure.hfl.dev/ManagedNetworksManagedNetworkPeeringPolicy none: its name: it only links or configures
-hfl.aso-extensions managednetwork.azure.hfl.dev/ScopeAssignment none: its name: it only links or configures; access: its name
+hfl.aso-extensions managednetwork.azure.hfl.dev/ScopeAssignment none: its name: it only links or configures
 hfl.aso-extensions managednetworkfabric.azure.hfl.dev/AccessControlList holds: open: nothing says that it holds none
 hfl.aso-extensions managednetworkfabric.azure.hfl.dev/InternetGateway none: its name: configuration
 hfl.aso-extensions managednetworkfabric.azure.hfl.dev/InternetGatewayRule none: its name: it only links or configures
@@ -4010,7 +4010,7 @@ hfl.aso-extensions managednetworkfabric.azure.hfl.dev/NetworkTap holds: open: no
 hfl.aso-extensions managednetworkfabric.azure.hfl.dev/NetworkTapRule none: its name: it only links or configures
 hfl.aso-extensions managednetworkfabric.azure.hfl.dev/RoutePolicy none: its name: it only links or configures
 hfl.aso-extensions managedops.azure.hfl.dev/ManagedOp holds: open: nothing says that it holds none
-hfl.aso-extensions managedservices.azure.hfl.dev/RegistrationAssignment none: its name: it only links or configures; access: its name
+hfl.aso-extensions managedservices.azure.hfl.dev/RegistrationAssignment none: its name: it only links or configures; access: they give principals rights
 hfl.aso-extensions managedservices.azure.hfl.dev/RegistrationDefinition holds: open: nothing says that it holds none
 hfl.aso-extensions management.azure.hfl.dev/ManagementGroup holds: open: nothing says that it holds none
 hfl.aso-extensions management.azure.hfl.dev/ManagementGroupsSetting none: its name: it only links or configures
@@ -4091,7 +4091,7 @@ hfl.aso-extensions netapp.azure.hfl.dev/NetAppAccountsVolumeGroup holds: open: n
 hfl.aso-extensions network.azure.hfl.dev/ApplicationGateway none: its name: configuration
 hfl.aso-extensions network.azure.hfl.dev/ApplicationGatewaysPrivateEndpointConnection holds: open: nothing says that it holds none
 hfl.aso-extensions network.azure.hfl.dev/ApplicationSecurityGroupsAddressPrefixSet holds: open: nothing says that it holds none
-hfl.aso-extensions network.azure.hfl.dev/AuthenticationPolicy none: its name: it only links or configures
+hfl.aso-extensions network.azure.hfl.dev/AuthenticationPolicy none: its name: it only links or configures; access: it says which identity provider is trusted
 hfl.aso-extensions network.azure.hfl.dev/CustomIpPrefix holds: open: nothing says that it holds none
 hfl.aso-extensions network.azure.hfl.dev/DdosCustomPolicy none: its name: it only links or configures
 hfl.aso-extensions network.azure.hfl.dev/DnsResolverDomainList holds: open: nothing says that it holds none
@@ -4129,7 +4129,7 @@ hfl.aso-extensions network.azure.hfl.dev/NetworkManagersConnectivityConfiguratio
 hfl.aso-extensions network.azure.hfl.dev/NetworkManagersIpamPool holds: open: nothing says that it holds none
 hfl.aso-extensions network.azure.hfl.dev/NetworkManagersIpamPoolsStaticCidr holds: open: nothing says that it holds none
 hfl.aso-extensions network.azure.hfl.dev/NetworkManagersNetworkGroup holds: open: nothing says that it holds none
-hfl.aso-extensions network.azure.hfl.dev/NetworkManagersNetworkGroupsStaticMember none: its name: it only links or configures; access: its name
+hfl.aso-extensions network.azure.hfl.dev/NetworkManagersNetworkGroupsStaticMember none: its name: it only links or configures
 hfl.aso-extensions network.azure.hfl.dev/NetworkManagersReachabilityAnalysisIntent holds: open: nothing says that it holds none
 hfl.aso-extensions network.azure.hfl.dev/NetworkManagersReachabilityAnalysisRun holds: open: nothing says that it holds none
 hfl.aso-extensions network.azure.hfl.dev/NetworkManagersRoutingConfiguration none: its name: configuration
@@ -4332,7 +4332,7 @@ hfl.aso-extensions recoveryservices.azure.hfl.dev/VaultsBackupProtectionIntent h
 hfl.aso-extensions recoveryservices.azure.hfl.dev/VaultsBackupResourceGuardProxy none: its name: configuration
 hfl.aso-extensions recoveryservices.azure.hfl.dev/VaultsBackupStorageConfig none: its name: configuration
 hfl.aso-extensions recoveryservices.azure.hfl.dev/VaultsPrivateEndpointConnection holds: open: nothing says that it holds none
-hfl.aso-extensions recoveryservices.azure.hfl.dev/VaultsProtectedFileShare holds: open: nothing says that it holds none; access: its name
+hfl.aso-extensions recoveryservices.azure.hfl.dev/VaultsProtectedFileShare holds: open: nothing says that it holds none
 hfl.aso-extensions recoveryservices.azure.hfl.dev/VaultsProtectedItem holds: open: nothing says that it holds none
 hfl.aso-extensions recoveryservices.azure.hfl.dev/VaultsProtectionContainer holds: open: nothing says that it holds none
 hfl.aso-extensions recoveryservices.azure.hfl.dev/VaultsReplicationAlertSetting none: its name: it only links or configures
@@ -4351,7 +4351,7 @@ hfl.aso-extensions recoveryservices.azure.hfl.dev/VaultsReplicationStorageClassi
 hfl.aso-extensions recoveryservices.azure.hfl.dev/VaultsReplicationVaultSetting none: its name: it only links or configures
 hfl.aso-extensions recoveryservices.azure.hfl.dev/VaultsReplicationvCenter holds: open: nothing says that it holds none
 hfl.aso-extensions relationships.azure.hfl.dev/DependencyOf holds: open: nothing says that it holds none
-hfl.aso-extensions relationships.azure.hfl.dev/ServiceGroupMember none: its name: it only links or configures; access: its name
+hfl.aso-extensions relationships.azure.hfl.dev/ServiceGroupMember none: its name: it only links or configures
 hfl.aso-extensions relay.azure.hfl.dev/Namespace holds: open: nothing says that it holds none
 hfl.aso-extensions relay.azure.hfl.dev/NamespacesAuthorizationRule none: its name: it only links or configures; access: its name
 hfl.aso-extensions relay.azure.hfl.dev/NamespacesHybridConnection holds: open: nothing says that it holds none
@@ -4392,8 +4392,8 @@ hfl.aso-extensions security.azure.hfl.dev/ApiCollection holds: open: nothing say
 hfl.aso-extensions security.azure.hfl.dev/Application holds: open: nothing says that it holds none
 hfl.aso-extensions security.azure.hfl.dev/Assessment holds: open: nothing says that it holds none
 hfl.aso-extensions security.azure.hfl.dev/AssessmentMetadata holds: open: nothing says that it holds none
-hfl.aso-extensions security.azure.hfl.dev/AssessmentsGovernanceAssignment none: its name: it only links or configures; access: its name
-hfl.aso-extensions security.azure.hfl.dev/Assignment none: its name: it only links or configures; access: its name
+hfl.aso-extensions security.azure.hfl.dev/AssessmentsGovernanceAssignment none: its name: it only links or configures
+hfl.aso-extensions security.azure.hfl.dev/Assignment none: its name: it only links or configures
 hfl.aso-extensions security.azure.hfl.dev/AutoProvisioningSetting none: its name: it only links or configures
 hfl.aso-extensions security.azure.hfl.dev/Automation holds: open: nothing says that it holds none
 hfl.aso-extensions security.azure.hfl.dev/BatchPricing holds: open: nothing says that it holds none
@@ -4425,7 +4425,7 @@ hfl.aso-extensions security.azure.hfl.dev/Setting none: its name: it only links 
 hfl.aso-extensions security.azure.hfl.dev/SqlVulnerabilityAssessment holds: open: nothing says that it holds none
 hfl.aso-extensions security.azure.hfl.dev/SqlVulnerabilityAssessmentsBaselineRule none: its name: it only links or configures
 hfl.aso-extensions security.azure.hfl.dev/Standard holds: open: nothing says that it holds none
-hfl.aso-extensions security.azure.hfl.dev/StandardAssignment none: its name: it only links or configures; access: its name
+hfl.aso-extensions security.azure.hfl.dev/StandardAssignment none: its name: it only links or configures
 hfl.aso-extensions security.azure.hfl.dev/WorkspaceSetting none: its name: it only links or configures
 hfl.aso-extensions securityandcompliance.azure.hfl.dev/EDMUploadPrivateEndpointConnection holds: open: nothing says that it holds none
 hfl.aso-extensions securityandcompliance.azure.hfl.dev/M365ComplianceCenterPrivateEndpointConnection holds: open: nothing says that it holds none
@@ -4467,10 +4467,10 @@ hfl.aso-extensions securityinsights.azure.hfl.dev/SourceControl holds: open: not
 hfl.aso-extensions securityinsights.azure.hfl.dev/ThreatIntelligenceIndicator holds: open: nothing says that it holds none
 hfl.aso-extensions securityinsights.azure.hfl.dev/Watchlist holds: open: nothing says that it holds none
 hfl.aso-extensions securityinsights.azure.hfl.dev/WatchlistsWatchlistItem holds: open: nothing says that it holds none
-hfl.aso-extensions securityinsights.azure.hfl.dev/WorkspaceManagerAssignment none: its name: it only links or configures; access: its name
+hfl.aso-extensions securityinsights.azure.hfl.dev/WorkspaceManagerAssignment none: its name: it only links or configures
 hfl.aso-extensions securityinsights.azure.hfl.dev/WorkspaceManagerConfiguration none: its name: configuration
 hfl.aso-extensions securityinsights.azure.hfl.dev/WorkspaceManagerGroup holds: open: nothing says that it holds none
-hfl.aso-extensions securityinsights.azure.hfl.dev/WorkspaceManagerMember none: its name: it only links or configures; access: its name
+hfl.aso-extensions securityinsights.azure.hfl.dev/WorkspaceManagerMember none: its name: it only links or configures
 hfl.aso-extensions serialconsole.azure.hfl.dev/SerialPort holds: open: nothing says that it holds none
 hfl.aso-extensions servicebus.azure.hfl.dev/NamespacesDisasterRecoveryConfig none: its name: configuration
 hfl.aso-extensions servicebus.azure.hfl.dev/NamespacesMigrationConfiguration none: its name: configuration
@@ -4515,7 +4515,7 @@ hfl.aso-extensions splitio.azure.hfl.dev/ExperimentationWorkspace holds: open: n
 hfl.aso-extensions sql.azure.hfl.dev/InstancePool holds: open: nothing says that it holds none
 hfl.aso-extensions sql.azure.hfl.dev/ManagedInstancesAdministrator holds: open: nothing says that it holds none; access: its name
 hfl.aso-extensions sql.azure.hfl.dev/ManagedInstancesAdvancedThreatProtectionSetting none: its name: it only links or configures
-hfl.aso-extensions sql.azure.hfl.dev/ManagedInstancesAzureADOnlyAuthentication holds: open: nothing says that it holds none
+hfl.aso-extensions sql.azure.hfl.dev/ManagedInstancesAzureADOnlyAuthentication holds: open: nothing says that it holds none; access: they say which ways of signing in are accepted
 hfl.aso-extensions sql.azure.hfl.dev/ManagedInstancesDatabasesAdvancedThreatProtectionSetting none: its name: it only links or configures
 hfl.aso-extensions sql.azure.hfl.dev/ManagedInstancesDatabasesBackupLongTermRetentionPolicy none: its name: it only links or configures
 hfl.aso-extensions sql.azure.hfl.dev/ManagedInstancesDatabasesBackupShortTermRetentionPolicy none: its name: it only links or configures
@@ -4550,7 +4550,7 @@ hfl.aso-extensions sql.azure.hfl.dev/ServersDatabasesSensitivityLabel holds: ope
 hfl.aso-extensions sql.azure.hfl.dev/ServersDatabasesSqlVulnerabilityAssessmentsBaseline holds: open: nothing says that it holds none
 hfl.aso-extensions sql.azure.hfl.dev/ServersDatabasesSqlVulnerabilityAssessmentsBaselinesRule none: its name: it only links or configures
 hfl.aso-extensions sql.azure.hfl.dev/ServersDatabasesSyncGroup holds: open: nothing says that it holds none
-hfl.aso-extensions sql.azure.hfl.dev/ServersDatabasesSyncGroupsSyncMember none: its name: it only links or configures; access: its name
+hfl.aso-extensions sql.azure.hfl.dev/ServersDatabasesSyncGroupsSyncMember none: its name: it only links or configures
 hfl.aso-extensions sql.azure.hfl.dev/ServersDatabasesVulnerabilityAssessmentsBaseline holds: open: nothing says that it holds none
 hfl.aso-extensions sql.azure.hfl.dev/ServersDatabasesWorkloadGroup holds: open: nothing says that it holds none
 hfl.aso-extensions sql.azure.hfl.dev/ServersDatabasesWorkloadGroupsWorkloadClassifier holds: open: nothing says that it holds none
@@ -4581,13 +4581,13 @@ hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsAdvancedPlatformMetric h
 hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsBlobAccessPointConfiguration holds: field spec.properties.source.azureNetAppFiles.auth.accessKey.secretAccessKey
 hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsBlobServicesContainersImmutabilityPolicy none: its name: it only links or configures
 hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsConnector holds: open: nothing says that it holds none
-hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsDataShare holds: open: nothing says that it holds none; access: its name
+hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsDataShare holds: open: nothing says that it holds none; access: they give principals rights
 hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsEncryptionScope holds: open: nothing says that it holds none
 hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsInventoryPolicy none: its name: it only links or configures
 hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsLocalUser holds: open: nothing says that it holds none; access: its name
 hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsObjectReplicationPolicy none: its name: it only links or configures
 hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsPrivateEndpointConnection holds: open: nothing says that it holds none
-hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsStorageTaskAssignment none: its name: it only links or configures; access: its name
+hfl.aso-extensions storage.azure.hfl.dev/StorageAccountsStorageTaskAssignment none: its name: it only links or configures
 hfl.aso-extensions storageactions.azure.hfl.dev/StorageTask holds: open: nothing says that it holds none
 hfl.aso-extensions storagecache.azure.hfl.dev/AmlFilesystem holds: its name: it keeps what is put in it
 hfl.aso-extensions storagecache.azure.hfl.dev/AmlFilesystemsAutoExportJob holds: open: nothing says that it holds none
@@ -4615,7 +4615,7 @@ hfl.aso-extensions subscription.azure.hfl.dev/SubscriptionTenantPolicy none: its
 hfl.aso-extensions synapse.azure.hfl.dev/PrivateLinkHub holds: open: nothing says that it holds none
 hfl.aso-extensions synapse.azure.hfl.dev/WorkspacesAdministrator holds: open: nothing says that it holds none; access: its name
 hfl.aso-extensions synapse.azure.hfl.dev/WorkspacesAuditingSetting none: its name: it only links or configures
-hfl.aso-extensions synapse.azure.hfl.dev/WorkspacesAzureADOnlyAuthentication holds: open: nothing says that it holds none
+hfl.aso-extensions synapse.azure.hfl.dev/WorkspacesAzureADOnlyAuthentication holds: open: nothing says that it holds none; access: they say which ways of signing in are accepted
 hfl.aso-extensions synapse.azure.hfl.dev/WorkspacesDedicatedSQLMinimalTlsSetting none: its name: it only links or configures
 hfl.aso-extensions synapse.azure.hfl.dev/WorkspacesEncryptionProtector holds: open: nothing says that it holds none
 hfl.aso-extensions synapse.azure.hfl.dev/WorkspacesExtendedAuditingSetting none: its name: it only links or configures
@@ -4661,8 +4661,8 @@ hfl.aso-extensions web.azure.hfl.dev/HostingEnvironmentsConfigurationCustomDnsSu
 hfl.aso-extensions web.azure.hfl.dev/HostingEnvironmentsConfigurationNetworking holds: open: nothing says that it holds none
 hfl.aso-extensions web.azure.hfl.dev/HostingEnvironmentsPrivateEndpointConnection holds: open: nothing says that it holds none
 hfl.aso-extensions web.azure.hfl.dev/KubeEnvironment holds: open: nothing says that it holds none
-hfl.aso-extensions web.azure.hfl.dev/SitesBasicPublishingCredentialsPolicyFtp holds: open: nothing says that it holds none
-hfl.aso-extensions web.azure.hfl.dev/SitesBasicPublishingCredentialsPolicyScm holds: open: nothing says that it holds none
+hfl.aso-extensions web.azure.hfl.dev/SitesBasicPublishingCredentialsPolicyFtp holds: open: nothing says that it holds none; access: they say whether a password may publish
+hfl.aso-extensions web.azure.hfl.dev/SitesBasicPublishingCredentialsPolicyScm holds: open: nothing says that it holds none; access: they say whether a password may publish
 hfl.aso-extensions web.azure.hfl.dev/SitesCertificate holds: open: nothing says that it holds none
 hfl.aso-extensions web.azure.hfl.dev/SitesConfigAppSettings none: its name: it only links or configures
 hfl.aso-extensions web.azure.hfl.dev/SitesConfigAuthSettingsV2 holds: open: nothing says that it holds none; access: it says who is let in
@@ -4682,8 +4682,8 @@ hfl.aso-extensions web.azure.hfl.dev/SitesPublicCertificate holds: open: nothing
 hfl.aso-extensions web.azure.hfl.dev/SitesSitecontainer holds: open: nothing says that it holds none
 hfl.aso-extensions web.azure.hfl.dev/SitesSiteextension holds: open: nothing says that it holds none
 hfl.aso-extensions web.azure.hfl.dev/SitesSlot holds: open: nothing says that it holds none
-hfl.aso-extensions web.azure.hfl.dev/SitesSlotsBasicPublishingCredentialsPolicyFtp holds: open: nothing says that it holds none
-hfl.aso-extensions web.azure.hfl.dev/SitesSlotsBasicPublishingCredentialsPolicyScm holds: open: nothing says that it holds none
+hfl.aso-extensions web.azure.hfl.dev/SitesSlotsBasicPublishingCredentialsPolicyFtp holds: open: nothing says that it holds none; access: they say whether a password may publish
+hfl.aso-extensions web.azure.hfl.dev/SitesSlotsBasicPublishingCredentialsPolicyScm holds: open: nothing says that it holds none; access: they say whether a password may publish
 hfl.aso-extensions web.azure.hfl.dev/SitesSlotsCertificate holds: open: nothing says that it holds none
 hfl.aso-extensions web.azure.hfl.dev/SitesSlotsConfigAuthSettingsV2 holds: open: nothing says that it holds none; access: it says who is let in
 hfl.aso-extensions web.azure.hfl.dev/SitesSlotsConfigLogs holds: open: nothing says that it holds none
@@ -4728,7 +4728,7 @@ hfl.aso-extensions workloads.azure.hfl.dev/PhpWorkload holds: field spec.databas
 hfl.aso-extensions workloads.azure.hfl.dev/PhpWorkloadsWordpressInstance holds: open: nothing says that it holds none
 hfl.aso-extensions workloads.azure.hfl.dev/SapDiscoverySite holds: open: nothing says that it holds none
 hfl.aso-extensions workloads.azure.hfl.dev/SapVirtualInstance holds: field spec.configuration.deployment.infrastructureConfiguration.singleServer.virtualMachineConfiguration.osProfile.osConfiguration.linux.sshKeyPair.privateKey
-hfl.baseten-krm-extensions access.baseten.hfl.dev/AccessAssignment none: its name: it only links or configures; access: its name
+hfl.baseten-krm-extensions access.baseten.hfl.dev/AccessAssignment none: its name: it only links or configures; access: it gives a user access
 hfl.baseten-krm-extensions access.baseten.hfl.dev/AccessIdentityProvider holds: open: nothing says that it holds none; access: its name
 hfl.baseten-krm-extensions access.baseten.hfl.dev/AccessRole none: its name: configuration; access: its name
 hfl.baseten-krm-extensions access.baseten.hfl.dev/AccessTrustRule none: its name: it only links or configures; access: its name
@@ -4773,7 +4773,7 @@ hfl.cloudflare-krm-extensions account.cloudflare.hfl.dev/AccountIndustry holds: 
 hfl.cloudflare-krm-extensions account.cloudflare.hfl.dev/AccountLoadBalancer none: its name: configuration
 hfl.cloudflare-krm-extensions account.cloudflare.hfl.dev/AccountLogExplorerDataset holds: its name: it keeps what is put in it
 hfl.cloudflare-krm-extensions account.cloudflare.hfl.dev/AccountLogpushJob holds: open: nothing says that it holds none
-hfl.cloudflare-krm-extensions account.cloudflare.hfl.dev/AccountMember none: its name: it only links or configures; access: its name
+hfl.cloudflare-krm-extensions account.cloudflare.hfl.dev/AccountMember none: its name: it only links or configures; access: they say who is let in
 hfl.cloudflare-krm-extensions account.cloudflare.hfl.dev/AccountResourceTagSet holds: open: nothing says that it holds none
 hfl.cloudflare-krm-extensions account.cloudflare.hfl.dev/AccountRuleset holds: open: nothing says that it holds none
 hfl.cloudflare-krm-extensions account.cloudflare.hfl.dev/AccountSubscription holds: open: nothing says that it holds none
@@ -4820,7 +4820,7 @@ hfl.cloudflare-krm-extensions builds.cloudflare.hfl.dev/BuildsDeployHook holds: 
 hfl.cloudflare-krm-extensions byo.cloudflare.hfl.dev/ByoIpPrefix holds: open: nothing says that it holds none
 hfl.cloudflare-krm-extensions calls.cloudflare.hfl.dev/CallsSfuApp holds: open: nothing says that it holds none
 hfl.cloudflare-krm-extensions calls.cloudflare.hfl.dev/CallsTurnApp holds: open: nothing says that it holds none
-hfl.cloudflare-krm-extensions certificate.cloudflare.hfl.dev/CertificateAuthoritiesHostnameAssociations holds: open: nothing says that it holds none
+hfl.cloudflare-krm-extensions certificate.cloudflare.hfl.dev/CertificateAuthoritiesHostnameAssociations holds: open: nothing says that it holds none; access: they say who signs in and which accounts and certificates are trusted
 hfl.cloudflare-krm-extensions certificate.cloudflare.hfl.dev/CertificatePack holds: open: nothing says that it holds none
 hfl.cloudflare-krm-extensions client.cloudflare.hfl.dev/ClientCertificate holds: open: nothing says that it holds none; access: it mints a certificate
 hfl.cloudflare-krm-extensions cloud.cloudflare.hfl.dev/CloudConnectorRules none: its name: it only links or configures
@@ -4949,7 +4949,7 @@ hfl.cloudflare-krm-extensions oauth.cloudflare.hfl.dev/OauthClient holds: open: 
 hfl.cloudflare-krm-extensions observability.cloudflare.hfl.dev/ObservabilityDatasetConfig none: its name: configuration
 hfl.cloudflare-krm-extensions observatory.cloudflare.hfl.dev/ObservatoryScheduledTest holds: open: nothing says that it holds none
 hfl.cloudflare-krm-extensions organization.cloudflare.hfl.dev/Organization holds: open: nothing says that it holds none
-hfl.cloudflare-krm-extensions organization.cloudflare.hfl.dev/OrganizationMember none: its name: it only links or configures; access: its name
+hfl.cloudflare-krm-extensions organization.cloudflare.hfl.dev/OrganizationMember none: its name: it only links or configures; access: they say who is let in
 hfl.cloudflare-krm-extensions organization.cloudflare.hfl.dev/OrganizationProfile none: its name: configuration
 hfl.cloudflare-krm-extensions origin.cloudflare.hfl.dev/OriginCaCertificate holds: open: nothing says that it holds none; access: it mints a certificate
 hfl.cloudflare-krm-extensions origin.cloudflare.hfl.dev/OriginCloudRegion holds: open: nothing says that it holds none
@@ -4990,8 +4990,8 @@ hfl.cloudflare-krm-extensions secrets.cloudflare.hfl.dev/SecretsStore holds: its
 hfl.cloudflare-krm-extensions secrets.cloudflare.hfl.dev/SecretsStoreSecret holds: its name: it keeps what is put in it
 hfl.cloudflare-krm-extensions security.cloudflare.hfl.dev/SecurityInsightsConfiguration none: its name: configuration
 hfl.cloudflare-krm-extensions security.cloudflare.hfl.dev/SecurityTxt holds: open: nothing says that it holds none
-hfl.cloudflare-krm-extensions share.cloudflare.hfl.dev/Share holds: open: nothing says that it holds none; access: its name
-hfl.cloudflare-krm-extensions share.cloudflare.hfl.dev/ShareExcludedRecipient holds: open: nothing says that it holds none
+hfl.cloudflare-krm-extensions share.cloudflare.hfl.dev/Share holds: open: nothing says that it holds none; access: they say who is let in
+hfl.cloudflare-krm-extensions share.cloudflare.hfl.dev/ShareExcludedRecipient holds: open: nothing says that it holds none; access: they say who is let in
 hfl.cloudflare-krm-extensions share.cloudflare.hfl.dev/ShareRecipient holds: open: nothing says that it holds none; access: its name
 hfl.cloudflare-krm-extensions share.cloudflare.hfl.dev/ShareResource holds: open: nothing says that it holds none; access: it shares resources with other accounts
 hfl.cloudflare-krm-extensions smart.cloudflare.hfl.dev/SmartShield holds: open: nothing says that it holds none
@@ -5021,7 +5021,7 @@ hfl.cloudflare-krm-extensions user.cloudflare.hfl.dev/User holds: open: nothing 
 hfl.cloudflare-krm-extensions user.cloudflare.hfl.dev/UserAccessRule none: its name: it only links or configures
 hfl.cloudflare-krm-extensions user.cloudflare.hfl.dev/UserAgentBlockingRule none: its name: it only links or configures
 hfl.cloudflare-krm-extensions user.cloudflare.hfl.dev/UserGroup holds: open: nothing says that it holds none; access: Access and account policies let its members in
-hfl.cloudflare-krm-extensions user.cloudflare.hfl.dev/UserGroupMembers holds: open: nothing says that it holds none; access: its name
+hfl.cloudflare-krm-extensions user.cloudflare.hfl.dev/UserGroupMembers holds: open: nothing says that it holds none; access: they say who is let in
 hfl.cloudflare-krm-extensions user.cloudflare.hfl.dev/UserLoadBalancerMonitor none: its name: configuration
 hfl.cloudflare-krm-extensions user.cloudflare.hfl.dev/UserLoadBalancerPool holds: open: nothing says that it holds none
 hfl.cloudflare-krm-extensions vectorize.cloudflare.hfl.dev/VectorizeIndex holds: its name: it keeps what is put in it
@@ -5153,9 +5153,9 @@ hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustGatewaySetti
 hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustInitialResolvedIpSubnet none: its name: it only links or configures
 hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustList holds: open: nothing says that it holds none
 hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustNetworkHostnameRoute none: its name: it only links or configures
-hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustOrganization holds: open: nothing says that it holds none
-hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustOrganizationDohConfiguration none: its name: configuration
-hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustOrganizationTrustSettings none: its name: it only links or configures
+hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustOrganization holds: open: nothing says that it holds none; access: they say who signs in and which accounts and certificates are trusted
+hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustOrganizationDohConfiguration none: its name: configuration; access: they say who signs in and which accounts and certificates are trusted
+hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustOrganizationTrustSettings none: its name: it only links or configures; access: they say who signs in and which accounts and certificates are trusted
 hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustRegionConfiguration none: its name: configuration
 hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustResourceLibraryApplication holds: open: nothing says that it holds none
 hfl.cloudflare-krm-extensions zerotrust.cloudflare.hfl.dev/ZeroTrustRiskBehavior holds: open: nothing says that it holds none
@@ -5182,9 +5182,9 @@ hfl.cloudflare-krm-extensions zone.cloudflare.hfl.dev/ZoneSetting none: its name
 hfl.cloudflare-krm-extensions zone.cloudflare.hfl.dev/ZoneSubscription holds: open: nothing says that it holds none
 hfl.cloudflare-krm-extensions zone.cloudflare.hfl.dev/ZoneTracing holds: open: nothing says that it holds none
 hfl.cloudflare-krm-extensions zone.cloudflare.hfl.dev/ZoneTracingRules none: its name: it only links or configures
-hfl.config-connector-extensions accesscontextmanager.gcp.hfl.dev/AccessContextManagerAuthorizedOrgsDesc holds: open: nothing says that it holds none
+hfl.config-connector-extensions accesscontextmanager.gcp.hfl.dev/AccessContextManagerAuthorizedOrgsDesc holds: open: nothing says that it holds none; access: they say who may reach services, or which organizations are trusted
 hfl.config-connector-extensions accesscontextmanager.gcp.hfl.dev/AccessContextManagerGCPUserAccessBinding none: its name: it only links or configures; access: it says what the members of a group need to get in
-hfl.config-connector-extensions accesscontextmanager.gcp.hfl.dev/AccessContextManagerServicePerimeter holds: open: nothing says that it holds none
+hfl.config-connector-extensions accesscontextmanager.gcp.hfl.dev/AccessContextManagerServicePerimeter holds: open: nothing says that it holds none; access: they say who may reach services, or which organizations are trusted
 hfl.config-connector-extensions agentregistry.gcp.hfl.dev/AgentRegistrySkill holds: open: nothing says that it holds none
 hfl.config-connector-extensions agentregistry.gcp.hfl.dev/AgentRegistrySkillRevision holds: open: nothing says that it holds none
 hfl.config-connector-extensions aiplatform.gcp.hfl.dev/AIPlatformAgent holds: open: nothing says that it holds none
@@ -5457,7 +5457,7 @@ hfl.config-connector-extensions oracledatabase.gcp.hfl.dev/OracleDatabaseDBSyste
 hfl.config-connector-extensions oracledatabase.gcp.hfl.dev/OracleDatabaseDatabaseConnection holds: open: nothing says that it holds none
 hfl.config-connector-extensions oracledatabase.gcp.hfl.dev/OracleDatabaseExascaleDBStorageVault holds: its name: it keeps what is put in it
 hfl.config-connector-extensions oracledatabase.gcp.hfl.dev/OracleDatabaseGoldengateConnection holds: open: nothing says that it holds none
-hfl.config-connector-extensions oracledatabase.gcp.hfl.dev/OracleDatabaseGoldengateConnectionAssignment none: its name: it only links or configures; access: its name
+hfl.config-connector-extensions oracledatabase.gcp.hfl.dev/OracleDatabaseGoldengateConnectionAssignment none: its name: it only links or configures
 hfl.config-connector-extensions oracledatabase.gcp.hfl.dev/OracleDatabaseGoldengateDeployment holds: open: nothing says that it holds none
 hfl.config-connector-extensions oracledatabase.gcp.hfl.dev/OracleDatabaseODBDNSZone holds: open: nothing says that it holds none
 hfl.config-connector-extensions oracledatabase.gcp.hfl.dev/OracleDatabaseODBNetwork none: its name: configuration
@@ -5560,7 +5560,7 @@ hfl.confluent-krm-extensions notifications.confluent.hfl.dev/NotificationsSubscr
 hfl.confluent-krm-extensions organization.confluent.hfl.dev/OrganizationConfiguration none: its name: configuration
 hfl.confluent-krm-extensions peering.confluent.hfl.dev/Peering none: its name: it only links or configures
 hfl.confluent-krm-extensions plugin.confluent.hfl.dev/Plugin holds: open: nothing says that it holds none
-hfl.confluent-krm-extensions private.confluent.hfl.dev/PrivateLinkAccess holds: open: nothing says that it holds none
+hfl.confluent-krm-extensions private.confluent.hfl.dev/PrivateLinkAccess holds: open: nothing says that it holds none; access: they let another account in
 hfl.confluent-krm-extensions private.confluent.hfl.dev/PrivateLinkAttachment none: its name: it only links or configures
 hfl.confluent-krm-extensions private.confluent.hfl.dev/PrivateLinkAttachmentConnection holds: open: nothing says that it holds none
 hfl.confluent-krm-extensions provider.confluent.hfl.dev/ProviderIntegration none: its name: configuration; access: it sets up trust with a cloud account
@@ -5573,7 +5573,7 @@ hfl.confluent-krm-extensions schema.confluent.hfl.dev/SchemaRegistryDek holds: o
 hfl.confluent-krm-extensions schema.confluent.hfl.dev/SchemaRegistryKek holds: open: nothing says that it holds none
 hfl.confluent-krm-extensions scim.confluent.hfl.dev/ScimUser holds: open: nothing says that it holds none; access: its name
 hfl.confluent-krm-extensions service.confluent.hfl.dev/ServiceAccount holds: open: nothing says that it holds none; access: its name
-hfl.confluent-krm-extensions stream.confluent.hfl.dev/StreamShare holds: open: nothing says that it holds none; access: its name
+hfl.confluent-krm-extensions stream.confluent.hfl.dev/StreamShare holds: open: nothing says that it holds none; access: they let another account in
 hfl.confluent-krm-extensions stream.confluent.hfl.dev/StreamShareOptIn holds: open: nothing says that it holds none
 hfl.confluent-krm-extensions stream.confluent.hfl.dev/StreamSharedResource holds: open: nothing says that it holds none; access: it shares a stream with another organization
 hfl.confluent-krm-extensions subject.confluent.hfl.dev/SubjectConfig none: its name: configuration
@@ -5724,7 +5724,7 @@ hfl.datadog-krm-extensions monitor.datadog.hfl.dev/MonitorTemplate none: its nam
 hfl.datadog-krm-extensions ndm.datadog.hfl.dev/NdmDeviceTagSet holds: open: nothing says that it holds none
 hfl.datadog-krm-extensions ndm.datadog.hfl.dev/NdmInterfaceTagSet holds: open: nothing says that it holds none
 hfl.datadog-krm-extensions notebook.datadog.hfl.dev/Notebook holds: open: nothing says that it holds none
-hfl.datadog-krm-extensions oauth.datadog.hfl.dev/OauthClientScopesRestriction holds: open: nothing says that it holds none
+hfl.datadog-krm-extensions oauth.datadog.hfl.dev/OauthClientScopesRestriction holds: open: nothing says that it holds none; access: they say what a client or a team member may do
 hfl.datadog-krm-extensions observability.datadog.hfl.dev/ObservabilityPipeline holds: open: nothing says that it holds none
 hfl.datadog-krm-extensions oidc.datadog.hfl.dev/OidcIdentityMapping none: its name: configuration; access: its name
 hfl.datadog-krm-extensions oidc.datadog.hfl.dev/OidcIntakeMapping none: its name: configuration; access: its name
@@ -5819,7 +5819,7 @@ hfl.datadog-krm-extensions team.datadog.hfl.dev/TeamHierarchyLinks holds: open: 
 hfl.datadog-krm-extensions team.datadog.hfl.dev/TeamLink holds: open: nothing says that it holds none
 hfl.datadog-krm-extensions team.datadog.hfl.dev/TeamMembership none: its name: it only links or configures; access: its name
 hfl.datadog-krm-extensions team.datadog.hfl.dev/TeamNotificationRule none: its name: it only links or configures
-hfl.datadog-krm-extensions team.datadog.hfl.dev/TeamPermissionSetting none: its name: it only links or configures
+hfl.datadog-krm-extensions team.datadog.hfl.dev/TeamPermissionSetting none: its name: it only links or configures; access: they say what a client or a team member may do
 hfl.datadog-krm-extensions team.datadog.hfl.dev/TeamSync holds: open: nothing says that it holds none; access: it puts people into teams
 hfl.datadog-krm-extensions user.datadog.hfl.dev/User holds: open: nothing says that it holds none; access: its name
 hfl.datadog-krm-extensions user.datadog.hfl.dev/UserRole none: its name: configuration; access: its name
@@ -5887,7 +5887,7 @@ hfl.digitalocean-krm-extensions droplet.digitalocean.hfl.dev/DropletAutoscale ho
 hfl.digitalocean-krm-extensions droplet.digitalocean.hfl.dev/DropletSnapshot holds: its name: it keeps what is put in it
 hfl.digitalocean-krm-extensions firewall.digitalocean.hfl.dev/Firewall none: its name: configuration
 hfl.digitalocean-krm-extensions floating.digitalocean.hfl.dev/FloatingIp holds: open: nothing says that it holds none
-hfl.digitalocean-krm-extensions floating.digitalocean.hfl.dev/FloatingIpAssignment none: its name: it only links or configures; access: its name
+hfl.digitalocean-krm-extensions floating.digitalocean.hfl.dev/FloatingIpAssignment none: its name: it only links or configures
 hfl.digitalocean-krm-extensions function.digitalocean.hfl.dev/FunctionNamespace holds: open: nothing says that it holds none
 hfl.digitalocean-krm-extensions function.digitalocean.hfl.dev/FunctionNamespaceAccessKey holds: open: nothing says that it holds none; access: its name
 hfl.digitalocean-krm-extensions function.digitalocean.hfl.dev/FunctionTrigger none: its name: configuration
@@ -5924,9 +5924,9 @@ hfl.digitalocean-krm-extensions project.digitalocean.hfl.dev/ProjectDefault hold
 hfl.digitalocean-krm-extensions project.digitalocean.hfl.dev/ProjectResource holds: open: nothing says that it holds none
 hfl.digitalocean-krm-extensions record.digitalocean.hfl.dev/Record none: its name: configuration
 hfl.digitalocean-krm-extensions reserved.digitalocean.hfl.dev/ReservedIp holds: open: nothing says that it holds none
-hfl.digitalocean-krm-extensions reserved.digitalocean.hfl.dev/ReservedIpAssignment none: its name: it only links or configures; access: its name
+hfl.digitalocean-krm-extensions reserved.digitalocean.hfl.dev/ReservedIpAssignment none: its name: it only links or configures
 hfl.digitalocean-krm-extensions reserved.digitalocean.hfl.dev/ReservedIpv6 holds: open: nothing says that it holds none
-hfl.digitalocean-krm-extensions reserved.digitalocean.hfl.dev/ReservedIpv6Assignment none: its name: it only links or configures; access: its name
+hfl.digitalocean-krm-extensions reserved.digitalocean.hfl.dev/ReservedIpv6Assignment none: its name: it only links or configures
 hfl.digitalocean-krm-extensions sandbox.digitalocean.hfl.dev/Sandbox holds: open: nothing says that it holds none
 hfl.digitalocean-krm-extensions sandbox.digitalocean.hfl.dev/SandboxSnapshot holds: its name: it keeps what is put in it
 hfl.digitalocean-krm-extensions sandbox.digitalocean.hfl.dev/SandboxTemplate none: its name: configuration
@@ -5954,7 +5954,7 @@ hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationCacheRetenti
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationCacheStorage holds: open: nothing says that it holds none
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationEnabledRepositories holds: open: nothing says that it holds none
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationForkPullRequestApproval holds: open: nothing says that it holds none
-hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationOidcSubjectClaimCustomizationTemplate none: its name: configuration
+hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationOidcSubjectClaimCustomizationTemplate none: its name: configuration; access: they say who is in a team, or what a cloud trusts
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationPermissions none: its name: it only links or configures; access: its name
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationPolicy none: its name: it only links or configures
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsOrganizationPrivateForkWorkflows holds: open: nothing says that it holds none
@@ -5971,7 +5971,7 @@ hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryArtifactRetent
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryCacheRetention holds: open: nothing says that it holds none
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryCacheStorage holds: open: nothing says that it holds none
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryForkPullRequestApproval holds: open: nothing says that it holds none
-hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryOidcSubjectClaimCustomizationTemplate none: its name: configuration
+hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryOidcSubjectClaimCustomizationTemplate none: its name: configuration; access: they say who is in a team, or what a cloud trusts
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryPermissions none: its name: it only links or configures; access: its name
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryPolicy none: its name: it only links or configures
 hfl.github-krm-extensions actions.github.hfl.dev/ActionsRepositoryPrivateForkWorkflows holds: open: nothing says that it holds none
@@ -6050,7 +6050,7 @@ hfl.github-krm-extensions organization.github.hfl.dev/OrganizationInteractionLim
 hfl.github-krm-extensions organization.github.hfl.dev/OrganizationNetworkConfiguration none: its name: configuration
 hfl.github-krm-extensions organization.github.hfl.dev/OrganizationPrivateRegistry holds: its name: it keeps what is put in it
 hfl.github-krm-extensions organization.github.hfl.dev/OrganizationProjectItem holds: open: nothing says that it holds none
-hfl.github-krm-extensions organization.github.hfl.dev/OrganizationPublicMember none: its name: it only links or configures; access: its name
+hfl.github-krm-extensions organization.github.hfl.dev/OrganizationPublicMember none: its name: it only links or configures
 hfl.github-krm-extensions organization.github.hfl.dev/OrganizationPullRequestCreationCap holds: open: nothing says that it holds none
 hfl.github-krm-extensions organization.github.hfl.dev/OrganizationRepositoryRole none: its name: configuration; access: its name
 hfl.github-krm-extensions organization.github.hfl.dev/OrganizationRole none: its name: configuration; access: its name
@@ -6092,7 +6092,7 @@ hfl.github-krm-extensions repository.github.hfl.dev/RepositoryVulnerabilityAlert
 hfl.github-krm-extensions repository.github.hfl.dev/RepositoryWebhook none: its name: configuration
 hfl.github-krm-extensions team.github.hfl.dev/Team holds: open: nothing says that it holds none; access: its members get what is assigned to it
 hfl.github-krm-extensions team.github.hfl.dev/TeamCopilotCustomizations holds: open: nothing says that it holds none
-hfl.github-krm-extensions team.github.hfl.dev/TeamMembers holds: open: nothing says that it holds none; access: its name
+hfl.github-krm-extensions team.github.hfl.dev/TeamMembers holds: open: nothing says that it holds none; access: they say who is in a team, or what a cloud trusts
 hfl.github-krm-extensions team.github.hfl.dev/TeamMembership none: its name: it only links or configures; access: its name
 hfl.github-krm-extensions team.github.hfl.dev/TeamRepository holds: its name: it keeps what is put in it; access: its name
 hfl.github-krm-extensions team.github.hfl.dev/TeamSettings none: its name: it only links or configures
@@ -6367,7 +6367,7 @@ hfl.grafana-krm-extensions assistant.grafana.hfl.dev/AssistantTermsAcceptance ho
 hfl.grafana-krm-extensions cloud.grafana.hfl.dev/CloudAccessPolicy none: its name: it only links or configures; access: its name
 hfl.grafana-krm-extensions cloud.grafana.hfl.dev/CloudAccessPolicyRotatingToken holds: open: nothing says that it holds none; access: its name
 hfl.grafana-krm-extensions cloud.grafana.hfl.dev/CloudAccessPolicyToken holds: open: nothing says that it holds none; access: its name
-hfl.grafana-krm-extensions cloud.grafana.hfl.dev/CloudOrgMember none: its name: it only links or configures; access: its name
+hfl.grafana-krm-extensions cloud.grafana.hfl.dev/CloudOrgMember none: its name: it only links or configures; access: it lets a user in
 hfl.grafana-krm-extensions cloud.grafana.hfl.dev/CloudOrgSettings none: its name: it only links or configures
 hfl.grafana-krm-extensions cloud.grafana.hfl.dev/CloudPluginInstallation holds: open: nothing says that it holds none
 hfl.grafana-krm-extensions cloud.grafana.hfl.dev/CloudProviderAwsAccount holds: open: nothing says that it holds none
@@ -6443,7 +6443,7 @@ hfl.hetzner-krm-extensions firewall.hetzner.hfl.dev/Firewall none: its name: con
 hfl.hetzner-krm-extensions firewall.hetzner.hfl.dev/FirewallLabelAttachment none: its name: it only links or configures
 hfl.hetzner-krm-extensions firewall.hetzner.hfl.dev/FirewallServerAttachment none: its name: it only links or configures
 hfl.hetzner-krm-extensions floating.hetzner.hfl.dev/FloatingIp holds: open: nothing says that it holds none
-hfl.hetzner-krm-extensions floating.hetzner.hfl.dev/FloatingIpAssignment none: its name: it only links or configures; access: its name
+hfl.hetzner-krm-extensions floating.hetzner.hfl.dev/FloatingIpAssignment none: its name: it only links or configures
 hfl.hetzner-krm-extensions floating.hetzner.hfl.dev/FloatingIpRdns holds: open: nothing says that it holds none
 hfl.hetzner-krm-extensions load.hetzner.hfl.dev/LoadBalancer none: its name: configuration
 hfl.hetzner-krm-extensions load.hetzner.hfl.dev/LoadBalancerIpTarget none: its name: configuration
@@ -6470,16 +6470,16 @@ hfl.mongodbatlas-krm-extensions access.mongodbatlas.hfl.dev/AccessListApiKey hol
 hfl.mongodbatlas-krm-extensions ai.mongodbatlas.hfl.dev/AiModelApiKey holds: open: nothing says that it holds none; access: its name
 hfl.mongodbatlas-krm-extensions ai.mongodbatlas.hfl.dev/AiModelRateLimit none: its name: configuration
 hfl.mongodbatlas-krm-extensions api.mongodbatlas.hfl.dev/ApiKey holds: open: nothing says that it holds none; access: its name
-hfl.mongodbatlas-krm-extensions api.mongodbatlas.hfl.dev/ApiKeyProjectAssignment none: its name: it only links or configures; access: its name
+hfl.mongodbatlas-krm-extensions api.mongodbatlas.hfl.dev/ApiKeyProjectAssignment none: its name: it only links or configures; access: they give a user or key access
 hfl.mongodbatlas-krm-extensions cloud.mongodbatlas.hfl.dev/CloudBackupCollectionRestoreJob holds: open: nothing says that it holds none
 hfl.mongodbatlas-krm-extensions cloud.mongodbatlas.hfl.dev/CloudBackupPrivateEndpoint none: its name: configuration
 hfl.mongodbatlas-krm-extensions cloud.mongodbatlas.hfl.dev/CloudBackupSnapshot holds: its name: it keeps what is put in it
 hfl.mongodbatlas-krm-extensions cloud.mongodbatlas.hfl.dev/CloudBackupSnapshotExportBucket holds: its name: it keeps what is put in it
 hfl.mongodbatlas-krm-extensions cloud.mongodbatlas.hfl.dev/CloudBackupSnapshotExportJob holds: open: nothing says that it holds none
 hfl.mongodbatlas-krm-extensions cloud.mongodbatlas.hfl.dev/CloudBackupSnapshotRestoreJob holds: open: nothing says that it holds none
-hfl.mongodbatlas-krm-extensions cloud.mongodbatlas.hfl.dev/CloudUserOrgAssignment none: its name: it only links or configures; access: its name
-hfl.mongodbatlas-krm-extensions cloud.mongodbatlas.hfl.dev/CloudUserProjectAssignment none: its name: it only links or configures; access: its name
-hfl.mongodbatlas-krm-extensions cloud.mongodbatlas.hfl.dev/CloudUserTeamAssignment none: its name: it only links or configures; access: its name
+hfl.mongodbatlas-krm-extensions cloud.mongodbatlas.hfl.dev/CloudUserOrgAssignment none: its name: it only links or configures; access: they give a user or key access
+hfl.mongodbatlas-krm-extensions cloud.mongodbatlas.hfl.dev/CloudUserProjectAssignment none: its name: it only links or configures; access: they give a user or key access
+hfl.mongodbatlas-krm-extensions cloud.mongodbatlas.hfl.dev/CloudUserTeamAssignment none: its name: it only links or configures; access: they give a user or key access
 hfl.mongodbatlas-krm-extensions cluster.mongodbatlas.hfl.dev/ClusterAdaptiveSettings none: its name: it only links or configures
 hfl.mongodbatlas-krm-extensions cluster.mongodbatlas.hfl.dev/ClusterAutoEmbeddingInference holds: open: nothing says that it holds none
 hfl.mongodbatlas-krm-extensions cluster.mongodbatlas.hfl.dev/ClusterCollStatPinnedNamespaces holds: open: nothing says that it holds none
@@ -6524,7 +6524,7 @@ hfl.mongodbatlas-krm-extensions resource.mongodbatlas.hfl.dev/ResourcePolicy non
 hfl.mongodbatlas-krm-extensions search.mongodbatlas.hfl.dev/SearchDeployment holds: open: nothing says that it holds none
 hfl.mongodbatlas-krm-extensions service.mongodbatlas.hfl.dev/ServiceAccount holds: open: nothing says that it holds none; access: its name
 hfl.mongodbatlas-krm-extensions service.mongodbatlas.hfl.dev/ServiceAccountAccessListEntry holds: open: nothing says that it holds none; access: its name
-hfl.mongodbatlas-krm-extensions service.mongodbatlas.hfl.dev/ServiceAccountProjectAssignment none: its name: it only links or configures; access: its name
+hfl.mongodbatlas-krm-extensions service.mongodbatlas.hfl.dev/ServiceAccountProjectAssignment none: its name: it only links or configures; access: they give a user or key access
 hfl.mongodbatlas-krm-extensions service.mongodbatlas.hfl.dev/ServiceAccountSecret holds: its name: it keeps what is put in it; access: its name
 hfl.mongodbatlas-krm-extensions standby.mongodbatlas.hfl.dev/StandbyLink holds: open: nothing says that it holds none
 hfl.mongodbatlas-krm-extensions stream.mongodbatlas.hfl.dev/StreamConnectionFailover holds: open: nothing says that it holds none
@@ -6532,8 +6532,8 @@ hfl.mongodbatlas-krm-extensions stream.mongodbatlas.hfl.dev/StreamPrivatelinkEnd
 hfl.mongodbatlas-krm-extensions stream.mongodbatlas.hfl.dev/StreamProcessor holds: open: nothing says that it holds none
 hfl.mongodbatlas-krm-extensions stream.mongodbatlas.hfl.dev/StreamWorkspace holds: open: nothing says that it holds none
 hfl.mongodbatlas-krm-extensions stream.mongodbatlas.hfl.dev/StreamWorkspacePrivateEndpoint none: its name: configuration
-hfl.okta-krm-extensions admin.okta.hfl.dev/AdminRoleCustom holds: open: nothing says that it holds none
-hfl.okta-krm-extensions admin.okta.hfl.dev/AdminRoleCustomAssignments holds: open: nothing says that it holds none; access: its name
+hfl.okta-krm-extensions admin.okta.hfl.dev/AdminRoleCustom holds: open: nothing says that it holds none; access: they give people rights or sign them in
+hfl.okta-krm-extensions admin.okta.hfl.dev/AdminRoleCustomAssignments holds: open: nothing says that it holds none; access: they give people rights or sign them in
 hfl.okta-krm-extensions admin.okta.hfl.dev/AdminRoleGroupTarget none: its name: configuration; access: its name
 hfl.okta-krm-extensions agent.okta.hfl.dev/AgentPoolUpdate holds: open: nothing says that it holds none
 hfl.okta-krm-extensions api.okta.hfl.dev/ApiServiceIntegration none: its name: configuration; access: it lets an app sign people in or act with scopes
@@ -6542,13 +6542,13 @@ hfl.okta-krm-extensions app.okta.hfl.dev/AppConnection holds: open: nothing says
 hfl.okta-krm-extensions app.okta.hfl.dev/AppFeatures holds: open: nothing says that it holds none
 hfl.okta-krm-extensions app.okta.hfl.dev/AppFederatedClaim holds: open: nothing says that it holds none
 hfl.okta-krm-extensions app.okta.hfl.dev/AppFirstPartySettings none: its name: it only links or configures
-hfl.okta-krm-extensions app.okta.hfl.dev/AppGroupAssignment none: its name: it only links or configures; access: its name
+hfl.okta-krm-extensions app.okta.hfl.dev/AppGroupAssignment none: its name: it only links or configures; access: they give people rights or sign them in
 hfl.okta-krm-extensions app.okta.hfl.dev/AppJsonWebKey holds: open: nothing says that it holds none; access: it says which key, origin or server is trusted
 hfl.okta-krm-extensions app.okta.hfl.dev/AppOauthApiScope holds: open: nothing says that it holds none; access: it lets an app sign people in or act with scopes
 hfl.okta-krm-extensions app.okta.hfl.dev/AppOauthPostLogoutRedirectUri holds: open: nothing says that it holds none
 hfl.okta-krm-extensions app.okta.hfl.dev/AppOauthRedirectUri holds: open: nothing says that it holds none; access: it lets an app sign people in or act with scopes
 hfl.okta-krm-extensions app.okta.hfl.dev/AppPolicyAssignment none: its name: it only links or configures; access: its name
-hfl.okta-krm-extensions app.okta.hfl.dev/AppSamlAppSettings none: its name: it only links or configures
+hfl.okta-krm-extensions app.okta.hfl.dev/AppSamlAppSettings none: its name: it only links or configures; access: they give people rights or sign them in
 hfl.okta-krm-extensions app.okta.hfl.dev/AppToken holds: open: nothing says that it holds none; access: its name
 hfl.okta-krm-extensions app.okta.hfl.dev/AppUser holds: open: nothing says that it holds none; access: its name
 hfl.okta-krm-extensions app.okta.hfl.dev/AppUserSchema holds: open: nothing says that it holds none
@@ -6563,9 +6563,9 @@ hfl.okta-krm-extensions auth.okta.hfl.dev/AuthServerPolicy none: its name: it on
 hfl.okta-krm-extensions auth.okta.hfl.dev/AuthServerPolicyRule none: its name: it only links or configures; access: its name
 hfl.okta-krm-extensions auth.okta.hfl.dev/AuthServerResourceServerKey holds: open: nothing says that it holds none
 hfl.okta-krm-extensions auth.okta.hfl.dev/AuthServerScope holds: open: nothing says that it holds none
-hfl.okta-krm-extensions authenticator.okta.hfl.dev/Authenticator holds: open: nothing says that it holds none
-hfl.okta-krm-extensions authenticator.okta.hfl.dev/AuthenticatorMethodWebauthn holds: open: nothing says that it holds none
-hfl.okta-krm-extensions authenticator.okta.hfl.dev/AuthenticatorWebauthnCustomAaguid holds: open: nothing says that it holds none
+hfl.okta-krm-extensions authenticator.okta.hfl.dev/Authenticator holds: open: nothing says that it holds none; access: they say what may be used to sign in
+hfl.okta-krm-extensions authenticator.okta.hfl.dev/AuthenticatorMethodWebauthn holds: open: nothing says that it holds none; access: they say what may be used to sign in
+hfl.okta-krm-extensions authenticator.okta.hfl.dev/AuthenticatorWebauthnCustomAaguid holds: open: nothing says that it holds none; access: they say what may be used to sign in
 hfl.okta-krm-extensions behavior.okta.hfl.dev/Behavior holds: open: nothing says that it holds none
 hfl.okta-krm-extensions brand.okta.hfl.dev/Brand holds: open: nothing says that it holds none
 hfl.okta-krm-extensions brand.okta.hfl.dev/BrandWellKnownUri holds: open: nothing says that it holds none
@@ -6641,7 +6641,7 @@ hfl.okta-krm-extensions rate.okta.hfl.dev/RateLimitAdminNotificationSettings non
 hfl.okta-krm-extensions rate.okta.hfl.dev/RateLimitWarningThresholdPercentage holds: open: nothing says that it holds none
 hfl.okta-krm-extensions rate.okta.hfl.dev/RateLimiting holds: open: nothing says that it holds none
 hfl.okta-krm-extensions realm.okta.hfl.dev/Realm holds: open: nothing says that it holds none
-hfl.okta-krm-extensions realm.okta.hfl.dev/RealmAssignment none: its name: it only links or configures; access: its name
+hfl.okta-krm-extensions realm.okta.hfl.dev/RealmAssignment none: its name: it only links or configures
 hfl.okta-krm-extensions request.okta.hfl.dev/RequestCondition holds: open: nothing says that it holds none
 hfl.okta-krm-extensions request.okta.hfl.dev/RequestSequence holds: open: nothing says that it holds none
 hfl.okta-krm-extensions request.okta.hfl.dev/RequestSettingOrganization holds: open: nothing says that it holds none
@@ -6727,18 +6727,18 @@ hfl.openrouter-krm-extensions core.openrouter.hfl.dev/Connection holds: open: no
 hfl.openrouter-krm-extensions external.openrouter.hfl.dev/ExternalUser holds: open: nothing says that it holds none; access: its name
 hfl.openrouter-krm-extensions file.openrouter.hfl.dev/File holds: open: nothing says that it holds none
 hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/Guardrail holds: open: nothing says that it holds none
-hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailKeyAssignment none: its name: it only links or configures; access: its name
-hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailMemberAssignment none: its name: it only links or configures; access: its name
+hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailKeyAssignment none: its name: it only links or configures
+hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailMemberAssignment none: its name: it only links or configures
 hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyAccountBudget holds: open: nothing says that it holds none
 hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyAccountModelAvailability holds: open: nothing says that it holds none
 hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyAccountModeration holds: open: nothing says that it holds none
-hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyApiKeyAssignment none: its name: it only links or configures; access: its name
+hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyApiKeyAssignment none: its name: it only links or configures
 hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyBudget holds: open: nothing says that it holds none
 hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyCapacity holds: open: nothing says that it holds none
-hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyMemberAssignment none: its name: it only links or configures; access: its name
+hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyMemberAssignment none: its name: it only links or configures
 hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyModelAvailability holds: open: nothing says that it holds none
 hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyModeration holds: open: nothing says that it holds none
-hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyScimGroupAssignment none: its name: it only links or configures; access: its name
+hfl.openrouter-krm-extensions guardrail.openrouter.hfl.dev/GuardrailPolicyScimGroupAssignment none: its name: it only links or configures
 hfl.openrouter-krm-extensions observability.openrouter.hfl.dev/ObservabilityDestination holds: open: nothing says that it holds none
 hfl.openrouter-krm-extensions organization.openrouter.hfl.dev/OrganizationSettings none: its name: it only links or configures
 hfl.openrouter-krm-extensions private.openrouter.hfl.dev/PrivateEndpoint none: its name: configuration
@@ -6749,7 +6749,7 @@ hfl.openrouter-krm-extensions shadow.openrouter.hfl.dev/ShadowRule none: its nam
 hfl.openrouter-krm-extensions workspace.openrouter.hfl.dev/Workspace holds: open: nothing says that it holds none
 hfl.openrouter-krm-extensions workspace.openrouter.hfl.dev/WorkspaceBudget holds: open: nothing says that it holds none
 hfl.openrouter-krm-extensions workspace.openrouter.hfl.dev/WorkspaceDefaultGuardrail holds: open: nothing says that it holds none
-hfl.openrouter-krm-extensions workspace.openrouter.hfl.dev/WorkspaceMember none: its name: it only links or configures; access: its name
+hfl.openrouter-krm-extensions workspace.openrouter.hfl.dev/WorkspaceMember none: its name: it only links or configures; access: it lets a user in
 hfl.pagerduty-krm-extensions addon.pagerduty.hfl.dev/Addon holds: open: nothing says that it holds none
 hfl.pagerduty-krm-extensions alert.pagerduty.hfl.dev/AlertGroupingSetting none: its name: it only links or configures
 hfl.pagerduty-krm-extensions automation.pagerduty.hfl.dev/AutomationActionsAction holds: open: nothing says that it holds none
@@ -6809,7 +6809,7 @@ hfl.pagerduty-krm-extensions status.pagerduty.hfl.dev/StatusPagePost holds: open
 hfl.pagerduty-krm-extensions status.pagerduty.hfl.dev/StatusPageSubscription holds: open: nothing says that it holds none
 hfl.pagerduty-krm-extensions status.pagerduty.hfl.dev/StatusUpdateTemplate none: its name: configuration
 hfl.pagerduty-krm-extensions tag.pagerduty.hfl.dev/Tag none: its name: configuration
-hfl.pagerduty-krm-extensions tag.pagerduty.hfl.dev/TagAssignment none: its name: it only links or configures; access: its name
+hfl.pagerduty-krm-extensions tag.pagerduty.hfl.dev/TagAssignment none: its name: it only links or configures
 hfl.pagerduty-krm-extensions team.pagerduty.hfl.dev/Team holds: open: nothing says that it holds none; access: its members get what is assigned to it
 hfl.pagerduty-krm-extensions team.pagerduty.hfl.dev/TeamMembership none: its name: it only links or configures; access: its name
 hfl.pagerduty-krm-extensions user.pagerduty.hfl.dev/User holds: open: nothing says that it holds none; access: its name
@@ -6829,7 +6829,7 @@ hfl.portkey-krm-extensions gateway.portkey.hfl.dev/GatewayDeployment holds: open
 hfl.portkey-krm-extensions guardrail.portkey.hfl.dev/Guardrail holds: open: nothing says that it holds none
 hfl.portkey-krm-extensions guardrail.portkey.hfl.dev/GuardrailMcpServers holds: open: nothing says that it holds none
 hfl.portkey-krm-extensions integration.portkey.hfl.dev/Integration none: its name: configuration
-hfl.portkey-krm-extensions integration.portkey.hfl.dev/IntegrationModelAccess holds: open: nothing says that it holds none
+hfl.portkey-krm-extensions integration.portkey.hfl.dev/IntegrationModelAccess holds: open: nothing says that it holds none; access: they say who is let in, who is trusted and what may be used
 hfl.portkey-krm-extensions integration.portkey.hfl.dev/IntegrationWorkspaceAccess holds: open: nothing says that it holds none; access: it lets a user or a workspace use it
 hfl.portkey-krm-extensions label.portkey.hfl.dev/Label holds: open: nothing says that it holds none
 hfl.portkey-krm-extensions mcp.portkey.hfl.dev/McpIntegration none: its name: configuration
@@ -6838,12 +6838,12 @@ hfl.portkey-krm-extensions mcp.portkey.hfl.dev/McpIntegrationWorkspaceAccess hol
 hfl.portkey-krm-extensions mcp.portkey.hfl.dev/McpServer holds: open: nothing says that it holds none
 hfl.portkey-krm-extensions mcp.portkey.hfl.dev/McpServerCapabilities holds: open: nothing says that it holds none
 hfl.portkey-krm-extensions mcp.portkey.hfl.dev/McpServerUserAccess holds: open: nothing says that it holds none; access: it lets a user or a workspace use it
-hfl.portkey-krm-extensions organisation.portkey.hfl.dev/OrganisationAuthSettings none: its name: it only links or configures
+hfl.portkey-krm-extensions organisation.portkey.hfl.dev/OrganisationAuthSettings none: its name: it only links or configures; access: they say who is let in, who is trusted and what may be used
 hfl.portkey-krm-extensions organisation.portkey.hfl.dev/OrganisationDefaults holds: open: nothing says that it holds none
 hfl.portkey-krm-extensions organisation.portkey.hfl.dev/OrganisationEncryption holds: open: nothing says that it holds none
 hfl.portkey-krm-extensions organisation.portkey.hfl.dev/OrganisationGatewayEnforcement holds: open: nothing says that it holds none
 hfl.portkey-krm-extensions organisation.portkey.hfl.dev/OrganisationGatewaySecurity holds: open: nothing says that it holds none
-hfl.portkey-krm-extensions organisation.portkey.hfl.dev/OrganisationJwtSettings none: its name: it only links or configures
+hfl.portkey-krm-extensions organisation.portkey.hfl.dev/OrganisationJwtSettings none: its name: it only links or configures; access: they say who is let in, who is trusted and what may be used
 hfl.portkey-krm-extensions organisation.portkey.hfl.dev/OrganisationLogExportEnforcement holds: open: nothing says that it holds none
 hfl.portkey-krm-extensions organisation.portkey.hfl.dev/OrganisationMetadataEnforcement holds: open: nothing says that it holds none
 hfl.portkey-krm-extensions organisation.portkey.hfl.dev/OrganisationPermissions none: its name: it only links or configures; access: its name
@@ -6864,7 +6864,7 @@ hfl.portkey-krm-extensions user.portkey.hfl.dev/UserInvite holds: open: nothing 
 hfl.portkey-krm-extensions virtual.portkey.hfl.dev/VirtualKey holds: open: nothing says that it holds none; access: its name
 hfl.portkey-krm-extensions workspace.portkey.hfl.dev/Workspace holds: open: nothing says that it holds none
 hfl.portkey-krm-extensions workspace.portkey.hfl.dev/WorkspaceDefaults holds: open: nothing says that it holds none
-hfl.portkey-krm-extensions workspace.portkey.hfl.dev/WorkspaceMember none: its name: it only links or configures; access: its name
+hfl.portkey-krm-extensions workspace.portkey.hfl.dev/WorkspaceMember none: its name: it only links or configures; access: they say who is let in, who is trusted and what may be used
 hfl.portkey-krm-extensions workspace.portkey.hfl.dev/WorkspaceSecuritySettings none: its name: it only links or configures
 hfl.scaleway-krm-extensions apple.scaleway.hfl.dev/AppleSiliconRunner holds: open: nothing says that it holds none
 hfl.scaleway-krm-extensions apple.scaleway.hfl.dev/AppleSiliconServer holds: open: nothing says that it holds none
@@ -6957,7 +6957,7 @@ hfl.sentry-krm-extensions notification.sentry.hfl.dev/NotificationAction holds: 
 hfl.sentry-krm-extensions organization.sentry.hfl.dev/Organization holds: open: nothing says that it holds none
 hfl.sentry-krm-extensions organization.sentry.hfl.dev/OrganizationAuthToken holds: open: nothing says that it holds none; access: its name
 hfl.sentry-krm-extensions organization.sentry.hfl.dev/OrganizationCodeMapping none: its name: configuration
-hfl.sentry-krm-extensions organization.sentry.hfl.dev/OrganizationMember none: its name: it only links or configures; access: its name
+hfl.sentry-krm-extensions organization.sentry.hfl.dev/OrganizationMember none: its name: it only links or configures; access: they let a user in
 hfl.sentry-krm-extensions organization.sentry.hfl.dev/OrganizationRelease holds: open: nothing says that it holds none
 hfl.sentry-krm-extensions organization.sentry.hfl.dev/OrganizationRepository holds: its name: it keeps what is put in it
 hfl.sentry-krm-extensions plugin.sentry.hfl.dev/Plugin holds: open: nothing says that it holds none
@@ -6971,7 +6971,7 @@ hfl.sentry-krm-extensions project.sentry.hfl.dev/ProjectServiceHook holds: open:
 hfl.sentry-krm-extensions project.sentry.hfl.dev/ProjectSpikeProtection holds: open: nothing says that it holds none
 hfl.sentry-krm-extensions project.sentry.hfl.dev/ProjectSymbolSource holds: field spec.privateKey
 hfl.sentry-krm-extensions team.sentry.hfl.dev/Team holds: open: nothing says that it holds none; access: its members get what is assigned to it
-hfl.sentry-krm-extensions team.sentry.hfl.dev/TeamMember none: its name: it only links or configures; access: its name
+hfl.sentry-krm-extensions team.sentry.hfl.dev/TeamMember none: its name: it only links or configures; access: they let a user in
 hfl.snowflake-krm-extensions account.snowflake.hfl.dev/Account holds: open: nothing says that it holds none
 hfl.snowflake-krm-extensions account.snowflake.hfl.dev/AccountAuthenticationPolicyAttachment none: its name: it only links or configures; access: its name
 hfl.snowflake-krm-extensions account.snowflake.hfl.dev/AccountParameter holds: open: nothing says that it holds none
@@ -6989,7 +6989,7 @@ hfl.snowflake-krm-extensions api.snowflake.hfl.dev/ApiIntegrationGitRepositoryGi
 hfl.snowflake-krm-extensions api.snowflake.hfl.dev/ApiIntegrationGitRepositoryOauth2 holds: open: nothing says that it holds none
 hfl.snowflake-krm-extensions api.snowflake.hfl.dev/ApiIntegrationGitRepositoryPrivateLink holds: open: nothing says that it holds none
 hfl.snowflake-krm-extensions artifact.snowflake.hfl.dev/ArtifactRepository holds: its name: it keeps what is put in it
-hfl.snowflake-krm-extensions authentication.snowflake.hfl.dev/AuthenticationPolicy none: its name: it only links or configures
+hfl.snowflake-krm-extensions authentication.snowflake.hfl.dev/AuthenticationPolicy none: its name: it only links or configures; access: they say who is let in and how
 hfl.snowflake-krm-extensions backup.snowflake.hfl.dev/BackupPolicy none: its name: it only links or configures
 hfl.snowflake-krm-extensions backup.snowflake.hfl.dev/BackupSet holds: open: nothing says that it holds none
 hfl.snowflake-krm-extensions catalog.snowflake.hfl.dev/CatalogIntegration none: its name: configuration
@@ -7075,7 +7075,7 @@ hfl.snowflake-krm-extensions sequence.snowflake.hfl.dev/Sequence holds: open: no
 hfl.snowflake-krm-extensions service.snowflake.hfl.dev/Service holds: open: nothing says that it holds none
 hfl.snowflake-krm-extensions service.snowflake.hfl.dev/ServiceFunction holds: open: nothing says that it holds none
 hfl.snowflake-krm-extensions session.snowflake.hfl.dev/SessionPolicy none: its name: it only links or configures
-hfl.snowflake-krm-extensions share.snowflake.hfl.dev/Share holds: open: nothing says that it holds none; access: its name
+hfl.snowflake-krm-extensions share.snowflake.hfl.dev/Share holds: open: nothing says that it holds none; access: they say who is let in and how
 hfl.snowflake-krm-extensions stage.snowflake.hfl.dev/Stage holds: judged: an internal stage keeps files
 hfl.snowflake-krm-extensions storage.snowflake.hfl.dev/StorageIntegration none: its name: configuration
 hfl.snowflake-krm-extensions storage.snowflake.hfl.dev/StorageLifecyclePolicy none: its name: it only links or configures
@@ -7102,7 +7102,7 @@ hfl.snowflake-krm-extensions warehouse.snowflake.hfl.dev/WarehouseInteractive ho
 hfl.vault-krm-extensions activation.vault.hfl.dev/ActivationFlag holds: open: nothing says that it holds none
 hfl.vault-krm-extensions agent.vault.hfl.dev/AgentRegistration holds: open: nothing says that it holds none; access: it is an identity, a client or an issuer that is trusted
 hfl.vault-krm-extensions alicloud.vault.hfl.dev/AlicloudAuthBackendRole none: its name: configuration; access: its name
-hfl.vault-krm-extensions alicloud.vault.hfl.dev/AlicloudSecretBackend holds: open: nothing says that it holds none
+hfl.vault-krm-extensions alicloud.vault.hfl.dev/AlicloudSecretBackend holds: open: nothing says that it holds none; access: they say who is issued credentials
 hfl.vault-krm-extensions alicloud.vault.hfl.dev/AlicloudSecretBackendRole none: its name: configuration; access: its name
 hfl.vault-krm-extensions approle.vault.hfl.dev/ApproleAuthBackendRole none: its name: configuration; access: its name
 hfl.vault-krm-extensions approle.vault.hfl.dev/ApproleAuthBackendRoleCustomSecretId holds: open: nothing says that it holds none; access: its name
@@ -7112,11 +7112,11 @@ hfl.vault-krm-extensions audit.vault.hfl.dev/Audit holds: open: nothing says tha
 hfl.vault-krm-extensions audit.vault.hfl.dev/AuditRequestHeader holds: open: nothing says that it holds none
 hfl.vault-krm-extensions auth.vault.hfl.dev/AuthBackend holds: open: nothing says that it holds none; access: its name
 hfl.vault-krm-extensions aws.vault.hfl.dev/AwsAuthBackendCert holds: open: nothing says that it holds none; access: it says who may sign in and with which policies
-hfl.vault-krm-extensions aws.vault.hfl.dev/AwsAuthBackendClient holds: open: nothing says that it holds none
+hfl.vault-krm-extensions aws.vault.hfl.dev/AwsAuthBackendClient holds: open: nothing says that it holds none; access: they set up or revoke what is trusted
 hfl.vault-krm-extensions aws.vault.hfl.dev/AwsAuthBackendConfigIdentity holds: open: nothing says that it holds none; access: its name
 hfl.vault-krm-extensions aws.vault.hfl.dev/AwsAuthBackendIdentityWhitelist holds: open: nothing says that it holds none
 hfl.vault-krm-extensions aws.vault.hfl.dev/AwsAuthBackendRole none: its name: configuration; access: its name
-hfl.vault-krm-extensions aws.vault.hfl.dev/AwsAuthBackendRoletagBlacklist holds: open: nothing says that it holds none
+hfl.vault-krm-extensions aws.vault.hfl.dev/AwsAuthBackendRoletagBlacklist holds: open: nothing says that it holds none; access: they set up or revoke what is trusted
 hfl.vault-krm-extensions aws.vault.hfl.dev/AwsAuthBackendRoletagDenylistTidy holds: open: nothing says that it holds none
 hfl.vault-krm-extensions aws.vault.hfl.dev/AwsAuthBackendStsRole none: its name: configuration; access: its name
 hfl.vault-krm-extensions aws.vault.hfl.dev/AwsSecretBackend holds: open: nothing says that it holds none; access: its engine mints credentials
@@ -7129,7 +7129,7 @@ hfl.vault-krm-extensions azure.vault.hfl.dev/AzureSecretBackend holds: open: not
 hfl.vault-krm-extensions azure.vault.hfl.dev/AzureSecretBackendRole none: its name: configuration; access: its name
 hfl.vault-krm-extensions azure.vault.hfl.dev/AzureSecretBackendStaticRole none: its name: configuration; access: its name
 hfl.vault-krm-extensions cert.vault.hfl.dev/CertAuthBackendConfig none: its name: configuration; access: its name
-hfl.vault-krm-extensions cert.vault.hfl.dev/CertAuthBackendCrl holds: open: nothing says that it holds none
+hfl.vault-krm-extensions cert.vault.hfl.dev/CertAuthBackendCrl holds: open: nothing says that it holds none; access: they set up or revoke what is trusted
 hfl.vault-krm-extensions cert.vault.hfl.dev/CertAuthBackendRole none: its name: configuration; access: its name
 hfl.vault-krm-extensions cf.vault.hfl.dev/CfAuthBackendConfig none: its name: configuration; access: its name
 hfl.vault-krm-extensions cf.vault.hfl.dev/CfAuthBackendRole none: its name: configuration; access: its name
@@ -7160,17 +7160,17 @@ hfl.vault-krm-extensions github.vault.hfl.dev/GithubTeam holds: open: nothing sa
 hfl.vault-krm-extensions github.vault.hfl.dev/GithubUser holds: open: nothing says that it holds none; access: its name
 hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityEntity holds: open: nothing says that it holds none; access: it is an identity, a client or an issuer that is trusted
 hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityEntityAlias none: its name: it only links or configures; access: its name
-hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityEntityAssignment none: its name: it only links or configures; access: its name
+hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityEntityAssignment none: its name: it only links or configures; access: they say what an identity may do and how it signs in
 hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityGroup holds: open: nothing says that it holds none; access: it is an identity, a client or an issuer that is trusted
 hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityGroupAlias none: its name: it only links or configures; access: its name
-hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityGroupAssignment none: its name: it only links or configures; access: its name
+hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityGroupAssignment none: its name: it only links or configures; access: they say what an identity may do and how it signs in
 hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityMfaDuo holds: open: nothing says that it holds none
-hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityMfaLoginEnforcement holds: open: nothing says that it holds none
+hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityMfaLoginEnforcement holds: open: nothing says that it holds none; access: they say what an identity may do and how it signs in
 hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityMfaOkta holds: open: nothing says that it holds none
 hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityMfaPingid holds: open: nothing says that it holds none
 hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityMfaTotp holds: open: nothing says that it holds none
 hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityOidc holds: open: nothing says that it holds none
-hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityOidcAssignment none: its name: it only links or configures; access: its name
+hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityOidcAssignment none: its name: it only links or configures; access: they say what an identity may do and how it signs in
 hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityOidcClient holds: open: nothing says that it holds none; access: it is an identity, a client or an issuer that is trusted
 hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityOidcKey holds: open: nothing says that it holds none; access: it is an identity, a client or an issuer that is trusted
 hfl.vault-krm-extensions identity.vault.hfl.dev/IdentityOidcKeyAllowedClientId holds: open: nothing says that it holds none; access: it is an identity, a client or an issuer that is trusted
@@ -7188,8 +7188,8 @@ hfl.vault-krm-extensions keymgmt.vault.hfl.dev/KeymgmtDistributeKey holds: open:
 hfl.vault-krm-extensions keymgmt.vault.hfl.dev/KeymgmtKey holds: open: nothing says that it holds none
 hfl.vault-krm-extensions keymgmt.vault.hfl.dev/KeymgmtKmsProvider holds: open: nothing says that it holds none
 hfl.vault-krm-extensions kmip.vault.hfl.dev/KmipSecretBackend holds: open: nothing says that it holds none; access: it mints certificates or credentials, or sets up their authority
-hfl.vault-krm-extensions kmip.vault.hfl.dev/KmipSecretCaGenerated holds: open: nothing says that it holds none
-hfl.vault-krm-extensions kmip.vault.hfl.dev/KmipSecretCaImported holds: open: nothing says that it holds none
+hfl.vault-krm-extensions kmip.vault.hfl.dev/KmipSecretCaGenerated holds: open: nothing says that it holds none; access: they set up or revoke what is trusted
+hfl.vault-krm-extensions kmip.vault.hfl.dev/KmipSecretCaImported holds: open: nothing says that it holds none; access: they set up or revoke what is trusted
 hfl.vault-krm-extensions kmip.vault.hfl.dev/KmipSecretListener none: its name: it only links or configures
 hfl.vault-krm-extensions kmip.vault.hfl.dev/KmipSecretRole none: its name: configuration; access: its name
 hfl.vault-krm-extensions kmip.vault.hfl.dev/KmipSecretScope holds: open: nothing says that it holds none
@@ -7237,14 +7237,14 @@ hfl.vault-krm-extensions pki.vault.hfl.dev/PkiExternalCaSecretBackendDnsProvider
 hfl.vault-krm-extensions pki.vault.hfl.dev/PkiExternalCaSecretBackendOrder holds: open: nothing says that it holds none; access: it mints certificates or credentials, or sets up their authority
 hfl.vault-krm-extensions pki.vault.hfl.dev/PkiExternalCaSecretBackendRole none: its name: configuration; access: its name
 hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendAcmeEab holds: open: nothing says that it holds none; access: it mints certificates or credentials, or sets up their authority
-hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigAcme holds: open: nothing says that it holds none
+hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigAcme holds: open: nothing says that it holds none; access: they say who is issued credentials
 hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigAutoTidy holds: open: nothing says that it holds none
 hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigCa holds: open: nothing says that it holds none
 hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigCluster holds: open: nothing says that it holds none
-hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigCmpv2 holds: open: nothing says that it holds none
-hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigEst holds: open: nothing says that it holds none
+hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigCmpv2 holds: open: nothing says that it holds none; access: they say who is issued credentials
+hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigEst holds: open: nothing says that it holds none; access: they say who is issued credentials
 hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigIssuers holds: open: nothing says that it holds none
-hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigScep holds: open: nothing says that it holds none
+hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigScep holds: open: nothing says that it holds none; access: they say who is issued credentials
 hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendConfigUrls holds: open: nothing says that it holds none
 hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendCrlConfig none: its name: configuration
 hfl.vault-krm-extensions pki.vault.hfl.dev/PkiSecretBackendExportKey holds: open: nothing says that it holds none
@@ -7290,7 +7290,7 @@ hfl.vault-krm-extensions spiffe.vault.hfl.dev/SpiffeSecretBackendConfig none: it
 hfl.vault-krm-extensions spiffe.vault.hfl.dev/SpiffeSecretBackendRole none: its name: configuration; access: its name
 hfl.vault-krm-extensions ssh.vault.hfl.dev/SshSecretBackendCa holds: open: nothing says that it holds none; access: it mints certificates or credentials, or sets up their authority
 hfl.vault-krm-extensions ssh.vault.hfl.dev/SshSecretBackendRole none: its name: configuration; access: its name
-hfl.vault-krm-extensions ssh.vault.hfl.dev/SshSecretBackendZeroAddressConfig none: its name: configuration
+hfl.vault-krm-extensions ssh.vault.hfl.dev/SshSecretBackendZeroAddressConfig none: its name: configuration; access: they say who is issued credentials
 hfl.vault-krm-extensions sys.vault.hfl.dev/SysClientCountRetention holds: open: nothing says that it holds none
 hfl.vault-krm-extensions sys.vault.hfl.dev/SysConfigCors holds: open: nothing says that it holds none
 hfl.vault-krm-extensions sys.vault.hfl.dev/SysKeyRotationConfig none: its name: configuration
