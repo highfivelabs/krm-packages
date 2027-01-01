@@ -378,6 +378,11 @@ func writeHolding(root string, kinds []*heldKind, check bool) error {
 	// A descriptor names kinds without their group, so a name that holds data
 	// in one of a provider's groups holds it in all: Bundt's copy says the same.
 	for _, k := range kinds {
+		// ACK's own objects, which its descriptor's groups leave out, make
+		// nothing in the cloud.
+		if k.group == "services.k8s.aws" {
+			continue
+		}
 		name := k.kind
 		if stateful[k.provider][name] {
 			name += "*"
